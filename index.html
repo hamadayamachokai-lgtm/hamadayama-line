@@ -1171,7 +1171,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-24 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-26 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -1215,6 +1215,7 @@ function openTile(k) {
   try { var uc = lsGet_('hmtUse', {}); uc[k] = (uc[k] || 0) + 1; lsSet_('hmtUse', uc); } catch (e) { /* 数えられなくても動く */ }
   if (!m || !m.ready) return toast(m && m.note ? '「' + LABEL[k] + '」は、' + m.note + 'です(災害モードがONのときに使えます)' : '「' + LABEL[k] + '」は準備中です。もうしばらくお待ちください');
   if (k === 'mail' || k === 'event') glMark_(k);
+  if (k === 'event') EV.intro = true;
   if (k === 'blog') { openExternal(CFG.BLOG_URL); return; }
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
@@ -4474,9 +4475,27 @@ function dowJs(ymd) { var p = ymd.split('-'); return '日月火水木金土'.cha
 var EV = { state: null };
 function evLoad() { return api('ev_state').then(function (s) { EV.state = s; return s; }); }
 function gradeTag(g) { return g ? ' <span class="muted">(' + esc(g) + ')</span>' : ''; }
+/* イベントの申込が始まっているとき、入ったらまず大きな画面でお知らせ(申込済みのイベントは出さない) */
+function evIntro_(s) {
+  if (!EV.intro) return; EV.intro = false;
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  var list = (s.events || []).filter(function (e) { return e.open && !(e.apps && e.apps.length); }); if (!list.length) return;
+  var old = document.getElementById('evintro'); if (old) old.remove();
+  var d = document.createElement('div'); d.id = 'evintro'; d.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#fff8d6;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;box-sizing:border-box;text-align:center';
+  d.innerHTML = list.map(function (e) {
+    var dt = ''; if (e.date) { var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(e.date); if (m) dt = m[1] + '/' + (+m[2]) + '/' + (+m[3]) + '(' + WD[new Date(+m[1], m[2] - 1, +m[3]).getDay()] + ')'; }
+    return '<div style="margin:0 0 22px"><div style="font-size:30px">🎉</div><div style="font-size:22px;font-weight:800;line-height:1.5;color:#7a5a00">' + esc(e.name) + 'の申込が<br>開始されました</div>' +
+      '<div style="margin:10px 0 0;font-weight:700;font-size:16px">対象の方はお申し込みをお忘れなく</div>' +
+      '<div style="margin:16px auto 0;max-width:340px;padding:14px;border-radius:14px;background:#fff;border:1px solid #ecd567;line-height:1.8;font-size:17px;font-weight:700">' + (dt ? esc(dt) + '　' : '') + esc(e.time || '') + (e.place ? '<br>' + esc(e.place) : '') + '</div></div>';
+  }).join('') + '<div style="max-width:340px;width:100%;margin:6px auto 0"><button type="button" class="btn" id="evgo" style="color:#fff">申込に進む</button><button type="button" class="btn" id="evhome" style="margin:10px 0 0;background:#fff;color:#000;border:2px solid #ccc;box-shadow:none">対象外なのでホームに戻る</button></div>';
+  document.body.appendChild(d);
+  $('#evgo').onclick = function () { d.remove(); };
+  $('#evhome').onclick = function () { d.remove(); go('home'); };
+}
 function eventView() {
   sub('イベント', '<div class="skel" style="height:300px"></div>');
   evLoad().then(function (s) {
+    setTimeout(function () { evIntro_(s); }, 50);
     if (s.noMember) return sub('イベント', '<div class="notice-box">ご自身の会員番号が確認できないため、この機能はまだ使えません。役員にお問い合わせください。</div>');
     var h = '<p class="muted" style="margin:0 0 12px">' + esc(s.year) + '年度のお申し込みです。ご家族は同じ「対象者」を共有します。</p>' +
       (s.feeUnpaid ? '<div class="notice-box" style="border:2px solid #c0392b;background:#fdecea"><b style="color:#c0392b">町会費が 未納です</b><br>' + esc(s.feeYear) + '年度の町会費が 未納のため、祭礼の「自動申込」は 停止中です(納入されると 自動で 再開します)。当日 QRを 見せても「未納です」と 表示されます。</div>' : '');
