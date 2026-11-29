@@ -955,7 +955,8 @@ function heroNotes(me) {
   else if (me.disaster) n.push({ k: 'help', t: (disKindText(me.disasterKind) ? esc(disKindText(me.disasterKind)) + '<br>' : '') + '災害モードが発動しています。<br>身の安全を第一にしてください。', l: '助け合い' });
   (me.tasks || []).forEach(function (x) { n.unshift({ k: x.key, t: 'あなたにタスクがあります<br>(' + esc(x.title) + ')', l: x.title }); });
   if (me.notifN > 0) n.push({ k: 'a_approve', red: 1, t: '承認待ちの申請が ' + me.notifN + '件 あります。<br>確認してください。', l: '承認申請' });
-  if (+b.mail > 0) n.push({ k: 'mail', t: 'チャットに通知がきてます。<br>確認してください。', l: 'チャット' });
+  if (+b.evn > 0) n.push({ k: 'mail', t: 'イベントのお知らせ通知です。<br>チャットで確認してください。', l: 'チャット' });
+  if (+b.mail - (+b.evn || 0) > 0) n.push({ k: 'mail', t: 'チャットに通知がきてます。<br>確認してください。', l: 'チャット' });
   if (+b.dashboard > 0) n.push({ k: 'dashboard', t: '掲示板に新しいお知らせがあります。', l: '掲示板' });
   if (+b.helpTask > 0) n.push({ k: 'help', tab: 'task', t: '助け合いの「あなたへのタスク」が ' + (+b.helpTask) + '件 あります。<br>終わったら「完了」を押してください。', l: '助け合い' });
   if (+b.help - (+b.helpTask || 0) > 0 && !me.drill) n.push({ k: 'help', t: '助け合いに通知がきてます。<br>確認してください。', l: '助け合い' });
@@ -1130,7 +1131,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-2 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2089,7 +2090,7 @@ function deskView() {
 
 /* ---------- チャット ---------- */
 function fmtMd(t) { t = String(t || ''); return t.length >= 16 ? (+t.slice(5, 7)) + '/' + (+t.slice(8, 10)) + ' ' + t.slice(11, 16) : t; }
-function setBadge(n) { if (!S.me) return; S.me.badges = Object.assign({}, S.me.badges, { mail: n }); var h = (location.hash || '').replace('#', '').split('/')[0]; renderNav(h); }
+function setBadge(n) { if (!S.me) return; S.me.badges = Object.assign({}, S.me.badges, { mail: n, evn: Math.min(+(S.me.badges && S.me.badges.evn) || 0, n) }); var h = (location.hash || '').replace('#', '').split('/')[0]; renderNav(h); }
 var MB = { filter: 'all' };
 var STS_ = ['未対応', '対応中', 'クローズ'];
 function stl(x) { return x === '対応中' || x === '進行中' ? '返信済' : x === '未対応' ? '要対応' : x; }   // 画面の表示だけ「返信済」(中身は「対応中」のまま)
@@ -5674,7 +5675,7 @@ function flyerAdminView() {
 function faDraw() {
   var l = FA.d.list;
   sub('イベントチラシ', '<button class="btn" id="fnew" type="button">＋ 新しいチラシ</button><div style="height:12px"></div>' + (l.length ? l.map(function (f) {
-    return '<button class="ml fal" data-id="' + esc(f.id) + '" type="button" style="display:flex;gap:10px;align-items:center;text-align:left">' + (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none">' : '') + '<span><span class="sj">' + esc(f.title) + '</span><br><span class="mt">' + esc(f.date) + (f.time ? ' ' + esc(f.time) : '') + (f.place ? ' ・ ' + esc(f.place) : '') + '</span>' + (f.sched ? ' <span class="tg w">公開予定 ' + esc(f.pub) + '</span>' : f.past ? ' <span class="tg">過去</span>' : '') + '</span></button>';
+    return '<button class="ml fal" data-id="' + esc(f.id) + '" type="button" style="display:flex;gap:10px;align-items:center;text-align:left">' + (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none">' : '') + '<span><span class="sj">' + esc(f.title) + '</span><br><span class="mt">' + esc(f.date) + (f.time ? ' ' + esc(f.time) : '') + (f.place ? ' ・ ' + esc(f.place) : '') + '</span>' + (f.notified ? ' <span class="tg">通知ずみ</span>' : f.notify ? ' <span class="tg w">通知 3日前に送る</span>' : '') + (f.sched ? ' <span class="tg w">公開予定 ' + esc(f.pub) + '</span>' : f.past ? ' <span class="tg">過去</span>' : '') + '</span></button>';
   }).join('') : '<div class="card"><p class="muted" style="margin:0">チラシは、まだありません。</p></div>') + '<p class="small" style="margin:8px 4px">管理システムの「LINE管理 → イベントチラシ」と同じです。登録すると、会員の「イベントチラシ」ボタンが薄い赤になります。</p>', 'officer');
   $('#fnew').onclick = function () { faEdit(null); };
   Array.prototype.forEach.call(document.querySelectorAll('.fal'), function (b) { b.onclick = function () { faEdit(l.filter(function (x) { return x.id === b.dataset.id; })[0]); }; });
@@ -5688,10 +5689,11 @@ function faEdit(f) {
     '<div class="field"><label class="l" for="fn">備考</label><textarea class="inp" id="fn" maxlength="600" style="min-height:90px">' + esc(f.note) + '</textarea></div>' +
     (n ? '<div class="field"><label class="l" for="ff">チラシの写真(なしでもOK)</label><input type="file" id="ff" accept="image/*"></div>' : '') +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">公開</span><div class="chips" id="fm"><button type="button" data-m="now" aria-pressed="' + (mode === 'now') + '">すぐ公開</button><button type="button" data-m="at" aria-pressed="' + (mode === 'at') + '">日時を決める</button></div><input class="inp" type="datetime-local" id="fa" style="margin-top:8px;' + (mode === 'at' ? '' : 'display:none') + '" value="' + esc(String(f.pub || '').replace(' ', 'T')) + '"></div>' +
+    '<div class="field"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="fnt"' + (f.notify ? ' checked' : '') + ' style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>通知</b><br><span class="small">チェックすると、開催の3日前に、会員全員(本人・家族・回覧元)のチャットへ「イベントのお知らせ」を1回出します。返信はできません。ホームにも「イベントのお知らせ通知です」と出ます。' + (f.notified ? '<br><b>' + esc(f.notified.slice(5, 10).replace('-', '/')) + ' に送信ずみです(もう一度は送りません)。</b>' : '') + '</span></span></label></div>' +
     '<button class="btn" id="fsv" type="button">' + (n ? '登録する' : '保存する') + '</button>' + (n ? '' : '<div style="height:10px"></div><button class="btn ghost" id="fdl" type="button">このチラシを削除する</button>') + '</div>', 'a_flyer');
   Array.prototype.forEach.call(document.querySelectorAll('#fm button'), function (b) { b.onclick = function () { mode = b.dataset.m; Array.prototype.forEach.call(document.querySelectorAll('#fm button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#fa').style.display = mode === 'at' ? '' : 'none'; }; });
   $('#fsv').onclick = function () {
-    var b = $('#fsv'), req = { id: f.id, title: $('#ft').value, date: $('#fd').value, time: $('#ftm').value, place: $('#fp').value, note: $('#fn').value, mode: mode, pubAt: $('#fa').value }, file = n && $('#ff').files[0];
+    var b = $('#fsv'), req = { id: f.id, title: $('#ft').value, date: $('#fd').value, time: $('#ftm').value, place: $('#fp').value, note: $('#fn').value, mode: mode, pubAt: $('#fa').value, notify: $('#fnt').checked }, file = n && $('#ff').files[0];
     b.disabled = true;
     (file ? shrinkImage(file, 1600) : Promise.resolve('')).then(function (data) { if (data) req.data = data; return api('a_flyer_save', req); }).then(function (r) { toast(r.message); FA.d = r; faDraw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
