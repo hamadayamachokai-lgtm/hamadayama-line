@@ -1151,7 +1151,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + (kcGlow(m) ? ' glow' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-20 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-21 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2395,9 +2395,12 @@ var TOURS_ = {
   tweetbox: { t: '投稿BOX(口コミ・ご意見)の出し方を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="dashboard"]', say: 'この「掲示板・口コミ」を押します' },
     { sel: '.pbent', say: 'この青い吹き出し「口コミ投稿をお願いします」を押します(「投稿BOXを開く」ボタンです)。イベントの口コミや、町会へのご意見を、お手紙で出せます' },
-    { sel: '.pbk', say: '「イベントの口コミ」か「町会へのご意見」を選びます。イベントのときは、下のイベント名も1つ選びます', next: 1 },
-    { sel: '#pbtx', say: 'お手紙に、書きたいことを書きます。お名前は出ません(「町会員(○丁目)より」とだけ伝わります)。役員だけが読みます。返信はありません', next: 1 },
-    { sel: '#pbgo', say: '書けたら、この「ポストに入れる」を押します。誹謗中傷は書かないでください' } ] },
+    { sel: '.pbk', say: '最初に「イベントの口コミ」か「町会へのご意見」を選びます', next: 1 },
+    { sel: '#pbevs', say: '「イベントの口コミ」のときは、どのイベントか(祭礼・演芸会・コンサート・ヒーローショー・ピラティス)を1つ選びます。ピラティスのときは、さらに「どの回に参加したか」も選びます', next: 1 },
+    { sel: '#pbtx', say: 'お手紙に、書きたいことを書きます。お名前は出ません(「町会員(○丁目)より」とだけ伝わります)。役員だけが読みます', next: 1 },
+    { sel: '#pbstar', say: '★は、つけても つけなくても大丈夫です(任意)。★5は、役員の励みになります', next: 1 },
+    { sel: '.pbsm', say: '役員もボランティアでの活動です。厳しすぎる口調や誹謗中傷は、おやめください。匿名のため、役員からの返信はできません', next: 1 },
+    { sel: '#pbgo', say: '書けたら、この「ポストに入れる」を押します' } ] },
   bosai: { t: '防災情報を見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="suginami"]', say: 'この「杉並(防災)」を押すと、杉並区の防災情報が見られます' }] },
   blog: { t: '町会ブログを見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="blog"]', say: 'この「町会ブログ」を押すと、ブログが開きます' }] },
   m_o_roster: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_roster"]', say: 'この「会員名簿」を押します。名前・住所・丁目・班などから、会員さんを探せます' }] },
@@ -4930,9 +4933,9 @@ function postboxView() {
     '<div class="pbk" id="pbevs"' + (PB.kind === 'event' ? '' : ' hidden') + '>' + BD_EVENTS.map(function (e) { return '<button type="button" class="ch' + (PB.ev === e ? ' on' : '') + '" data-pe="' + e + '" aria-pressed="' + (PB.ev === e) + '">' + e + '</button>'; }).join('') + '</div>' +
     '<div class="pbmat" id="pbpaper"><div class="pbpaper"><svg class="pbdeco" viewBox="0 0 120 50" width="96" height="40" aria-hidden="true"><g fill="none" stroke="#8aa58a" stroke-width="1.6" stroke-linecap="round"><path d="M8 40c10-18 26-26 46-28"/><path d="M22 30c-2-7 1-12 7-15M34 22c-1-7 3-11 9-12M46 16c1-6 5-9 11-9"/></g><g fill="#d98a8a"><circle cx="78" cy="14" r="5"/><circle cx="90" cy="22" r="4"/><circle cx="72" cy="28" r="3.5"/></g><g fill="#b8d4b0"><ellipse cx="100" cy="10" rx="6" ry="3" transform="rotate(-30 100 10)"/><ellipse cx="104" cy="30" rx="6" ry="3" transform="rotate(20 104 30)"/></g></svg><div class="pbto" id="pbto"></div><textarea id="pbtx" rows="7" maxlength="1500" aria-label="お手紙の内容" placeholder="ここに書いてください"></textarea><div class="pbfr" id="pbfr">町会員より</div></div></div>' +
     '<div class="pbk" id="pbrd" hidden></div>' +
-    '<div class="pbstar" id="pbstar" role="group" aria-label="★の評価(なくてもOK)"><span class="pbsl">★で おしえてください(なくてもOK)</span><span class="pbss">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-st="' + n + '" aria-label="★' + n + '">★</button>'; }).join('') + '</span></div>' +
+    '<div class="pbstar" id="pbstar" role="group" aria-label="★の評価(なくてもOK)"><span class="pbsl">★は任意です(★5は役員の励みになります)</span><span class="pbss">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-st="' + n + '" aria-label="★' + n + '">★</button>'; }).join('') + '</span></div>' +
     '<div class="pbph" id="pbphw" hidden><button type="button" id="pbphb" style="all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;padding:12px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:15px">📷 手書きの手紙を、写真で送る</button><input type="file" id="pbphf" accept="image/*" hidden><div class="pbpv" id="pbpv"></div><p class="small" style="margin:4px 0 0">(ピラティスの口コミだけ、写真が送れます。手書きのお手紙を撮ってください)</p></div>' +
-    '<p class="pbsm">役員はボランティアです。投稿者の名前は出ず、「町会員(○丁目)」とだけ伝わります。役員または個人に対する誹謗中傷投稿はおやめください。</p>' +
+    '<p class="pbsm">役員もボランティアでの活動です。厳しすぎる口調や誹謗中傷は、おやめください。匿名のため、役員からの返信はできません。(お名前は出ず、「町会員(○丁目)」とだけ伝わります)</p>' +
     '<button type="button" class="btn" id="pbgo">📮 ポストに入れる</button>' +
     '<div class="pbpost" id="pbpost" hidden><div class="pbmail" id="pbmail">✉️</div><div class="pbbox">📮</div><p id="pbdone"></p><button type="button" class="btn sec" id="pbagain">もう1通 書く</button></div></div>';
   pbFont();
