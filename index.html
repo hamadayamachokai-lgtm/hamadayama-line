@@ -1047,7 +1047,7 @@ function gdSearchInit() {
 /* ---- 画面チュートリアル: ホームのボタンを、1つずつ 自動で説明する(「ストップ」で止められる) ---- */
 var ALLDESC_ = {
   card: 'あなたの会員証です。\nイベント時には引換券の代わりとなります',
-  dashboard: '町会からのお知らせ・掲示板・口コミです。\n町会の最新情報が見られます。イベントの口コミや町会へのご意見は、ここの「投稿BOX」からお手紙で出せます',
+  dashboard: '町会からのお知らせ・掲示板・口コミです。\n町会の最新情報が見られます。イベントの口コミや町会へのご意見は、ここの青い吹き出し「投稿BOX」からお手紙で出せます',
   mail: '役員とのチャットです。\n連絡・相談や、使い方をロボットに質問できます',
   event: '祭礼・演芸会などの申し込みをするところです。\n申し込み・キャンセル・状況の確認ができます',
   flyer: 'イベントのチラシを見るところです。\n新しいチラシがあると、ボタンが薄い赤になります',
@@ -1143,7 +1143,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + (kcGlow(m) ? ' glow' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-12 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2370,7 +2370,7 @@ var TOURS_ = {
     { sel: '.bcomp .bsend', say: '書けたら、この送るボタンを押します' } ] },
   tweetbox: { t: '投稿BOX(口コミ・ご意見)の出し方を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="dashboard"]', say: 'この「掲示板・口コミ」を押します' },
-    { sel: '.pbent', say: 'この「投稿BOX」の帯を押します。イベントの口コミや、町会へのご意見を、お手紙で出せます' },
+    { sel: '.pbent', say: 'この青い吹き出し「口コミ投稿をお願いします」を押します(「投稿BOXを開く」ボタンです)。イベントの口コミや、町会へのご意見を、お手紙で出せます' },
     { sel: '.pbk', say: '「イベントの口コミ」か「町会へのご意見」を選びます。イベントのときは、下のイベント名も1つ選びます', next: 1 },
     { sel: '#pbtx', say: 'お手紙に、書きたいことを書きます。お名前は出ません(「町会員(○丁目)より」とだけ伝わります)。役員だけが読みます。返信はありません', next: 1 },
     { sel: '#pbgo', say: '書けたら、この「ポストに入れる」を押します。誹謗中傷は書かないでください' } ] },
@@ -2445,7 +2445,7 @@ var TOURS_ = {
   card: { t: '会員証を開く場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="card"]', say: 'この「会員証」を押すと、QRコードが出ます' } ] },
   board: { t: '町会のお知らせを見る場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="dashboard"]', say: 'この「掲示板・口コミ」を押すと、町会のお知らせが見られます。イベントの口コミも、ここから出せます' } ] },
+    { sel: '.tile[data-k="dashboard"]', say: 'この「掲示板・口コミ」を押すと、町会のお知らせが見られます。イベントのあと1週間は、このボタンが点滅します。口コミも、ここから出せます' } ] },
   flyer: { t: 'イベントチラシを見る場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="flyer"]', say: 'この「イベントチラシ」を押すと、町会のイベントのチラシが見られます。新しいチラシがあるときは、ボタンがうすい赤になります。「最新情報」と「過去投稿」は上のボタンで切り替えます' } ] },
   help: { t: '助け合いを開く場所を、教えてもらう', home: 1, steps: [
