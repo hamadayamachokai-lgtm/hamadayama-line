@@ -986,7 +986,7 @@ var GM_ = [   // 1段目: メニュー → 2段目: したいこと → ガイ�
   ['card', '会員証', [['見たい(QRコードを出す)', 'card'], ['編集したい', 'cardedit'], ['削除(LINE会員登録の解除)', 'carddel']]],
   ['dashboard', '掲示板', [['情報を見たい', 'board']]],
   ['flyer', 'イベントチラシ', [['チラシを見たい', 'flyer']]],
-  ['board', 'ツイート', [['見たい', 'tweetlook'], ['投稿したい', 'tweetnew']]],
+  ['board', 'ツイート', [['見たい', 'tweetlook'], ['投稿したい', 'tweetnew'], ['イベントの口コミ・町会へのご意見を出したい(投稿BOX)', 'tweetbox']]],
   ['mail', 'チャット', [['役員に連絡したい(新規作成)', 'chat'], ['使い方を質問したい(ロボット)', 'chatai']]],
   ['event', 'イベント', [['祭礼に申し込みたい', 'evfest'], ['祭礼をキャンセルしたい', 'evfestx'], ['演芸会に申し込みたい', 'evengei'], ['演芸会をキャンセルしたい', 'evgeix'], ['申し込み状況を見たい', 'evstat']]],
   ['help', '助け合い', [['探したい(見てみる)', 'helplook'], ['募集したい', 'helprec']]],
@@ -998,9 +998,10 @@ var GM_ = [   // 1段目: メニュー → 2段目: したいこと → ガイ�
   ['blog', '町会ブログ', [['見たい', 'blog']]],
   ['o_roster', '会員検索', [['会員を検索したい', 'm_o_roster']]],
   ['o_circ', '回覧元', [['見る', 'o_circ'], ['変更', 'o_circchg']]],
-  ['o_sched', '予定', [['役員の予定を見たい', 'm_o_sched']]]
+  ['o_sched', '予定', [['役員の予定を見たい', 'm_o_sched']]],
+  ['o_kuchi', '各種口コミ', [['口コミを見たい', 'm_o_kuchi']]]
 ];
-var GOFF_ = [['o_sched', '役員の予定を見たい'], ['o_circ', '回覧元を見たい'], ['headchg', '回覧元を変更したい'], ['o_roster', '会員情報を見たい(会員検索)'], ['o_report', '事業報告・計画を記載したい'], ['o_mama', 'スナックママの部屋に行きたい'], ['o_supporter', 'サポーターの募集をしたい'], ['o_summary', '集計結果を見たい'], ['o_kanban', '捨て看板を依頼したい'], ['o_sokai', '総会資料を見たい']];
+var GOFF_ = [['o_sched', '役員の予定を見たい'], ['o_circ', '回覧元を見たい'], ['headchg', '回覧元を変更したい'], ['o_roster', '会員情報を見たい(会員検索)'], ['o_report', '事業報告・計画を記載したい'], ['o_mama', 'スナックママの部屋に行きたい'], ['o_supporter', 'サポーターの募集をしたい'], ['o_summary', '集計結果を見たい'], ['o_kanban', '捨て看板を依頼したい'], ['o_sokai', '総会資料を見たい'], ['o_kuchi', '各種口コミを見たい']];
 var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読み取りたい', o_desk: 'QR受付画面を開きたい', a_sched: '予定を登録したい', a_image: '画像をアップしたい', a_disaster: '災害モードを切りかえたい', a_notice: '掲示板を更新したい', a_mama: 'ママ管理を開きたい', a_approve: '登録申請を承認したい', a_store: '書類を格納したい', a_flyer: 'イベントチラシを登録したい', a_event: 'イベントを設定したい', a_admin: '管理システムを開きたい' };
 function gdMenuTour(k) {
   var id = 'm_' + k, lab = LABEL[k] || k;
@@ -1051,7 +1052,7 @@ var ALLDESC_ = {
   weather: '浜田山の天気です。\n今日や週間の天気が見られます',
   tips: 'クイズ・カード・パズルなどで遊べるゲームです。\n歴史推理もここにあります',
   blog: '町会ブログです。\n町会の活動の様子が読めます',
-  board: 'Tweet(ひとこと投稿)です。\n会員どうしの投稿を見たり、書いたりできます。「イベントの口コミ」「町会へのご意見」は、役員だけが読みます',
+  board: 'Tweet(ひとこと投稿)です。\n会員どうしの投稿を見たり、書いたりできます。\n上の「投稿BOX」から、イベントの口コミ・町会へのご意見を、お手紙で出せます(匿名。役員だけが読みます)',
   headchg: '回覧元(班の代表者)が替わったことを知らせるところです',
   supporter: 'サポーター募集です。\n町会のお手伝いを探したり、やってみたりできます',
   o_supporter: 'お手伝い(サポーター)の募集を出すところです。\n応募してくれた方も見られます',
@@ -1134,7 +1135,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-9 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2356,9 +2357,16 @@ var TOURS_ = {
     { sel: '.tile[data-k="board"]', say: 'この「Tweet」を押します' },
     { sel: '#bin', say: 'この欄に、書きたいことを書きます(名前は出ません)', next: 1 },
     { sel: '.bcomp .bsend', say: '書けたら、この送るボタンを押します' } ] },
+  tweetbox: { t: '投稿BOX(口コミ・ご意見)の出し方を、教えてもらう', home: 1, steps: [
+    { sel: '.tile[data-k="board"]', say: 'この「Tweet」を押します' },
+    { sel: '.pbent', say: 'この「投稿BOX」の帯を押します。イベントの口コミや、町会へのご意見を、お手紙で出せます' },
+    { sel: '.pbk', say: '「イベントの口コミ」か「町会へのご意見」を選びます。イベントのときは、下のイベント名も1つ選びます', next: 1 },
+    { sel: '#pbtx', say: 'お手紙に、書きたいことを書きます。名前は出ません(匿名)。役員だけが読みます。返信はありません', next: 1 },
+    { sel: '#pbgo', say: '書けたら、この「ポストに入れる」を押します。誹謗中傷は書かないでください' } ] },
   bosai: { t: '防災情報を見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="suginami"]', say: 'この「杉並(防災)」を押すと、杉並区の防災情報が見られます' }] },
   blog: { t: '町会ブログを見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="blog"]', say: 'この「町会ブログ」を押すと、ブログが開きます' }] },
   m_o_roster: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_roster"]', say: 'この「会員名簿」を押します。名前・住所・丁目・班などから、会員さんを探せます' }] },
+  m_o_kuchi: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_kuchi"]', say: 'この「各種口コミ」を押します。イベントごと・年ごとの人数と口コミ、町会へのご意見が読めます(投稿者の名前は出ません)' }] },
   m_o_sched: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_sched"]', say: 'この「役員の予定」を押します。役員の予定が見られます' }] },
   o_circ: { t: '回覧元を見る', home: 1, three: 1, compact: 1, fin: { say: '案内は以上になります', btn: 'ガイドを終わる', other: '別のガイドをする' }, steps: [
     { sel: '.tile[data-k="o_circ"]', say: 'この「回覧元」を押します' },
