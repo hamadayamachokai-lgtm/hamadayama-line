@@ -143,6 +143,18 @@
     A.bind('[data-c]', function (b) { if (fin) return; fin = true; var ok = +b.dataset.c === odd; done(ok, ok ? 'よく 見つけました!' : 'ちがう マスでした'); });
     IV(function () { var p = 1 - (performance.now() - t0) / 8000; var el = $('#hdtm'); if (el) el.style.width = Math.max(0, p * 100) + '%'; if (p <= 0 && !fin) { fin = true; done(false, 'じかんぎれ…'); } }, 100);
   } });
+  // 視覚: 似た文字(絵文字・漢字)を さがす
+  var SIM_EMOJI = [['😊', '😌'], ['😀', '😃'], ['😄', '😁'], ['😢', '😥'], ['😠', '😡'], ['😐', '😑'], ['😮', '😯'], ['🙂', '😊'], ['😉', '😜'], ['😆', '😂']];
+  var SIM_KANJI = [['義', '儀'], ['未', '末'], ['土', '士'], ['己', '巳'], ['日', '曰'], ['買', '貫'], ['待', '侍'], ['午', '牛'], ['大', '犬'], ['千', '干'], ['休', '体'], ['困', '因'], ['拾', '捨'], ['効', '幼'], ['税', '脱'], ['候', '侯'], ['刀', '力'], ['夕', 'タ'], ['問', '間'], ['雨', '雪']];
+  TYPES.push({ id: 'similar', cat: '視覚', name: '似た文字を さがせ', run: function (tp) {
+    var kanji = Math.random() < 0.5, pr = pick(kanji ? SIM_KANJI : SIM_EMOJI), cols = kanji ? 10 : 10, rows = kanji ? 8 : 9, n = cols * rows, odd = rnd(n), flip = Math.random() < 0.5, A1 = flip ? pr[0] : pr[1], B1 = flip ? pr[1] : pr[0], cells = '';
+    dbg('similar', { odd: odd, kanji: kanji });
+    frame(tp, '1つだけ <b>ちがう' + (kanji ? '漢字' : '絵文字') + '</b>が まじっています。タップ!(15秒)', '<div id="hdg" style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);margin:8px 0;background:#fff;border:1px solid #d9d2bf;border-radius:10px;padding:4px"></div><div class="hdbar"><i id="hdtm" style="width:100%;background:#e0a300"></i></div>');
+    for (var i = 0; i < n; i++) cells += '<button type="button" data-c="' + i + '" aria-label="' + (kanji ? '漢字' : '絵文字') + '" style="all:unset;box-sizing:border-box;text-align:center;cursor:pointer;line-height:1.55;font-size:' + (kanji ? 23 : 21) + 'px;' + (kanji ? 'font-family:\'Noto Serif JP\',serif;font-weight:700;' : '') + '">' + (i === odd ? B1 : A1) + '</button>';
+    $('#hdg').innerHTML = cells; var t0 = performance.now(), fin = false;
+    A.bind('[data-c]', function (b) { if (fin) return; fin = true; var ok = +b.dataset.c === odd; done(ok, ok ? 'よく 見つけました!' : 'ちがう ところでした'); });
+    IV(function () { var p = 1 - (performance.now() - t0) / 15000; var el = $('#hdtm'); if (el) el.style.width = Math.max(0, p * 100) + '%'; if (p <= 0 && !fin) { fin = true; done(false, 'じかんぎれ…'); } }, 100);
+  } });
   // 視覚: ドットを数える
   TYPES.push({ id: 'dots', cat: '視覚', name: 'チラ見で かぞえる', run: function (tp) {
     var n = 8 + rnd(8);
@@ -450,10 +462,10 @@
     var r = expr(); if (p !== toks.length) throw 0; return r;
   }
   /* 切符の4けた → 10: 数字は ならびかえOK。+ − × ÷ は なんど でもOK。( ) は 1くみ(1回)だけ */
-  function solveTen(nums) {
+  function solveTen(nums, par) {
     var ops = ['+', '-', '×', '÷'], sols = [];
     function perms(a) { if (a.length <= 1) return [a]; var r = []; a.forEach(function (x, i) { perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { r.push([x].concat(p)); }); }); return r; }
-    var spans = [null, [0, 1], [1, 2], [2, 3], [0, 2], [1, 3]], seen = {};
+    var spans = par === false ? [null] : [null, [0, 1], [1, 2], [2, 3], [0, 2], [1, 3]], seen = {};   // par=false: ( ) なし
     perms(nums).forEach(function (p) {
       for (var a = 0; a < 4; a++) for (var b = 0; b < 4; b++) for (var c = 0; c < 4; c++) spans.forEach(function (sp) {
         var o = [ops[a], ops[b], ops[c]], toks = [];
@@ -482,17 +494,35 @@
   CSS += '@keyframes hdtkin{0%{transform:translateX(120%) rotate(12deg);opacity:0}70%{transform:translateX(-6%) rotate(-3deg);opacity:1}100%{transform:none;opacity:1}}@keyframes hdtrn{from{transform:translateX(-120%)}to{transform:translateX(420%)}}' +
     '#qz .hdtkw{position:relative;margin:4px 0 6px;overflow:hidden;padding-top:6px}#qz .hdtrn{position:absolute;top:-2px;left:0;font-size:2em;animation:hdtrn 1.5s ease-in forwards;white-space:nowrap;z-index:2}#qz .hdtk{display:block;width:auto;max-width:100%;max-height:25vh;margin:0 auto;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));animation:hdtkin .9s .6s cubic-bezier(.2,.9,.3,1) both}' +
     '#qz .hdex button.pp{animation:hdup .4s both}';
-  TYPES.push({ id: 'ten', cat: '頭脳', name: '切符で 10に しよう', run: function (tp) {
-    var nums, sols, toks = [], used = {}, tries = 0, fin = false, n0 = 0;
-    do { nums = [1, 2, 3, 4].map(function () { return 1 + rnd(9); }); sols = solveTen(nums); n0++; } while (!sols.length && n0 < 400);
-    if (!sols.length) { nums = [1, 2, 3, 4]; sols = solveTen(nums); }
-    var ans = pick(sols);
-    dbg('ten', { nums: nums, ans: ans.replace(/-/g, '−'), sols: sols });
-    var keys = ['+', '-', '×', '÷', '(', ')'];
-    frame(tp, '切符の 4けたの 数字を ぜんぶ つかって <b>10</b> に しよう<br><span class="hdnote">数字は ならびかえて OK。たす ひく かける わる は なんど でも OK。<b>( ) は 1回だけ</b>(3回まで ちょうせん)</span>',
-      '<div class="hdtkw"><span class="hdtrn">🚃💨</span>' + ticketSVG(nums) + '</div><div class="hdnote" style="margin-top:0">切符の <b>右がわの たて長の 4けた</b>が 使う数字です</div>' +
-      '<div class="hdexp" id="hdexp">&nbsp;</div><div class="hdex" id="hdnk">' + nums.map(function (n, i) { return '<button type="button" class="pp" style="animation-delay:' + (1.5 + i * 0.18) + 's" data-n="' + i + '">' + n + '</button>'; }).join('') + '</div><div class="hdex">' + keys.map(function (k) { return '<button type="button" data-k="' + k + '">' + (k === '-' ? '−' : k) + '</button>'; }).join('') + '</div>' +
-      '<div class="hdex"><button type="button" id="hdbk" style="min-width:90px;font-size:1em">1つ もどす</button><button type="button" id="hdcl" style="min-width:90px;font-size:1em">ぜんぶ 消す</button></div><div class="hdex"><button type="button" id="hdok" style="min-width:130px;font-size:1.05em;background:#2d9a5f;color:#fff;border-color:#2d9a5f">これで 10!</button><button type="button" id="hdgv" style="min-width:110px;font-size:1em">わからない</button></div><div class="hdnote" id="hdmsg"></div>');
+  function plateSVG(nums) {   // ナンバープレート(白地・緑の文字)。4けたの数字が 大きく 入っている
+    var f = 'font-family="Hiragino Mincho ProN,Yu Mincho,serif"', g = '#1d5c3c';
+    return '<svg viewBox="0 0 560 300" class="hdtk" role="img" aria-label="ナンバープレート ' + nums[0] + nums[1] + '-' + nums[2] + nums[3] + '"><rect x="6" y="6" width="548" height="288" rx="22" fill="#f7f7f0" stroke="#7d8a82" stroke-width="5"/><rect x="22" y="22" width="516" height="256" rx="14" fill="none" stroke="' + g + '" stroke-width="3" opacity=".55"/>' +
+      '<circle cx="280" cy="22" r="7" fill="#9aa39d"/><circle cx="46" cy="150" r="0" fill="none"/>' +
+      '<g fill="' + g + '" font-weight="700"><text x="170" y="92" font-size="52" text-anchor="middle" ' + f + '>浜田山</text><text x="400" y="92" font-size="52" text-anchor="middle" font-family="Arial,sans-serif">300</text>' +
+      '<text x="62" y="236" font-size="76" text-anchor="middle" ' + f + '>あ</text></g>' +
+      '<g class="hdtkn" fill="' + g + '" font-family="Arial,sans-serif" font-weight="900"><text x="316" y="232" font-size="150" text-anchor="middle" letter-spacing="2">' + nums[0] + nums[1] + '<tspan font-size="110">-</tspan>' + nums[2] + nums[3] + '</text></g></svg>';
+  }
+  function lockerSVG(nums) {   // ロッカー(銀色の とびら3つ)。まん中の とびらの 番号札に 4けた
+    function door(x, mid) {
+      return '<rect x="' + x + '" y="16" width="170" height="268" rx="6" fill="' + (mid ? '#c9d3dc' : '#b4bec8') + '" stroke="#6f7b87" stroke-width="4"/>' +
+        '<g stroke="#8c97a2" stroke-width="3"><line x1="' + (x + 30) + '" y1="190" x2="' + (x + 140) + '" y2="190"/><line x1="' + (x + 30) + '" y1="204" x2="' + (x + 140) + '" y2="204"/><line x1="' + (x + 30) + '" y1="218" x2="' + (x + 140) + '" y2="218"/><line x1="' + (x + 30) + '" y1="232" x2="' + (x + 140) + '" y2="232"/></g>' +
+        '<circle cx="' + (x + 85) + '" cy="150" r="11" fill="#5f6b77"/><rect x="' + (x + 82) + '" y="150" width="6" height="16" fill="#3e4852"/>';
+    }
+    return '<svg viewBox="0 0 560 300" class="hdtk" role="img" aria-label="ロッカー ' + nums.join('') + '"><rect x="4" y="4" width="552" height="292" rx="10" fill="#8995a1"/>' + door(14, 0) + door(195, 1) + door(376, 0) +
+      '<rect x="222" y="40" width="116" height="62" rx="6" fill="#fffbe6" stroke="#b3141e" stroke-width="4"/><text x="280" y="64" font-size="15" text-anchor="middle" font-weight="700" fill="#b3141e" font-family="sans-serif">あなたの番号</text>' +
+      '<g class="hdtkn" fill="#111" font-family="Arial,sans-serif" font-weight="900"><text x="280" y="94" font-size="34" text-anchor="middle" letter-spacing="2">' + nums.join('') + '</text></g></svg>';
+  }
+  /* 4けたの数字(切符・ナンバープレート・ロッカー)で 10 を つくる問題。
+     o: { skin, par: ( )を使う?, limit: 制限時間(ミリ秒), rush: 「制限時間内に N個」のとき N, label } */
+  function tenGame(tp, o) {
+    var nums, sols, ans, toks = [], used = {}, tries = 0, fin = false, made = 0, t0 = performance.now(), first = true, keys = o.par ? ['+', '-', '×', '÷', '(', ')'] : ['+', '-', '×', '÷'];
+    function gen() {
+      var n0 = 0; do { nums = [1, 2, 3, 4].map(function () { return 1 + rnd(9); }); sols = solveTen(nums, o.par); n0++; } while (!sols.length && n0 < 400);
+      if (!sols.length) { nums = [1, 2, 3, 4]; sols = solveTen(nums, o.par); }
+      ans = pick(sols); toks = []; used = {}; tries = 0;
+      dbg('ten', { nums: nums, ans: ans.replace(/-/g, '−'), sols: sols, made: made });
+    }
+    function art() { return o.skin === 'plate' ? plateSVG(nums) : o.skin === 'locker' ? lockerSVG(nums) : ticketSVG(nums); }
     function cnt(v) { return toks.filter(function (k) { return k.t === 'o' && k.v === v; }).length; }
     function draw() {
       $('#hdexp').textContent = toks.map(function (k) { return k.t === 'n' ? k.v : k.v === '-' ? '−' : k.v; }).join(' ') || ' ';
@@ -500,20 +530,56 @@
       root.querySelectorAll('[data-k="("]').forEach(function (b) { b.disabled = cnt('(') >= 1; });
       root.querySelectorAll('[data-k=")"]').forEach(function (b) { b.disabled = cnt(')') >= 1 || cnt('(') < 1; });
     }
-    root.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.n; if (used[i] || fin) return; used[i] = 1; toks.push({ t: 'n', v: nums[i], i: i }); draw(); }; });
+    function paint() {
+      $('#hdset').innerHTML = '<div class="hdtkw">' + (first && o.skin === 'ticket' ? '<span class="hdtrn">🚃💨</span>' : '') + art() + '</div><div class="hdnote" style="margin-top:0">' + o.hint + '</div><div class="hdexp" id="hdexp">&nbsp;</div><div class="hdex" id="hdnk">' + nums.map(function (n, i) { return '<button type="button" class="pp" style="animation-delay:' + (first ? 1.5 + i * 0.18 : 0) + 's" data-n="' + i + '">' + n + '</button>'; }).join('') + '</div>';
+      first = false;
+      root.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.n; if (used[i] || fin) return; used[i] = 1; toks.push({ t: 'n', v: nums[i], i: i }); draw(); }; });
+      draw();
+    }
+    function msg(t) { var m = $('#hdmsg'); if (m) m.innerHTML = t; }
+    function exAns() { return '<b>' + ans.replace(/-/g, '−') + ' = 10</b>'; }
+    function finish(why) {   // 時間切れ・「ここでおわる」
+      if (fin) return; fin = true;
+      if (o.rush) { var okR = made >= o.rush; done(okR, (okR ? made + '個 つくれました!' : made + '個でした。' + o.rush + '個 つくると 合格です') + (why ? '' : '')); }
+      else done(false, 'じかんぎれ…。こたえの れい: ' + exAns());
+    }
+    gen();
+    frame(tp, o.title, '<div id="hdset"></div><div class="hdex">' + keys.map(function (k) { return '<button type="button" data-k="' + k + '">' + (k === '-' ? '−' : k) + '</button>'; }).join('') + '</div>' +
+      '<div class="hdex"><button type="button" id="hdbk" style="min-width:90px;font-size:1em">1つ もどす</button><button type="button" id="hdcl" style="min-width:90px;font-size:1em">ぜんぶ 消す</button></div>' +
+      '<div class="hdex"><button type="button" id="hdok" style="min-width:130px;font-size:1.05em;background:#2d9a5f;color:#fff;border-color:#2d9a5f">これで 10!</button><button type="button" id="hdgv" style="min-width:110px;font-size:1em">' + (o.rush ? 'べつの 数字' : 'わからない') + '</button></div>' +
+      (o.rush ? '<div class="hdex"><button type="button" id="hdend" style="min-width:150px;font-size:1em;display:none">ここで おわる</button></div>' : '') + '<div class="hdnote" id="hdmsg"></div>' + (o.limit ? '<div class="hdbar"><i id="hdtm" style="width:100%;background:#e0a300"></i></div>' : ''));
+    paint();
     root.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { if (fin) return; if (b.dataset.k === '(' && cnt('(') >= 1) return; if (b.dataset.k === ')' && (cnt(')') >= 1 || cnt('(') < 1)) return; toks.push({ t: 'o', v: b.dataset.k }); draw(); }; });
     $('#hdbk').onclick = function () { var k = toks.pop(); if (k && k.t === 'n') delete used[k.i]; draw(); };
     $('#hdcl').onclick = function () { toks = []; used = {}; draw(); };
-    $('#hdgv').onclick = function () { if (fin) return; fin = true; done(false, 'こたえの れい: <b>' + ans.replace(/-/g, '−') + ' = 10</b>'); };
-    $('#hdok').onclick = function () {
-      if (fin) return; var m = $('#hdmsg');
-      if (Object.keys(used).length < 4) { m.textContent = '切符の 4つの数字を ぜんぶ つかってください'; return; }
-      var v; try { v = evalTok(toks); } catch (e) { m.textContent = '式が おかしいです。( ) や 記号を 見なおしてください'; return; }
-      if (Math.abs(v - 10) < 1e-9) { fin = true; done(true, '10に なりました!'); return; }
-      tries++; if (tries >= 3) { fin = true; done(false, '3回 まちがえました。こたえの れい: <b>' + ans.replace(/-/g, '−') + ' = 10</b>'); return; }
-      m.textContent = (Math.round(v * 100) / 100) + ' になりました。10では ありません(あと ' + (3 - tries) + '回)';
+    $('#hdgv').onclick = function () {
+      if (fin) return;
+      if (o.rush) { msg('こたえの れい: ' + exAns() + '<br>べつの 数字に かえました'); gen(); paint(); return; }
+      fin = true; done(false, 'こたえの れい: ' + exAns());
     };
-    draw();
+    if (o.rush) $('#hdend').onclick = function () { finish(); };
+    $('#hdok').onclick = function () {
+      if (fin) return;
+      if (Object.keys(used).length < 4) { msg('4つの数字を ぜんぶ つかってください'); return; }
+      var v; try { v = evalTok(toks); } catch (e) { msg('式が おかしいです。' + (o.par ? '( ) や ' : '') + '記号を 見なおしてください'); return; }
+      if (Math.abs(v - 10) < 1e-9) {
+        if (o.rush) { made++; msg('⭕ 10に なりました! ' + made + '個め'); if (made >= o.rush) { var e2 = $('#hdend'); if (e2) e2.style.display = ''; } gen(); paint(); return; }
+        fin = true; done(true, '10に なりました!'); return;
+      }
+      tries++;
+      if (!o.rush && tries >= 3) { fin = true; done(false, '3回 まちがえました。こたえの れい: ' + exAns()); return; }
+      msg((Math.round(v * 100) / 100) + ' になりました。10では ありません' + (o.rush ? '' : '(あと ' + (3 - tries) + '回)'));
+    };
+    if (o.limit) IV(function () { if (fin) return; var pr = 1 - (performance.now() - t0) / o.limit, el = $('#hdtm'); if (el) el.style.width = Math.max(0, pr * 100) + '%'; if (pr <= 0) finish(true); }, 100);
+  }
+  TYPES.push({ id: 'ten', cat: '頭脳', name: '切符で 10に しよう', run: function (tp) {
+    tenGame(tp, { skin: 'ticket', par: true, limit: 90000, hint: '切符の <b>右がわの たて長の 4けた</b>が 使う数字です', title: '切符の 4けたの 数字を ぜんぶ つかって <b>10</b> に しよう<br><span class="hdnote">数字は ならびかえて OK。たす ひく かける わる は なんど でも OK。<b>( ) は 1回だけ</b>(3回まで ちょうせん)。せいげん時間 90秒</span>' });
+  } });
+  TYPES.push({ id: 'tenplate', cat: '頭脳', name: 'ナンバープレートで 10に しよう', run: function (tp) {
+    tenGame(tp, { skin: 'plate', par: false, limit: 0, hint: 'ナンバープレートの <b>大きな 4けた</b>が 使う数字です', title: 'ナンバープレートの 4けたの 数字を ぜんぶ つかって <b>10</b> に しよう<br><span class="hdnote">数字は ならびかえて OK。たす ひく かける わる は なんど でも OK。<b>( )は つかいません</b>(3回まで ちょうせん)</span>' });
+  } });
+  TYPES.push({ id: 'tenlocker', cat: '頭脳', name: 'ロッカーで 10を 作りまくれ', run: function (tp) {
+    tenGame(tp, { skin: 'locker', par: false, limit: 60000, rush: 3, hint: 'ロッカーの <b>番号札の 4けた</b>が 使う数字です', title: 'ロッカーの 番号の 数字を ぜんぶ つかって <b>10</b> を 作ろう!<br><span class="hdnote"><b>60秒で 3つ</b> 作れたら OK(たくさん 作ってもOK)。( )は つかいません。できないときは「べつの 数字」</span>' });
   } });
   var BWORDS = ['さいれい', 'えんげい', 'ぼうさい', 'はまだやま', 'ひなんじょ', 'おみこし', 'もちつき', 'ぼんおどり', 'やたい', 'おまつり', 'ふうりん', 'かいらんばん', 'ちょうないかい', 'はなびたいかい', 'きんぎょすくい', 'ぎんなんひろい', 'しょうがつ', 'せんべい'];
   TYPES.push({ id: 'bword', cat: '体感', name: '風船を うって 文字を 見やぶれ', run: function (tp) {
