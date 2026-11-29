@@ -591,7 +591,7 @@ var LABEL = {
   card: '会員証', dashboard: '掲示板・口コミ', mail: 'チャット', event: 'イベント', flyer: 'イベントチラシ', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'Tweet', headchg: '回覧元変更', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_checkin: 'QR', o_desk: 'QR受付画面',
-  a_admin: '管理システム', a_disaster: '災害モード', a_image: '画像アップ', a_notice: '掲示板更新', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベントの設定'
+  a_admin: '管理システム', a_disaster: '災害モード', a_image: '画像アップ', a_notice: '掲示板更新', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'LINEカレンダー'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
 var TAGS_ = {
@@ -961,7 +961,8 @@ function heroNotes(me) {
   if (me.notifN > 0) n.push({ k: 'a_approve', red: 1, t: '承認待ちの申請が ' + me.notifN + '件 あります。<br>確認してください。', l: '承認申請' });
   if (+b.evn > 0) n.push({ k: 'mail', t: 'イベントのお知らせ通知です。<br>チャットで確認してください。', l: 'チャット' });
   if (+b.mail - (+b.evn || 0) > 0) n.push({ k: 'mail', t: 'チャットに通知がきてます。<br>確認してください。', l: 'チャット' });
-  if (+b.dashboard > 0) n.push({ k: 'dashboard', t: '掲示板に新しいお知らせがあります。', l: '掲示板' });
+  if (+b.dashboard > 0) n.push({ k: 'dashboard', t: '掲示板に新しいお知らせがあります。', l: '掲示板・口コミ' });
+  if (+b.o_kuchi > 0) n.push({ k: 'o_kuchi', red: 1, t: '口コミが入りました(' + (+b.o_kuchi) + '件)。<br>「各種口コミ」で読めます。', l: '各種口コミ' });
   if (+b.helpTask > 0) n.push({ k: 'help', tab: 'task', t: '助け合いの「あなたへのタスク」が ' + (+b.helpTask) + '件 あります。<br>終わったら「完了」を押してください。', l: '助け合い' });
   if (+b.help - (+b.helpTask || 0) > 0 && !me.drill) n.push({ k: 'help', t: '助け合いに通知がきてます。<br>確認してください。', l: '助け合い' });
   if (+b.help - (+b.helpTask || 0) > 0 && me.drill) n.push({ k: 'help', t: '助け合い(訓練)に通知がきてます。<br>確認してください。', l: '助け合い' });
@@ -1006,7 +1007,7 @@ var GM_ = [   // 1段目: メニュー → 2段目: したいこと → ガイ�
   ['a_paper', '演芸会紙申込登録', [['紙の申込を登録したい', 'm_a_paper']]]
 ];
 var GOFF_ = [['o_sched', '役員の予定を見たい'], ['o_circ', '回覧元を見たい'], ['headchg', '回覧元を変更したい'], ['o_roster', '会員情報を見たい(会員検索)'], ['o_report', '事業報告・計画を記載したい'], ['o_mama', 'スナックママの部屋に行きたい'], ['o_supporter', 'サポーターの募集をしたい'], ['o_summary', '集計結果を見たい'], ['o_kanban', '捨て看板を依頼したい'], ['o_sokai', '総会資料を見たい'], ['o_kuchi', '各種口コミを見たい']];
-var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読み取りたい', o_desk: 'QR受付画面を開きたい', a_sched: '予定を登録したい', a_image: '画像をアップしたい', a_disaster: '災害モードを切りかえたい', a_notice: '掲示板を更新したい', a_mama: 'ママ管理を開きたい', a_approve: '登録申請を承認したい', a_store: '書類を格納したい', a_flyer: 'イベントチラシを登録したい', a_event: 'イベントを設定したい', a_admin: '管理システムを開きたい' };
+var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読み取りたい', o_desk: 'QR受付画面を開きたい', a_sched: '予定を登録したい', a_image: '画像をアップしたい', a_disaster: '災害モードを切りかえたい', a_notice: '掲示板を更新したい', a_mama: 'ママ管理を開きたい', a_approve: '登録申請を承認したい', a_store: '書類を格納したい', a_flyer: 'イベントチラシを登録したい', a_event: 'LINEカレンダーを設定したい', a_admin: '管理システムを開きたい' };
 function gdMenuTour(k) {
   var id = 'm_' + k, lab = LABEL[k] || k;
   if (!TOURS_[id]) TOURS_[id] = { t: '', home: 1, steps: [{ sel: '.tile[data-k="' + k + '"]', say: 'この「' + lab + '」を押します' }] };
@@ -1073,7 +1074,7 @@ var ALLDESC_ = {
   o_checkin: '会員証のQRを読み取って、受付や来場を記録するところです',
   o_desk: '大きな画面で受付を進める「QR受付画面」です',
   a_num: '会員数・イベントの人数などの数字を、まとめて見る・直す・追加するところです', a_paper: '紙の演芸会申込書を写真に撮って、申込を登録するところです',
-  a_admin: '管理システムを開きます', a_disaster: '災害モードを切りかえます', a_image: '画像をアップします(歴史推理など)', a_notice: '掲示板に載せるお知らせを更新します', a_mama: 'ママの利用者・通知を管理します', a_approve: 'LINE会員の登録申請を承認します', a_store: '書類を回覧元別・会員別に格納します', a_flyer: 'イベントチラシを登録します', a_event: 'イベントの設定です', a_sched: '予定を登録します'
+  a_admin: '管理システムを開きます', a_disaster: '災害モードを切りかえます', a_image: '画像をアップします(歴史推理など)', a_notice: '掲示板に載せるお知らせを更新します', a_mama: 'ママの利用者・通知を管理します', a_approve: 'LINE会員の登録申請を承認します', a_store: '書類を回覧元別・会員別に格納します', a_flyer: 'イベントチラシを登録します', a_event: 'LINEカレンダー(イベント日・予約の受付)を設定します', a_sched: '予定を登録します'
 };
 var ALLSPD_ = [0.5, 1, 1.5, 2, 3];
 /** 「詳しいガイドを見たい」: そのメニューの、くわしいガイドへ */
@@ -1133,7 +1134,7 @@ function gdPanel() {
 }
 /** イベント日〜1週間、「掲示板・口コミ」ボタンを光らせる。いちど開いたら(その期間は)止める */
 function kcSeen(v) { try { if (v === undefined) return localStorage.getItem('kc_seen') || ''; localStorage.setItem('kc_seen', v); } catch (e) { return ''; } return ''; }
-function kcGlow(m) { return !!(m && m.key === 'dashboard' && m.glow && kcSeen() !== m.glow); }
+function kcGlow(m) { if (m && m.key === 'o_kuchi') return badgeOf('o_kuchi') > 0; return !!(m && m.key === 'dashboard' && m.glow && kcSeen() !== m.glow); }
 function homeView() {
   var me = S.me, sections = {}, order = [];
   me.menu.forEach(function (m) { if (m.key === 'mystery') return; /* 歴史推理は GAME の中にあります */ if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); });
@@ -1143,7 +1144,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + (kcGlow(m) ? ' glow' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -1401,7 +1402,7 @@ function offErr(title, e, back) { sub(title, '<div class="banner advisory"><div>
 function officerView() {
   var tiles = S.me.menu.filter(function (m) { return (m.section === 'officer' || m.section === 'admin') && LABEL[m.key]; });
   sub('役員専用', '<div class="grid" style="grid-template-columns:repeat(2,1fr)">' + tiles.map(function (m) {
-    return '<button class="tile officer' + (m.ready ? '' : ' soon') + '" data-k="' + m.key + '">' + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
+    return '<button class="tile officer' + (m.ready ? '' : ' soon') + (kcGlow(m) ? ' glow' : '') + '" data-k="' + m.key + '">' + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
   }).join('') + '</div><p class="muted" style="margin:14px 4px">このメニューは、役員の方だけに表示されます。</p>');
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
 }
@@ -5046,6 +5047,7 @@ function paperView() {
 /* ---------- 各種口コミ(役員): イベントごと・年ごとの人数と口コミ ---------- */
 var KC = { kind: '祭礼', d: null };
 function kuchiView() {
+  if (S.me && S.me.badges && S.me.badges.o_kuchi) { S.me.badges.officer = Math.max(0, (+S.me.badges.officer || 0) - S.me.badges.o_kuchi); S.me.badges.o_kuchi = 0; }
   var kinds = ['祭礼', '演芸会', 'コンサート', 'ヒーローショー', 'ピラティス', '町会へのご意見'];
   function draw() {
     var d = KC.d, bar = '<div class="kcbar" role="group" aria-label="種類">' + kinds.map(function (k) { return '<button type="button" class="ch' + (KC.kind === k ? ' on' : '') + '" data-kc="' + k + '" aria-pressed="' + (KC.kind === k) + '">' + k + '</button>'; }).join('') + '</div>';
@@ -5670,10 +5672,10 @@ function docsAdminView() {
 
 var EA = {};
 function eventAdminView() {
-  sub('イベントの設定', '<div class="skel" style="height:240px"></div>', 'officer');
+  sub('LINEカレンダー', '<div class="skel" style="height:240px"></div>', 'officer');
   api('a_event_get').then(function (d) {
     var STS = ['予約開始', '予約終了', 'イベント終了'];
-    sub('イベントの設定', '<p class="muted" style="margin:0 4px 12px">' + esc(d.year) + '年度(年度は自動です)。LINEの予約は「予約開始」の間、イベント日の前日まで受け付けます。</p>' + d.events.map(function (ev, i) {
+    sub('LINEカレンダー', '<p class="muted" style="margin:0 4px 12px">' + esc(d.year) + '年度(年度は自動です)。LINEの予約は「予約開始」の間、イベント日の前日まで受け付けます。</p>' + d.events.map(function (ev, i) {
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.date || ''), Y = d.year;
       var opt = function (from, to, sel, unit) { var o = '<option value="">--</option>'; for (var k = from; k <= to; k++) o += '<option value="' + k + '"' + (sel === k ? ' selected' : '') + '>' + k + unit + '</option>'; return o; };
       return '<div class="card" data-e="' + i + '"><h2>' + esc(ev.name) + '</h2><span class="tg ' + (ev.open ? 'ok' : '') + '">いま: ' + esc(ev.state || '未設定') + (ev.open ? '(受付中)' : '') + '</span>' +
@@ -5696,7 +5698,7 @@ function eventAdminView() {
         api('a_event_set', { event: ev.name, status: EA[i] || '', date: y ? y + '-' + mo + '-' + dd : '', note: $('#en' + i).value }).then(function () { toast('保存しました'); eventAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
       };
     });
-  }).catch(function (e) { offErr('イベントの設定', e, 'officer'); });
+  }).catch(function (e) { offErr('LINEカレンダー', e, 'officer'); });
 }
 var MM = { kind: 'kanban' };
 var MM_AREAS = ['1丁目', '2丁目', '3丁目', '4丁目', '永福町'];
