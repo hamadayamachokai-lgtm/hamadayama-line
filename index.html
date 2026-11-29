@@ -613,12 +613,14 @@ var TAGS_ = {
   weather: '浜田山 天気 気象 ウェザーニュース',
   tips: 'トランプ ゲーム 暇つぶし 隙間時間 歴史 学び おえかき',
   blog: 'ホームページ 町会 浜田山町会ホームページ 事業部 防災部 防犯部 活動 浜田山町会',
-  board: '口コミ 悩み 匿名 匿名掲示板 次元式でコメント消える 時限式 気軽に ツイート コメント',
+  board: '悩み 匿名 匿名掲示板 次元式でコメント消える 時限式 気軽に ツイート コメント',
   headchg: '変更 回覧 申請 回覧元 代表者変更',
   o_supporter: 'お手伝い 募集', o_sched: 'カレンダー 予定', o_report: '提出物', o_sokai: '総会 soukai そうかい', o_kanban: 'すてかん 捨て看板', o_kuchi: '口コミ くちこみ 感想 ご意見 イベント アンケート',
   o_summary: '祭礼 演芸会 会員数 納入 町会費 人数 数値 集計', o_unpaid: '未納 みのう 町会費', o_circ: '回覧元 回覧元変更 変更申請',
   o_roster: 'データ 検索 会員 名簿 会員検索', o_checkin: 'イベント QR 読み込み データ 祭礼 演芸会 申込 申し込み', o_desk: 'QR 受付 イベント 祭礼 演芸会',
-  o_mama: '別のLINE スナック まま ママ 入店'
+  o_mama: '別のLINE スナック まま ママ 入店',
+  o_kuchi: '口コミ クチコミ 各種口コミ 感想 ご意見 ★ 星 評価 投稿BOX 祭礼 演芸会 コンサート ヒーローショー ピラティス 全体',
+  a_num: '数値 数値管理 数字 集計 人数 追加 編集', a_paper: '紙申込 演芸会 申込書 写真 班 格納書類 申込登録 引換券', a_event: 'LINEカレンダー イベント日 予約 受付 設定 祭礼 演芸会 カレンダー'
 };
 function tagList_(k) { var v = (S.me && S.me.tags && S.me.tags[k] != null) ? S.me.tags[k] : TAGS_[k]; return String(v || '').split(/[\s#＃、,]+/).filter(Boolean); }
 /** 検索用のそろえ方: 全角半角・大文字小文字・カタカナ/ひらがなの差を無くす */
@@ -1021,11 +1023,15 @@ function gdMenuTour(k) {
   return id;
 }
 var GDKW_ = { flyer: 'イベントチラシ チラシ ちらし イベント 行事 お知らせ ポスター', card: '会員証 カード QR', cardedit: '会員証 編集 直す 変更 登録内容', carddel: '会員証 削除 解除 登録解除 やめる 退会', board: '掲示板 お知らせ', tweetlook: 'ツイート Tweet 投稿 見る', tweetnew: 'ツイート Tweet 投稿 書く つぶやき', chat: 'チャット 連絡 メッセージ 役員 新規', chatai: 'チャット ロボット 質問 使い方', evfest: 'イベント 祭礼 お祭り 申込 申し込み', evfestx: 'イベント 祭礼 キャンセル 取り消し 取消', evengei: 'イベント 演芸会 申込 申し込み', evgeix: 'イベント 演芸会 キャンセル 取り消し 取消', evstat: 'イベント 申し込み状況 申込状況 確認', helplook: '助け合い 見る 災害', helprec: '助け合い 募集 災害', suplook: 'サポーター 募集 見る', supdo: 'サポーター やってみたい 申込 申し込み ボランティア', headchg: '回覧元 変更 組長', bosai: '防災 杉並 災害', weather: '天気 予報 雨', blog: 'ブログ 町会', gplay: 'ゲーム 遊ぶ 遊びたい トランプ 神経衰弱 ババ抜き 7並べ ポーカー カルタ ソリティア', gdoff: 'ガイド 終了 やめる 終わる OFF オフ 消す', o_roster: '会員 検索 名簿 情報', o_circ: '回覧元 検索 見る', o_gift: '商品券 対象 回覧元', o_unpaid: '未納 会費 納入', o_sched: '役員 予定 スケジュール', o_kanban: '捨て看板 依頼 看板', o_report: '事業報告 事業計画 提出', o_supporter: 'サポーター 募集', m_o_sokai: '総会 資料 出席者 出席者数 委任状', o_summary: '集計 結果', o_mama: 'スナック ママ 部屋' };
+GDKW_.tweetbox = '口コミ クチコミ 投稿BOX 投稿ボックス お手紙 ポスト ご意見 感想 ★ 星 評価 ピラティス 祭礼 演芸会 コンサート ヒーローショー 匿名 イベントの口コミ';
+GDKW_.m_o_kuchi = '口コミ クチコミ 各種口コミ 感想 ご意見 ★ 星 評価 ピラティス 全体 イベント 参加人数 開催日 光る 点滅 通知';
+GDKW_.m_a_num = '数値 数値管理 数字 集計 人数 追加 編集 手動 自動';
+GDKW_.m_a_paper = '紙申込 紙の申込 演芸会 申込書 写真 班 格納書類 登録 引換券';
 function gdIndex() {
   var has = {}, L = []; S.me.menu.forEach(function (m) { has[m.key] = 1; });
   GM_.forEach(function (m) { if (!has[m[0]]) return; m[2].forEach(function (w) { L.push([m[1] + ':' + w[0], w[1], (GDKW_[w[1]] || '') + ' ' + m[1] + ' ' + tagList_(m[0]).join(' ')]); }); });
   L.push(['何からやればいいかわからない', '__start', '何から はじめて 初めて 最初 わからない 登録したけど']); L.push(['ガイドの終了方法', 'gdoff', GDKW_.gdoff]); L.push(['ショートカット(上のボタン)の登録・削除', 'scut', 'ショートカット 簡易ボタン 上のボタン 他の画面 お好みボタン お気に入り 前回 ホーム 登録 削除 ＋ ✏️']);
-  if (isOfficer()) [['o_roster', '会員を検索', 'o_roster'], ['o_circ', '回覧元を検索', 'o_circ'], ['o_gift', '商品券対象者を知りたい', 'o_circ'], ['o_unpaid', '未納者を知りたい', 'o_unpaid'], ['o_sched', '役員の予定', 'o_sched'], ['o_kanban', '捨て看板を依頼したい', 'o_kanban'], ['o_report', '事業報告・計画提出', 'o_report'], ['o_supporter', 'サポーター募集(役員)', 'o_supporter'], ['o_sokai', '総会', 'o_sokai'], ['o_summary', '集計結果', 'o_summary'], ['o_mama', 'スナックママの部屋に行く', 'o_mama']].forEach(function (x) {
+  if (isOfficer()) [['o_roster', '会員を検索', 'o_roster'], ['o_circ', '回覧元を検索', 'o_circ'], ['o_gift', '商品券対象者を知りたい', 'o_circ'], ['o_unpaid', '未納者を知りたい', 'o_unpaid'], ['o_sched', '役員の予定', 'o_sched'], ['o_kanban', '捨て看板を依頼したい', 'o_kanban'], ['o_report', '事業報告・計画提出', 'o_report'], ['o_supporter', 'サポーター募集(役員)', 'o_supporter'], ['o_sokai', '総会', 'o_sokai'], ['o_summary', '集計結果', 'o_summary'], ['o_mama', 'スナックママの部屋に行く', 'o_mama'], ['o_kuchi', '各種口コミを見たい', 'o_kuchi'], ['a_num', '数値管理(数字を見る・直す)', 'a_num'], ['a_paper', '演芸会の紙申込を登録したい', 'a_paper']].forEach(function (x) {
     if (!has[x[2]]) return; var id = x[0] === 'o_gift' ? 'o_gift' : gdMenuTour(x[0]); L.push([x[1] + '(役員)', id, (GDKW_[id === 'm_o_sokai' ? 'm_o_sokai' : x[0]] || '') + ' ' + tagList_(x[0] === 'o_gift' ? 'o_circ' : x[0]).join(' ')]);
   });
   return L;
@@ -1128,7 +1134,7 @@ function gdPanel() {
       '<div class="gdh0">ボタンから検索</div>' +
       (staff ? '<details class="gdd" open><summary>ガイドできる内容</summary>' + menus + '</details>' : '<div class="gdh1">ガイドできる内容</div>' + menus);
     if (staff) {
-      var og = [[['o_roster', '会員を検索'], ['o_circ', '回覧元を検索'], ['headchg', '回覧元を変更したい']], [['o_unpaid', '未納者を知りたい'], ['o_gift', '商品券対象者を知りたい', 'o_circ']], [['o_sched', '役員の予定'], ['o_kanban', '捨て看板を依頼したい']], [['o_report', '事業報告・計画提出'], ['o_supporter', 'サポーター募集']], [['o_sokai', '総会'], ['o_summary', '集計結果'], ['o_mama', 'スナックママの部屋に行く']]];
+      var og = [[['o_roster', '会員を検索'], ['o_circ', '回覧元を検索'], ['headchg', '回覧元を変更したい']], [['o_unpaid', '未納者を知りたい'], ['o_gift', '商品券対象者を知りたい', 'o_circ']], [['o_sched', '役員の予定'], ['o_kanban', '捨て看板を依頼したい']], [['o_report', '事業報告・計画提出'], ['o_supporter', 'サポーター募集']], [['o_sokai', '総会'], ['o_summary', '集計結果'], ['o_mama', 'スナックママの部屋に行く']], [['o_kuchi', '各種口コミを見たい'], ['a_num', '数値を見たい・直したい'], ['a_paper', '演芸会の紙申込を登録したい']]];
       var ohtml = og.map(function (row) {
         var c = row.filter(function (x) { return has[x[2] || x[0]]; }).map(function (x) { return chip(x[1], 'data-gtour="' + (x[0] === 'o_gift' ? x[0] : x[0] === 'headchg' ? 'o_circchg' : gdMenuTour(x[0])) + '"'); }).join('');
         return c ? '<div class="gdc">' + c + '</div>' : '';
@@ -1151,7 +1157,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + (kcGlow(m) ? ' glow' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-21 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-23 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -4937,7 +4943,7 @@ function postboxView() {
     '<div class="pbph" id="pbphw" hidden><button type="button" id="pbphb" style="all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;padding:12px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:15px">📷 手書きの手紙を、写真で送る</button><input type="file" id="pbphf" accept="image/*" hidden><div class="pbpv" id="pbpv"></div><p class="small" style="margin:4px 0 0">(ピラティスの口コミだけ、写真が送れます。手書きのお手紙を撮ってください)</p></div>' +
     '<p class="pbsm">役員もボランティアでの活動です。厳しすぎる口調や誹謗中傷は、おやめください。匿名のため、役員からの返信はできません。(お名前は出ず、「町会員(○丁目)」とだけ伝わります)</p>' +
     '<button type="button" class="btn" id="pbgo">📮 ポストに入れる</button>' +
-    '<div class="pbpost" id="pbpost" hidden><div class="pbmail" id="pbmail">✉️</div><div class="pbbox">📮</div><p id="pbdone"></p><button type="button" class="btn sec" id="pbagain">もう1通 書く</button></div></div>';
+    '<div class="pbpost" id="pbpost" hidden><div class="pbmail" id="pbmail">✉️</div><div class="pbbox">📮</div><p id="pbdone"></p><button type="button" class="btn" id="pbagain" style="color:#fff">もう1通 書く</button></div></div>';
   pbFont();
   sub('投稿BOX', h, 'dash');
   api('pb_info').then(function (r) { PB.pil = r.pilates || []; if (PB.round && !PB.pil.some(function (q) { return q.key === PB.round; })) PB.round = ''; sync(); var e = $('#pbfr'); if (e) e.textContent = r.district ? '町会員(' + r.district + ')より' : '町会員より'; }).catch(function () {});
