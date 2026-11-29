@@ -317,7 +317,7 @@ body.bchat #app{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .pbpost{text-align:center;padding:10px 0}.pbpost .pbbox{font-size:64px}.pbmail{font-size:34px;transition:transform .7s ease-in,opacity .7s;opacity:1}.pbmail.drop{transform:translateY(46px) scale(.4);opacity:0}.sld{position:relative;width:100%;max-width:260px;height:44px;border-radius:22px;background:#e4e9f2;border:1px solid #c5cfe0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}.sld .sldt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:34px;font-size:15px;font-weight:800;color:#2c3a56;pointer-events:none}.sld .sldk{position:absolute;left:2px;top:2px;width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:26px;line-height:36px;text-align:center;cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.3);touch-action:none}.sld.ld .sldk{background:#7a8aa8}.sld.ok{background:#d5f0df;border-color:#8fcca8}.sld.ok .sldt{color:#1d6b3c;padding-left:0}.sld.ok .sldk{display:none}.nmr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.nmr>span:last-child{text-align:right}.nmin{width:90px!important;display:inline-block}.ppc{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:16px}.ppc:active{border-color:var(--navy)}.kcbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.kcbar .ch{all:unset;cursor:pointer;font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--sub)}.kcbar .ch.on{background:var(--navy);border-color:var(--navy);color:#fff}.kcst{font-size:16px;margin:2px 0 8px}.kcst b{font-size:20px}.kcn{width:90px!important;display:inline-block}.kcl{font-size:12px;font-weight:700;color:var(--sub);margin:6px 0 4px}.kcp{background:#fffdf4;border:1px solid #eadfc2;border-radius:8px;padding:8px 10px;margin:6px 0}
 .pbstar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-family:'Yomogi','Zen Kurenaido',cursive,sans-serif;color:#3b3b44;flex-wrap:wrap}.pbsl{font-size:13px;color:#7b7f88}.pbss button{all:unset;cursor:pointer;font-size:30px;line-height:1;color:#d3d6db;padding:2px 3px}.pbss button.on{color:#b3262e}
 .pbph{margin:10px 0 0}.pbpv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.kcrd{display:flex;align-items:center;gap:6px;margin:4px 0}.kcrd .kcn{width:70px!important}.kcrd .kcd{flex:1;min-width:0}
+.kcrh{margin:12px 0 2px;padding:5px 10px;border-radius:8px;background:#eef3fa;font-weight:800;font-size:14px;color:#1f3a63}.kcrd{display:flex;align-items:center;gap:6px;margin:4px 0}.kcrd .kcn{width:70px!important}.kcrd .kcd{flex:1;min-width:0}
 .kcrv{display:flex;align-items:flex-end;gap:10px;margin:14px 0;font-family:'Yomogi','Zen Kurenaido','Hiragino Maru Gothic ProN',cursive,sans-serif}.kcrv.r{flex-direction:row-reverse}.kcrv .av{flex:0 0 auto}.kcrv .av svg{display:block}
 .kcrv .bb{position:relative;flex:1;min-width:0;background:#fff;border:2px solid #222;padding:10px 12px;color:#2b2b30}.kcrv .bb:before{content:'';position:absolute;top:30px;width:14px;height:0;border-top:2px solid #222}.kcrv:not(.r) .bb:before{left:-14px;transform:rotate(25deg);transform-origin:right}.kcrv.r .bb:before{right:-14px;transform:rotate(-25deg);transform-origin:left}
 .kcrv .rt{font-size:15px;margin-bottom:4px;color:#8a8f98}.kcrv .rt b{color:#b3262e;letter-spacing:.05em;font-weight:400}.kcrv .tx{font-size:17px;line-height:1.7;word-break:break-word}.kcrv .ft{font-size:12px;color:#8a8f98;margin-top:6px;font-family:inherit}.kcrv .bph{max-width:100%;border-radius:6px;margin-top:6px}
@@ -1151,7 +1151,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + (kcGlow(m) ? ' glow' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-17 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-18 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -4922,13 +4922,14 @@ function boardView() {
 }
 function boardNewView() { go('board'); }
 /* ---------- 投稿BOX(お手紙を書いて、ポストに入れる。匿名。返信なし。役員だけが「各種口コミ」で読む) ---------- */
-var PB = { kind: 'event', ev: '', busy: false, stars: 0, ph: [], phBusy: 0 };
+var PB = { kind: 'event', ev: '', busy: false, stars: 0, ph: [], phBusy: 0, round: '', pil: [] };
 function pbFont() { if (!document.getElementById('pbfont')) { var lk = document.createElement('link'); lk.id = 'pbfont'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Kurenaido&display=swap'; document.head.appendChild(lk); } }
 function postboxView() {
   var kinds = [['event', '🎪 イベントの口コミ'], ['opinion', '📮 町会へのご意見']];
   var h = '<div class="pbw"><div class="pbk" role="group" aria-label="手紙の種類">' + kinds.map(function (k) { return '<button type="button" class="ch' + (PB.kind === k[0] ? ' on' : '') + '" data-pk="' + k[0] + '" aria-pressed="' + (PB.kind === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
     '<div class="pbk" id="pbevs"' + (PB.kind === 'event' ? '' : ' hidden') + '>' + BD_EVENTS.map(function (e) { return '<button type="button" class="ch' + (PB.ev === e ? ' on' : '') + '" data-pe="' + e + '" aria-pressed="' + (PB.ev === e) + '">' + e + '</button>'; }).join('') + '</div>' +
     '<div class="pbmat" id="pbpaper"><div class="pbpaper"><svg class="pbdeco" viewBox="0 0 120 50" width="96" height="40" aria-hidden="true"><g fill="none" stroke="#8aa58a" stroke-width="1.6" stroke-linecap="round"><path d="M8 40c10-18 26-26 46-28"/><path d="M22 30c-2-7 1-12 7-15M34 22c-1-7 3-11 9-12M46 16c1-6 5-9 11-9"/></g><g fill="#d98a8a"><circle cx="78" cy="14" r="5"/><circle cx="90" cy="22" r="4"/><circle cx="72" cy="28" r="3.5"/></g><g fill="#b8d4b0"><ellipse cx="100" cy="10" rx="6" ry="3" transform="rotate(-30 100 10)"/><ellipse cx="104" cy="30" rx="6" ry="3" transform="rotate(20 104 30)"/></g></svg><div class="pbto" id="pbto"></div><textarea id="pbtx" rows="7" maxlength="1500" aria-label="お手紙の内容" placeholder="ここに書いてください"></textarea><div class="pbfr" id="pbfr">町会員より</div></div></div>' +
+    '<div class="pbk" id="pbrd" hidden></div>' +
     '<div class="pbstar" id="pbstar" role="group" aria-label="★の評価(なくてもOK)"><span class="pbsl">★で おしえてください(なくてもOK)</span><span class="pbss">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-st="' + n + '" aria-label="★' + n + '">★</button>'; }).join('') + '</span></div>' +
     '<div class="pbph" id="pbphw" hidden><button type="button" id="pbphb" style="all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;padding:12px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:15px">📷 手書きの手紙を、写真で送る</button><input type="file" id="pbphf" accept="image/*" hidden><div class="pbpv" id="pbpv"></div><p class="small" style="margin:4px 0 0">(ピラティスの口コミだけ、写真が送れます。手書きのお手紙を撮ってください)</p></div>' +
     '<p class="pbsm">役員はボランティアです。投稿者の名前は出ず、「町会員(○丁目)」とだけ伝わります。役員または個人に対する誹謗中傷投稿はおやめください。</p>' +
@@ -4936,10 +4937,15 @@ function postboxView() {
     '<div class="pbpost" id="pbpost" hidden><div class="pbmail" id="pbmail">✉️</div><div class="pbbox">📮</div><p id="pbdone"></p><button type="button" class="btn sec" id="pbagain">もう1通 書く</button></div></div>';
   pbFont();
   sub('投稿BOX', h, 'dash');
-  api('pb_info').then(function (r) { var e = $('#pbfr'); if (e) e.textContent = r.district ? '町会員(' + r.district + ')より' : '町会員より'; }).catch(function () {});
+  api('pb_info').then(function (r) { PB.pil = r.pilates || []; if (PB.round && !PB.pil.some(function (q) { return q.key === PB.round; })) PB.round = ''; sync(); var e = $('#pbfr'); if (e) e.textContent = r.district ? '町会員(' + r.district + ')より' : '町会員より'; }).catch(function () {});
   function sync() {
     $('#pbevs').hidden = PB.kind !== 'event';
     $('#pbphw').hidden = !(PB.kind === 'event' && PB.ev === 'ピラティス');
+    var isP = PB.kind === 'event' && PB.ev === 'ピラティス', rd = $('#pbrd'); rd.hidden = !isP;
+    if (isP) {
+      rd.innerHTML = '<div class="small" style="width:100%;margin:0 2px">どの回に参加しましたか?</div>' + (PB.pil.length ? PB.pil.map(function (q) { return '<button type="button" class="ch' + (PB.round === q.key ? ' on' : '') + '" data-rd="' + esc(q.key) + '" aria-pressed="' + (PB.round === q.key) + '">第' + q.n + '回 ' + esc(kcMd(q.date)) + '</button>'; }).join('') : '<div class="small" style="width:100%;margin:0 2px;color:#b87400">まだ、口コミを出せる回がありません(開催日が来ると出せます)。</div>');
+      Array.prototype.forEach.call(rd.querySelectorAll('[data-rd]'), function (b) { b.onclick = function () { PB.round = b.dataset.rd; sync(); }; });
+    }
     Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (c) { c.classList.toggle('on', +c.dataset.st <= PB.stars); c.setAttribute('aria-pressed', String(+c.dataset.st <= PB.stars)); });
     $('#pbpv').innerHTML = PB.ph.map(function (p, i) { return '<span class="bpv"><img alt="えらんだ写真" src="' + p.src + '"><button type="button" data-pbrm="' + i + '" aria-label="写真をはずす">×</button></span>'; }).join('') + (PB.phBusy ? '<span class="bpv ld">送信中…</span>' : '');
     Array.prototype.forEach.call(document.querySelectorAll('[data-pbrm]'), function (b) { b.onclick = function () { PB.ph.splice(+b.dataset.pbrm, 1); sync(); }; });
@@ -4961,17 +4967,18 @@ function postboxView() {
   $('#pbgo').onclick = function () {
     var t = $('#pbtx').value; if (PB.busy) return;
     if (PB.kind === 'event' && !PB.ev) return toast('どのイベントか、えらんでください');
+    if (PB.kind === 'event' && PB.ev === 'ピラティス' && !PB.round) return toast('どの回に参加したか、えらんでください');
     var usePh = PB.kind === 'event' && PB.ev === 'ピラティス' ? PB.ph : [];
     if (PB.phBusy) return toast('写真を送っています。少し待ってください');
     if (!t.trim() && !usePh.length) return toast('お手紙の内容を書いてください(ピラティスは写真でもOK)');
     PB.busy = true; $('#pbgo').disabled = true;
-    api('board_post', { body: t, mode: PB.kind, event: PB.ev, stars: PB.stars || '', photos: usePh.map(function (x) { return x.id; }) }).then(function () {
-      PB.stars = 0; PB.ph = [];
+    api('board_post', { body: t, mode: PB.kind, event: PB.ev, round: PB.ev === 'ピラティス' ? PB.round : '', stars: PB.stars || '', photos: usePh.map(function (x) { return x.id; }) }).then(function () {
+      PB.stars = 0; PB.ph = []; PB.round = '';
       PB.busy = false; $('#pbpaper').classList.add('fly'); $('#pbgo').hidden = true;
       setTimeout(function () { $('#pbpaper').hidden = true; $('#pbpost').hidden = false; $('#pbdone').textContent = '投函しました。ありがとうございました。役員が読みます(返信はありません)。'; $('#pbmail').classList.add('drop'); }, 650);
     }).catch(function (e) { PB.busy = false; $('#pbgo').disabled = false; toast(e.message || '送れませんでした'); });
   };
-  $('#pbagain').onclick = function () { PB.ev = ''; PB.stars = 0; PB.ph = []; postboxView(); };
+  $('#pbagain').onclick = function () { PB.ev = ''; PB.stars = 0; PB.ph = []; PB.round = ''; postboxView(); };
 }
 /** スライドして保存するスイッチ。ひだりのつまみを、みぎまでスライドすると、fn()を実行する(うっかり押し防止・文字が読みやすい) */
 function sldHtml(attr) { return '<div class="sld" ' + (attr || '') + ' role="button" tabindex="0" aria-label="右へスライドして保存"><span class="sldt">スライドして保存</span><i class="sldk" aria-hidden="true">›</i></div>'; }
@@ -5088,6 +5095,7 @@ function paperView() {
 /* ---------- 各種口コミ(役員): イベントごと・年ごとの人数と口コミ ---------- */
 var KC = { kind: '祭礼', d: null };
 /** ★の表示(★★★☆☆) */
+function kcMd(d) { var m = /^\d{4}-(\d{1,2})-(\d{1,2})/.exec(String(d || '')); return m ? (+m[1]) + '/' + (+m[2]) : String(d || ''); }
 function starsHtml(n) { n = +n || 0; if (!n) return ''; return '<b>' + '★'.repeat(n) + '</b><span style="color:#cfd2d6">' + '★'.repeat(5 - n) + '</span>'; }
 function kcAvg(posts) { var a = posts.filter(function (p) { return p.stars > 0; }); if (!a.length) return ''; var v = a.reduce(function (t, p) { return t + p.stars; }, 0) / a.length; return '<div class="kcavg">★ 平均 ' + (Math.round(v * 10) / 10) + '(' + a.length + '件)</div>'; }
 /** 口コミ1件を、イラスト(顔)つきの ふきだし で出す。手書き風の文字 */
@@ -5173,8 +5181,12 @@ function kuchiView() {
         return '<div class="kcrd"><b>第' + q.n + '回</b><input class="inp kcn" inputmode="numeric" maxlength="5" data-y="' + y.year + '" data-r="' + q.n + '" value="' + (q.people == null ? '' : q.people) + '" placeholder="人数" aria-label="第' + q.n + '回の参加人数">人<input class="inp kcd" type="date" data-y="' + y.year + '" data-r="' + q.n + '" value="' + esc(q.date || '') + '" aria-label="第' + q.n + '回の開催日"></div>';
       }).join('') + '<div class="kcst">年間 合計 <b>' + (y.people == null ? 0 : y.people) + '</b> 人</div><div style="margin:6px 0 2px">' + sldHtml('data-y="' + y.year + '" data-all="1"') + '</div>';
       else if (d.peopleEdit) st = '<div class="kcst"><input class="inp kcn" inputmode="numeric" maxlength="5" data-y="' + y.year + '" value="' + (y.people == null ? '' : y.people) + '" placeholder="人数" aria-label="' + y.year + '年の参加人数"> 人参加 </div><div class="kcst"><label class="small" for="kcd' + y.year + '">イベント日(この日から1週間、会員の「掲示板・口コミ」が光ります)</label><input class="inp kcd" type="date" id="kcd' + y.year + '" data-y="' + y.year + '" value="' + esc(y.date || '') + '"></div><div style="margin:6px 0 2px">' + sldHtml('data-y="' + y.year + '"') + '</div>';
-      return '<div class="card kcy"><h2>' + y.year + '年</h2>' + st + '<div class="kcl">口コミ' + (y.posts.length ? ' ' + y.posts.length + '件' : '') + '</div>' + kcAvg(y.posts) +
-        (y.posts.length ? y.posts.map(function (p, i) { return kcReview(p, i, KC.kind); }).join('') : '<p class="muted" style="margin:4px 0 0">まだありません</p>') + '</div>';
+      return '<div class="card kcy"><h2>' + y.year + '年</h2>' + st + '<div class="kcl">口コミ' + (y.posts.length ? ' ' + y.posts.length + '件' : '') + '</div>' + (y.rounds ? '' : kcAvg(y.posts)) +
+        (y.rounds ? y.rounds.map(function (q) {   // ピラティス: 回ごとに分けて出す
+          var ps = y.posts.filter(function (p) { return p.round === y.year + '-' + q.n; });
+          return '<div class="kcrh">第' + q.n + '回' + (q.date ? ' ・ ' + esc(kcMd(q.date)) : '') + (q.people != null ? ' ・ 参加 ' + q.people + '人' : '') + ' ・ 口コミ ' + ps.length + '件</div>' + kcAvg(ps) + (ps.length ? ps.map(function (p, i) { return kcReview(p, i, KC.kind); }).join('') : '<p class="muted" style="margin:2px 0 6px">まだありません</p>');
+        }).join('') + (function () { var o = y.posts.filter(function (p) { return !p.round; }); return o.length ? '<div class="kcrh">回の指定なし(以前の口コミ) ・ ' + o.length + '件</div>' + o.map(function (p, i) { return kcReview(p, i, KC.kind); }).join('') : ''; })()
+        : (y.posts.length ? y.posts.map(function (p, i) { return kcReview(p, i, KC.kind); }).join('') : '<p class="muted" style="margin:4px 0 0">まだありません</p>')) + '</div>';
     }).join('');
     sub('各種口コミ', bar + '<p class="pbsm" style="text-align:left;margin:0 2px 8px">投稿者は「○丁目会員様」とだけ表示されます(お名前は出ません)。返信はできません。</p>' + body, 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('[data-kc]'), function (b) { b.onclick = function () { KC.kind = b.dataset.kc; KC.d = null; load(); }; });
