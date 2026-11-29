@@ -477,10 +477,10 @@
       '<text x="288" y="205" font-size="76" font-family="Arial,sans-serif">250</text><text transform="translate(418,160)" font-size="18" font-weight="600" ' + f + '><tspan x="0" dy="0">円</tspan><tspan x="0" dy="22">区</tspan><tspan x="0" dy="22">間</tspan></text>' +
       '<text x="290" y="238" font-size="22" font-weight="600" ' + f + '>小児 120 円</text>' +
       '<text x="36" y="298" font-size="17" font-weight="600" ' + f + '>000　発券当日限り有効　下車前途無効</text></g>' +
-      '<g class="hdtkn" fill="#111" font-family="Arial,sans-serif" font-weight="900"><text transform="translate(534,30) rotate(90)" font-size="54" letter-spacing="3" dominant-baseline="central"><tspan fill="#b3141e" style="filter:drop-shadow(0 0 2px #fff)">' + nums.join('') + '</tspan><tspan font-size="40" dx="14" fill="#111">00:00</tspan></text></g></svg>';
+      '<g class="hdtkn" fill="#111" font-family="Arial,sans-serif" font-weight="900"><text transform="translate(522,34) rotate(90)" font-size="54" letter-spacing="3" dominant-baseline="central"><tspan fill="#b3141e" style="filter:drop-shadow(0 0 2px #fff)">' + nums.join('') + '</tspan><tspan font-size="40" dx="14" fill="#111">00:00</tspan></text></g></svg>';
   }
   CSS += '@keyframes hdtkin{0%{transform:translateX(120%) rotate(12deg);opacity:0}70%{transform:translateX(-6%) rotate(-3deg);opacity:1}100%{transform:none;opacity:1}}@keyframes hdtrn{from{transform:translateX(-120%)}to{transform:translateX(420%)}}' +
-    '#qz .hdtkw{position:relative;margin:4px 0 6px;overflow:hidden;padding-top:6px}#qz .hdtrn{position:absolute;top:-2px;left:0;font-size:2em;animation:hdtrn 1.5s ease-in forwards;white-space:nowrap;z-index:2}#qz .hdtk{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));animation:hdtkin .9s .6s cubic-bezier(.2,.9,.3,1) both}' +
+    '#qz .hdtkw{position:relative;margin:4px 0 6px;overflow:hidden;padding-top:6px}#qz .hdtrn{position:absolute;top:-2px;left:0;font-size:2em;animation:hdtrn 1.5s ease-in forwards;white-space:nowrap;z-index:2}#qz .hdtk{display:block;width:auto;max-width:100%;max-height:25vh;margin:0 auto;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));animation:hdtkin .9s .6s cubic-bezier(.2,.9,.3,1) both}' +
     '#qz .hdex button.pp{animation:hdup .4s both}';
   TYPES.push({ id: 'ten', cat: '頭脳', name: '切符で 10に しよう', run: function (tp) {
     var nums, sols, toks = [], used = {}, tries = 0, fin = false, n0 = 0;
