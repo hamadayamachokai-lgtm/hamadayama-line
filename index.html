@@ -313,7 +313,7 @@ button.mi{cursor:pointer;min-height:32px}
 .asgp{margin:0 4px 10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}.asgp button{all:unset;cursor:pointer;display:block;padding:9px 10px;border-radius:8px;font-size:14.5px}.asgp button:active{background:#eef3fb}
 /* Tweet(吹き出し) */
 body.bchat #app{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-.bnote{font-size:11.5px;color:var(--sub);text-align:center;margin:2px 8px 10px}
+.bmode [hidden]{display:none!important}.bmode{padding:6px 2px 2px}.bmode .brw{margin-bottom:4px}.bmnote{font-size:12px;color:#b3261e;margin:2px 4px 4px}.bflt{margin:0 0 6px;padding:0 4px}.bnote{font-size:11.5px;color:var(--sub);text-align:center;margin:2px 8px 10px}
 .brow{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;max-width:100%}.brow.me{justify-content:flex-end}
 .bcol{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:calc(100% - 46px)}.brow.me .bcol{align-items:flex-end;max-width:86%}
 .av{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#e6ebf4;display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;margin-top:2px}.av.sm{width:28px;height:28px;font-size:16px;margin:0 8px 0 4px;vertical-align:middle}.av.lg{width:64px;height:64px;font-size:36px}
@@ -1049,7 +1049,7 @@ var ALLDESC_ = {
   weather: '浜田山の天気です。\n今日や週間の天気が見られます',
   tips: 'クイズ・カード・パズルなどで遊べるゲームです。\n歴史推理もここにあります',
   blog: '町会ブログです。\n町会の活動の様子が読めます',
-  board: 'Tweet(ひとこと投稿)です。\n会員どうしの投稿を見たり、書いたりできます',
+  board: 'Tweet(ひとこと投稿)です。\n会員どうしの投稿を見たり、書いたりできます。「イベントの口コミ」「町会へのご意見」は、役員だけが読みます',
   headchg: '回覧元(班の代表者)が替わったことを知らせるところです',
   supporter: 'サポーター募集です。\n町会のお手伝いを探したり、やってみたりできます',
   o_supporter: 'お手伝い(サポーター)の募集を出すところです。\n応募してくれた方も見られます',
@@ -1131,7 +1131,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-5 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-6 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -4684,12 +4684,12 @@ function bdAttrHtml(a) {
 function bdBubble(x, o) {   // x: 投稿またはコメント / o: {kind, staff, link, thread, line}
   var hid = x.status !== '公開', tid = esc(x.id);
   if (o.thread) {   // Threads のような、かざりの少ない1本のながれ
-    var cmt = o.link ? '<a href="#" class="bl" data-cm="' + tid + '">💬 ' + (x.comments ? x.comments : 'コメント') + '</a>' : '';
+    var cmt = o.link && !x.mode ? '<a href="#" class="bl" data-cm="' + tid + '">💬 ' + (x.comments ? x.comments : 'コメント') + '</a>' : '';
     return '<article class="tw' + (x.mine ? ' me' : '') + (hid ? ' gone' : '') + '"><div class="thl">' + av(x.icon, '', x.ph) + (o.line ? '<i class="thline"></i>' : '') + '</div><div class="thr">' +
-      '<div class="thh"><b>' + (x.mine ? 'あなた' : '町会の方') + '</b><span class="muted" style="font-size:12px">' + esc(fmtMd(x.date)) + '</span>' + (hid ? '<span class="tg warn" style="margin:0">' + esc(x.status) + '</span>' : '') + '</div>' +
+      '<div class="thh"><b>' + (x.mine ? 'あなた' : '町会の方') + '</b><span class="muted" style="font-size:12px">' + esc(fmtMd(x.date)) + '</span>' + (hid ? '<span class="tg warn" style="margin:0">' + esc(x.status) + '</span>' : '') + (x.mode ? '<span class="tg imp" style="margin:0">' + esc(x.mode) + '</span>' : '') + '</div>' +
       bdAttrHtml(x.attr) + '<div class="bt' + (o.clamp ? ' clamp' : '') + '">' + bodyHtml(x.body) + '</div>' +
       (x.helpId && !x.mine && !hid ? '<button type="button" class="hmg wide" data-hraise="' + esc(x.helpId) + '" style="margin:8px 0 0">🙋 行けるよ</button>' : '') +
-      (hid ? '' : '<div class="rxbox" data-rk="' + o.kind + '" data-rid="' + tid + '"></div>') +
+      (hid || x.mode ? '' : '<div class="rxbox" data-rk="' + o.kind + '" data-rid="' + tid + '"></div>') +
       '<div class="bmeta" style="margin-left:0">' + cmt +
       (x.mine || o.staff ? '<button type="button" class="bq" data-op="delete|' + tid + '">削除</button>' : '') +
       (o.staff ? '<button type="button" class="bq" data-op="' + (hid ? 'show' : 'hide') + '|' + tid + '">' + (hid ? '再表示' : '非表示') + '</button>' : '') +
@@ -4785,6 +4785,27 @@ function iconView() {
 }
 function av(i, cls, ph) { return '<span class="av' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (ph ? '<img alt="" loading="lazy" src="' + phUrl(ph, 128) + '">' : esc(i || '👥')) + '</span>'; }
 var BC = { photos: [], busy: 0 };
+var BD_EVENTS = ['祭礼', '演芸会', 'ピラティス', 'コンサート', 'ヒーローショー'];
+BD.mode = 'normal'; BD.ev = ''; BD.flt = '';
+function bdModeHtml() {
+  var M = [['normal', '💬 通常'], ['event', '🎪 イベントの口コミ'], ['opinion', '📮 町会へのご意見']];
+  return '<div class="bmode" id="bmode"><div class="brw" role="group" aria-label="投稿の種類">' + M.map(function (m) { return '<button type="button" class="ch' + (BD.mode === m[0] ? ' on' : '') + '" data-bm="' + m[0] + '" aria-pressed="' + (BD.mode === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="brw" id="bevs"' + (BD.mode === 'event' ? '' : ' hidden') + '>' + BD_EVENTS.map(function (e) { return '<button type="button" class="ch' + (BD.ev === e ? ' on' : '') + '" data-be="' + e + '" aria-pressed="' + (BD.ev === e) + '">' + e + '</button>'; }).join('') + '</div>' +
+    '<div class="bmnote" id="bmnote"' + (BD.mode === 'normal' ? ' hidden' : '') + '></div></div>';
+}
+function bdModeSync() {
+  var n = $('#bmnote'); if (!n) return;
+  n.hidden = BD.mode === 'normal'; n.textContent = BD.mode === 'event' ? '役員だけが読みます。みんなには見えません。返信はありません。どのイベントか、えらんでください。' : BD.mode === 'opinion' ? '役員だけが読みます。みんなには見えません。返信はありません。名前は出ません。' : '';
+  $('#bevs').hidden = BD.mode !== 'event';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bm]'), function (c) { var on = c.dataset.bm === BD.mode; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-be]'), function (c) { var on = c.dataset.be === BD.ev; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+  var ta = $('#bin'); if (ta) ta.placeholder = BD.mode === 'event' ? 'イベントの感想・ご意見' : BD.mode === 'opinion' ? '町会へのご意見をどうぞ' : 'いまどうしてる?';
+}
+function bdModeBind() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bm]'), function (c) { c.onclick = function () { BD.mode = c.dataset.bm; bdModeSync(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-be]'), function (c) { c.onclick = function () { BD.ev = BD.ev === c.dataset.be ? '' : c.dataset.be; bdModeSync(); }; });
+  bdModeSync();
+}
 var BD_CHOICES = {
   sex: ['男', '女', '性別なし'], age: ['赤ちゃん', '未就学児', '〜10代', '20代', '30代', '40代', '50代', '60代', '70代', '80代〜'],
   cat: ['トラブル相談', 'YouTube', '音楽', '浜小', '高中', '受験', '塾', '特売', 'レシピ', '公共交通機関', '雑談', 'テレビ', '質問', '相談', 'お知らせ', 'イベント', '町内', '選挙', '探してます']
@@ -4852,16 +4873,27 @@ function boardView() {
     function paint(d, stale) {
       var f = first && (stale || !had);
       var kept = f ? '' : ($('#bin') ? $('#bin').value : ''), sy = window.scrollY;
-      var h = '<div class="bnote">名前は出ません。電話番号・住所などは書かないでください。投稿は180日で消えます。</div><div id="blist">' +
-        (d.posts.length ? d.posts.map(function (p) { return bdBubble(p, { kind: 'board', staff: d.staff, link: true, clamp: true, thread: true, line: p.comments > 0 }); }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ投稿はありません。最初のひとことをどうぞ。</p></div>') + '</div>' + bdComposer('いまどうしてる?', { groups: bdGroups(), note: '名前は出ません。つけなくてもOK(次回も覚えています)。' });
+      var flt = d.staff ? BD.flt : '', shown = d.posts.filter(function (p) { return flt === 'ev' ? p.mode.indexOf('イベント') === 0 : flt === 'op' ? p.mode === '町会へのご意見' : flt === 'nm' ? !p.mode : true; });
+      var fh = d.staff ? '<div class="brw bflt" id="bflt" role="group" aria-label="表示する種類">' + [['', 'すべて'], ['nm', '通常'], ['ev', '🎪 イベント口コミ'], ['op', '📮 ご意見']].map(function (m) { return '<button type="button" class="ch' + (flt === m[0] ? ' on' : '') + '" data-bf="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div><div class="bnote">イベントの口コミ・町会へのご意見は、役員だけに見えます(返信はできません)。</div>' : '';
+      var h = '<div class="bnote">名前は出ません。電話番号・住所などは書かないでください。投稿は180日で消えます。</div>' + fh + '<div id="blist">' +
+        (shown.length ? shown.map(function (p) { return bdBubble(p, { kind: 'board', staff: d.staff, link: true, clamp: true, thread: true, line: p.comments > 0 }); }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ投稿はありません。最初のひとことをどうぞ。</p></div>') + '</div>' + bdComposer('いまどうしてる?', { pre: bdModeHtml(), groups: bdGroups(), note: '名前は出ません。つけなくてもOK(次回も覚えています)。' });
       sub('Tweet', h);
       document.body.classList.add('bchat');
       $('#bin').value = kept;
-      bdBind(d.items, d, 'board', d.posts, function () { load(false); });
+      bdBind(d.items, d, 'board', shown.filter(function (p) { return !p.mode; }), function () { load(false); });
+      bdModeBind();
+      Array.prototype.forEach.call(document.querySelectorAll('[data-bf]'), function (c) { c.onclick = function () { BD.flt = c.dataset.bf; paint(MEM.board_list || d, false); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#blist .bt, #blist [data-cm]'), function (el) {
         el.onclick = function (ev) { ev.preventDefault(); var row = el.closest('.tw'), c = row.querySelector('[data-cm]'); var id = c ? c.dataset.cm : ''; if (id) go('board/' + id); };
       });
-      bdComposerBind(function (t, ph) { return api('board_post', { body: t, photos: ph, sex: BD.sex, age: BD.age, cat: BD.cat }).then(function () { load(false); }); });
+      bdComposerBind(function (t, ph) {
+        if (BD.mode === 'event' && !BD.ev) { return Promise.reject(new Error('どのイベントか、えらんでください')); }
+        var sp = BD.mode !== 'normal', pm = BD.mode;
+        return api('board_post', { body: t, photos: ph, sex: BD.sex, age: BD.age, cat: BD.cat, mode: pm, event: BD.ev }).then(function () {
+          if (sp) { toast('送りました。役員だけが読みます'); BD.mode = 'normal'; BD.ev = ''; }
+          load(false);
+        });
+      });
       if (f) bdToBottom(); else window.scrollTo(0, sy);
     }
     if (had) paint(MEM.board_list, true);
@@ -4916,15 +4948,16 @@ function boardDetailView(id) {
     api('board_get', { id: id }).then(function (p) {
       var kept = first ? '' : ($('#bin') ? $('#bin').value : ''), sy = window.scrollY;
       var post = { id: p.id, date: p.date, attr: p.attr, body: p.body, status: p.status, mine: p.mine, reported: p.reported, react: p.react, comments: 0 };
+      var sp = !!p.mode; post.mode = p.mode;
       var h = '<div id="blist">' + bdBubble(post, { kind: 'board', staff: p.staff, thread: true, line: p.comments.length > 0 }) + (p.staff && p.reports ? '<div class="small" style="text-align:center">削除依頼 ' + p.reports + '件</div>' : '') +
-        '<div class="bsep">コメント' + (p.comments.length ? ' ' + p.comments.length : '') + '</div>' +
-        (p.comments.length ? p.comments.map(function (c, i) { return bdBubble(c, { kind: 'comment', staff: p.staff, thread: true, line: i < p.comments.length - 1 }); }).join('') : '<p class="muted" style="text-align:center;margin:8px 0">まだコメントはありません。</p>') + '</div>' +
-        (p.status === '公開' ? bdComposer('コメントを書く', { max: 800 }) : '');
+        (sp ? '<div class="bsep">この投稿には、返信・コメントはできません</div>' : '<div class="bsep">コメント' + (p.comments.length ? ' ' + p.comments.length : '') + '</div>') +
+        (sp ? '' : p.comments.length ? p.comments.map(function (c, i) { return bdBubble(c, { kind: 'comment', staff: p.staff, thread: true, line: i < p.comments.length - 1 }); }).join('') : '<p class="muted" style="text-align:center;margin:8px 0">まだコメントはありません。</p>') + '</div>' +
+        (p.status === '公開' && !sp ? bdComposer('コメントを書く', { max: 800 }) : '');
       sub('Tweet', h, 'board');
-      if (p.status === '公開') document.body.classList.add('bchat');
+      if (p.status === '公開' && !sp) document.body.classList.add('bchat');
       if ($('#bin')) $('#bin').value = kept;
-      reactBindAll('board', [{ id: p.id, react: p.react }], p.react, '.rxbox[data-rk=board]');
-      bdBind(null, p.react, 'comment', p.comments, function () { load(false); }, { postId: p.id, onDelPost: function () { go('board'); } });
+      if (!sp) reactBindAll('board', [{ id: p.id, react: p.react }], p.react, '.rxbox[data-rk=board]');
+      bdBind(null, p.react || {}, 'comment', p.comments, function () { load(false); }, { postId: p.id, onDelPost: function () { go('board'); } });
       if ($('#bsend')) bdComposerBind(function (t, ph) { return api('board_comment', { id: p.id, body: t, photos: ph }).then(function () { load(false); bdToBottom(); }); });
       if (first && p.comments.length) bdToBottom(); else if (!first) window.scrollTo(0, sy);
     }).catch(function (e) { offErr('Tweet', e, 'board'); });
