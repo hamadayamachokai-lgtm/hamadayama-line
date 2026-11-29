@@ -76,6 +76,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .tile.soon svg{stroke:#a3a9b5} .tile.soon{color:#7d8696}
 .tile .tag{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;color:var(--sub);background:var(--mute-bg);padding:0 6px;border-radius:999px;line-height:1.7}
 .tile.officer svg{stroke:var(--red)}
+.inp::placeholder{color:#b8b8b8;opacity:1}
 .fyt{display:flex;gap:8px;margin:0 0 10px}.fyt button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid #cfd8dc;background:#fff;font-weight:700;font-size:15px}.fyt button.on{background:#1b7f5c;color:#fff;border-color:#1b7f5c}.fyc{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.12);margin:0 0 12px;overflow:hidden}.fyc img{display:block;width:100%;height:auto;cursor:zoom-in}.fyc .fb{padding:10px 12px}.fyc .fti{font-weight:800;font-size:17px;margin:0 0 6px}.fyc .fr{font-size:14px;margin:2px 0}.fyc .fr b{color:#555;margin-right:6px}.fyc .fn{font-size:14px;margin-top:6px;white-space:pre-wrap}.fyc.past{opacity:.85}.fzm{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:flex;align-items:center;justify-content:center;overflow:auto}.fzm img{max-width:100%;max-height:100%}
 /* イベントチラシ: 町の掲示板(緑の枠・ガラス・画びょうで貼ったチラシ)。助け合いのコルクとは別の見た目 */
 .tbd{position:relative;background:linear-gradient(145deg,#3b6b47,#25492f);padding:34px 12px 14px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 0 0 2px #1a3523;margin:6px 0 14px}
@@ -810,9 +811,9 @@ function formView(prefill, isEdit) {
     '<div class="pad sheet"><div class="card">' +
     '<div class="notice-box">町会費の納入状況を役員が確認して、承認します。<br>承認の連絡は届きませんので、数日後にこの画面をもう一度開いてご確認ください。</div>' +
     '<form id="rf" novalidate>' +
-    '<div class="field"><label class="l" for="f1">LINE会員氏名<span class="req">必須</span></label><p class="hint">ご本人のお名前(フルネーム)をご入力ください。</p><input class="inp" id="f1" autocomplete="name" maxlength="30" value="' + esc(f.lineName || me.displayName || '') + '"><div class="err" id="e1"></div></div>' +
-    '<div class="field"><label class="l" for="f2">町会費納入者のお名前<span class="req">必須</span></label><p class="hint">町会費をお支払いいただいている方(世帯主など)のお名前です。<b>管理組合で加入している場合は、建物名(マンション名)</b>をご入力ください。</p><input class="inp" id="f2" maxlength="60" value="' + esc(f.payerName || '') + '"><div class="err" id="e2"></div></div>' +
-    '<div class="field"><label class="l" for="f3">納入者の住所<span class="req">必須</span></label><p class="hint">例えば、<br><b>3-1-1 浜田山町会マンション1120</b><br>のように、町会費納入者の住所を全部記載してください(半角・全角は問いません)。<br>※会員様が管理組合加入者の場合は、こちらに記載していただいた住所が判定基準になります。</p><input class="inp" id="f3" maxlength="100" autocomplete="street-address" value="' + esc(f.payerAddress || '') + '"><div class="err" id="e3"></div></div>' +
+    '<div class="field"><label class="l" for="f1">LINE会員氏名<span class="req">必須</span></label><p class="hint">LINEの表示名(あだ名など)ではなく、ご本人のフルネームをご入力ください。</p><input class="inp" id="f1" autocomplete="name" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"><div class="err" id="e1"></div></div>' +
+    '<div class="field"><label class="l" for="f2">本会員氏名<span class="req">必須</span></label><p class="hint">町会費をお支払いいただいている方(世帯主など)のお名前です。<b>管理組合で加入している場合は、建物名(マンション名)</b>をご入力ください。</p><input class="inp" id="f2" maxlength="60" placeholder="町会費納代表者のフルネーム" value="' + esc(f.payerName || '') + '"><div class="err" id="e2"></div></div>' +
+    '<div class="field"><label class="l" for="f3">本会員住所<span class="req">必須</span></label><p class="hint">例えば、<br><b>3-1-1 浜田山町会マンション1120</b><br>のように、町会費納入者の住所を全部記載してください(半角・全角は問いません)。<br>※会員様が管理組合加入者の場合は、こちらに記載していただいた住所が判定基準になります。<br><b>※町会費を管理組合支払いの場合は建物名が必須です</b></p><input class="inp" id="f3" maxlength="100" autocomplete="street-address" placeholder="町会費納代表者のご住所" value="' + esc(f.payerAddress || '') + '"><div class="err" id="e3"></div></div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">アイコン<span class="opt2">(任意)</span></span><p class="hint">Tweetやチャットの吹き出しに出る絵です。あとから変えられます。決めなければ 👥 になります。</p>' + iconGrid(FI.v) + '</div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">納入者との関係<span class="req">必須</span></span><div class="opts" id="rels" role="radiogroup">' + relHtml + '</div>' +
     '<div id="relnote" style="display:none;margin-top:10px"><p class="hint">状況を教えてください(例: 実家に同居している、マンションの管理人 など)</p><textarea class="inp" id="f4" maxlength="100">' + esc(f.relationNote || '') + '</textarea></div><div class="err" id="e4"></div></div>' +
@@ -1129,7 +1130,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-1 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-2 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -1220,7 +1221,7 @@ var ICO_TRASH_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 function profileView() {
   var me = S.me, f = me.profile || {};
   var relHtml = me.relations.map(function (r) { return '<label class="opt"><input type="radio" name="rel" value="' + esc(r) + '"' + (f.relation === r ? ' checked' : '') + '><span>' + esc(r) + '</span></label>'; }).join('');
-  sub('会員登録の内容', '<div class="card"><div class="field"><label class="l" for="pf1">LINE会員氏名<span class="req">必須</span></label><input class="inp" id="pf1" maxlength="30" value="' + esc(f.lineName || '') + '"></div>' +
+  sub('会員登録の内容', '<div class="card"><div class="field"><label class="l" for="pf1">LINE会員氏名<span class="req">必須</span></label><input class="inp" id="pf1" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"></div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">納入者との関係<span class="req">必須</span></span><div class="opts" id="rels" role="radiogroup">' + relHtml + '</div>' +
     '<div id="relnote" style="display:none;margin-top:10px"><textarea class="inp" id="pf4" maxlength="100" placeholder="状況を教えてください">' + esc(f.relationNote || '') + '</textarea></div></div>' +
     '<dl class="kv" style="margin:6px 0 10px"><dt>納入者</dt><dd>' + esc(f.payerName) + '</dd><dt>住所</dt><dd>' + esc(f.payerAddress) + '</dd></dl><p class="small" style="margin:0 0 12px">納入者・住所を変えたいときは、役員へご連絡ください。</p>' +
