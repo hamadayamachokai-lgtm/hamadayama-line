@@ -1144,7 +1144,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + (kcGlow(m) ? ' glow' : '') + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261129-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -1801,7 +1801,7 @@ function chgView() {
 
 var SC = { mode: 'matsuri' };
 var MODE_LABEL = { matsuri: '祭礼', engeikai: '演芸会', disaster: '災害' };
-var MODE_HINT = { matsuri: '会員証・フォームのQRを読むと、お菓子の申込を確認して「受付待ち」に入れます(大きな画面の「QR受付画面」で、順番に受け取りを進めます)。', engeikai: '会員証のQRで、来場を記録し、お土産の申込があれば「受付待ち」に入れます(同じ方は来場を1回だけ数えます)。', disaster: '会員証のQRで、会員・世帯・登録されているご家族を確認します。' };
+var MODE_HINT = { matsuri: '会員証・フォームのQRを読むと、お菓子の申込を確認して「受付待ち」に入れます(大きな画面の「QR受付画面」で、順番に受け取りを進めます)。', engeikai: '会員証のQRで、来場を記録し、お土産の申込があれば「受付待ち」に入れます(同じ方は来場を1回だけ数えます)。紙の申込の方も、この会員証で引換できます(「紙申込があります(引換券渡し済み)」と出ます)。', disaster: '会員証のQRで、会員・世帯・登録されているご家族を確認します。' };
 function scanView() {
   var can = false; try { can = !!(window.liff && liff.isApiAvailable && liff.isApiAvailable('scanCodeV2')); } catch (e) { can = false; }
   sub('QR スキャン', '<div class="seg" id="smode">' + Object.keys(MODE_LABEL).map(function (k) { return '<button data-m="' + k + '" aria-pressed="' + (SC.mode === k) + '">' + MODE_LABEL[k] + '</button>'; }).join('') + '</div>' +
@@ -1897,6 +1897,21 @@ function doFind() {
 function unpaidBanner(r) {
   return r && r.fee && r.fee.unpaid ? '<div class="card" style="border:3px solid #c0392b;background:#fdecea;text-align:center;padding:16px"><div style="font-size:clamp(28px,6vw,44px);font-weight:900;color:#c0392b">未納です</div><div style="margin-top:6px;font-weight:700">' + esc(r.fee.year) + '年度の町会費が 未納 です。<br>納入を ご案内ください(お菓子の お渡しは 確認してから)。</div></div>' : '';
 }
+/** 演芸会: 紙申込があるときの案内(LINEの会員証でも、紙の申込として引換できます。受取は1回だけ) */
+function paperBox(r) {
+  var h = '', pi = r.paperIssued;
+  if (pi) h += '<div class="card scanres warn" style="margin:10px 0 0;border:3px solid #b87400"><div style="font-size:22px;font-weight:900;color:#b87400">📄 紙申込があります(引換券 渡し済み)</div>' +
+    '<p style="margin:8px 0 0">' + esc(pi.units) + '個の紙のお申込みです。' + (pi.received ? '<b style="color:var(--bad)">すでに受取済みです(' + esc(pi.receivedAt) + ')。二重にお渡ししないでください。</b>' : '<b>紙の引換券をお持ちか、確認してください。</b>') + '</p>' +
+    (pi.received ? '' : '<p style="margin:6px 0 0">この会員証でも、紙の申込として引換できます(受取は1回だけ。下の申込の「受取」を押すと、紙の引換券では もう受け取れません)。<br><span class="muted">お持ちでないときは、「ご氏名」と「ご住所」の記載をお願いし、あとで紙の申込書と照合します。</span></p>') + '</div>';
+  if (r.groupPaper && r.groupPaper.length) h += '<div class="card scanres warn" style="margin:10px 0 0"><div style="font-weight:800;color:#b87400">📄 この班に、お名前不明の紙申込があります(' + r.groupPaper.length + '件)</div><p class="muted" style="margin:4px 0">この会員が申込した方なら、「この紙申込で引換」を押してください。違う場合は押さないでください。</p>' +
+    r.groupPaper.map(function (g) { return '<div class="mrow first" style="border:0;padding:4px 0"><span>' + esc(g.units) + '個 ・ ' + esc(fmtMd(g.at)) + '</span> <button type="button" class="mini" data-gpid="' + esc(g.id) + '">この紙申込で引換</button></div>'; }).join('') + '</div>';
+  return h;
+}
+function gpBind(box) {
+  Array.prototype.forEach.call(box.querySelectorAll('[data-gpid]'), function (b) {
+    b.onclick = function () { b.disabled = true; api('o_queue_add', { id: b.dataset.gpid }).then(function (x) { toast('この紙申込を、受付待ちに入れました'); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
+  });
+}
 function drawScan(r) {
   var p = r.person, h = '';
   var who = '<div class="nm" style="font-size:19px;font-weight:700">' + esc(p.memberName || p.name) + ' 様</div><div class="muted">' + esc([p.district, p.group && p.group + '班', p.memberNo, p.role].filter(Boolean).join(' ・ ')) + (p.memberName && p.name !== p.memberName ? '(' + esc(p.name) + ')' : '') + '</div>';
@@ -1904,7 +1919,8 @@ function drawScan(r) {
     h = unpaidBanner(r) + '<div class="card scanres ' + (r.apps.length ? 'good' : 'warn') + '"><h2>祭礼 ' + r.year + ' の申込' + (r.via ? ' <span class="tg">' + esc(r.via) + '</span>' : '') + '</h2>' + who + (r.apps.length ? appRowsHtml(r.apps, true) : '<p style="margin-top:8px"><b>この会員の祭礼の申込は、見つかりません。</b><br><span class="muted">当日分は、受付の方が管理画面で入力します。</span></p>') + '</div>';
   } else if (r.mode === 'engeikai') {
     h = '<div class="card scanres ' + (r.already ? 'warn' : 'good') + '"><h2>演芸会 ' + r.year + '</h2>' + who + '<p style="margin:10px 0 0"><b>' + (r.already ? 'すでに来場を記録済みです(' + esc(r.already) + ')' : '✓ 来場を記録しました') + '</b></p><p class="muted" style="margin:4px 0 0">来場者 合計 ' + r.checkedIn + ' 人</p>' +
-      (r.paperIssued ? '<div class="card scanres warn" style="margin:10px 0 0;border:2px solid #b87400"><div style="font-size:20px;font-weight:700;color:#b87400">📄 紙引換券 発行済</div><p style="margin:8px 0 0">口頭で、紙の申込書でのお申込みがあったので、<b>引換券をお渡ししていると思いますが、引換券はお持ちではないですか？</b></p><p style="margin:8px 0 0">お持ちでない場合は、<b>「ご氏名」と「ご住所」の記載をお願いします。</b><br><span class="muted">あとで、紙の申込書に書かれた氏名・住所と照合します。(来場の記録の備考にも「紙引換券発行済」と残しました)</span></p></div>' : '') + (r.apps && r.apps.length ? '<h2 style="margin-top:12px">お土産の申込</h2>' + appRowsHtml(r.apps, true) : '<p class="muted" style="margin:6px 0 0">事前の申込は、見つかりません。</p>') + (r.apps && r.apps.length && r.lineApp === false && !r.paperIssued ? '<p style="margin:8px 0 0;color:#b87400"><b>⚠ LINEでの申込ではありません。</b><br><span class="muted">演芸会のQRが使えるのは、LINEで申し込んだ方だけです(紙の申込の方は、QRなしでご案内ください)。</span></p>' : '') + '</div>';
+      paperBox(r) +
+      (r.apps && r.apps.length ? '<h2 style="margin-top:12px">お土産の申込</h2>' + appRowsHtml(r.apps, true) : '<p class="muted" style="margin:6px 0 0">事前の申込は、見つかりません。</p>') + '' + '</div>';
   } else {
     var hh = r.household, sp = r.supply || {}, sq = r.supplyQty || {};
     h = (r.canAdmin ? disSeg('r') : '') + '<div class="card scanres good"><h2>災害 確認</h2><dl class="kv"><dt>LINE会員氏名</dt><dd><b>' + esc(p.lineName || p.name) + '</b></dd><dt>会員本人氏名</dt><dd><b>' + esc(p.memberName || '(名簿にありません)') + '</b></dd>' +
@@ -1920,7 +1936,7 @@ function drawScan(r) {
       (hh ? '<div class="card"><h2>お住まい</h2><div class="nm">' + esc(hh.name) + ' 様</div><div class="ad">' + esc(hh.district) + ' ' + esc(hh.group) + '班 ・ ' + esc(hh.address) + '</div>' + (hh.head ? '<div class="ad">回覧元: ' + esc(hh.head) + '</div>' : '') + '<div class="muted" style="margin-top:4px">名簿の会員数: ' + hh.count + '人(世帯数ではありません)</div><div class="acts" style="margin-top:8px">' + mapBtn(hh.map) + '</div></div>' : '') +
       '<div class="card"><h2>LINE登録のご家族</h2>' + (r.family && r.family.length ? r.family.map(function (f) { return '<div class="mrow first" style="border:0;padding:4px 0"><span class="nm">' + esc(f.name) + '</span> <span class="muted">' + esc(f.relation) + '</span></div>'; }).join('') : '<p class="muted">登録はありません。</p>') + '</div>';
   }
-  $('#sres').innerHTML = h; bindMaps($('#sres'));
+  $('#sres').innerHTML = h; bindMaps($('#sres')); gpBind($('#sres'));
   disSegBind(r);
   var sg = $('#supgo'), su = $('#supundo');
   function supSend(body) {
@@ -2054,7 +2070,7 @@ function deskView() {
       msg('確認中…');
       api('o_scan', { mode: DK.mode, code: v }).then(function (r) {
         $('#dcode').value = ''; var who = (r.person.memberName || r.person.name) + ' 様', apps = (r.apps || []).filter(function (a) { return a.channel !== '自動申込(未納)'; });
-        $('#dres').innerHTML = unpaidBanner(r);
+        $('#dres').innerHTML = unpaidBanner(r) + (r.mode === 'engeikai' ? paperBox(r) : ''); gpBind($('#dres'));
         if (r.fee && r.fee.unpaid) return msg(who + ': 町会費が 未納です。(受付待ちには入れていません。確認してから 手で入れてください)', true);
         queueApps(apps, who);
       })
@@ -5031,7 +5047,7 @@ function paperView() {
       var r = document.querySelector('input[name=ppm]:checked'); if (!r) return toast('申込した方を選んでください');
       var names = $('#ppn').value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean), unk = !!r.dataset.unk;
       if (!names.length) names = [unk ? '(お名前 未確認)' : r.dataset.n];
-      var req = { photo: PP.img || '', memberNo: r.value, units: $('#ppu').value, names: names, note: ($('#ppo').value + (unk ? ' 班の方(個人不明)' : '')).trim() };
+      var req = { photo: PP.img || '', memberNo: r.value, units: $('#ppu').value, names: names, note: $('#ppo').value.trim(), unknown: unk };
       var go1 = function (force) {
         $('#ppgo').disabled = true; req.force = force;
         api('a_paper_save', req).then(function (x) {
