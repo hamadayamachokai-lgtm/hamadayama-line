@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>浜田山町会 LINE会員</title>
 <style>
-:root{zq
+:root{
   --bg:#f3efe6; --card:#fffdf8; --ink:#1b2438; --sub:#667085; --line:#e4ddcf;
   --navy:#1f3a5f; --navy2:#2f4b7c; --navy3:#12243f; --gold:#b8934a; --red:#c4472f;
   --ok:#1f7a4d; --ok-bg:#e3f3ea; --warn:#9a5b00; --warn-bg:#fcefd3; --bad:#b3261e; --bad-bg:#fbe5e2; --mute-bg:#ece8de;
@@ -1314,7 +1314,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-32 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-33 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1377,6 +1377,7 @@ function tpPanel_(k, st, list) {
   return '<div class="tpp" data-pk="' + k + '"><div class="small">ボタンの色(うすめ)</div><div class="tpcs">' + sw(TP_BG, st.bg || '', 'data-bg') + '</div><div class="small">わくの色</div><div class="tpcs">' + sw(TP_BD, st.bd || '', 'data-bd') + '</div><label class="small" style="display:block;margin-top:6px">おしたときに ひらく画面(ショートカット)<select class="tpsel" data-to>' + opts + '</select></label></div>';
 }
 function tsetView() {
+  var tsNote = false; try { if (!localStorage.getItem('hmd_tsnote')) { tsNote = true; localStorage.setItem('hmd_tsnote', '1'); } } catch (e) { /* 覚えられなければ出さない */ }   // 使い方のメモは、はじめの1回だけ
   var me = S.me; var list = tpMenu_(), secs = ['common', 'officer', 'admin'], NM = { common: 'みんなのメニュー', officer: '役員専用', admin: '管理者専用' };
   function draw() {
     var hide = tpGet_('hide', []), quick = tpGet_('quick', []), h = '<h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
@@ -1388,7 +1389,7 @@ function tsetView() {
     h += '<h3 style="margin:16px 4px 6px">つぶやきの文字の大きさ <span class="small">(雲をタップしたあとの文字)</span></h3><div class="card"><div class="cchips" id="gszb" style="padding:2px 0 6px">' + [['s', '小さめ'], ['m', '標準'], ['l', '大きめ']].map(function (x) { return '<button type="button" data-gsz="' + x[0] + '" aria-pressed="' + (gz === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><p style="margin:4px 2px 0;font-family:Yomogi,Zen Kurenaido,cursive,sans-serif;font-weight:700;color:#0c1b3a;font-size:' + ({ s: 18, m: 22, l: 28 }[gz] || 22) + 'px">こんにちは、いい天気ですね</p></div>';
     secs.forEach(function (sc) {
       var items = tpOrdered_(list.filter(function (m) { return m.section === sc; })); if (!items.length) return;
-      h += '<h3 style="margin:16px 4px 6px">' + NM[sc] + '</h3><div class="card tpl">' + items.map(function (m, i) {
+      h += '<h3 style="margin:16px 4px 6px">' + NM[sc] + '</h3>' + (sc === 'common' && tsNote ? '<p class="small" style="margin:-2px 4px 8px;color:var(--sub);line-height:1.6">▲▼ 順番入れ替え　★ ショートカット　🎨 カラー変更　スイッチボタン 表示・非表示切り替え</p>' : '') + '<div class="card tpl">' + items.map(function (m, i) {
         var off = hide.indexOf(m.key) >= 0, q = quick.indexOf(m.key) >= 0;
         var stl2 = tpGet_('style', {})[m.key] || {}, op = TPO_ === m.key;
         return '<div class="tpr" data-k="' + m.key + '"><div class="tpn">' + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></div><div class="tpb">' +
