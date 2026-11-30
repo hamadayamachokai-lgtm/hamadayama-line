@@ -1089,8 +1089,13 @@ function heroNotes(me) {
     return '<div class="hq" data-sid="' + esc(e.id) + '"><div class="hqt">' + md + ' ' + esc(e.title) + 'は、出席可能ですか?<small style="display:block;font-weight:600;font-size:12px;opacity:.7">(役員・管理者の確認です。対象外もえらべます)</small></div><div class="hqb"><button type="button" class="hqy" data-sans="参加">参加</button><button type="button" class="hqy" data-sans="不参加">不参加</button><button type="button" class="hqy" data-sans="対象外">対象外</button></div></div>';
   }).join('');
   var cmd = new Date(), cmv = (cmd.getMonth() + 1) * 100 + cmd.getDate();
-  if (cmv >= 1201 && cmv <= 1231) n.push({ k: 'tips', t: cmv <= 1214 ? 'おえかきコンクール 出品受付中!<br>ゲームの「おえかき」から出品できます。' : cmv <= 1225 ? 'おえかきコンクール 投票受付中!<br>ゲームの「おえかき」から投票できます。' : 'おえかきコンクール 結果発表!<br>ゲームの「おえかき」で見られます。', l: 'ゲーム' });
-  return n.length || tq ? '<div class="hnotes">' + tq + n.map(function (x) { return '<button class="hn' + (x.red ? ' ntred' : '') + '" data-hk="' + x.k + '"' + (x.tab ? ' data-ht="' + x.tab + '"' : '') + ' aria-label="' + esc(x.l) + 'を開く"><span class="hnt">' + x.t + '</span><span class="hni">' + svg(x.k) + '<small>' + esc(x.l) + '</small></span></button>'; }).join('') + '</div>' : '';
+  // おえかき: 「年間お題大賞」(月ごとのお題)と「一筆書きコンクール年間大賞」(12月)のお知らせ。1回開いたら消える
+  var dsn = lsGet_('hmtDrSeen', {}), dY = cmd.getFullYear(), dM = cmd.getMonth() + 1;
+  var dEv = [['oshogatsu', 'お正月', 1], ['setsubun', '節分', 2], ['valentine', 'バレンタイン', 2], ['hinamatsuri', 'ひな祭り', 3], ['kodomo', 'こどもの日', 5], ['haha', '母の日', 5], ['chichi', '父の日', 6], ['keirou', '敬老の日', 9], ['sports', 'スポーツの日', 10], ['halloween', 'ハロウィン', 10], ['xmas', 'クリスマス', 12]].filter(function (x) { return x[2] === dM; });
+  if (dEv.length && !dsn['e' + dY + '-' + dM]) n.push({ k: 'tips', t: '年間お題大賞 ' + dEv.map(function (x) { return esc(x[1]); }).join('・') + ' の絵を募集中!<br>ひとりでかいて、出品できます。', l: 'ゲーム', go: dEv.length === 1 ? 'free:' + dEv[0][0] : 'contest', sk: 'e' + dY + '-' + dM });
+  var dPh = cmv >= 1201 && cmv <= 1214 ? 'submit' : cmv >= 1215 && cmv <= 1225 ? 'vote' : cmv >= 1226 && cmv <= 1231 ? 'result' : '';
+  if (dPh && !dsn['c' + dY + dPh]) n.push({ k: 'tips', t: '一筆書きコンクール年間大賞 ' + (dPh === 'submit' ? '出品受付中!<br>おえかきゲームの「みんなのコンクール」から出品できます。' : dPh === 'vote' ? '投票受付中!<br>おえかきゲームから投票できます。' : '結果発表!<br>おえかきゲームで見られます。'), l: 'ゲーム', go: 'top', sk: 'c' + dY + dPh });
+  return n.length || tq ? '<div class="hnotes">' + tq + n.map(function (x) { return '<button class="hn' + (x.red ? ' ntred' : '') + '" data-hk="' + x.k + '"' + (x.tab ? ' data-ht="' + x.tab + '"' : '') + (x.go ? ' data-hg="' + x.go + '"' : '') + (x.sk ? ' data-hs="' + x.sk + '"' : '') + ' aria-label="' + esc(x.l) + 'を開く"><span class="hnt">' + x.t + '</span><span class="hni">' + svg(x.k) + '<small>' + esc(x.l) + '</small></span></button>'; }).join('') + '</div>' : '';
 }
 var GD_ = { on: false, pick: null };
 try { GD_.on = localStorage.getItem('hmtGuide') === '1'; } catch (e) { /* 保存できなくても動く */ }
@@ -1311,7 +1316,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-36 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261201-1 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1347,7 +1352,7 @@ function homeView() {
       }).catch(function (e) { Array.prototype.forEach.call(box.querySelectorAll('.hqy'), function (x) { x.disabled = false; }); toast(e.message); });
     };
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.hn'), function (b) { b.onclick = function () { window.HP_OPEN = b.dataset.ht || ''; openTile(b.dataset.hk); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.hn'), function (b) { b.onclick = function () { window.HP_OPEN = b.dataset.ht || ''; if (b.dataset.hs) { var sn = lsGet_('hmtDrSeen', {}); sn[b.dataset.hs] = 1; lsSet_('hmtDrSeen', sn); } window.HMD_GAME_GO = b.dataset.hg || ''; openTile(b.dataset.hk); }; });
   prefetchLists();
   welShow_();
 }
@@ -2801,7 +2806,7 @@ var GCFG_ = {
     { sel: '#drnet', next: 1, say: '【オンラインモード】べつのスマホの お友だちと、チームで あそびます(5人VS5人など)。足りない人は ロボットが 入ります' },
     { sel: '#drfree', next: 1, say: '【ひとりでかくモード】お題なしで 自由に かきます。色・太さ・ブラシ(ペン・マーカー・クレヨン・えんぴつ・消しゴム)を えらべます' },
     { sel: '#drgal', next: 1, say: '【ギャラリー】かいた絵が、あなた専用に かざられます。気に入った絵は「投稿する」で、みんなに見てもらえます' },
-    { sel: '#drcon', next: 1, say: '【みんなのコンクール】みんなの投稿や、毎年12月の大賞コンクールが 見られます。気に入った絵には スタンプを おせます' }], go: '#drsolo', goSay: 'まずは「一人モード」を押して、あそんでみましょう' },
+    { sel: '#drcon', next: 1, say: '【みんなのコンクール】みんなの投稿や、毎月のお題の「年間お題大賞」、毎年12月の「一筆書きコンクール年間大賞」が 見られます。気に入った絵には スタンプを おせます' }], go: '#drsolo', goSay: 'まずは「一人モード」を押して、あそんでみましょう' },
   gmys: { pre: [
     { sel: '#mgo', next: 1, say: '歴史推理とは\n幕末や戦国の事件を、5人の容疑者の「証言」から推理して、犯人を当てるゲームです。つじつまの合わない証言が ヒントになります' }], go: '#mgo', goSay: '準備ができたら「事件をはじめる」を押します' }
 };
@@ -4957,7 +4962,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=49'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=50'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
@@ -5058,7 +5063,7 @@ function bdBind(items, par, kind, list, redraw, opt) {
 function showCert(id) {
   var run = function () { window.HmtDraw.cert({ call: function (a, b) { return api(a, b); } }, id); };
   if (window.HmtDraw) return run();
-  var sc = document.createElement('script'); sc.src = 'quiz-draw.js?v=10'; sc.onload = run; sc.onerror = function () { toast('よみこめませんでした。通信を たしかめてください'); }; document.head.appendChild(sc);
+  var sc = document.createElement('script'); sc.src = 'quiz-draw.js?v=11'; sc.onload = run; sc.onerror = function () { toast('よみこめませんでした。通信を たしかめてください'); }; document.head.appendChild(sc);
 }
 document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-cert]') : null; if (b) { e.preventDefault(); showCert(b.getAttribute('data-cert')); } });
 function phUrl(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 800); }
