@@ -328,7 +328,7 @@ button.mi{cursor:pointer;min-height:32px}
 .rpb{position:relative;width:100%;max-width:400px;margin:18px auto 0;padding:12px;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);box-sizing:border-box}.rpb .rpt{position:absolute;top:-9px;left:42px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:10px solid #fff}.rpb textarea{width:100%;box-sizing:border-box;border:0;outline:0;resize:none;font-size:16px;line-height:1.5;font-family:inherit;background:transparent}.rpr{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 #blrw{width:100%}
 .glass{position:fixed;inset:0;z-index:8100;overflow:auto;padding:0 20px 80px;box-sizing:border-box;background:radial-gradient(circle at 18% 22%,rgba(255,110,150,.6) 0 6%,transparent 12%),radial-gradient(circle at 80% 16%,rgba(110,150,255,.65) 0 8%,transparent 14%),radial-gradient(circle at 62% 72%,rgba(255,196,110,.55) 0 7%,transparent 13%),radial-gradient(circle at 14% 82%,rgba(110,220,200,.5) 0 8%,transparent 14%),radial-gradient(circle at 34% 44%,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px),radial-gradient(circle at 71% 38%,rgba(255,255,255,.7) 0 2px,transparent 3px),radial-gradient(circle at 48% 86%,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 66%,rgba(255,255,255,.7) 0 2px,transparent 3px),repeating-linear-gradient(95deg,rgba(255,255,255,.07) 0 2px,transparent 2px 23px),linear-gradient(160deg,#9aa6b4,#5b6879)}
-.glass .gtop{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:14px 0 10px;z-index:2}
+.glass .gtop{position:sticky;top:0;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;padding:14px 0 10px;z-index:2}.gph{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;opacity:0;animation:gphin .8s ease-out forwards}.gph img{max-width:46vw;max-height:30vh;border-radius:8px;border:3px solid rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.3)}@keyframes gphin{to{opacity:1}}.gsm{margin:6px 0 14px;padding:10px;border-radius:16px;background:rgba(255,255,255,.82)}.gleft{margin:4px 0 0;font-size:12px;color:#eef3fb;text-shadow:0 1px 3px rgba(0,0,0,.4)}.rpv{display:flex;gap:6px;flex-wrap:wrap}.rpv img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .glass .gtx{padding-top:30px;font-family:'Yomogi','Zen Kurenaido','Hiragino Maru Gothic ProN',cursive,sans-serif}
 .gl{margin:0 0 18px;font-size:27px;line-height:1.55;font-weight:700;color:#0c1b3a;text-shadow:0 0 3px rgba(255,255,255,.45),0 1px 4px rgba(0,0,0,.3);transform:rotate(var(--r,-1deg));word-break:break-word;clip-path:inset(0 100% 0 0);animation:glw 1.4s ease-out forwards}.gl .gw{opacity:.65;font-size:20px;margin-right:4px}
 .gul{display:block;width:78%;height:9px;margin-top:6px;background:#0c1b3a;border-radius:6px;opacity:.85;transform:rotate(-2deg);clip-path:inset(0 100% 0 0);animation:glw 1s ease-out forwards}
@@ -1201,7 +1201,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-5 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -4990,53 +4990,62 @@ function bdBalloon(p, i, d) {
   return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
     '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + (p.comments > 0 ? '💬' + p.comments : '') + '</div><div class="bl2" data-left>' + esc(blLeft(exp - Date.now()).replace(/で消えます$/, '')) + '</div></div></div>';
 }
-/** 全部開く: くもったガラスに、手書きの文字で会話が浮かぶ */
-function blGlass(p, d, onReply) {
+/** 雲をタップ: くもったガラスに、手書きの文字で会話が浮かぶ。スタンプ・返信(写真つき)・削除・非表示・閉じる */
+function blPhotos_(body) { var ids = []; String(body || '').replace(/\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; }); return ids; }
+function blGlass(p, d, redraw, cloudEl) {
   pbFont();
   var old = document.getElementById('glass'); if (old) old.remove();
-  var g = document.createElement('div'); g.id = 'glass'; g.className = 'glass';
-  g.innerHTML = '<div class="gtop"><button type="button" class="bsm" id="gcl">閉じる</button><button type="button" class="bsm" id="grp">返信</button></div><div class="gtx"><p class="gl">…</p></div>';
+  var g = document.createElement('div'); g.id = 'glass'; g.className = 'glass'; g.setAttribute('data-id', p.id);
+  var hid = p.status !== '公開', can = p.mine || d.staff;
+  g.innerHTML = '<div class="gtop"><button type="button" class="bsm" id="gst">スタンプ</button><button type="button" class="bsm" id="grp">返信</button>' + (can ? '<button type="button" class="bsm" id="gdl">削除</button>' : '') + (d.staff ? '<button type="button" class="bsm" id="ghd">' + (hid ? '再表示' : '非表示') + '</button>' : '') + '<button type="button" class="bsm" id="gcl">閉じる</button></div>' +
+    '<div class="gtx"><p class="gl">…</p></div><div class="gsm" id="gsm" hidden><div class="rxbox" data-rk="board" data-rid="' + esc(p.id) + '"></div></div><div class="gleft">' + esc(blLeft(blExp(p, d) - Date.now())) + '</div><div id="grw"></div>';
   document.body.appendChild(g);
-  g.querySelector('#gcl').onclick = function () { g.remove(); };
-  g.querySelector('#grp').onclick = function () { g.remove(); onReply(); };
+  var close = function () { g.remove(); };
+  g.querySelector('#gcl').onclick = close;
+  g.querySelector('#gst').onclick = function () { var m = g.querySelector('#gsm'); m.hidden = !m.hidden; if (!m.hidden) reactBindAll('board', [p], d, '#glass .rxbox'); };
+  var openReply = function () {   // 返信: 吹き出し風の入力(写真つき)
+    var w = g.querySelector('#grw'); if (w.innerHTML) { w.innerHTML = ''; return; }
+    var ph = [], busy = 0;
+    w.innerHTML = '<div class="rpb"><i class="rpt"></i><textarea id="rpin" maxlength="500" rows="3" placeholder="返信を書く(名前は出ません)"></textarea><div class="rpv" id="rpv"></div><div class="rpr"><button type="button" class="bsm" id="rppk">📷 写真</button><input type="file" id="rpfi" accept="image/*" hidden><span style="flex:1"></span><button type="button" class="bsm" id="rpx">やめる</button><button type="button" class="bsm go" id="rpgo">送る</button></div></div>';
+    var ta = w.querySelector('#rpin'), draw = function () { w.querySelector('#rpv').innerHTML = ph.map(function (x) { return '<img src="' + x.src + '" alt="写真">'; }).join('') + (busy ? '<span class="muted">送信中…</span>' : ''); };
+    ta.focus(); w.scrollIntoView({ block: 'end' });
+    w.querySelector('#rpx').onclick = function () { w.innerHTML = ''; };
+    w.querySelector('#rppk').onclick = function () { if (ph.length + busy >= 3) return toast('写真は3枚までです'); w.querySelector('#rpfi').click(); };
+    w.querySelector('#rpfi').onchange = function () {
+      var f = this.files && this.files[0]; this.value = ''; if (!f) return; busy++; draw();
+      shrinkImage(f, 1000).then(function (data) { return api('photo_up', { data: data }).then(function (r) { ph.push({ id: r.id, src: data }); }); })
+        .catch(function (e) { toast(e.message || '写真を送れませんでした'); }).then(function () { busy--; draw(); });
+    };
+    w.querySelector('#rpgo').onclick = function () {
+      var t = ta.value.trim(); if (busy) return toast('写真を送っています。少しお待ちください'); if (!t && !ph.length) return toast('返信を書くか、写真をつけてください');
+      this.disabled = true; api('board_comment', { id: p.id, body: t, photos: ph.map(function (x) { return x.id; }) }).then(function () { toast('返信しました'); close(); redraw(); }).catch(function (e) { toast(e.message); });
+    };
+  };
+  g.querySelector('#grp').onclick = openReply;
+  var gone = function () {   // 削除したら、雲が渦をまいて消える
+    close(); if (cloudEl) { cloudEl.classList.add('swirl'); setTimeout(redraw, 2400); } else redraw();
+  };
+  var dl = g.querySelector('#gdl'); if (dl) dl.onclick = function () { cf('削除します。よろしいですか?', function () { api('board_action', { id: p.id, op: 'delete' }).then(function () { toast('削除しました'); gone(); }).catch(function (e) { toast(e.message); }); }); };
+  var hb = g.querySelector('#ghd'); if (hb) hb.onclick = function () { api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); close(); redraw(); }).catch(function (e) { toast(e.message); }); };
   api('board_get', { id: p.id }).then(function (r) {
-    var lines = [{ me: p.mine, t: bodyText(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body) }; }));
-    g.querySelector('.gtx').innerHTML = lines.map(function (x, i) { return '<p class="gl" style="animation-delay:' + (i * 1.1).toFixed(1) + 's;--r:' + (((i * 7) % 5) - 2) + 'deg"><span class="gw">' + (x.me ? '自分' : '会員') + '＞</span>' + esc(x.t) + '</p>'; }).join('') + '<i class="gul" style="animation-delay:' + (lines.length * 1.1).toFixed(1) + 's"></i>';
+    var lines = [{ me: p.mine, t: bodyText(p.body), ph: blPhotos_(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body), ph: blPhotos_(c.body) }; }));
+    g.querySelector('.gtx').innerHTML = lines.map(function (x, i) { return '<p class="gl" style="animation-delay:' + (i * 1.1).toFixed(1) + 's;--r:' + (((i * 7) % 5) - 2) + 'deg"><span class="gw">' + (x.me ? '自分' : '会員') + '＞</span>' + esc(x.t === '(写真)' ? '' : x.t) + '</p>' + (x.ph.length ? '<div class="gph" style="animation-delay:' + (i * 1.1 + .6).toFixed(1) + 's">' + x.ph.map(function (id) { return '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img loading="lazy" alt="写真" src="' + phUrl(id, 500) + '"></a>'; }).join('') + '</div>' : ''); }).join('') + '<i class="gul" style="animation-delay:' + (lines.length * 1.1).toFixed(1) + 's"></i>';
   }).catch(function (e) { g.querySelector('.gtx').innerHTML = '<p class="gl">' + esc(e.message || '読めませんでした') + '</p>'; });
 }
 var BL_T = null;
 function bdBalloonBind(d, redraw) {
   var byId = {}; d.posts.forEach(function (p) { byId[p.id] = p; });
-  var closeOv = function () { var o = document.getElementById('blov'); if (o) o.remove(); };
   Array.prototype.forEach.call(document.querySelectorAll('#blist .bln'), function (el) {
-    el.onclick = function () {
-      var p = byId[el.dataset.id]; if (!p) return; closeOv();
-      var o = document.createElement('div'); o.id = 'blov'; o.className = 'blov'; o.setAttribute('data-id', p.id);
-      o.innerHTML = '<div class="blbig">' + CLOUD + '<div class="blc"><div class="blin">' + bdBubble(p, { kind: 'board', staff: d.staff, link: false, thread: true, line: false }) + '</div><div class="bl2" style="text-align:center;margin-top:6px;color:#555a66;font-size:12px">' + esc(blLeft(blExp(p, d) - Date.now())) + '</div>' +
-        '<div class="blbt"><button type="button" class="bsm" id="blall">全部開く' + (p.comments > 0 ? '(' + (p.comments + 1) + ')' : '') + '</button><button type="button" class="bsm" id="blrp">返信</button><button type="button" class="bsm" id="blcl">閉じる</button></div></div></div><div id="blrw"></div>';
-      document.body.appendChild(o);
-      o.onclick = function (ev) { if (ev.target === o) closeOv(); };
-      o.querySelector('#blcl').onclick = closeOv;
-      var openReply = function () {   // 返信: 吹き出し風の入力
-        var w = o.querySelector('#blrw'); if (w.innerHTML) { w.innerHTML = ''; return; }
-        w.innerHTML = '<div class="rpb"><i class="rpt"></i><textarea id="rpin" maxlength="500" rows="3" placeholder="返信を書く(名前は出ません)"></textarea><div class="rpr"><button type="button" class="bsm" id="rpx">やめる</button><button type="button" class="bsm go" id="rpgo">送る</button></div></div>';
-        var ta = w.querySelector('#rpin'); ta.focus();
-        w.querySelector('#rpx').onclick = function () { w.innerHTML = ''; };
-        w.querySelector('#rpgo').onclick = function () { var t = ta.value.trim(); if (!t) return toast('返信を書いてください'); this.disabled = true; api('board_comment', { id: p.id, body: t }).then(function () { toast('返信しました'); closeOv(); redraw(); }).catch(function (e) { toast(e.message); }); };
-      };
-      o.querySelector('#blrp').onclick = openReply;
-      o.querySelector('#blall').onclick = function () { blGlass(p, d, function () { openReply(); }); };
-      bdBind(d.items, d, 'board', [p], function () { closeOv(); redraw(); });
-    };
+    el.onclick = function () { var p = byId[el.dataset.id]; if (p) blGlass(p, d, redraw, el); };
   });
   if (BL_T) clearInterval(BL_T);
   BL_T = setInterval(function () {
-    if (location.hash !== '#board') { clearInterval(BL_T); BL_T = null; var o0 = document.getElementById('blov'); if (o0) o0.remove(); return; }
+    if (location.hash !== '#board') { clearInterval(BL_T); BL_T = null; var o0 = document.getElementById('glass'); if (o0) o0.remove(); return; }
     var now = Date.now(), n = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#blist .bln:not(.fly):not(.pop)'), function (el, k) {
       var left = Number(el.dataset.exp) - now, lb = el.querySelector('[data-left]'); if (lb) lb.textContent = blLeft(left).replace(/で消えます$/, '');
       if (left <= 0) {   // 1日たった雲は、消える 渦(または、パンと割れる)
-        el.classList.add('swirl'); var ov = document.getElementById('blov'); if (ov && ov.getAttribute('data-id') === el.dataset.id) ov.remove();
+        el.classList.add('swirl'); var ov = document.getElementById('glass'); if (ov && ov.getAttribute('data-id') === el.dataset.id) ov.remove();
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
       }
     });
