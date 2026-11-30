@@ -1310,7 +1310,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-25 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-26 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -5340,6 +5340,11 @@ function bdBalloonBind(d, redraw) {
   }, 15000);
 }
 /** 助け合いの募集は、つぶやきには出さない(古いAPIでも出ないように、画面側でも外す) */
+/** つぶやきの注意書きは、はじめの1回だけ出す(2回目からは出さない) */
+function bdNote_() {
+  try { if (localStorage.getItem('hmd_bnote')) return ''; localStorage.setItem('hmd_bnote', '1'); } catch (e) { /* 覚えられなければ毎回出す */ }
+  return '<div class="bnote">名前は出ません。電話番号・住所などは書かないでください。投稿は1日たつと、雲が渦をまいて消えます。長い文は、雲をタップするとふくらんで全文が読めます。写真は「＋」から。絵文字は、ふだんのキーボードの絵文字が使えます。</div>';
+}
 function bdNoHelp_(p) { return !p.helpId && !/^\s*【助け合い/.test(String(p.body || '')); }
 function boardView() {
   seenBoard();
@@ -5349,7 +5354,7 @@ function boardView() {
     function paint(d, stale) {
       var f = first && (stale || !had);
       var kept = f ? '' : ($('#bin') ? $('#bin').value : ''), sy = window.scrollY;
-      var h = '<div class="bsr"><span aria-hidden="true">🔍</span><input id="bsq" type="search" enterkeyhint="search" placeholder="ことばで さがす(例: 映画 / 自分 / 3丁目)" aria-label="つぶやきを検索" autocomplete="off"><button type="button" id="bsx" hidden aria-label="けす">×</button></div><div class="small" id="bsm" style="margin:0 4px 6px" aria-live="polite"></div><div class="bnote">名前は出ません。電話番号・住所などは書かないでください。投稿は1日たつと、雲が渦をまいて消えます。長い文は、雲をタップするとふくらんで全文が読めます。写真は「＋」から。絵文字は、ふだんのキーボードの絵文字が使えます。</div><div id="blist" class="blw">' +
+      var h = '<div class="bsr"><span aria-hidden="true">🔍</span><input id="bsq" type="search" enterkeyhint="search" placeholder="ことばで さがす(例: 映画 / 自分 / 3丁目)" aria-label="つぶやきを検索" autocomplete="off"><button type="button" id="bsx" hidden aria-label="けす">×</button></div><div class="small" id="bsm" style="margin:0 4px 6px" aria-live="polite"></div>' + bdNote_() + '<div id="blist" class="blw">' +
         (d.posts.filter(bdNoHelp_).length ? d.posts.filter(bdNoHelp_).reverse().map(function (p, i) { return bdBalloon(p, i, d); }).join('') : '<div class="card"><p class="muted" style="margin:0">いまは雲がありません。最初のひとことをどうぞ。</p></div>') + '</div>' + bdComposer('いまどうしてる?', {});
       sub('つぶやき', h);
       document.body.classList.add('bchat');
