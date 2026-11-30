@@ -286,9 +286,16 @@ button.mi{cursor:pointer;min-height:32px}
 .mls{font-size:12px;font-weight:700;color:var(--sub);margin:12px 4px 5px;letter-spacing:.04em}.mls span{background:#e5e7eb;border-radius:99px;padding:0 7px;margin-left:4px;color:#4b5563}
 .ml.mln{display:flex;align-items:center;gap:11px;padding:10px 12px;text-align:left}.lav{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#e8efe6;display:flex;align-items:center;justify-content:center;font-size:22px}.lav .dt{position:absolute;right:-1px;top:-1px;width:12px;height:12px;border-radius:50%;background:#d92d20;border:2px solid #fff}
 .lav .av{width:44px;height:44px;font-size:24px;border-radius:50%}.lav .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.lbd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.lt1,.lt2{display:flex;align-items:center;gap:6px;min-width:0}.lnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.ml.un .lnm{color:#111}.ldt{flex:0 0 auto;padding-right:0;font-size:11px;color:var(--sub)}.lsb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--sub)}.lt2 .stt{flex:0 0 auto}.ml.done .lnm{color:var(--sub)}
-.lav.mic{flex:0 0 78px;width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));flex-direction:column;justify-content:flex-start;overflow:visible;box-shadow:0 2px 6px rgba(80,40,90,.2)}.lav.mic svg{display:block;width:40px;height:28px;margin-top:13px}.lav.mic .mnm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:64px;margin-top:3px;font-size:11px;line-height:1.2;font-weight:800;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(60,20,70,.6);word-break:break-all}
+.lav.mic{flex:0 0 84px;width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));flex-direction:column;justify-content:flex-start;overflow:visible;box-shadow:0 2px 6px rgba(80,40,90,.2)}.lav.mic svg{display:block;width:44px;height:30px;margin-top:7px}.lav.mic .mnm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:70px;margin-top:1px;font-size:10px;line-height:1.15;font-weight:800;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(60,20,70,.6);word-break:break-all}
 .lav.mic .mun{position:absolute;right:-6px;top:-4px;padding:2px 7px;border-radius:999px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;font-style:normal;border:2px solid #fff}.lav.mic .mlk{position:absolute;left:-4px;top:-2px;width:24px;height:24px;border-radius:50%;background:#4b5563;color:#fff;font-size:12px;line-height:24px;text-align:center;font-style:normal;border:2px solid #fff}.lav.mic .mdn{position:absolute;right:-4px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff;font-size:12px;line-height:22px;text-align:center;font-style:normal;font-weight:800;border:2px solid #fff}
 .ml.mln{padding-right:44px}
+.mt.cl .mti{filter:grayscale(1);opacity:.55}.mt.cl .mti.un{filter:none;opacity:1}
+.mt .msw.in{position:absolute;left:50%;top:62px;transform:translateX(-50%);margin:0;padding:3px 4px;gap:2px;font-size:9px;z-index:2}
+.mt .msw.in i{width:28px;height:14px;background:rgba(255,255,255,.55)}.mt .msw.in i::after{width:10px;height:10px}
+.mt .msw.in[aria-checked=true] i{background:rgba(55,55,70,.8)}.mt .msw.in[aria-checked=true] i::after{left:16px}
+.stbar{flex-wrap:wrap;gap:5px;margin:0 4px 6px;font-size:11.5px}.stbar>span:first-child{white-space:nowrap;font-weight:700}
+.stbar button{padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;border-width:1px}.stbar .stwho{font-size:11px;color:var(--sub);opacity:.8;margin-left:2px}
+.dact.dact{gap:6px;margin:0 4px 8px}.dact.dact button{padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap;border-width:1px}
 .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 4px;padding:6px 0 4px}
 .mt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
 .mt .mti{all:unset;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;border-radius:50%}
@@ -296,11 +303,11 @@ button.mi{cursor:pointer;min-height:32px}
 .mt .mti.un .lav.mic{animation:mglow 1.6s ease-in-out infinite}
 @keyframes mglow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.0),0 2px 6px rgba(80,40,90,.2)}50%{box-shadow:0 0 0 5px rgba(239,68,68,.35),0 0 18px 6px rgba(239,68,68,.55)}}
 @media (prefers-reduced-motion:reduce){.mt .mti.un .lav.mic{animation:none;box-shadow:0 0 0 4px rgba(239,68,68,.5)}}
-.mt .mlk2{position:absolute;left:2px;top:-2px;width:22px;height:22px;border-radius:50%;background:#4b5563;color:#fff;font-size:11px;line-height:22px;text-align:center;border:2px solid #fff;pointer-events:none}
+
 .mt .mdm{all:unset;cursor:pointer;position:absolute;right:2px;top:-2px;width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-size:18px;font-weight:800;line-height:22px;text-align:center;border:2px solid #fff;z-index:2}
-.mt .mtgs{display:flex;align-items:center;align-content:flex-start;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px;min-height:18px}
+.mt .mtgs{display:flex;align-items:center;align-content:flex-start;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px;min-height:0}
 .mt .mtg{font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:#e5e7eb;color:#4b5563;white-space:nowrap}
-.mt .mtg.nw{background:#d92d20;color:#fff}.mt .mtg.rp{background:#2563eb;color:#fff}.mt .mtg.cl{background:#6b7280;color:#fff}.mt .mtg.ma{background:#fde68a;color:#7a4b00}
+.mt .mtg.nw{background:#d92d20;color:#fff}.mt .mtg.rq{background:#2563eb;color:#fff}.mt .mtg.ma{background:#fde68a;color:#7a4b00}
 .mt .msw{all:unset;cursor:pointer;display:flex;align-items:center;gap:3px;margin-top:5px;font-size:10px;font-weight:700;color:#4b5563}
 .mt .msw i{position:relative;width:30px;height:16px;border-radius:99px;background:#cbd5e1;transition:background .15s}.mt .msw i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .mt .msw[aria-checked=true] i{background:#4b5563}.mt .msw[aria-checked=true] i::after{left:16px}.mt .msw:disabled{opacity:.5}.mdx{top:auto!important;bottom:6px;transform:none!important}.mmore{all:unset;box-sizing:border-box;position:absolute;right:6px;top:4px;width:30px;height:30px;text-align:center;line-height:26px;font-size:20px;color:var(--sub);cursor:pointer;border-radius:8px}
@@ -326,7 +333,7 @@ button.mi{cursor:pointer;min-height:32px}
 .aft,.afq,.afb{all:unset;box-sizing:border-box;cursor:pointer;color:var(--navy);background:#fff;border:1.5px solid var(--line);border-radius:14px;font-weight:800;font-size:17px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px 10px}
 .aft span{font-size:24px}.afq{margin:0 0 10px;width:100%}.afb{border-color:transparent;background:transparent;font-size:14px;min-height:40px;text-decoration:underline;color:var(--sub)}.aft:active,.afq:active{background:#eef3ee}
 #aiL .brow:not(.me) .bb{background:linear-gradient(135deg,rgba(255,255,255,.05),transparent 40%),#2f4a3f;color:#f3f1e6;border:5px solid #9a6b3a;border-radius:10px;box-shadow:inset 0 0 12px rgba(0,0,0,.35);font-weight:700}
-.dact .cdl{color:var(--bad)!important;border-color:#e8c4c4!important}.dact{display:flex;flex-wrap:wrap;gap:8px;margin:0 4px 10px}.dact button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink,#222)}.dact .cl{background:#16a34a;border-color:#16a34a;color:#fff}.dact .asg{border-color:var(--navy);color:var(--navy)}.dact button:disabled{opacity:.5}
+.dact .cdl{color:var(--bad)!important;border-color:#e8c4c4!important}.dact{display:flex;flex-wrap:wrap;gap:8px;margin:0 4px 10px}.dact button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink,#222)}.dact .cl{background:#fff;border-color:#16a34a;color:#16a34a}.dact .asg{border-color:var(--navy);color:var(--navy)}.dact button:disabled{opacity:.5}
 .asgp{margin:0 4px 10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}.asgp button{all:unset;cursor:pointer;display:block;padding:9px 10px;border-radius:8px;font-size:14.5px}.asgp button:active{background:#eef3fb}
 /* つぶやき(雲) */
 .blw{display:flex;flex-wrap:wrap;gap:14px 10px;justify-content:center;padding:8px 2px 28px}
@@ -1224,7 +1231,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-9 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2306,16 +2313,15 @@ function mailView() {
         var peer = !m.watch && m.kind !== '助け合い' && m.peerName, nm = m.watch ? (sj || '(見守り)') : m.kind === '助け合い' ? '助け合い(参加 ' + m.members + '人)' : peer ? m.peerName : m.mine ? m.to : m.sender, done = m.status === 'クローズ' || m.status === '対応済み' || m.status === 'キャンセル';
         var sub = m.watch ? '' : (cat ? '<span class="at c">' + esc(cat) + '</span>' : '') + (m.important ? '<span class="at imp">重要</span>' : '') + esc(sj || '(写真)');
         if (m.watch && m.sender) sub = esc(m.sender);
-        var lockOn = done, tg = '';
+        var lockOn = done, tg = '', rpl = m.status === '対応中' || m.status === '進行中';
         if (m.unread && !m.watch) tg += '<span class="mtg nw">未読</span>';
-        if (m.status) tg += '<span class="mtg ' + (done ? 'cl' : 'rp') + '">' + esc(done ? (m.status === 'キャンセル' ? 'キャンセル' : 'クローズ') : stl(m.status)) + '</span>';
+        if (m.status === '未対応') tg += '<span class="mtg rq">要対応</span>';
         if (m.mama) tg += '<span class="mtg ma">ママ済</span>';
-        return '<div class="mt" data-id="' + esc(m.id) + '">' +
-          '<button type="button" class="mti' + (m.unread ? ' un' : '') + '" data-open="' + esc(m.id) + '" title="' + esc(sj) + '" aria-label="' + esc((nm || '(不明)') + 'のチャットを開く' + (m.unread ? '(未読)' : '')) + '">' + mailIcon_(nm, m.id) + '</button>' +
-          (lockOn ? '<span class="mlk2" aria-hidden="true">🔒</span>' : '') +
+        return '<div class="mt' + (done ? ' cl' : '') + '" data-id="' + esc(m.id) + '">' +
+          '<button type="button" class="mti' + (m.unread ? ' un' : '') + '" data-open="' + esc(m.id) + '" title="' + esc(sj) + '" aria-label="' + esc((nm || '(不明)') + 'のチャットを開く' + (m.unread ? '(未読)' : '')) + '">' + mailIcon_(nm, m.id, rpl) + '</button>' +
           (m.canDelete ? '<button type="button" class="mdm" data-del="' + esc(m.id) + '" aria-label="このチャットを削除">−</button>' : '') +
           '<div class="mtgs">' + tg + '</div>' +
-          (staff && m.status ? '<button type="button" class="msw" role="switch" data-lock="' + esc(m.id) + '" aria-checked="' + lockOn + '" aria-label="ロック(クローズ)">🔒<i></i></button>' : '') + '</div>';
+          (staff && m.status ? '<button type="button" class="msw in" role="switch" data-lock="' + esc(m.id) + '" aria-checked="' + lockOn + '" aria-label="ロック(クローズ)">🔒<i></i></button>' : '') + '</div>';
       }
       var any = false, out = secs.map(function (sc) {
         if (sc.hide0 && !sc.rows.length) return '';
@@ -2365,9 +2371,9 @@ function mailView() {
 /** 役員: 一覧の「⋯」から、対応状況の変更・だれかへの依頼 */
 var MIC_G = [['#e3b8c0', '#b25ba0'], ['#a9c8ea', '#5b7fc0'], ['#f0c9a0', '#d0668a'], ['#a8d9c4', '#4f9a9a'], ['#d3c0ea', '#7a5bb5']];
 /** チャット一覧のアイコン: 封筒の絵の中に、差出人(または受信者)の名前。ロック・済・未読のバッジつき */
-function mailIcon_(nm, id) {
+function mailIcon_(nm, id, rp) {
   var h = 0, t = String(id); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; var g = MIC_G[h % MIC_G.length];
-  return '<span class="lav mic" aria-hidden="true" style="--g1:' + g[0] + ';--g2:' + g[1] + '"><svg viewBox="0 0 40 28"><rect x="2.5" y="2.5" width="35" height="23" rx="2" fill="#fff" stroke="#7a726b" stroke-width="3"/><path d="M3 4l17 13L37 4" fill="none" stroke="#7a726b" stroke-width="3" stroke-linejoin="round"/></svg><b class="mnm">' + esc(nm || '(不明)') + '</b></span>';
+  return '<span class="lav mic" aria-hidden="true" style="--g1:' + g[0] + ';--g2:' + g[1] + '"><svg viewBox="0 0 40 28"><rect x="2.5" y="2.5" width="35" height="23" rx="2" fill="#fff" stroke="#7a726b" stroke-width="3"/>' + (rp ? '<text x="20" y="17.3" text-anchor="middle" font-size="10" font-weight="800" fill="#2563eb" font-family="sans-serif">返信済</text>' : '<path d="M3 4l17 13L37 4" fill="none" stroke="#7a726b" stroke-width="3" stroke-linejoin="round"/>') + '</svg><b class="mnm">' + esc(nm || '(不明)') + '</b></span>';
 }
 function mailMoreSheet(d, id, redraw) {
   var x = d.mails.filter(function (m) { return m.id === id; })[0]; if (!x) return;
@@ -2980,10 +2986,10 @@ function drawMail(m) {
   if (hc && m.canDetail) h += '<details class="hdet" id="hdet"><summary>場所・呼び名を送る(依頼する方)</summary><div class="hdf"><label class="small" for="hd-place">対象の場所</label><div class="inrow"><input class="inp" id="hd-place" maxlength="100" placeholder="例: 3丁目のパン屋の前" style="flex:1;min-width:0"><button type="button" class="sbtn" id="hd-loc" style="min-height:44px">📍 現在地</button></div><div class="small" id="hd-lt" style="margin:2px 0 0">現在地を使うか、場所を文字で入れてください</div><label class="small" for="hd-nick" style="display:block;margin-top:8px">呼び名(苗字でもニックネームでもOK)</label><input class="inp" id="hd-nick" maxlength="30" placeholder="例: 田中" style="width:100%;box-sizing:border-box"><label class="small" for="hd-note" style="display:block;margin-top:8px">具体的な内容(任意)</label><textarea class="inp" id="hd-note" maxlength="300" rows="2" placeholder="例: 米10kgを2階まで" style="width:100%;box-sizing:border-box"></textarea><p class="small" style="margin:6px 0 8px">電話番号は書かないでください。</p><button type="button" class="btn" id="hd-send">チャットに送る</button></div></details>';
   if (m.status) {   // 対応状況(役員以上だけ。見守りは、見守りの役員だけ)。アイコンをタップで変える。自分で変えるのは 対応中・クローズ(見守りは 進行中・クローズ・キャンセル)
     h += '<div class="stbar' + (m.status === 'クローズ' || m.status === '対応済み' || m.status === 'キャンセル' ? ' done' : '') + '"><span>' + (m.watch ? '見守り' : '対応') + '</span>' + (m.watch ? WSTM_ : STM_).map(function (x) { return '<button type="button" data-st="' + x + '" aria-pressed="' + (m.status === x) + '"' + (m.canStatus ? '' : ' disabled') + '>' + stl(x) + '</button>'; }).join('') +
-      '<span>' + stTag(m.status) + (!m.watch && m.status !== '未対応' && m.handler ? ' ・ ' + esc(m.handler) + 'さん ' + esc(fmtMd(m.handledAt)) : '') + '</span></div>';
+      '<span class="stwho">' + (!m.watch && m.status !== '未対応' && m.handler ? esc(m.handler) + 'さん ' + esc(fmtMd(m.handledAt)) : '') + '</span></div>';
   }
   if (m.canStatus && !m.watch && m.status) {   // 役員: クローズする / 〇〇さんに返信依頼する
-    h += '<div class="dact"><button type="button" class="cl" id="mclose"' + (m.status === 'クローズ' ? ' disabled' : '') + '>' + (m.status === 'クローズ' ? '✓ クローズ済み' : '✓ クローズする') + '</button><button type="button" class="asg" id="masg">👤 役員に返信を依頼する</button>' + (m.mine && m.canDelete ? '<button type="button" class="cdl" id="mrootdel">🗑 チャットを削除</button>' : '') + '</div><div id="asgp" class="asgp" hidden></div>' +
+    h += '<div class="dact"><button type="button" class="cl" id="mclose"' + (m.status === 'クローズ' ? ' disabled' : '') + '>' + (m.status === 'クローズ' ? 'クローズ済み' : 'クローズする') + '</button><button type="button" class="asg" id="masg">返信者を指名</button>' + (m.mine && m.canDelete ? '<button type="button" class="cdl" id="mrootdel">🗑 チャットを削除</button>' : '') + '</div><div id="asgp" class="asgp" hidden></div>' +
       (m.assigned && m.assigned.length ? '<p class="small" style="margin:-4px 6px 8px">返信依頼: ' + m.assigned.map(function (x) { return esc(x.name) + 'さん(' + esc(x.by) + 'さんが依頼 ' + esc(fmtMd(x.at)) + ')'; }).join('、') + '</p>' : '');
   }
   h += '<div id="blist">' + (hc ? '<div class="hnote">' + bodyHtml(m.body) + '</div>' : mBubble({ mine: m.mine, icon: m.icon, ph: m.ph, name: m.mine ? '' : m.sender, date: m.date, body: m.body, rd: m.rd }).replace('</div></div><div class="bmeta">', '</div><div id="rx"></div></div><div class="bmeta">')) +
