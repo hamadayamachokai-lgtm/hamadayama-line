@@ -79,7 +79,7 @@
     '参加賞': ['参加賞', 'ご参加いただきました。', 'そのがんばりをたたえ、']
   };
   function certSvg(c) {
-    var t = CERT_TXT[c.kind] || CERT_TXT['参加賞'], y = c.year, lines = c.kind === '参加賞' ? ['右の作品で、', y + '年 おえかきコンクールに', t[1], t[2], 'ここに賞します。'] : ['右の作品は、', y + '年 おえかきコンクールで', t[1], t[2], 'よってここに賞します。'];
+    var t = CERT_TXT[c.kind] || CERT_TXT['参加賞'], y = c.year, lines = c.kind === '参加賞' ? ['右の作品で、', y + '年 一筆書きコンクール年間大賞に', t[1], t[2], 'ここに賞します。'] : ['右の作品は、', y + '年 一筆書きコンクール年間大賞で', t[1], t[2], 'よってここに賞します。'];
     var b = BCOL[c.kind] || BCOL['1位'], d = String(c.date || '').split('-'), ds = d.length === 3 ? d[0] + '年' + (+d[1]) + '月' + (+d[2]) + '日' : '';
     var paths = (c.s || []).map(strokeSvg).join('');
     var ff = 'font-family="\'Hiragino Mincho ProN\',\'Yu Mincho\',\'Noto Serif JP\',serif"';
@@ -88,10 +88,10 @@
       (c.kind === '参加賞' ? '' : '<text x="400" y="150" text-anchor="middle" font-size="30" font-weight="bold" fill="' + b[0] + '">' + esc(t[0]) + '</text>') +
       '<g transform="translate(60,176)"><rect x="-8" y="-8" width="296" height="296" fill="#fff" stroke="#b8862b" stroke-width="6"/><g transform="scale(2.8)">' + paths + '</g>' +
       '<g transform="translate(262,262) scale(1.3)"><polygon points="16,38 6,68 18,62 24,70 30,44" fill="' + b[0] + '"/><polygon points="44,38 54,68 42,62 36,70 30,44" fill="' + b[0] + '"/><circle cx="30" cy="28" r="24" fill="' + b[0] + '" stroke="#fff" stroke-width="3"/><circle cx="30" cy="28" r="18.5" fill="none" stroke="#fff" stroke-width="1.5"/><text x="30" y="36" text-anchor="middle" font-size="24" font-weight="bold" fill="#fff" font-family="sans-serif">' + b[1] + '</text></g></g>' +
-      '<text x="400" y="214" font-size="26" fill="#333" font-weight="bold">' + esc(c.pen) + ' さん</text>' +
+      '<text x="400" y="190" font-size="16" fill="#555">代表出品者</text><text x="400" y="220" font-size="26" fill="#333" font-weight="bold">' + esc(c.pen) + ' さん</text>' +
       '<text x="400" y="254" font-size="22" fill="#333">作品名 『' + esc(c.t) + '』</text>' +
       lines.map(function (l, i) { return '<text x="400" y="' + (292 + i * 32) + '" font-size="19" fill="#333">' + esc(l) + '</text>'; }).join('') +
-      '<text x="400" y="458" font-size="18" fill="#555">' + esc(ds) + '</text><text x="400" y="488" font-size="22" fill="#333" font-weight="bold">浜田山町会</text><text x="400" y="512" font-size="16" fill="#555">おえかきコンクール事務局</text></svg>';
+      '<text x="400" y="458" font-size="18" fill="#555">' + esc(ds) + '</text><text x="400" y="488" font-size="22" fill="#333" font-weight="bold">浜田山町会</text><text x="400" y="512" font-size="16" fill="#555">一筆書きコンクール事務局</text></svg>';
   }
   function cert(api, id) {
     var ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);overflow:auto;padding:14px';
@@ -143,7 +143,7 @@
     return md >= 1201 && md <= 1214 ? 'submit' : md >= 1215 && md <= 1225 ? 'vote' : md >= 1226 ? 'result' : '';
   }
   /* コンクールの入口: 毎年12月の大会+イベントごとのおえかき展示 */
-  var EVN = [['oshogatsu', 'お正月', 1], ['setsubun', '節分', 2], ['hinamatsuri', 'ひな祭り', 3], ['kodomo', 'こどもの日', 5], ['haha', '母の日', 5], ['chichi', '父の日', 6], ['keirou', '敬老の日', 9], ['sports', 'スポーツの日', 10], ['xmas', 'クリスマス', 12]];
+  var EVN = [['oshogatsu', 'お正月', 1], ['setsubun', '節分', 2], ['valentine', 'バレンタイン', 2], ['hinamatsuri', 'ひな祭り', 3], ['kodomo', 'こどもの日', 5], ['haha', '母の日', 5], ['chichi', '父の日', 6], ['keirou', '敬老の日', 9], ['sports', 'スポーツの日', 10], ['halloween', 'ハロウィン', 10], ['xmas', 'クリスマス', 12]];
   function stampsHtml(id, st) {
     return '<div class="drst">' + [['heart', '❤️'], ['smile', '😊'], ['thumb', '👍']].map(function (x) { return '<button type="button" data-sid="' + esc(id) + '" data-s="' + x[0] + '" class="' + ((st || []).indexOf(x[0]) >= 0 ? 'on' : '') + '" aria-label="スタンプ">' + x[1] + '</button>'; }).join('') + '</div>';
   }
@@ -158,9 +158,9 @@
     tok++; var t = tok, pc = contestPhase(), cnt = {}, mon = new Date().getMonth() + 1;
     function paint() {
       var h = '<div class="qc"><h2>みんなのコンクール</h2><p style="font-size:.88em;line-height:1.6;margin:0 0 8px">よくかけた! という絵を 投稿すると、みんなに 見てもらえます。気に入った絵には スタンプを おしてね。</p>' +
-        '<button class="qb' + (pc ? ' pri' : '') + '" id="drye">大賞コンクール(毎年12月)' + (pc === 'submit' ? ' 出品受付中' : pc === 'vote' ? ' 投票受付中' : pc === 'result' ? ' 結果発表' : '') + '</button><p style="font-size:.78em;margin:2px 0 10px;opacity:.8">お題ゲームで かいた絵だけ。みんなで がんばったね、の賞です。</p>' +
+        '<button class="qb' + (pc ? ' pri' : '') + '" id="drye">一筆書きコンクール年間大賞(毎年12月)' + (pc === 'submit' ? ' 出品受付中' : pc === 'vote' ? ' 投票受付中' : pc === 'result' ? ' 結果発表' : '') + '</button><p style="font-size:.78em;margin:2px 0 10px;opacity:.8">お題ゲームで かいた絵だけ。みんなで がんばったね、の賞です。</p>' +
         '<h3 style="margin:10px 0 4px">みんなの投稿(1週間 のります)</h3><div class="drch"><button class="qb" data-po="お題ゲーム">お題ゲーム部門</button><button class="qb" data-po="個人部門">個人部門<span style="display:block;font-size:.75em;font-weight:normal">自由に かいた絵</span></button></div>' +
-        '<h3 style="margin:14px 0 4px">○○の日コンクール</h3><p style="font-size:.85em;line-height:1.6;margin:0 0 8px">イベントの月に 絵を かいて 出品すると、みんなの絵が ここに 貼られます。(受賞の お知らせは ありません)<br>貼られた絵は、1年たって 次の コンクールが おわると 新しい絵に 張りかわります。</p><div class="drch">';
+        '<h3 style="margin:14px 0 4px">年間お題大賞</h3><p style="font-size:.85em;line-height:1.6;margin:0 0 8px">イベントの月に 絵を かいて 出品すると、みんなの絵が ここに 貼られます。(受賞の お知らせは ありません)<br>貼られた絵は、1年たって 次の コンクールが おわると 新しい絵に 張りかわります。</p><div class="drch">';
       h += EVN.map(function (x) { return '<button class="qb' + (x[2] === mon ? ' pri' : '') + '" data-e="' + x[0] + '">' + esc(x[1]) + '<span style="display:block;font-size:.75em;font-weight:normal">' + x[2] + '月' + (x[2] === mon ? ' 募集中' : cnt[x[0]] ? ' ' + cnt[x[0]] + '点' : '') + '</span></button>'; }).join('');
       h += '</div><button class="qb" id="drbk" style="margin-top:10px">もどる</button></div>';
       A.draw(h); $('#drye').onclick = yearContest; $('#drbk').onclick = menu;
@@ -278,11 +278,11 @@
   function contestView(r) {
     var ph = r.phase, y = r.year || new Date().getFullYear();
     if (ph === 'none') {
-      A.draw(cback('<div class="qc"><h2>大賞コンクール</h2><p style="line-height:1.7">毎年12月に開催します。(お題ゲームで かいた絵だけ。みんなで がんばったね、の賞です)<br>出品: 12月1日〜14日(ペンネームで出品)<br>投票: 12月15日〜25日<br>結果発表: 12月26日〜<br><br>それまで、お題ゲームで 絵を ためておいてね。</p></div>')); $('#drbk').onclick = contest; return;
+      A.draw(cback('<div class="qc"><h2>一筆書きコンクール年間大賞</h2><p style="line-height:1.7">毎年12月に開催します。(お題ゲームで かいた絵だけ。みんなで がんばったね、の賞です)<br>出品: 12月1日〜14日(ペンネームで出品)<br>投票: 12月15日〜25日<br>結果発表: 12月26日〜<br><br>それまで、お題ゲームで 絵を ためておいてね。</p></div>')); $('#drbk').onclick = contest; return;
     }
     if (ph === 'submit') return contestSubmit(r, y);
-    var html = '<div class="qc"><h2>' + y + ' 大賞コンクール ' + (ph === 'vote' ? '投票' : '結果') + '</h2>' + (ph === 'vote' ? '<p style="font-size:.9em">いちばん 好きな 絵に 1票。ご自分の作品には 入れられません。(投票は 12月25日まで 変えられます)</p>' : r.fin ? '<p style="font-size:.9em">たくさんの ご参加 ありがとうございました!</p>' : '<p style="font-size:.9em">ただいま 結果を まとめています。しばらく おまちください。</p>');
-    var cap = function (w) { return '<div class="drpl">『' + esc(w.t) + '』<br><span style="font-weight:normal">' + esc(w.pen) + (r.showV ? ' / ' + w.v + '票' : '') + '</span></div>'; };
+    var html = '<div class="qc"><h2>' + y + ' 一筆書きコンクール年間大賞 ' + (ph === 'vote' ? '投票' : '結果') + '</h2>' + (ph === 'vote' ? '<p style="font-size:.9em">いちばん 好きな 絵に 1票。ご自分の作品には 入れられません。(投票は 12月25日まで 変えられます)</p>' : r.fin ? '<p style="font-size:.9em">たくさんの ご参加 ありがとうございました!</p>' : '<p style="font-size:.9em">ただいま 結果を まとめています。しばらく おまちください。</p>');
+    var cap = function (w) { return '<div class="drpl">『' + esc(w.t) + '』<br><span style="font-weight:normal">' + '代表出品者: ' + esc(w.pen) + (r.showV ? ' / ' + w.v + '票' : '') + '</span></div>'; };
     if (ph === 'result' && r.fin) {
       var has = function (w, k) { return w.aw.indexOf(k) >= 0; }, top = r.works.filter(function (w) { return has(w, '1位'); }), sec = r.works.filter(function (w) { return !has(w, '1位') && (has(w, '2位') || has(w, '3位')); }), rest = r.works.filter(function (w) { return top.indexOf(w) < 0 && sec.indexOf(w) < 0; });
       if (top.length) html += '<div style="text-align:center;font-weight:bold;font-size:1.1em;margin:4px 0">大賞</div>' + top.map(function (w) { return '<div style="max-width:300px;margin:0 auto 12px">' + frameHtml(w.s, w.aw) + cap(w) + '</div>'; }).join('');
@@ -305,7 +305,7 @@
     var g = galLoad().filter(function (w) { return !w.f; }), room = 3 - r.mine.length, pen = r.pen || '', rep = '';
     try { pen = pen || localStorage.getItem('hmt_draw_pen') || ''; } catch (e) { /* 無視 */ }
     function paint() {
-      var h = '<div class="qc"><h2>' + y + ' 大賞コンクール 出品</h2><p style="font-size:.9em;line-height:1.6">出品は 12月14日まで(1人3点まで)。投票は 12月15日から。名前は <b>ペンネーム</b>で 出ます。<br><b>大賞コンクールは、お題ゲームで かいた絵だけ です。みんなで がんばったね、の賞です。みんなでモード・オンラインモードで かいた絵も、出品した人の作品として あつかわれ、受賞も 出品した人のものに なります。</b><br><b>エントリーは 取り下げできません。出品期間中は、絵の 入れ替えが できます。</b></p>';
+      var h = '<div class="qc"><h2>' + y + ' 一筆書きコンクール年間大賞 出品</h2><p style="font-size:.9em;line-height:1.6">出品は 12月14日まで(1人3点まで)。投票は 12月15日から。名前は <b>ペンネーム</b>で 出ます。<br><b>一筆書きコンクール年間大賞は、お題ゲームで かいた絵だけ です。みんなで がんばったね、の賞です。みんなでモード・オンラインモードで かいた絵も、出品した人の作品として あつかわれ、受賞も 出品した人のものに なります。</b><br><b>エントリーは 取り下げできません。出品期間中は、絵の 入れ替えが できます。</b></p>';
       h += '<div class="qm">ペンネーム(10文字まで)</div><input id="drpen" maxlength="10" value="' + esc(pen) + '" style="width:100%;box-sizing:border-box;min-height:48px;font-size:1.1em;padding:8px;border:2px solid #cfc7b4;border-radius:12px;margin:4px 0 12px">';
       if (r.mine.length) h += '<b>出品ずみ(' + r.mine.length + '点)</b><div class="drwall" style="margin:6px 0 12px">' + r.mine.map(function (w, k) { return '<div><div class="drfr">' + svgOf(w.s) + '</div><div class="drpl">『' + esc(w.t) + '』</div><button class="qb sm' + (rep === w.id ? ' pri' : '') + '" data-r="' + k + '" style="margin-top:6px">' + (rep === w.id ? '入れ替える絵を えらぶ' : '絵を 入れ替える') + '</button></div>'; }).join('') + '</div>';
       if (rep || room > 0) {
@@ -638,7 +638,15 @@
   function start(api) {
     A = api; root = A.root();
     if (!document.getElementById('drcss')) { var s = document.createElement('style'); s.id = 'drcss'; s.textContent = CSS; document.head.appendChild(s); }
-    menu();
+    var go = window.HMD_DRAW_GO || ''; window.HMD_DRAW_GO = '';   // TOPのお知らせから来たとき
+    var gm = /^free:(\w+)$/.exec(go);
+    if (gm) {   // 年間お題大賞: そのまま ひとりでかくモード(出品つき)へ
+      A.draw('<div class="qc">よみこみ中…</div>');
+      A.call('draw_ev_get', { k: gm[1] }).then(function (r) { if (r && r.open) freeDraw({ ev: gm[1], name: r.n, pen: r.pen }); else menu(); }, function () { menu(); });
+      return;
+    }
+    if (go === 'contest') return contest();
+    menu();   // 一筆書きコンクール年間大賞(go==='top')は、おえかきゲームのTOP画面
   }
   window.HmtDraw = { start: start, cert: cert, _t: { THEMES: THEMES } };
 })();
