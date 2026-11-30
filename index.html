@@ -1310,7 +1310,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-26 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-27 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1378,8 +1378,8 @@ function tsetView() {
     var hide = tpGet_('hide', []), quick = tpGet_('quick', []), h = '<h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
       '<button type="button" class="lsw" role="switch" data-ms="pause" aria-checked="false"><span>停止<small class="small" style="display:block;font-weight:400">会員証を一時停止します(「再開する」で、いつでも もどせます)</small></span><i></i></button>' +
       '<button type="button" class="lsw" role="switch" data-ms="del" aria-checked="false"><span>削除<small class="small" style="display:block;font-weight:400">LINE会員登録を解除します(町会の退会ではありません)</small></span><i></i></button>' +
-      '<button type="button" class="o" id="msedit" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + '編集(会員登録の内容・防災登録など)</button></div>';
-    h += '<h3 style="margin:16px 4px 6px">クイック操作ボタン <span class="small">(ホームの上に、大きく出ます。4つまで)</span></h3><div class="card">' + (quick.length ? '<div class="small">いま: ' + quick.map(function (k) { return esc(LABEL[k] || (XT_[k] && XT_[k].lb) || k); }).join(' / ') + '</div>' : '<div class="small">まだ選んでいません。下の「★」を押すと入ります。</div>') + '</div>';
+      '<button type="button" class="o" id="msedit" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + '編集(会員登録の内容・防災登録など)</button>' +
+      '<button type="button" class="o" id="msev" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + 'イベント申込対象者登録</button></div>';
     secs.forEach(function (sc) {
       var items = tpOrdered_(list.filter(function (m) { return m.section === sc; })); if (!items.length) return;
       h += '<h3 style="margin:16px 4px 6px">' + NM[sc] + '</h3><div class="card tpl">' + items.map(function (m, i) {
@@ -1392,8 +1392,6 @@ function tsetView() {
           '<button type="button" class="lsw tps" role="switch" data-v="' + m.key + '" aria-checked="' + (!off) + '" aria-label="' + esc(LABEL[m.key]) + 'を表示"><i></i></button></div></div>' + (op ? tpPanel_(m.key, stl2, list) : '');
       }).join('') + '</div>';
     });
-    var xs = Object.keys(XT_).filter(function (k) { return !XT_[k].admin || list.some(function (m) { return m.key === 'a_admin'; }); });
-    h += '<h3 style="margin:16px 4px 6px">そのほかのショートカット <span class="small">(★でホームの上に出せます)</span></h3><div class="card tpl">' + xs.map(function (k) { var q = quick.indexOf(k) >= 0; return '<div class="tpr"><div class="tpn">' + svg(XT_[k].ic) + '<span>' + esc(XT_[k].lb) + '</span></div><div class="tpb"><button type="button" class="tpi star' + (q ? ' on' : '') + '" data-q="' + k + '" aria-pressed="' + q + '">' + (q ? '★' : '☆') + '</button></div></div>'; }).join('') + '<p class="small" style="margin:6px 0 0">会員の「停止」は、管理システムの画面で行います(押すと管理システムが開きます)。「承認」は、管理者メニューの「承認申請」です。</p></div>';
     h += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
     sub('ボタンの設定', h, 'home');
     var up = function (k, d) { var ord = tpOrdered_(list).map(function (m) { return m.key; }), sec = list.filter(function (m) { return m.key === k; })[0].section, inSec = ord.filter(function (x) { return list.filter(function (m) { return m.key === x; })[0].section === sec; }), i = inSec.indexOf(k), j = i + d; if (j < 0 || j >= inSec.length) return; var t = inSec[i]; inSec[i] = inSec[j]; inSec[j] = t; var rest = ord.filter(function (x) { return inSec.indexOf(x) < 0; }); tpSet_('order', rest.concat(inSec)); draw(); };
@@ -1420,6 +1418,9 @@ function tsetView() {
           window.HMD_msBusy = true; api('account_close').then(function () { return loadMe(); }).then(function () { toast('登録を解除しました'); statusView(); }).catch(function (e) { window.HMD_msBusy = false; toast(e.message); draw(); });
         }, '解除する');
       }, '次へ');
+    };
+    var me4 = $('#msev'); if (me4) me4.onclick = function () {
+      askChoice('登録するイベント', ['祭礼(菓子配布)の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) { if (v) go('evreg/' + encodeURIComponent(v.indexOf('祭礼') === 0 ? '祭礼' : '演芸会')); });
     };
     var me3 = $('#msedit'); if (me3) me3.onclick = function () {
       askChoice('編集するもの', ['会員登録の内容', '防災登録(世帯ごと)', '祭礼菓子配布の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) {
@@ -1644,9 +1645,10 @@ function mapBtn(q) { return '<button class="sbtn" data-map="' + esc(q) + '">' + 
 function bindMaps(root) { Array.prototype.forEach.call((root || document).querySelectorAll('[data-map]'), function (b) { b.onclick = function () { openExternal(mapUrl(b.dataset.map)); }; }); }
 function offErr(title, e, back) { sub(title, '<div class="banner advisory"><div><b>表示できませんでした</b><br>' + esc(e.message) + '</div></div>', back); }
 function officerView() {
-  var tiles = S.me.menu.filter(function (m) { return (m.section === 'officer' || m.section === 'admin') && LABEL[m.key]; });
+  var tpH = tpGet_('hide', []);
+  var tiles = tpOrdered_(S.me.menu.filter(function (m) { return (m.section === 'officer' || m.section === 'admin') && LABEL[m.key]; })).filter(function (m) { return tpH.indexOf(m.key) < 0 || m.key === 'a_admin'; });
   sub('役員専用', '<div class="grid" style="grid-template-columns:repeat(2,1fr)">' + tiles.map(function (m) {
-    return '<button class="tile officer' + (m.ready ? '' : ' soon') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
+    return '<button class="tile officer' + (m.ready ? '' : ' soon') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
   }).join('') + '</div><p class="muted" style="margin:14px 4px">このメニューは、役員の方だけに表示されます。</p>');
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
 }
