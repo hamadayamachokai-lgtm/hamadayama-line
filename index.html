@@ -13,7 +13,7 @@
   --r:16px; --sh:0 1px 2px rgba(27,36,56,.06),0 6px 20px rgba(27,36,56,.07);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-a,button,input,select,textarea,label,summary{touch-actionå:manipulation}   /* ダブルタップの待ち時間をなくして、ボタンの反応を速くする */
+a,button,input,select,textarea,label,summary{touch-action:manipulation}   /* ダブルタップの待ち時間をなくして、ボタンの反応を速くする */
 html,body{margin:0;background:var(--bg);color:var(--ink);
   font:17px/1.65 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -312,7 +312,7 @@ button.mi{cursor:pointer;min-height:32px}
 .lsw{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700}
 .lsw i{position:relative;flex:0 0 46px;width:46px;height:26px;border-radius:99px;background:#cbd5e1;transition:background .15s}.lsw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .lsw[aria-checked=true] i{background:#16a34a}.lsw[aria-checked=true] i::after{left:23px}.lsw:disabled{opacity:.6}
-.mt .mun2{position:absolute;left:-4px;top:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#d92d20;color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center;border:2px solid #fff;z-index:2;pointer-events:none}
+.mt .mun2.bl{background:#2563eb}.mt .mun2.gy{background:#9ca3af}.mt .mtg.nd{background:#f59e0b;color:#fff}.mt .mtg.nn{background:#e5e7eb;color:#6b7280}.ndrow{display:flex;align-items:center;gap:8px;margin:0 2px 6px;font-size:13.5px;font-weight:700}.ndrow input{width:20px;height:20px;accent-color:#2563eb}.cbar .cn.bl,.cchips .cn.bl{background:#2563eb;color:#fff}.cchips .cn.rd{background:#d92d20;color:#fff}.mt .mun2{position:absolute;left:-4px;top:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#d92d20;color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center;border:2px solid #fff;z-index:2;pointer-events:none}
 .qkrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.qk{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#e3f4e0;border:1px solid #86c98a;font-size:12px;font-weight:800;text-align:center;color:#14532d}.qk svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7}.qk .bdg{top:4px;left:4px}
 .tpl .tpr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tpl .tpr:last-child{border-bottom:0}.tpn{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:14px}.tpn svg{flex:0 0 22px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}.tpb{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .tpp{padding:8px 4px 10px;border-bottom:1px solid var(--line)}.tpcs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.tpc{all:unset;cursor:pointer;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:2px solid #cbd5e1;text-align:center;line-height:26px;font-size:12px;color:#94a3b8}.tpc.on{box-shadow:0 0 0 3px #1e3a5f}
@@ -1078,8 +1078,9 @@ function heroNotes(me) {
   if (+b.dashboard > 0) n.push({ k: 'dashboard', t: '掲示板に新しいお知らせがあります。', l: '掲示板・口コミ' });
   if (+b.o_kuchi > 0) n.push({ k: 'o_kuchi', red: 1, t: '口コミが入りました(' + (+b.o_kuchi) + '件)。<br>「各種口コミ」で読めます。', l: '各種口コミ' });
   if (+b.helpTask > 0) n.push({ k: 'help', tab: 'task', t: '助け合いの「あなたへのタスク」が ' + (+b.helpTask) + '件 あります。<br>終わったら「完了」を押してください。', l: '助け合い' });
-  if (+b.help - (+b.helpTask || 0) > 0 && !me.drill) n.push({ k: 'help', t: '助け合いに通知がきてます。<br>確認してください。', l: '助け合い' });
-  if (+b.help - (+b.helpTask || 0) > 0 && me.drill) n.push({ k: 'help', t: '助け合い(訓練)に通知がきてます。<br>確認してください。', l: '助け合い' });
+  var hnN = tbOf('help') - (+b.helpTask || 0);   // 見たら消える
+  if (hnN > 0 && !me.drill) n.push({ k: 'help', t: '助け合いに新しい募集・通知がきてます。<br>確認してください。', l: '助け合い' });
+  if (hnN > 0 && me.drill) n.push({ k: 'help', t: '助け合い(訓練)に通知がきてます。<br>確認してください。', l: '助け合い' });
   if (+b.board > 0) n.push({ k: 'board', t: 'あなたのつぶやきに返信がきてます。<br>確認してください。', l: 'つぶやき' });
   if (sa && sa.n) n.push({ k: 'o_sched', t: '役員予定が' + (sa.days <= 0 ? '今日' : sa.days === 1 ? '明日' : sa.days + '日後') + 'にあります。<br>参加の表明ご協力お願いします。', l: '役員予定表' });
   var tq = (b.sched_tag || []).map(function (e) {
@@ -1256,6 +1257,7 @@ function glSeen(k, v) { try { var o = JSON.parse(localStorage.getItem('gl_seen')
 /* 光るボタン: 赤=お知らせ(口コミ・チャット・チラシ・承認) / 青=事業報告 / 黄=イベント申込。開くと消えるもの・やることが終わると消えるもの */
 function glowSig_(m) { if (!m) return null; var k = m.key;
   if (k === 'mail') { var n = badgeOf('mail'); return n > 0 ? { c: '', sig: 'n' + n } : null; }
+  if (k === 'help') { var hn = badgeOf('help') - (+(S.me && S.me.badges && S.me.badges.helpTask) || 0); return hn > 0 && m.ready ? { c: '', sig: 'n' + hn } : null; }
   if (m.gl && m.gl.c) return { c: m.gl.c, sig: m.gl.sig || '' };
   return null; }
 function kcGlow(m) {
@@ -1308,7 +1310,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-23 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-25 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2471,9 +2473,10 @@ function mailView() {
         var lockOn = done, tg = '';
         if (m.status) tg += '<span class="mtg ' + (done ? 'cl' : 'rp') + '">' + esc(done ? (m.status === 'キャンセル' ? 'キャンセル' : 'クローズ') : stl(m.status)) + '</span>';
         if (m.mama) tg += '<span class="mtg ma">ママ済</span>';
+        if (!m.watch && m.kind !== '助け合い' && m.need) tg += '<span class="mtg ' + (m.need === '要' ? 'nd' : 'nn') + '">' + (m.need === '要' ? '返信要' : '返信不要') + '</span>';
         return '<div class="mt" data-id="' + esc(m.id) + '">' +
           '<button type="button" class="mti' + (m.unread ? ' un' : '') + '" data-open="' + esc(m.id) + '" title="' + esc(sj) + '" aria-label="' + esc((nm || '(不明)') + 'のチャットを開く' + (m.unread ? '(未読)' : '')) + '">' + mailIcon_(nm, m.id) + '</button>' +
-          (m.unread && !m.watch ? '<span class="mun2" aria-label="未読' + (m.un || 1) + '件">' + ((m.un || 1) > 99 ? '99+' : (m.un || 1)) + '</span>' : '') + (lockOn ? '<span class="mlk2" aria-hidden="true">🔒</span>' : '') + (pins.indexOf(m.id) >= 0 ? '<span class="mpin" aria-hidden="true">📌</span>' : '') +
+          mBadge_(m) + (lockOn ? '<span class="mlk2" aria-hidden="true">🔒</span>' : '') + (pins.indexOf(m.id) >= 0 ? '<span class="mpin" aria-hidden="true">📌</span>' : '') +
           (m.canDelete ? '<button type="button" class="mdm" data-del="' + esc(m.id) + '" aria-label="このチャットを削除">×</button>' : '') +
           '<div class="mtgs">' + tg + '</div>' +
           (staff && m.status ? '<button type="button" class="msw" role="switch" data-lock="' + esc(m.id) + '" aria-checked="' + lockOn + '" aria-label="ロック(クローズ)">🔒<i></i></button>' : '') + '</div>';
@@ -2510,7 +2513,7 @@ function mailView() {
     }
     function cbarCnt(dd) {
       var c = {}; MCATS_.forEach(function (k) { c[k[0]] = k[0] === 'all' ? 0 : dd.mails.filter(function (m) { return mailPass_(m, k[0]); }).length; });
-      Array.prototype.forEach.call(document.querySelectorAll('#cbar [data-f]'), function (b) { var n = c[b.dataset.f], e = b.querySelector('.cn'); if (e) { e.textContent = n || ''; e.hidden = !n; } });
+      Array.prototype.forEach.call(document.querySelectorAll('#cbar [data-f]'), function (b) { var f = b.dataset.f, n = c[f], e = b.querySelector('.cn'); if (e) { var ls = dd.mails.filter(function (m) { return !m.watch && mailPass_(m, f); }), nu = ls.filter(function (m) { return m.unread; }).length, nb = ls.filter(function (m) { return m.blue && !m.unread; }).length; var sh = nu || nb || n; e.textContent = sh || ''; e.className = 'cn' + (nu ? ' rd' : nb ? ' bl' : ''); e.hidden = !sh; } });
     }
     function render(dd) {
       d = dd; var keep = $('#aiq') ? $('#aiq').value : '';
@@ -2540,6 +2543,13 @@ function mailIcon_(nm, id) {
   var h = 0, t = String(id); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; var g = MIC_G[h % MIC_G.length];
   return '<span class="lav mic" aria-hidden="true" style="--g1:' + g[0] + ';--g2:' + g[1] + '"><svg viewBox="0 0 40 28"><rect x="2.5" y="2.5" width="35" height="23" rx="2" fill="#fff" stroke="#7a726b" stroke-width="3"/><path d="M3 4l17 13L37 4" fill="none" stroke="#7a726b" stroke-width="3" stroke-linejoin="round"/></svg><b class="mnm">' + esc(nm || '(不明)') + '</b></span>';
 }
+/** 一覧の丸いバッジ: 未読=赤+件数 / 見たが返信していない(返信要)=青 / 見た=グレー(書き込みの件数) */
+function mBadge_(m) {
+  if (m.watch) return '';
+  if (m.unread) { var u = m.un || 1; return '<span class="mun2" aria-label="未読' + u + '件">' + (u > 99 ? '99+' : u) + '</span>'; }
+  var t = m.tot || 0; if (!t) return '';
+  return '<span class="mun2 ' + (m.blue ? 'bl' : 'gy') + '" aria-label="' + (m.blue ? '返信がまだです ' : '読みました ') + t + '件">' + (t > 99 ? '99+' : t) + '</span>';
+}
 function mailMoreSheet(d, id, redraw) {
   var x = d.mails.filter(function (m) { return m.id === id; })[0]; if (!x) return;
   var ov = document.createElement('div'); ov.className = 'msheet';
@@ -2548,7 +2558,7 @@ function mailMoreSheet(d, id, redraw) {
   ov.innerHTML = '<div><b>' + esc(x.watch ? '見守り' : (x.mine ? x.to : x.sender) || '') + '</b>' +
     '<p style="margin:4px 0 2px;font-size:14px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" id="mspv">' + esc(mailSubj(x.subject).replace(/\s+/g, ' ').trim() || '(写真)') + '</p>' +
     '<p class="small" style="margin:0 0 6px" id="msinf">' + esc(fmtMd(x.date)) + ' ・ 読み込み中…</p>' +
-    sw('open', '開く', false) + (x.watch ? '' : sw('rp', '返信済', st === '対応中' || st === '進行中') + sw('cl', 'クローズ(ロック)', st === 'クローズ' || st === '対応済み' || st === 'キャンセル')) + sw('pin', 'ピン留め', pinned) +
+    sw('open', '開く', false) + (x.watch ? '' : sw('rp', '返信済', st === '対応中' || st === '進行中') + sw('cl', 'クローズ(ロック)', st === 'クローズ' || st === '対応済み' || st === 'キャンセル')) + sw('pin', 'ピン留め', pinned) + (x.watch || x.kind === '助け合い' || !x.need ? '' : sw('nd', '返信不要にする', x.need === '不要')) +
     (x.watch ? '' : '<button type="button" class="o" id="msasg">📨 転送(ママLINE または 会員LINEで、だれかへ)</button><div id="msol"></div>') +
     '<button type="button" class="o" id="msx" style="justify-content:center;color:var(--sub)">とじる</button></div>';
   document.body.appendChild(ov);
@@ -2568,6 +2578,7 @@ function mailMoreSheet(d, id, redraw) {
   Array.prototype.forEach.call(ov.querySelectorAll('[data-sw]'), function (b) { b.onclick = function () {
     var k = b.dataset.sw, on = b.getAttribute('aria-checked') !== 'true';
     if (k === 'open') { close(); go('mail/' + id); return; }
+    if (k === 'nd') { b.disabled = true; api('mail_need', { id: id, need: on ? '不要' : '要' }).then(function (r) { x.need = r.need; MEM.mail_list = d; b.setAttribute('aria-checked', String(r.need === '不要')); b.disabled = false; redraw(); toast(r.need === '不要' ? '返信不要にしました' : '返信要にしました'); }).catch(function (e) { b.disabled = false; toast(e.message); }); return; }
     if (k === 'pin') { var a = pinsGet().filter(function (y) { return y !== id; }); if (on) a.push(id); pinsSet(a); b.setAttribute('aria-checked', String(on)); redraw(); toast(on ? 'ピン留めしました' : 'ピン留めを外しました'); return; }
     b.disabled = true;
     setSt(k === 'rp' ? (on ? '対応中' : '未対応') : (on ? 'クローズ' : '対応中'), function (r) { if (r) toast(on ? (k === 'cl' ? 'ロックしました(クローズ)' : '返信済にしました') : (k === 'cl' ? 'ロックを外しました' : '未対応に戻しました')); refresh(); });
@@ -3350,12 +3361,12 @@ function mailWriteView() {
   if (!MT.ready) return go('mailnew');
   var h = '<div class="card" style="padding:6px 10px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><span class="muted" style="font-size:11px">宛先 </span><b id="mto" style="font-size:15px">' + esc(MT.label) + '</b></div>' + (staff ? '<button class="sbtn" id="mchg" style="min-height:28px;padding:0 10px;font-size:12.5px;border-radius:9px">変更</button>' : '') + '</div>' +
     '<div class="bnote" style="margin:0 4px 4px;font-size:11.5px;line-height:1.45">下の欄に書いて送ります。「＋」で写真・重要・タグをつけられます。30日で自動で消えます。</div><div id="blist"></div>' +
-    bdComposer('メッセージを書く', { groups: mailGroups(), max: 3000, note: 'タグは、相手にわかりやすいように件名の頭に【 】で付きます。' });
+    bdComposer('メッセージを書く', { groups: mailGroups(), max: 3000, note: 'タグは、相手にわかりやすいように件名の頭に【 】で付きます。', pre: '<label class="ndrow"><input type="checkbox" id="ndchk"' + (MT.nd === false ? '' : ' checked') + '> 返信がほしい(返信要)<span class="small" style="font-weight:500"> 不要なら外して送信</span></label>' });
   sub('新しいチャット', h, 'mail'); document.body.classList.add('bchat'); BD.open = false;
   if (MT.prefill) { $('#bin').value = MT.prefill.subject + '\n' + MT.prefill.body; MT.prefill = null; }
   if ($('#mchg')) $('#mchg').onclick = function () { MT.ready = false; mailNewViewKeep(); };
   bdComposerBind(function (body, ph) {
-    var req = { body: body.trim(), photos: ph, cat: MT.cat || '', important: !!MT.imp };
+    var req = { body: body.trim(), photos: ph, cat: MT.cat || '', important: !!MT.imp, needReply: !$('#ndchk') || $('#ndchk').checked };
     if (staff) {
       req.targetType = MT.type;
       if (MT.type === '班' || MT.type === 'イベント') req.targetValue = MT.val;
@@ -5231,10 +5242,12 @@ var CLOUD = '<svg class="cl" viewBox="0 0 100 74" preserveAspectRatio="none" ari
 function bdNorm_(t) { try { return String(t || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' '); } catch (e) { return String(t || '').toLowerCase(); } }
 var BSQ_ = '';
 /** つぶやきの検索: 合う雲だけが、下から「もくもく」と出てくる */
+/** 「自分」「わたし」などで、自分のつぶやきが出る。「3丁目」などで、その丁目の人のつぶやきが出る */
+var BD_SELF_ = ['自分', 'じぶん', '私', 'わたし', 'わたくし', '僕', 'ぼく', '俺', 'おれ'];
 function bdSearch_(q, anim) {
   BSQ_ = q; var ws = bdNorm_(q).split(' ').filter(Boolean), n = 0, k = 0;
   Array.prototype.forEach.call(document.querySelectorAll('#blist .bln'), function (el) {
-    var ok = !ws.length || ws.every(function (w) { return el.dataset.s.indexOf(w) >= 0; });
+    var ok = !ws.length || ws.every(function (w) { return el.dataset.s.indexOf(w) >= 0 || (el.dataset.me === '1' && BD_SELF_.indexOf(w) >= 0) || (el.dataset.d && /丁目|永福町/.test(w) && el.dataset.d.indexOf(w) >= 0); });
     el.style.display = ok ? '' : 'none'; el.classList.remove('rise');
     if (ok) { n++; if (anim && ws.length) { void el.offsetWidth; el.style.setProperty('--rd', (k++ * 0.14).toFixed(2) + 's'); el.classList.add('rise'); el.addEventListener('animationend', function f(e) { if (e.animationName !== 'brise') return; el.classList.remove('rise'); el.removeEventListener('animationend', f); }); } }
   });
@@ -5244,7 +5257,7 @@ function bdSearch_(q, anim) {
 function bdBalloon(p, i, d) {
   var txt = bodyText(p.body), long = txt.length > 30 || /\[\[写真:/.test(p.body || ''), exp = blExp(p, d);
   var cc = (p.cmts || []).slice(0, 3).map(function (c, k) { return '<div class="cc c' + k + '">' + CLOUD + '<span>' + esc(String(c.body).slice(0, 14)) + '</span></div>'; }).join('');
-  return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '" data-s="' + esc(bdNorm_(txt + ' ' + (p.cmts || []).map(function (c) { return c.body; }).join(' '))) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
+  return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '"' + (p.mine ? ' data-me="1"' : '') + (p.dist ? ' data-d="' + esc(bdNorm_(p.dist)) + '"' : '') + ' data-s="' + esc(bdNorm_(txt + ' ' + (p.cmts || []).map(function (c) { return c.body; }).join(' '))) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
     '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + (p.comments > 0 ? '💬' + p.comments : '') + '</div><div class="bl2" data-left>' + esc(blLeft(exp - Date.now()).replace(/で消えます$/, '')) + '</div></div></div>';
 }
 /** 雲をタップ: くもったガラスに、手書きの文字で会話が浮かぶ。スタンプ・返信(写真つき)・削除・非表示・閉じる */
@@ -5326,6 +5339,8 @@ function bdBalloonBind(d, redraw) {
     });
   }, 15000);
 }
+/** 助け合いの募集は、つぶやきには出さない(古いAPIでも出ないように、画面側でも外す) */
+function bdNoHelp_(p) { return !p.helpId && !/^\s*【助け合い/.test(String(p.body || '')); }
 function boardView() {
   seenBoard();
   if (!MEM.board_list) sub('つぶやき', '<div class="skel" style="height:300px"></div>');
@@ -5334,8 +5349,8 @@ function boardView() {
     function paint(d, stale) {
       var f = first && (stale || !had);
       var kept = f ? '' : ($('#bin') ? $('#bin').value : ''), sy = window.scrollY;
-      var h = '<div class="bsr"><span aria-hidden="true">🔍</span><input id="bsq" type="search" enterkeyhint="search" placeholder="ことばで さがす(例: 映画)" aria-label="つぶやきを検索" autocomplete="off"><button type="button" id="bsx" hidden aria-label="けす">×</button></div><div class="small" id="bsm" style="margin:0 4px 6px" aria-live="polite"></div><div class="bnote">名前は出ません。電話番号・住所などは書かないでください。投稿は1日たつと、雲が渦をまいて消えます。長い文は、雲をタップするとふくらんで全文が読めます。写真は「＋」から。絵文字は、ふだんのキーボードの絵文字が使えます。</div><div id="blist" class="blw">' +
-        (d.posts.length ? d.posts.slice().reverse().map(function (p, i) { return bdBalloon(p, i, d); }).join('') : '<div class="card"><p class="muted" style="margin:0">いまは雲がありません。最初のひとことをどうぞ。</p></div>') + '</div>' + bdComposer('いまどうしてる?', {});
+      var h = '<div class="bsr"><span aria-hidden="true">🔍</span><input id="bsq" type="search" enterkeyhint="search" placeholder="ことばで さがす(例: 映画 / 自分 / 3丁目)" aria-label="つぶやきを検索" autocomplete="off"><button type="button" id="bsx" hidden aria-label="けす">×</button></div><div class="small" id="bsm" style="margin:0 4px 6px" aria-live="polite"></div><div class="bnote">名前は出ません。電話番号・住所などは書かないでください。投稿は1日たつと、雲が渦をまいて消えます。長い文は、雲をタップするとふくらんで全文が読めます。写真は「＋」から。絵文字は、ふだんのキーボードの絵文字が使えます。</div><div id="blist" class="blw">' +
+        (d.posts.filter(bdNoHelp_).length ? d.posts.filter(bdNoHelp_).reverse().map(function (p, i) { return bdBalloon(p, i, d); }).join('') : '<div class="card"><p class="muted" style="margin:0">いまは雲がありません。最初のひとことをどうぞ。</p></div>') + '</div>' + bdComposer('いまどうしてる?', {});
       sub('つぶやき', h);
       document.body.classList.add('bchat');
       $('#bin').value = kept;
