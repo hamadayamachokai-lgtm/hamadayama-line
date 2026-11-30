@@ -289,6 +289,10 @@ button.mi{cursor:pointer;min-height:32px}
 .lav.mic{flex:0 0 78px;width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));flex-direction:column;justify-content:flex-start;overflow:visible;box-shadow:0 2px 6px rgba(80,40,90,.2)}.lav.mic svg{display:block;width:40px;height:28px;margin-top:13px}.lav.mic .mnm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:64px;margin-top:3px;font-size:11px;line-height:1.2;font-weight:800;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(60,20,70,.6);word-break:break-all}
 .lav.mic .mun{position:absolute;right:-6px;top:-4px;padding:2px 7px;border-radius:999px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;font-style:normal;border:2px solid #fff}.lav.mic .mlk{position:absolute;left:-4px;top:-2px;width:24px;height:24px;border-radius:50%;background:#4b5563;color:#fff;font-size:12px;line-height:24px;text-align:center;font-style:normal;border:2px solid #fff}.lav.mic .mdn{position:absolute;right:-4px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff;font-size:12px;line-height:22px;text-align:center;font-style:normal;font-weight:800;border:2px solid #fff}
 .ml.mln{padding-right:44px}
+.stbar{flex-wrap:wrap;gap:5px;margin:0 4px 6px;font-size:11.5px}.stbar>span:first-child{white-space:nowrap;font-weight:700}
+.stbar button{padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;border-width:1px}.stbar .stwho{font-size:11px;color:var(--sub);opacity:.8;margin-left:2px}
+.dact.dact{gap:6px;margin:0 4px 8px}.dact.dact button{padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap;border-width:1px}
+.mamal{margin:0 6px 8px;font-size:11px;color:var(--sub);word-break:break-all}
 .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 4px;padding:6px 0 4px}
 .mt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
 .mt .mti{all:unset;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;border-radius:50%}
@@ -298,7 +302,7 @@ button.mi{cursor:pointer;min-height:32px}
 @media (prefers-reduced-motion:reduce){.mt .mti.un .lav.mic{animation:none;box-shadow:0 0 0 4px rgba(239,68,68,.5)}}
 
 .mt .mlk2{position:absolute;left:2px;top:-2px;width:22px;height:22px;border-radius:50%;background:#4b5563;color:#fff;font-size:11px;line-height:22px;text-align:center;border:2px solid #fff;pointer-events:none}
-.mt .mdm{all:unset;cursor:pointer;position:absolute;right:2px;top:-2px;width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-size:18px;font-weight:800;line-height:22px;text-align:center;border:2px solid #fff;z-index:2}
+.mt .mdm{all:unset;cursor:pointer;position:absolute;right:6px;top:0;width:18px;height:18px;border-radius:50%;background:rgba(75,85,99,.55);color:#fff;font-size:13px;font-weight:600;line-height:18px;text-align:center;z-index:2}.mt .mdm:active{background:#dc2626}
 .mt .mtgs{display:flex;align-items:center;align-content:flex-start;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px;min-height:18px}
 .mt .mtg{font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:#e5e7eb;color:#4b5563;white-space:nowrap}
 .mt .mtg.nw{background:#d92d20;color:#fff}.mt .mtg.rq,.mt .mtg.rp{background:#2563eb;color:#fff}.mt .mtg.cl{background:#6b7280;color:#fff}.mt .mtg.ma{background:#fde68a;color:#7a4b00}
@@ -1225,7 +1229,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-12 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2316,7 +2320,7 @@ function mailView() {
         return '<div class="mt" data-id="' + esc(m.id) + '">' +
           '<button type="button" class="mti' + (m.unread ? ' un' : '') + '" data-open="' + esc(m.id) + '" title="' + esc(sj) + '" aria-label="' + esc((nm || '(不明)') + 'のチャットを開く' + (m.unread ? '(未読)' : '')) + '">' + mailIcon_(nm, m.id) + '</button>' +
           (lockOn ? '<span class="mlk2" aria-hidden="true">🔒</span>' : '') +
-          (m.canDelete ? '<button type="button" class="mdm" data-del="' + esc(m.id) + '" aria-label="このチャットを削除">−</button>' : '') +
+          (m.canDelete ? '<button type="button" class="mdm" data-del="' + esc(m.id) + '" aria-label="このチャットを削除">×</button>' : '') +
           '<div class="mtgs">' + tg + '</div>' +
           (staff && m.status ? '<button type="button" class="msw" role="switch" data-lock="' + esc(m.id) + '" aria-checked="' + lockOn + '" aria-label="ロック(クローズ)">🔒<i></i></button>' : '') + '</div>';
       }
@@ -2327,7 +2331,16 @@ function mailView() {
       }).join('');
       if (!out) out = '<div class="card"><p class="muted" style="margin:0">この分類のチャットはありません。</p></div>';
       $('#mlist').innerHTML = out;
-      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-open]'), function (b) { b.onclick = function () { go('mail/' + b.dataset.open); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-open]'), function (b) {
+        var tm = null, long = false, x = d.mails.filter(function (y) { return y.id === b.dataset.open; })[0];
+        function clr() { if (tm) { clearTimeout(tm); tm = null; } }
+        if (staff && x && x.status) {   // 長押し: 内容・ロック・転送(ママ/個人)
+          b.addEventListener('pointerdown', function () { long = false; clr(); tm = setTimeout(function () { tm = null; long = true; mailMoreSheet(d, x.id, draw); }, 550); });
+          ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(function (ev) { b.addEventListener(ev, function (e) { if (ev === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return; clr(); }); });
+          b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        }
+        b.onclick = function () { if (long) { long = false; return; } go('mail/' + b.dataset.open); };
+      });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-lock]'), function (b) { b.onclick = function () {
         var x = d.mails.filter(function (y) { return y.id === b.dataset.lock; })[0]; if (!x) return;
         var on = b.getAttribute('aria-checked') !== 'true', to = on ? 'クローズ' : (x.watch ? '進行中' : '対応中');
@@ -2377,9 +2390,10 @@ function mailMoreSheet(d, id, redraw) {
   var x = d.mails.filter(function (m) { return m.id === id; })[0]; if (!x) return;
   var ov = document.createElement('div'); ov.className = 'msheet';
   var opts = x.watch ? WSTM_ : STM_;
-  ov.innerHTML = '<div><b>' + esc(x.watch ? '見守り' : (x.mine ? x.to : x.sender) || '') + '</b><p class="small" style="margin:2px 0 8px">いまの状態: ' + esc(stl(x.status || '')) + '</p>' + opts.map(function (o) { return '<button type="button" class="o" data-st="' + o + '" aria-pressed="' + (x.status === o) + '">' + esc(stl(o)) + 'にする</button>'; }).join('') + (x.watch ? '' : '<button type="button" class="o" id="msasg">🙋 この案件を、だれかに依頼する</button><div id="msol"></div>') + '<button type="button" class="o" id="msx" style="justify-content:center;color:var(--sub)">とじる</button></div>';
+  ov.innerHTML = '<div><b>' + esc(x.watch ? '見守り' : (x.mine ? x.to : x.sender) || '') + '</b><p style="margin:4px 0 2px;font-size:14px;word-break:break-all">' + esc(mailSubj(x.subject).replace(/\s+/g, ' ').trim() || '(写真)') + '</p><p class="small" style="margin:0 0 8px">' + esc(fmtMd(x.date)) + ' ・ いまの状態: ' + esc(stl(x.status || '')) + (x.mama ? ' ・ ママ転送済' : '') + '</p><button type="button" class="o" id="msopen">💬 チャットを開く</button>' + opts.map(function (o) { return '<button type="button" class="o" data-st="' + o + '" aria-pressed="' + (x.status === o) + '">' + (o === 'クローズ' ? '🔒 ロックする(クローズ)' : esc(stl(o)) + 'にする(ロックを外す)') + '</button>'; }).join('') + (x.watch ? '' : '<button type="button" class="o" id="msasg">📨 転送する(ママLINE または 会員LINEで、だれかへ)</button><div id="msol"></div>') + '<button type="button" class="o" id="msx" style="justify-content:center;color:var(--sub)">とじる</button></div>';
   document.body.appendChild(ov);
   var close = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+  ov.querySelector('#msopen').onclick = function () { close(); go('mail/' + id); };
   ov.onclick = function (e) { if (e.target === ov) close(); }; ov.querySelector('#msx').onclick = close;
   Array.prototype.forEach.call(ov.querySelectorAll('[data-st]'), function (b) { b.onclick = function () {
     if (b.dataset.st === x.status) { close(); return; }
@@ -2990,6 +3004,7 @@ function drawMail(m) {
     h += '<div class="dact"><button type="button" class="cl" id="mclose"' + (m.status === 'クローズ' ? ' disabled' : '') + '>' + (m.status === 'クローズ' ? 'クローズ済み' : 'クローズする') + '</button><button type="button" class="asg" id="masg">返信者を指名</button>' + (m.mine && m.canDelete ? '<button type="button" class="cdl" id="mrootdel">🗑 チャットを削除</button>' : '') + '</div><div id="asgp" class="asgp" hidden></div>' +
       (m.assigned && m.assigned.length ? '<p class="small" style="margin:-4px 6px 8px">返信依頼: ' + m.assigned.map(function (x) { return esc(x.name) + 'さん(' + esc(x.by) + 'さんが依頼 ' + esc(fmtMd(x.at)) + ')'; }).join('、') + '</p>' : '');
   }
+  if (m.mama && !m.watch) h += '<p class="small mamal">ママLINE: ' + esc(fmtMd(m.mama.at)) + ' に送信済 → ' + esc(m.mama.to || '') + (m.mama.n ? ' (' + m.mama.n + ')' : '') + '</p>';
   h += '<div id="blist">' + (hc ? '<div class="hnote">' + bodyHtml(m.body) + '</div>' : mBubble({ mine: m.mine, icon: m.icon, ph: m.ph, name: m.mine ? '' : m.sender, date: m.date, body: m.body, rd: m.rd }).replace('</div></div><div class="bmeta">', '</div><div id="rx"></div></div><div class="bmeta">')) +
     (m.replies.length && !hc ? '<div class="bsep">返信 ' + m.replies.length + '</div>' : '') +
     m.replies.map(function (r) { return r.sys ? '<div class="bsep sysn">' + esc(r.body) + '</div>' : mBubble({ mine: r.mine, icon: r.icon, ph: r.ph, name: r.mine ? '' : r.name, date: r.at, body: r.body, rd: r.rd, rk: 'mail_reply', rid: r.id, del: r.canDelete }); }).join('') + '</div>' +
