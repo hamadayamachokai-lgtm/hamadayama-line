@@ -323,6 +323,17 @@ button.mi{cursor:pointer;min-height:32px}
 .bln.swirl{animation:blsw 2.4s cubic-bezier(.5,0,.8,.4) forwards;pointer-events:none}@keyframes blsw{0%{transform:rotate(0) scale(1);opacity:1}60%{transform:rotate(540deg) scale(.55);opacity:.8}100%{transform:rotate(1080deg) scale(0);opacity:0}}
 .bln .cc{position:absolute;width:56%;aspect-ratio:10/7;z-index:0}.bln .cc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.bln .cc .cl path,.cb path{fill:#d6eaff}.bln .cc span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18% 16% 14%;font-size:9.5px;line-height:1.25;color:#1f3a63;text-align:center;overflow:hidden}.bln .cc.c0{right:-5%;bottom:-16%}.bln .cc.c1{left:-12%;bottom:-20%;width:50%}.bln .cc.c2{right:6%;top:-17%;width:44%}.bln.hc{margin-bottom:22px}.bln .cl,.bln .bo{z-index:1}
 .blcms{width:100%;max-width:440px;margin:-34px auto 0;position:relative}.blcm{position:relative;width:74%;min-height:92px;padding:30px 30px 26px;box-sizing:border-box;font-size:14px;line-height:1.5;color:#1f3a63;word-break:break-word;cursor:pointer;margin-top:-26px}.blcm:nth-child(even){margin-left:auto}.blcm .cl{position:absolute;inset:0;width:100%;height:100%}.blcm .cl path{fill:#d6eaff}.blcm span{position:relative;display:block;text-align:center}
+.bsm{all:unset;cursor:pointer;box-sizing:border-box;padding:6px 13px;border-radius:999px;border:1.5px solid #111;background:#fff;color:#000;font-size:13px;font-weight:700;line-height:1.2}.bsm.go{background:#1f3a5f;color:#fff;border-color:#1f3a5f}.bsm:disabled{opacity:.5}
+.blbt{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.rpb{position:relative;width:100%;max-width:400px;margin:18px auto 0;padding:12px;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);box-sizing:border-box}.rpb .rpt{position:absolute;top:-9px;left:42px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:10px solid #fff}.rpb textarea{width:100%;box-sizing:border-box;border:0;outline:0;resize:none;font-size:16px;line-height:1.5;font-family:inherit;background:transparent}.rpr{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+#blrw{width:100%}
+.glass{position:fixed;inset:0;z-index:8100;overflow:auto;padding:0 20px 80px;box-sizing:border-box;background:radial-gradient(circle at 18% 22%,rgba(255,110,150,.6) 0 6%,transparent 12%),radial-gradient(circle at 80% 16%,rgba(110,150,255,.65) 0 8%,transparent 14%),radial-gradient(circle at 62% 72%,rgba(255,196,110,.55) 0 7%,transparent 13%),radial-gradient(circle at 14% 82%,rgba(110,220,200,.5) 0 8%,transparent 14%),radial-gradient(circle at 34% 44%,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px),radial-gradient(circle at 71% 38%,rgba(255,255,255,.7) 0 2px,transparent 3px),radial-gradient(circle at 48% 86%,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 66%,rgba(255,255,255,.7) 0 2px,transparent 3px),repeating-linear-gradient(95deg,rgba(255,255,255,.07) 0 2px,transparent 2px 23px),linear-gradient(160deg,#9aa6b4,#5b6879)}
+.glass .gtop{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:14px 0 10px;z-index:2}
+.glass .gtx{padding-top:30px;font-family:'Yomogi','Zen Kurenaido','Hiragino Maru Gothic ProN',cursive,sans-serif}
+.gl{margin:0 0 18px;font-size:27px;line-height:1.55;font-weight:700;color:#0c1b3a;text-shadow:0 0 3px rgba(255,255,255,.45),0 1px 4px rgba(0,0,0,.3);transform:rotate(var(--r,-1deg));word-break:break-word;clip-path:inset(0 100% 0 0);animation:glw 1.4s ease-out forwards}.gl .gw{opacity:.65;font-size:20px;margin-right:4px}
+.gul{display:block;width:78%;height:9px;margin-top:6px;background:#0c1b3a;border-radius:6px;opacity:.85;transform:rotate(-2deg);clip-path:inset(0 100% 0 0);animation:glw 1s ease-out forwards}
+@keyframes glw{to{clip-path:inset(-10px -10px -10px 0)}}
+@media(prefers-reduced-motion:reduce){.gl,.gul{animation:none;clip-path:none}}
 .blov{position:fixed;inset:0;z-index:8000;background:rgba(30,40,60,.5);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;justify-content:center;padding:22px 12px 30px;overflow:auto;box-sizing:border-box}
 .blbig{position:relative;width:100%;max-width:440px;margin:auto;padding:84px 62px 76px;min-height:300px;animation:blinf .6s cubic-bezier(.2,1.5,.4,1);transform-origin:50% 60%;box-sizing:border-box}
 .blbig .cl{filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}.blbig .blc{position:relative}
@@ -1190,7 +1201,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -4979,6 +4990,20 @@ function bdBalloon(p, i, d) {
   return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
     '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + (p.comments > 0 ? '💬' + p.comments : '') + '</div><div class="bl2" data-left>' + esc(blLeft(exp - Date.now()).replace(/で消えます$/, '')) + '</div></div></div>';
 }
+/** 全部開く: くもったガラスに、手書きの文字で会話が浮かぶ */
+function blGlass(p, d, onReply) {
+  pbFont();
+  var old = document.getElementById('glass'); if (old) old.remove();
+  var g = document.createElement('div'); g.id = 'glass'; g.className = 'glass';
+  g.innerHTML = '<div class="gtop"><button type="button" class="bsm" id="gcl">閉じる</button><button type="button" class="bsm" id="grp">返信</button></div><div class="gtx"><p class="gl">…</p></div>';
+  document.body.appendChild(g);
+  g.querySelector('#gcl').onclick = function () { g.remove(); };
+  g.querySelector('#grp').onclick = function () { g.remove(); onReply(); };
+  api('board_get', { id: p.id }).then(function (r) {
+    var lines = [{ me: p.mine, t: bodyText(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body) }; }));
+    g.querySelector('.gtx').innerHTML = lines.map(function (x, i) { return '<p class="gl" style="animation-delay:' + (i * 1.1).toFixed(1) + 's;--r:' + (((i * 7) % 5) - 2) + 'deg"><span class="gw">' + (x.me ? '自分' : '会員') + '＞</span>' + esc(x.t) + '</p>'; }).join('') + '<i class="gul" style="animation-delay:' + (lines.length * 1.1).toFixed(1) + 's"></i>';
+  }).catch(function (e) { g.querySelector('.gtx').innerHTML = '<p class="gl">' + esc(e.message || '読めませんでした') + '</p>'; });
+}
 var BL_T = null;
 function bdBalloonBind(d, redraw) {
   var byId = {}; d.posts.forEach(function (p) { byId[p.id] = p; });
@@ -4987,12 +5012,21 @@ function bdBalloonBind(d, redraw) {
     el.onclick = function () {
       var p = byId[el.dataset.id]; if (!p) return; closeOv();
       var o = document.createElement('div'); o.id = 'blov'; o.className = 'blov'; o.setAttribute('data-id', p.id);
-      o.innerHTML = '<div class="blbig">' + CLOUD + '<div class="blc"><div class="blin">' + bdBubble(p, { kind: 'board', staff: d.staff, link: true, thread: true, line: false }) + '</div><div class="bl2" style="text-align:center;margin-top:8px;color:#555a66;font-size:12px">' + esc(blLeft(blExp(p, d) - Date.now())) + '</div><button type="button" class="blx">とじる</button></div></div>' + (p.cmts && p.cmts.length ? '<div class="blcms">' + p.cmts.map(function (c) { return '<div class="blcm" data-cm="' + esc(p.id) + '">' + CLOUD + '<span>💬 ' + esc(c.body) + '</span></div>'; }).join('') + (p.comments > p.cmts.length ? '<div style="text-align:center;color:#fff;font-size:13px;margin-top:10px">ほか ' + (p.comments - p.cmts.length) + '件(💬を押すと全部読めます)</div>' : '') + '</div>' : '');
+      o.innerHTML = '<div class="blbig">' + CLOUD + '<div class="blc"><div class="blin">' + bdBubble(p, { kind: 'board', staff: d.staff, link: false, thread: true, line: false }) + '</div><div class="bl2" style="text-align:center;margin-top:6px;color:#555a66;font-size:12px">' + esc(blLeft(blExp(p, d) - Date.now())) + '</div>' +
+        '<div class="blbt"><button type="button" class="bsm" id="blall">全部開く' + (p.comments > 0 ? '(' + (p.comments + 1) + ')' : '') + '</button><button type="button" class="bsm" id="blrp">返信</button><button type="button" class="bsm" id="blcl">閉じる</button></div></div></div><div id="blrw"></div>';
       document.body.appendChild(o);
       o.onclick = function (ev) { if (ev.target === o) closeOv(); };
-      o.querySelector('.blx').onclick = closeOv;
+      o.querySelector('#blcl').onclick = closeOv;
+      var openReply = function () {   // 返信: 吹き出し風の入力
+        var w = o.querySelector('#blrw'); if (w.innerHTML) { w.innerHTML = ''; return; }
+        w.innerHTML = '<div class="rpb"><i class="rpt"></i><textarea id="rpin" maxlength="500" rows="3" placeholder="返信を書く(名前は出ません)"></textarea><div class="rpr"><button type="button" class="bsm" id="rpx">やめる</button><button type="button" class="bsm go" id="rpgo">送る</button></div></div>';
+        var ta = w.querySelector('#rpin'); ta.focus();
+        w.querySelector('#rpx').onclick = function () { w.innerHTML = ''; };
+        w.querySelector('#rpgo').onclick = function () { var t = ta.value.trim(); if (!t) return toast('返信を書いてください'); this.disabled = true; api('board_comment', { id: p.id, body: t }).then(function () { toast('返信しました'); closeOv(); redraw(); }).catch(function (e) { toast(e.message); }); };
+      };
+      o.querySelector('#blrp').onclick = openReply;
+      o.querySelector('#blall').onclick = function () { blGlass(p, d, function () { openReply(); }); };
       bdBind(d.items, d, 'board', [p], function () { closeOv(); redraw(); });
-      Array.prototype.forEach.call(o.querySelectorAll('[data-cm]'), function (c) { c.onclick = function (ev) { ev.preventDefault(); closeOv(); go('board/' + c.dataset.cm); }; });
     };
   });
   if (BL_T) clearInterval(BL_T);
