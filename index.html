@@ -1225,7 +1225,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2207,6 +2207,18 @@ function deskView() {
 function fmtMd(t) { t = String(t || ''); return t.length >= 16 ? (+t.slice(5, 7)) + '/' + (+t.slice(8, 10)) + ' ' + t.slice(11, 16) : t; }
 function setBadge(n) { if (!S.me) return; S.me.badges = Object.assign({}, S.me.badges, { mail: n, evn: Math.min(+(S.me.badges && S.me.badges.evn) || 0, n) }); var h = (location.hash || '').replace('#', '').split('/')[0]; renderNav(h); }
 var MB = { filter: 'all' };
+/** チャット一覧のカテゴリ: [キー, 名前, 役員だけ?] */
+var MCATS_ = [['all', '全部', 0], ['unread', '未読', 0], ['mama', 'ママ転送済', 1], ['closed', 'クローズ', 1], ['replied', '返信済', 1], ['help', '助け合い', 0], ['sup', 'サポーター募集', 0]];
+function mailPass_(m, F) {
+  if (F === 'all') return true;
+  if (F === 'unread') return !!m.unread;
+  if (F === 'mama') return !!m.mama;
+  if (F === 'closed') return m.status === 'クローズ' || m.status === '対応済み' || m.status === 'キャンセル';
+  if (F === 'replied') return m.status === '対応中' || m.status === '進行中';
+  if (F === 'help') return m.kind === '助け合い';
+  if (F === 'sup') return mailCat(m.subject) === 'サポーター連絡';
+  return true;
+}
 var STS_ = ['未対応', '対応中', 'クローズ'];
 function stl(x) { return x === '対応中' || x === '進行中' ? '返信済' : x === '未対応' ? '要対応' : x; }   // 画面の表示だけ「返信済」(中身は「対応中」のまま)
 var STM_ = ['対応中', 'クローズ'];                 // 自分で変えるのは この2つ(未読→開くと自動で「未対応」)
@@ -2280,19 +2292,9 @@ function mailView() {
     var head = '';
     function draw() {
       var pins = pinsGet();
-      var hid = hidGet(); var hb = $('#mfh'); if (hb) hb.hidden = !hid.length; cbarCnt(d); if (MB.filter === 'hidden' && !hid.length) { MB.filter = 'all'; Array.prototype.forEach.call(document.querySelectorAll('#cbar [data-f]'), function (x) { x.setAttribute('aria-pressed', x.dataset.f === 'all' ? 'true' : 'false'); }); }
-      var F = MB.filter, hidOnly = F === 'hidden';
-      if (F === 'helpchat' || F === 'watch') F = 'all';
-      function pass(m) {
-        var hd = hid.indexOf(m.id) >= 0;
-        if (hidOnly) return hd;
-        if (hd) return false;
-        if (!staff || F === 'all') return true;
-        if (F === 'unread') return m.unread;
-        if (F === '未対応') return m.status === '未対応' && !m.unread;
-        if (F === '対応中') return m.status === '対応中' || m.status === '進行中';
-        return m.status === F || (F === 'クローズ' && m.status === '対応済み');
-      }
+      var hid = []; cbarCnt(d);
+      var F = MB.filter; if (!MCATS_.some(function (c) { return c[0] === F; })) F = 'all';
+      function pass(m) { return mailPass_(m, F); }
       function order(a) { return a.filter(function (m) { return pins.indexOf(m.id) >= 0; }).concat(a.filter(function (m) { return pins.indexOf(m.id) < 0; })); }
       var secs = [
         { t: '送受信', rows: order(d.mails.filter(function (m) { return !m.watch && m.kind !== '助け合い' && mailCat(m.subject) !== 'サポーター連絡' && pass(m); })), em: 'チャットはまだありません。' },
@@ -2319,10 +2321,11 @@ function mailView() {
           (staff && m.status ? '<button type="button" class="msw" role="switch" data-lock="' + esc(m.id) + '" aria-checked="' + lockOn + '" aria-label="ロック(クローズ)">🔒<i></i></button>' : '') + '</div>';
       }
       var any = false, out = secs.map(function (sc) {
-        if (sc.hide0 && !sc.rows.length) return '';
+        if ((sc.hide0 || F !== 'all') && !sc.rows.length) return '';
         any = any || sc.rows.length > 0;
         return '<div class="mls" id="ms-' + esc(sc.t) + '">' + esc(sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + '</div>' + (sc.rows.length ? '<div class="mgrid">' + sc.rows.map(rowHtml).join('') + '</div>' : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
       }).join('');
+      if (!out) out = '<div class="card"><p class="muted" style="margin:0">この分類のチャットはありません。</p></div>';
       $('#mlist').innerHTML = out;
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-open]'), function (b) { b.onclick = function () { go('mail/' + b.dataset.open); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-lock]'), function (b) { b.onclick = function () {
@@ -2339,16 +2342,16 @@ function mailView() {
       }; });
     }
     function cbarCnt(dd) {
-      var hid = hidGet(), live = dd.mails.filter(function (m) { return hid.indexOf(m.id) < 0; }), c = { unread: live.filter(function (m) { return m.unread; }).length };
+      var c = {}; MCATS_.forEach(function (k) { c[k[0]] = k[0] === 'all' ? 0 : dd.mails.filter(function (m) { return mailPass_(m, k[0]); }).length; });
       Array.prototype.forEach.call(document.querySelectorAll('#cbar [data-f]'), function (b) { var n = c[b.dataset.f], e = b.querySelector('.cn'); if (e) { e.textContent = n || ''; e.hidden = !n; } });
     }
     function render(dd) {
       d = dd; var keep = $('#aiq') ? $('#aiq').value : '';
       var pane = MB.pane === 'ai' ? 'ai' : 'inbox';
-      if (MB.filter === 'helpchat' || MB.filter === 'watch') MB.filter = 'all';
+      if (MB.filter === 'helpchat') MB.filter = 'help'; if (MB.filter === 'watch' || !MCATS_.some(function (k) { return k[0] === MB.filter && (staff || !k[2]); })) MB.filter = 'all';
       var fb = function (f, ic, lb, aria) { return '<button type="button" data-f="' + f + '" aria-pressed="' + (MB.filter === f ? 'true' : 'false') + '" title="' + (aria || lb) + '" aria-label="' + (aria || lb) + '">' + (ic ? '<span class="ci">' + ic + '</span>' : '') + '<span class="cl">' + lb + '</span><span class="cn" hidden></span></button>'; };
       var top = '<div class="ctop"><button type="button" class="ctb new" id="mnew"><span class="ci">📩</span>新規作成</button><button type="button" class="ctb" data-p="ai" aria-pressed="' + (pane === 'ai') + '"><span class="ci">💬</span>操作質問</button></div>';
-      var chips = staff && pane === 'inbox' ? '<nav class="cchips" id="cbar" aria-label="絞り込み">' + fb('all', '', 'すべて') + fb('unread', '🔴', '未読') + '<button type="button" data-f="hidden" aria-pressed="' + (MB.filter === 'hidden') + '" id="mfh"' + (hidGet().length ? '' : ' hidden') + '><span class="cl">非表示</span></button></nav>' : '<nav id="cbar" hidden></nav>' + (pane === 'inbox' && hidGet().length ? '<nav class="cchips"><button type="button" data-f="hidden" aria-pressed="' + (MB.filter === 'hidden') + '" id="mfh"><span class="cl">非表示</span></button><button type="button" data-f="all" aria-pressed="' + (MB.filter !== 'hidden') + '"><span class="cl">ふつう</span></button></nav>' : '');
+      var chips = pane === 'inbox' ? '<nav class="cchips" id="cbar" aria-label="カテゴリ">' + MCATS_.filter(function (k) { return staff || !k[2]; }).map(function (k) { return fb(k[0], '', k[1]); }).join('') + '</nav>' : '<nav id="cbar" hidden></nav>';
       var hb2 = '';
       var main = pane === 'ai' ? '<div class="ctop"><button type="button" class="ctb" data-p="inbox">一覧にもどる</button></div>' + aiPaneHtml() : head + '<div id="mlist"></div><p class="small" style="margin:8px 4px">掲載は' + d.days + '日間です。過ぎたチャットは自動で消えます。LINEへの通知は届かないので、このアプリを開いたときに赤い印でお知らせします。</p>';
       sub('チャット', '<div class="chm' + (pane === 'ai' ? ' aim' : '') + '">' + (pane === 'ai' ? '' : top + chips) + '<div class="cmain" id="cmain">' + main + '</div></div>');
