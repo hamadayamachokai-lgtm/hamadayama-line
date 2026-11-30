@@ -288,7 +288,22 @@ button.mi{cursor:pointer;min-height:32px}
 .lav .av{width:44px;height:44px;font-size:24px;border-radius:50%}.lav .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.lbd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.lt1,.lt2{display:flex;align-items:center;gap:6px;min-width:0}.lnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.ml.un .lnm{color:#111}.ldt{flex:0 0 auto;padding-right:0;font-size:11px;color:var(--sub)}.lsb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--sub)}.lt2 .stt{flex:0 0 auto}.ml.done .lnm{color:var(--sub)}
 .lav.mic{flex:0 0 78px;width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));flex-direction:column;justify-content:flex-start;overflow:visible;box-shadow:0 2px 6px rgba(80,40,90,.2)}.lav.mic svg{display:block;width:40px;height:28px;margin-top:13px}.lav.mic .mnm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:64px;margin-top:3px;font-size:11px;line-height:1.2;font-weight:800;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(60,20,70,.6);word-break:break-all}
 .lav.mic .mun{position:absolute;right:-6px;top:-4px;padding:2px 7px;border-radius:999px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;font-style:normal;border:2px solid #fff}.lav.mic .mlk{position:absolute;left:-4px;top:-2px;width:24px;height:24px;border-radius:50%;background:#4b5563;color:#fff;font-size:12px;line-height:24px;text-align:center;font-style:normal;border:2px solid #fff}.lav.mic .mdn{position:absolute;right:-4px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff;font-size:12px;line-height:22px;text-align:center;font-style:normal;font-weight:800;border:2px solid #fff}
-.ml.mln{padding-right:44px}.mdx{top:auto!important;bottom:6px;transform:none!important}.mmore{all:unset;box-sizing:border-box;position:absolute;right:6px;top:4px;width:30px;height:30px;text-align:center;line-height:26px;font-size:20px;color:var(--sub);cursor:pointer;border-radius:8px}
+.ml.mln{padding-right:44px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 4px;padding:6px 0 4px}
+.mt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.mt .mti{all:unset;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.mt .lav.mic{margin:0}
+.mt .mti.un .lav.mic{animation:mglow 1.6s ease-in-out infinite}
+@keyframes mglow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.0),0 2px 6px rgba(80,40,90,.2)}50%{box-shadow:0 0 0 5px rgba(239,68,68,.35),0 0 18px 6px rgba(239,68,68,.55)}}
+@media (prefers-reduced-motion:reduce){.mt .mti.un .lav.mic{animation:none;box-shadow:0 0 0 4px rgba(239,68,68,.5)}}
+.mt .mlk2{position:absolute;left:2px;top:-2px;width:22px;height:22px;border-radius:50%;background:#4b5563;color:#fff;font-size:11px;line-height:22px;text-align:center;border:2px solid #fff;pointer-events:none}
+.mt .mdm{all:unset;cursor:pointer;position:absolute;right:2px;top:-2px;width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-size:18px;font-weight:800;line-height:22px;text-align:center;border:2px solid #fff;z-index:2}
+.mt .mtgs{display:flex;align-items:center;align-content:flex-start;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px;min-height:18px}
+.mt .mtg{font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:#e5e7eb;color:#4b5563;white-space:nowrap}
+.mt .mtg.nw{background:#d92d20;color:#fff}.mt .mtg.rp{background:#2563eb;color:#fff}.mt .mtg.cl{background:#6b7280;color:#fff}.mt .mtg.ma{background:#fde68a;color:#7a4b00}
+.mt .msw{all:unset;cursor:pointer;display:flex;align-items:center;gap:3px;margin-top:5px;font-size:10px;font-weight:700;color:#4b5563}
+.mt .msw i{position:relative;width:30px;height:16px;border-radius:99px;background:#cbd5e1;transition:background .15s}.mt .msw i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mt .msw[aria-checked=true] i{background:#4b5563}.mt .msw[aria-checked=true] i::after{left:16px}.mt .msw:disabled{opacity:.5}.mdx{top:auto!important;bottom:6px;transform:none!important}.mmore{all:unset;box-sizing:border-box;position:absolute;right:6px;top:4px;width:30px;height:30px;text-align:center;line-height:26px;font-size:20px;color:var(--sub);cursor:pointer;border-radius:8px}
 .msheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90;display:flex;align-items:flex-end;justify-content:center}.msheet>div{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:80vh;overflow:auto}.msheet button.o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer}.msheet button.o[aria-pressed=true]{background:#e3f4e0}
 @media(min-width:700px){.cbar{flex-basis:190px}.cbar button{font-size:14px}}
 .aibar{display:block}.aiin{display:flex;gap:8px;align-items:center}.aiin .inp{flex:1;min-width:0}
@@ -1209,7 +1224,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-7 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -2205,10 +2220,10 @@ function stTag(st) {
 var TRASH_ = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.5 1.5 0 0 0 1.5 1.4h7a1.5 1.5 0 0 0 1.5-1.4L18 7M9 7V4.5h6V7"/></svg>';
 /* ---------- チャット一覧: 左にスライド=対応ステータス(役員以上) / 右にスライド=ピン留め ---------- */
 var PIN_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>';
-function pinsGet() { try { var a = JSON.parse(localStorage.getItem('hmd_chat_pins') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return PINS_MEM || []; } }
+function pinsGet() { return []; try { var a = JSON.parse(localStorage.getItem('hmd_chat_pins') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return PINS_MEM || []; } }
 function pinsSet(a) { try { localStorage.setItem('hmd_chat_pins', JSON.stringify(a.slice(-100))); } catch (e) { /* 保存できなくても使える(この画面の間だけ) */ PINS_MEM = a; } }
 var PINS_MEM = null, HIDE_MEM = null;
-function hidGet() { try { var a = JSON.parse(localStorage.getItem('hmd_chat_hide') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return HIDE_MEM || []; } }
+function hidGet() { return []; try { var a = JSON.parse(localStorage.getItem('hmd_chat_hide') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return HIDE_MEM || []; } }
 function hidSet(a) { try { localStorage.setItem('hmd_chat_hide', JSON.stringify(a.slice(-200))); } catch (e) { HIDE_MEM = a; } }
 function swipeBind(w, d, redraw) {
   var f = w.querySelector('.mlf'), ml = w.querySelector('.ml'), id = w.dataset.id, pl = w.querySelector('.swa.l'), pr = w.querySelector('.swa.r'), off = 0, st = null, hush = false;
@@ -2291,25 +2306,31 @@ function mailView() {
         var peer = !m.watch && m.kind !== '助け合い' && m.peerName, nm = m.watch ? (sj || '(見守り)') : m.kind === '助け合い' ? '助け合い(参加 ' + m.members + '人)' : peer ? m.peerName : m.mine ? m.to : m.sender, done = m.status === 'クローズ' || m.status === '対応済み' || m.status === 'キャンセル';
         var sub = m.watch ? '' : (cat ? '<span class="at c">' + esc(cat) + '</span>' : '') + (m.important ? '<span class="at imp">重要</span>' : '') + esc(sj || '(写真)');
         if (m.watch && m.sender) sub = esc(m.sender);
-        return '<div class="mlw" data-id="' + esc(m.id) + '"><div class="swa l" style="--lc:#6b7280"><button type="button" data-pin="' + esc(m.id) + '" aria-label="ピン留め" title="ピン留め">📌</button>' +
-          (m.watch && m.canStop ? '<button type="button" data-stop="' + esc(m.id) + '">強制終了</button>' : '') +
-          '<button type="button" data-hide="' + esc(m.id) + '">' + (hiddenNow ? '表示に戻す' : '非表示') + '</button></div>' +
-          (m.status ? '<div class="swa r" style="--lc:' + (stOpts[stOpts.length - 1] === 'キャンセル' ? '#6b7280' : '#16a34a') + '">' + stOpts.map(function (x) { return '<button type="button" data-sst="' + x + '" aria-pressed="' + (m.status === x) + '">' + stl(x) + '</button>'; }).join('') + '</div>' : '') +
-          '<div class="mlf"><button class="ml mln' + (m.unread ? ' un' : '') + (done ? ' done' : '') + '" data-id="' + esc(m.id) + '">' + mailIcon_(nm, m.id, m.unread, m.status) + '' +
-          '<span class="lbd"><span class="lt1">' + (pinned ? '<span class="pin" aria-label="ピン留め">📌</span>' : '') + '<b class="lnm">' + esc(nm || '(不明)') + '</b><span class="ldt">' + esc(fmtMd(m.date)) + '</span></span>' +
-          '<span class="lt2"><span class="lsb">' + sub + '</span>' + (m.replies ? '<span class="rc">💬' + m.replies + '</span>' : '') + (m.status ? stTag(m.unread && !m.watch ? '未読' : m.status) : '') + '</span></span></button>' +
-          (staff && m.status ? '<button type="button" class="mmore" data-more="' + esc(m.id) + '" aria-label="対応を変える・依頼する">⋯</button>' : '') +
-          (m.canDelete ? '<button type="button" class="mdx" data-del="' + esc(m.id) + '" aria-label="このチャットを削除">' + TRASH_ + '</button>' : '') + '</div></div>';
+        var lockOn = done, tg = '';
+        if (m.unread && !m.watch) tg += '<span class="mtg nw">未読</span>';
+        if (m.status) tg += '<span class="mtg ' + (done ? 'cl' : 'rp') + '">' + esc(done ? (m.status === 'キャンセル' ? 'キャンセル' : 'クローズ') : stl(m.status)) + '</span>';
+        if (m.mama) tg += '<span class="mtg ma">ママ済</span>';
+        return '<div class="mt" data-id="' + esc(m.id) + '">' +
+          '<button type="button" class="mti' + (m.unread ? ' un' : '') + '" data-open="' + esc(m.id) + '" title="' + esc(sj) + '" aria-label="' + esc((nm || '(不明)') + 'のチャットを開く' + (m.unread ? '(未読)' : '')) + '">' + mailIcon_(nm, m.id) + '</button>' +
+          (lockOn ? '<span class="mlk2" aria-hidden="true">🔒</span>' : '') +
+          (m.canDelete ? '<button type="button" class="mdm" data-del="' + esc(m.id) + '" aria-label="このチャットを削除">−</button>' : '') +
+          '<div class="mtgs">' + tg + '</div>' +
+          (staff && m.status ? '<button type="button" class="msw" role="switch" data-lock="' + esc(m.id) + '" aria-checked="' + lockOn + '" aria-label="ロック(クローズ)">🔒<i></i></button>' : '') + '</div>';
       }
       var any = false, out = secs.map(function (sc) {
         if (sc.hide0 && !sc.rows.length) return '';
         any = any || sc.rows.length > 0;
-        return '<div class="mls" id="ms-' + esc(sc.t) + '">' + esc(sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + '</div>' + (sc.rows.length ? sc.rows.map(rowHtml).join('') : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
+        return '<div class="mls" id="ms-' + esc(sc.t) + '">' + esc(sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + '</div>' + (sc.rows.length ? '<div class="mgrid">' + sc.rows.map(rowHtml).join('') + '</div>' : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
       }).join('');
       $('#mlist').innerHTML = out;
-      Array.prototype.forEach.call(document.querySelectorAll('#mlist .mmore'), function (b) { b.onclick = function (ev) { ev.stopPropagation(); mailMoreSheet(d, b.dataset.more, draw); }; });
-      Array.prototype.forEach.call(document.querySelectorAll('#mlist .mlw'), function (w) { swipeBind(w, d, draw); });
-      Array.prototype.forEach.call(document.querySelectorAll('#mlist .mdx'), function (b) { b.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-open]'), function (b) { b.onclick = function () { go('mail/' + b.dataset.open); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-lock]'), function (b) { b.onclick = function () {
+        var x = d.mails.filter(function (y) { return y.id === b.dataset.lock; })[0]; if (!x) return;
+        var on = b.getAttribute('aria-checked') !== 'true', to = on ? 'クローズ' : (x.watch ? '進行中' : '対応中');
+        b.disabled = true;
+        api(x.watch ? 'mail_wstatus' : 'mail_status', { id: x.id, status: to }).then(function (r) { x.status = r.status; MEM.mail_list = d; toast(on ? 'ロックしました(クローズ)' : 'ロックを外しました'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist .mdm'), function (b) { b.onclick = function () {
         var m = d.mails.filter(function (x) { return x.id === b.dataset.del; })[0]; if (!m) return;
         cf(m.mine ? 'このチャットを削除します(受け取った方からも消えます)。よろしいですか?' : 'このチャットを削除します。よろしいですか?', function () {
           b.disabled = true; api('mail_delete', { id: m.id }).then(function () { d.mails = d.mails.filter(function (x) { return x.id !== m.id; }); MEM.mail_list = d; toast('削除しました'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
@@ -2344,10 +2365,9 @@ function mailView() {
 /** 役員: 一覧の「⋯」から、対応状況の変更・だれかへの依頼 */
 var MIC_G = [['#e3b8c0', '#b25ba0'], ['#a9c8ea', '#5b7fc0'], ['#f0c9a0', '#d0668a'], ['#a8d9c4', '#4f9a9a'], ['#d3c0ea', '#7a5bb5']];
 /** チャット一覧のアイコン: 封筒の絵の中に、差出人(または受信者)の名前。ロック・済・未読のバッジつき */
-function mailIcon_(nm, id, unread, st) {
+function mailIcon_(nm, id) {
   var h = 0, t = String(id); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; var g = MIC_G[h % MIC_G.length];
-  var lock = st === 'クローズ' || st === 'キャンセル', dn = st === '対応済み';
-  return '<span class="lav mic" aria-hidden="true" style="--g1:' + g[0] + ';--g2:' + g[1] + '"><svg viewBox="0 0 40 28"><rect x="2.5" y="2.5" width="35" height="23" rx="2" fill="#fff" stroke="#7a726b" stroke-width="3"/><path d="M3 4l17 13L37 4" fill="none" stroke="#7a726b" stroke-width="3" stroke-linejoin="round"/></svg><b class="mnm">' + esc(nm || '(不明)') + '</b>' + (lock ? '<i class="mlk">🔒</i>' : '') + (dn ? '<i class="mdn">済</i>' : '') + (unread ? '<i class="mun">未読</i>' : '') + '</span>';
+  return '<span class="lav mic" aria-hidden="true" style="--g1:' + g[0] + ';--g2:' + g[1] + '"><svg viewBox="0 0 40 28"><rect x="2.5" y="2.5" width="35" height="23" rx="2" fill="#fff" stroke="#7a726b" stroke-width="3"/><path d="M3 4l17 13L37 4" fill="none" stroke="#7a726b" stroke-width="3" stroke-linejoin="round"/></svg><b class="mnm">' + esc(nm || '(不明)') + '</b></span>';
 }
 function mailMoreSheet(d, id, redraw) {
   var x = d.mails.filter(function (m) { return m.id === id; })[0]; if (!x) return;
