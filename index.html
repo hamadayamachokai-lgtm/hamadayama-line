@@ -315,6 +315,8 @@ button.mi{cursor:pointer;min-height:32px}
 .mt .mun2{position:absolute;left:-4px;top:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#d92d20;color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center;border:2px solid #fff;z-index:2;pointer-events:none}
 .qkrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.qk{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#e3f4e0;border:1px solid #86c98a;font-size:12px;font-weight:800;text-align:center;color:#14532d}.qk svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7}.qk .bdg{top:4px;left:4px}
 .tpl .tpr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tpl .tpr:last-child{border-bottom:0}.tpn{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:14px}.tpn svg{flex:0 0 22px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}.tpb{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.tpp{padding:8px 4px 10px;border-bottom:1px solid var(--line)}.tpcs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.tpc{all:unset;cursor:pointer;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:2px solid #cbd5e1;text-align:center;line-height:26px;font-size:12px;color:#94a3b8}.tpc.on{box-shadow:0 0 0 3px #1e3a5f}
+.tpsel{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px}
 .tpi{all:unset;cursor:pointer;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);text-align:center;line-height:32px;font-size:13px;background:var(--card)}.tpi:disabled{opacity:.3}.tpi.star{font-size:17px;color:#b8860b}.tpi.star.on{background:#fff4c2;border-color:#e8c547}
 .lsw.tps{width:auto;margin:0;padding:4px;border:0;background:none;gap:0}.lsw.tps i{flex:0 0 38px;width:38px;height:22px}.lsw.tps i::after{width:16px;height:16px}.lsw.tps[aria-checked=true] i::after{left:19px}
 .bsr{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card)}.bsr input{all:unset;flex:1;min-width:0;font-size:16px}.bsr button{all:unset;cursor:pointer;padding:0 6px;font-size:18px;color:var(--sub)}.bsr button[hidden]{display:none}
@@ -1241,6 +1243,9 @@ function glMark_(k) { var m = (S.me.menu || []).filter(function (x) { return x.k
 /** ボタンの「設定」: 見せない・並べ替え・クイック操作(この端末に保存) */
 function tpGet_(k, def) { try { var v = JSON.parse(localStorage.getItem('hmd_tp_' + k) || 'null'); return v == null ? def : v; } catch (e) { return def; } }
 function tpSet_(k, v) { try { localStorage.setItem('hmd_tp_' + k, JSON.stringify(v)); } catch (e) { toast('この端末では設定を保存できませんでした'); } }
+var TP_BG = ['', '#fde8e8', '#fdeedd', '#fff6cc', '#e3f4e0', '#dff1f7', '#e6e9fb', '#f1e4f7'], TP_BD = ['', '#e57373', '#f0a35e', '#e8c547', '#6fbf73', '#5bb5d1', '#7b8bd8', '#b27ac9'], TP_NM = ['ふつう', '赤', 'だいだい', '黄', '緑', '水色', '青', '紫'];
+var XT_ = { x_profile: { lb: '会員証の編集', ic: 'card' }, x_stop: { lb: '会員の停止(管理システム)', ic: 'a_admin', admin: 1 } };
+function tpStyle_(k) { var st = tpGet_('style', {})[k]; if (!st || (!st.bg && !st.bd)) return ''; return ' style="' + (st.bg ? 'background:' + st.bg + ';' : '') + (st.bd ? 'border:2px solid ' + st.bd + ';' : '') + '"'; }
 function tpMenu_() { var me = S.me; if (!me.menu.some(function (m) { return m.key === 'tv'; })) { var i = -1; me.menu.forEach(function (m, n) { if (m.key === 'weather') i = n; }); var it = { key: 'tv', section: 'common', ready: true }; if (i >= 0) me.menu.splice(i + 1, 0, it); else me.menu.push(it); } return me.menu.filter(function (m) { return m.key !== 'mystery' && LABEL[m.key]; }); }
 function tpOrdered_(list) { var ord = tpGet_('order', []); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 function homeView() {
@@ -1248,13 +1253,13 @@ function homeView() {
   tpMenu_();
   tpOrdered_(me.menu).forEach(function (m) { if (m.key === 'mystery') return; /* 歴史推理は GAME の中にあります */ if (tpHide.indexOf(m.key) >= 0 && m.key !== 'a_admin') return; if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); });
   order.sort(function (a, b) { return ['common', 'officer', 'admin'].indexOf(a) - ['common', 'officer', 'admin'].indexOf(b); });
-  var html = '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (tpQuick.length && !GD_.on ? '<div class="qkrow" aria-label="クイック操作">' + tpQuick.map(function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; return q && LABEL[k] ? '<button type="button" class="qk" data-k="' + k + '">' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; }).join('') + '</div>' : '') + '<div class="tsr"' + (GD_.on ? ' style="display:none"' : '') + '><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px;' + (GD_.on ? 'display:none' : '') + '"></div>';
+  var html = '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (tpQuick.length && !GD_.on ? '<div class="qkrow" aria-label="クイック操作">' + tpQuick.map(function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; }).join('') + '</div>' : '') + '<div class="tsr"' + (GD_.on ? ' style="display:none"' : '') + '><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px;' + (GD_.on ? 'display:none' : '') + '"></div>';
   order.forEach(function (sec) {
     html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="gdbtn" class="gdb' + (GD_.on ? ' on' : '') + '" aria-pressed="' + GD_.on + '">ガイド ' + (GD_.on ? 'ON' : 'OFF') + '</button><button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button></span>' : '') + '</div>' + (sec === 'common' && GD_.on ? gdPanel() : '') + '<div class="grid">' + sections[sec].map(function (m) {
-      return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
+      return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1294,8 +1299,11 @@ function homeView() {
   prefetchLists();
   welShow_();
 }
-function openTile(k) {
+function openTile(k, noRe) {
+  if (k === 'x_profile') return go('profile');
+  if (k === 'x_stop') return openTile('a_admin', 1);   // 会員の停止は、管理システムで行います
   var m = S.me.menu.filter(function (x) { return x.key === k; })[0];
+  if (!noRe) { var to = (tpGet_('style', {})[k] || {}).to; if (to && to !== k) return openTile(to, 1); }   // 「設定」で決めた、行き先(ショートカット)
   try { var uc = lsGet_('hmtUse', {}); uc[k] = (uc[k] || 0) + 1; lsSet_('hmtUse', uc); } catch (e) { /* 数えられなくても動く */ }
   if (!m || !m.ready) return toast(m && m.note ? '「' + LABEL[k] + '」は、' + m.note + 'です(災害モードがONのときに使えます)' : '「' + LABEL[k] + '」は準備中です。もうしばらくお待ちください');
   if (k === 'mail' || k === 'event' || k === 'help') glMark_(k);
@@ -1307,21 +1315,31 @@ function openTile(k) {
   if (k === 'a_admin') return openLink(k);
   go({ flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', dashboard: 'dash', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_disaster: 'a_disaster', a_notice: 'a_notice', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
+var TPO_ = '';
+function tpPanel_(k, st, list) {
+  var sw = function (arr, cur, attr) { return arr.map(function (c, i) { return '<button type="button" class="tpc' + (cur === c || (!cur && !c) ? ' on' : '') + '" ' + attr + '="' + c + '" style="background:' + (c || '#fff') + (attr === 'data-bd' ? ';border-color:' + (c || '#cbd5e1') : '') + '" aria-label="' + TP_NM[i] + '" aria-pressed="' + (cur === c || (!cur && !c)) + '">' + (c ? '' : '✕') + '</button>'; }).join(''); };
+  var opts = '<option value="">ふつう(このボタンの画面)</option>' + list.filter(function (m) { return m.key !== k; }).map(function (m) { return '<option value="' + m.key + '"' + (st.to === m.key ? ' selected' : '') + '>' + esc(LABEL[m.key]) + '</option>'; }).join('') + '<option value="x_profile"' + (st.to === 'x_profile' ? ' selected' : '') + '>会員証の編集</option>' + (list.some(function (m) { return m.key === 'a_admin'; }) ? '<option value="x_stop"' + (st.to === 'x_stop' ? ' selected' : '') + '>会員の停止(管理システム)</option>' : '');
+  return '<div class="tpp" data-pk="' + k + '"><div class="small">ボタンの色(うすめ)</div><div class="tpcs">' + sw(TP_BG, st.bg || '', 'data-bg') + '</div><div class="small">わくの色</div><div class="tpcs">' + sw(TP_BD, st.bd || '', 'data-bd') + '</div><label class="small" style="display:block;margin-top:6px">おしたときに ひらく画面(ショートカット)<select class="tpsel" data-to>' + opts + '</select></label></div>';
+}
 function tsetView() {
   var me = S.me; var list = tpMenu_(), secs = ['common', 'officer', 'admin'], NM = { common: 'みんなのメニュー', officer: '役員専用', admin: '管理者専用' };
   function draw() {
     var hide = tpGet_('hide', []), quick = tpGet_('quick', []), h = '<div class="card"><b>ボタンの設定</b><p class="small" style="margin:4px 0 0">この端末だけの設定です。ホームの見え方が変わります。</p></div>';
-    h += '<h3 style="margin:16px 4px 6px">クイック操作ボタン <span class="small">(ホームの上に、大きく出ます。4つまで)</span></h3><div class="card">' + (quick.length ? '<div class="small">いま: ' + quick.map(function (k) { return esc(LABEL[k] || k); }).join(' / ') + '</div>' : '<div class="small">まだ選んでいません。下の「★」を押すと入ります。</div>') + '</div>';
+    h += '<h3 style="margin:16px 4px 6px">クイック操作ボタン <span class="small">(ホームの上に、大きく出ます。4つまで)</span></h3><div class="card">' + (quick.length ? '<div class="small">いま: ' + quick.map(function (k) { return esc(LABEL[k] || (XT_[k] && XT_[k].lb) || k); }).join(' / ') + '</div>' : '<div class="small">まだ選んでいません。下の「★」を押すと入ります。</div>') + '</div>';
     secs.forEach(function (sc) {
       var items = tpOrdered_(list.filter(function (m) { return m.section === sc; })); if (!items.length) return;
       h += '<h3 style="margin:16px 4px 6px">' + NM[sc] + '</h3><div class="card tpl">' + items.map(function (m, i) {
         var off = hide.indexOf(m.key) >= 0, q = quick.indexOf(m.key) >= 0;
+        var stl2 = tpGet_('style', {})[m.key] || {}, op = TPO_ === m.key;
         return '<div class="tpr" data-k="' + m.key + '"><div class="tpn">' + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></div><div class="tpb">' +
           '<button type="button" class="tpi" data-up="' + m.key + '" aria-label="' + esc(LABEL[m.key]) + 'を上へ"' + (i === 0 ? ' disabled' : '') + '>▲</button><button type="button" class="tpi" data-dn="' + m.key + '" aria-label="' + esc(LABEL[m.key]) + 'を下へ"' + (i === items.length - 1 ? ' disabled' : '') + '>▼</button>' +
           '<button type="button" class="tpi star' + (q ? ' on' : '') + '" data-q="' + m.key + '" aria-pressed="' + q + '" aria-label="' + esc(LABEL[m.key]) + 'をクイック操作に">' + (q ? '★' : '☆') + '</button>' +
-          '<button type="button" class="lsw tps" role="switch" data-v="' + m.key + '" aria-checked="' + (!off) + '" aria-label="' + esc(LABEL[m.key]) + 'を表示"><i></i></button></div></div>';
+          '<button type="button" class="tpi' + (op ? ' on' : '') + '" data-sty="' + m.key + '" aria-expanded="' + op + '" aria-label="' + esc(LABEL[m.key]) + 'の色・行き先">🎨</button>' +
+          '<button type="button" class="lsw tps" role="switch" data-v="' + m.key + '" aria-checked="' + (!off) + '" aria-label="' + esc(LABEL[m.key]) + 'を表示"><i></i></button></div></div>' + (op ? tpPanel_(m.key, stl2, list) : '');
       }).join('') + '</div>';
     });
+    var xs = Object.keys(XT_).filter(function (k) { return !XT_[k].admin || list.some(function (m) { return m.key === 'a_admin'; }); });
+    h += '<h3 style="margin:16px 4px 6px">そのほかのショートカット <span class="small">(★でホームの上に出せます)</span></h3><div class="card tpl">' + xs.map(function (k) { var q = quick.indexOf(k) >= 0; return '<div class="tpr"><div class="tpn">' + svg(XT_[k].ic) + '<span>' + esc(XT_[k].lb) + '</span></div><div class="tpb"><button type="button" class="tpi star' + (q ? ' on' : '') + '" data-q="' + k + '" aria-pressed="' + q + '">' + (q ? '★' : '☆') + '</button></div></div>'; }).join('') + '<p class="small" style="margin:6px 0 0">会員の「停止」は、管理システムの画面で行います(押すと管理システムが開きます)。「承認」は、管理者メニューの「承認申請」です。</p></div>';
     h += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
     sub('ボタンの設定', h, 'home');
     var up = function (k, d) { var ord = tpOrdered_(list).map(function (m) { return m.key; }), sec = list.filter(function (m) { return m.key === k; })[0].section, inSec = ord.filter(function (x) { return list.filter(function (m) { return m.key === x; })[0].section === sec; }), i = inSec.indexOf(k), j = i + d; if (j < 0 || j >= inSec.length) return; var t = inSec[i]; inSec[i] = inSec[j]; inSec[j] = t; var rest = ord.filter(function (x) { return inSec.indexOf(x) < 0; }); tpSet_('order', rest.concat(inSec)); draw(); };
@@ -1329,7 +1347,12 @@ function tsetView() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-dn]'), function (b) { b.onclick = function () { up(b.dataset.dn, 1); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function (b) { b.onclick = function () { var q2 = tpGet_('quick', []), k = b.dataset.q, i = q2.indexOf(k); if (i >= 0) q2.splice(i, 1); else { if (q2.length >= 4) return toast('クイック操作は4つまでです'); q2.push(k); } tpSet_('quick', q2); draw(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.onclick = function () { var h2 = tpGet_('hide', []), k = b.dataset.v, i = h2.indexOf(k); if (i >= 0) h2.splice(i, 1); else h2.push(k); tpSet_('hide', h2); draw(); }; });
-    $('#tpreset').onclick = function () { cf('ボタンの 表示・並び順・クイック操作を、ぜんぶ もとにもどします。よろしいですか?', function () { tpSet_('hide', []); tpSet_('order', []); tpSet_('quick', []); toast('もとにもどしました'); draw(); }); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sty]'), function (b) { b.onclick = function () { TPO_ = TPO_ === b.dataset.sty ? '' : b.dataset.sty; draw(); }; });
+    function stSet(k, f) { var all = tpGet_('style', {}), o = all[k] || {}; f(o); if (!o.bg && !o.bd && !o.to) delete all[k]; else all[k] = o; tpSet_('style', all); draw(); }
+    Array.prototype.forEach.call(document.querySelectorAll('.tpp [data-bg]'), function (b) { b.onclick = function () { stSet(b.closest('.tpp').dataset.pk, function (o) { o.bg = b.dataset.bg; }); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tpp [data-bd]'), function (b) { b.onclick = function () { stSet(b.closest('.tpp').dataset.pk, function (o) { o.bd = b.dataset.bd; }); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tpp [data-to]'), function (b) { b.onchange = function () { stSet(b.closest('.tpp').dataset.pk, function (o) { o.to = b.value; }); }; });
+    $('#tpreset').onclick = function () { cf('ボタンの 表示・並び順・クイック操作・色・行き先を、ぜんぶ もとにもどします。よろしいですか?', function () { tpSet_('hide', []); tpSet_('order', []); tpSet_('quick', []); tpSet_('style', {}); toast('もとにもどしました'); draw(); }); };
   }
   draw();
 }
@@ -4894,7 +4917,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=47'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=48'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
