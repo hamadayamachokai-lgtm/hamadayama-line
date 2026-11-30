@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ママのカード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Yuji+Syuku&display=swap">
+<style>
+:root{--ink:#1f2430;--serif:'Shippori Mincho','Yu Mincho','Hiragino Mincho ProN','Noto Serif JP','Noto Serif CJK JP',serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--serif);color:var(--ink);background:#d9dde3;-webkit-text-size-adjust:100%}
+.wrap{min-height:100svh;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px;max-width:980px;margin:0 auto}
+.card{position:relative;flex:1;min-height:calc(100svh - 120px);border:1px solid #222;overflow:hidden;background:#fff}
+.bg{position:absolute;inset:0;pointer-events:none}
+/* 縦書きの本体: 右から左へ並ぶ。はみ出したら横にスクロール(はじめは右はし) */
+.scroll{direction:rtl;position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.cols{display:flex;flex-direction:row;direction:rtl;align-items:flex-start;height:100%;width:max-content;min-width:100%;padding:34px 28px 54px}
+.cols>*{direction:ltr;writing-mode:vertical-rl;text-orientation:mixed;flex:none;max-height:100%}
+.ttl{font-size:30px;font-weight:800;letter-spacing:.28em;margin-left:26px;padding-top:4px;line-height:1.2}
+.note{font-size:13.5px;font-weight:500;line-height:1.7;letter-spacing:.06em;margin-left:30px;max-height:78%;padding-top:2px}
+.hd{font-size:19px;font-weight:700;letter-spacing:.3em;margin-left:20px;line-height:1.2}
+.ds{font-size:19px;font-weight:500;letter-spacing:.16em;margin-left:30px;padding-top:2.2em;line-height:1.3;max-height:92%}
+.ds small{display:block;font-size:14px;letter-spacing:.1em;margin-block-start:.9em;opacity:.8}
+.ds .sb{display:block;font-size:13px;letter-spacing:.08em;opacity:.78;margin-block-start:.5em;font-weight:500}
+.ds .me{display:inline-block;color:#fff;background:#b3261e;font-size:12px;border-radius:3px;padding:1px 2px;letter-spacing:0;margin-block-start:.6em}
+.flow{font-size:17px;line-height:1.95;letter-spacing:.1em;font-weight:500;margin-left:26px;height:100%;max-height:100%;column-fill:auto}
+.flow h4{margin:0;font-size:19px;letter-spacing:.2em}
+.sign{position:absolute;left:18px;bottom:16px;width:46px;height:46px;border:3px solid #b3261e;color:#b3261e;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:18px;line-height:1;writing-mode:vertical-rl;transform:rotate(-4deg);opacity:.9;background:rgba(255,255,255,.35)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btns a{display:inline-block;padding:11px 18px;border-radius:24px;background:#1d3a5f;color:#fff;text-decoration:none;font:700 15px system-ui,'Hiragino Sans',sans-serif}
+.btns a.sub{background:#fff;color:#1d3a5f;border:1px solid #1d3a5f}
+.msg{padding:40px 20px;text-align:center;font:600 16px/1.8 system-ui,'Hiragino Sans',sans-serif}
+.hint{font:12px system-ui,sans-serif;text-align:center;color:#556;margin:0}
+/* ---- 桜(お品書き) ---- */
+.t-menu .card{background:linear-gradient(180deg,#dcecfa 0%,#f4f9fe 48%,#eaf3fb 100%)}
+.t-menu .moon{position:absolute;right:-12%;top:-8%;width:112%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 55%,rgba(255,255,255,.5) 68%,rgba(255,255,255,0) 71%);box-shadow:inset 0 0 0 10px rgba(179,208,235,.35)}
+.t-menu .moon::after{content:"";position:absolute;inset:3%;border-radius:50%;border:5px solid rgba(160,196,230,.45);filter:blur(2px)}
+/* ---- 巻物(タスク一覧) ---- */
+.t-task .card{background:linear-gradient(90deg,#efe2c4,#f7edd4 30%,#f2e5c6 70%,#e7d5ae);border-color:#6b4a22}
+.t-task .card::before,.t-task .card::after{content:"";position:absolute;left:0;right:0;height:16px;z-index:3;background:linear-gradient(#5b3b17,#8a5f2b 45%,#4a2f10);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.t-task .card::before{top:0}.t-task .card::after{bottom:0}
+.t-task .ttl{color:#5b1d12}.t-task .hd{color:#5b3b17}
+.t-task .scroll{top:16px;bottom:16px}
+/* ---- 台所(レシピ) ---- */
+.t-recipe .card{background:#fffaf0;background-image:repeating-linear-gradient(0deg,rgba(214,92,60,.07) 0 14px,transparent 14px 28px),repeating-linear-gradient(90deg,rgba(214,92,60,.07) 0 14px,transparent 14px 28px);border-color:#a5502f}
+.t-recipe .ttl{color:#8a2f12}.t-recipe .hd{color:#8a2f12}
+.t-recipe .sign{border-color:#2f7d4a;color:#2f7d4a}
+@media (prefers-color-scheme:dark){body{background:#1b1e24}.hint{color:#9aa}}
+</style>
+</head>
+<body>
+<div class="wrap" id="w"><div class="msg" id="m">ひらいています…</div></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), k = q.get('k') || '', u = q.get('u') || '';
+  var w = document.getElementById('w');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fail(t) { w.innerHTML = '<div class="msg">' + esc(t) + '</div>'; }
+  /* 英数字の2けた以下は、縦書きでも1文字ぶんに横にならべる */
+  function num(s) { return esc(s).replace(/[0-9]{1,4}(?![0-9])[a-zA-Z]{0,2}|[0-9]{1,4}/g, function (d) { return '<span style="text-combine-upright:all">' + d + '</span>'; }); }
+  function bgFor(t) {
+    if (t === 'menu') return '<div class="bg"><div class="moon"></div>' + sakura() + '</div>';
+    if (t === 'recipe') return '<div class="bg">' + herbs() + '</div>';
+    return '<div class="bg"></div>';
+  }
+  function petal(x, y, r, c) { var s = ''; for (var i = 0; i < 5; i++) s += '<ellipse cx="0" cy="-' + (r * .62) + '" rx="' + (r * .42) + '" ry="' + (r * .62) + '" transform="rotate(' + (i * 72) + ')" fill="' + c + '"/>'; return '<g transform="translate(' + x + ' ' + y + ')">' + s + '<circle r="' + (r * .16) + '" fill="#d6527a"/></g>'; }
+  function sakura() {
+    var f = '', pts = [[150, 330, 15], [118, 292, 12], [190, 296, 13], [96, 250, 11], [214, 246, 12], [140, 262, 10], [176, 212, 9], [70, 214, 9], [236, 296, 10], [250, 214, 8]];
+    pts.forEach(function (p, i) { f += petal(p[0], p[1], p[2], i % 3 ? '#f7c1d3' : '#fbd7e3'); });
+    var fall = ''; [[40, 60], [270, 120], [60, 300], [290, 20], [30, 150]].forEach(function (p) { fall += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="4" ry="7" fill="#f4b6cb" opacity=".8" transform="rotate(' + (p[0] % 90) + ' ' + p[0] + ' ' + p[1] + ')"/>'; });
+    return '<svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMax meet" style="position:absolute;left:30%;bottom:0;width:70%;height:62%;max-height:420px;opacity:.95" aria-hidden="true">' +
+      '<path d="M150 380 C152 330 140 300 118 272 M146 340 C170 316 186 300 190 276 M120 276 C102 262 98 252 94 240 M190 280 C206 266 214 258 216 244 M150 330 C150 300 150 280 176 214" fill="none" stroke="#7a5a48" stroke-width="5" stroke-linecap="round"/>' + f + fall + '</svg>';
+  }
+  function herbs() {
+    return '<svg viewBox="0 0 200 200" style="position:absolute;left:8px;bottom:70px;width:130px;opacity:.55" aria-hidden="true"><g fill="#6aa55f"><ellipse cx="100" cy="150" rx="10" ry="34" transform="rotate(-18 100 150)"/><ellipse cx="124" cy="140" rx="9" ry="30" transform="rotate(20 124 140)"/><ellipse cx="78" cy="140" rx="9" ry="28" transform="rotate(-42 78 140)"/></g><circle cx="150" cy="170" r="14" fill="#e0603a"/><circle cx="168" cy="176" r="10" fill="#e0603a"/></svg>';
+  }
+  function render(d) {
+    var t = d.theme === 'task' || d.theme === 'recipe' ? d.theme : 'menu';
+    document.title = d.title || 'ママのカード';
+    var h = '<div class="card">' + bgFor(t) + '<div class="scroll" id="sc"><div class="cols">';
+    h += '<div class="ttl">' + num(d.title || '') + '</div>';
+    if (d.note) h += '<div class="note">' + num(d.note) + '</div>';
+    (d.cols || []).forEach(function (c) {
+      if (c.h) h += '<div class="hd">' + num(c.h) + '</div>';
+      var body = '';
+      (c.t || []).forEach(function (x, i) { body += (i ? '　' : '') + num(x); });
+      if (c.s) body += '<span class="sb">' + num(c.s) + '</span>';
+      if (c.p) body += '<small>' + num(c.p) + '</small>';
+      if (c.me) body += '<span class="me">' + num(c.me) + '</span>';
+      if (body) h += '<div class="ds">' + body + '</div>';
+    });
+    if (d.flow) h += '<div class="flow">' + String(d.flow).split('\n').map(function (l) { return /^■/.test(l) ? '<h4>' + num(l.replace(/^■\s*/, '')) + '</h4>' : num(l); }).join('<br>') + '</div>';
+    h += '</div></div><div class="sign" aria-hidden="true">' + esc(d.sign || 'ママ') + '</div></div>';
+    var bt = (d.links || []).map(function (l, i) { return '<a class="' + (i ? 'sub' : '') + '" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('');
+    h += (bt ? '<div class="btns">' + bt + '</div>' : '') + '<p class="hint">左右になぞると、つづきが見られます(右から左へ読みます)</p>';
+    w.className = 'wrap t-' + t; w.innerHTML = h;
+  }
+  if (!k || !u) return fail('このカードは開けませんでした。ママのトークから、もう一度ボタンを押してください。');
+  var done = false, to = setTimeout(function () { if (!done) fail('読み込みに時間がかかっています。少し待って、もう一度開いてください。'); }, 20000);
+  fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 'card=' + encodeURIComponent(k)).then(function (r) { return r.json(); }).then(function (d) {
+    done = true; clearTimeout(to);
+    if (!d || d.ok === false) return fail('このカードは、期限が切れました(6時間でなくなります)。ママのトークから、もう一度ボタンを押してください。');
+    render(d);
+  }).catch(function () { done = true; clearTimeout(to); fail('読み込めませんでした。通信をたしかめて、もう一度開いてください。'); });
+  window.__ma = { render: render };
+})();
+</script>
+</body>
+</html>
