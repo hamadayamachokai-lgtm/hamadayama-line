@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>浜田山町会 LINE会員</title>
 <style>
-:root{
+:root{zq
   --bg:#f3efe6; --card:#fffdf8; --ink:#1b2438; --sub:#667085; --line:#e4ddcf;
   --navy:#1f3a5f; --navy2:#2f4b7c; --navy3:#12243f; --gold:#b8934a; --red:#c4472f;
   --ok:#1f7a4d; --ok-bg:#e3f3ea; --warn:#9a5b00; --warn-bg:#fcefd3; --bad:#b3261e; --bad-bg:#fbe5e2; --mute-bg:#ece8de;
@@ -367,7 +367,7 @@ button.mi{cursor:pointer;min-height:32px}
 .glass{position:fixed;inset:0;z-index:8100;overflow:auto;padding:0 20px 80px;box-sizing:border-box;-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 0/260px 260px,
   radial-gradient(ellipse at 25% 8%,rgba(255,226,240,.95),transparent 38%),radial-gradient(ellipse at 85% 6%,rgba(190,225,255,.95),transparent 40%),radial-gradient(ellipse at 55% 38%,rgba(120,140,100,.75),transparent 34%),radial-gradient(ellipse at 20% 55%,rgba(235,240,245,.9),transparent 38%),radial-gradient(ellipse at 70% 80%,rgba(225,232,236,.85),transparent 40%),linear-gradient(180deg,#d9e3ea 0%,#b9c4c8 45%,#6f8586 85%,#4d6666 100%);background-blend-mode:soft-light,normal,normal,normal,normal,normal,normal}
-.gtm{display:flex;align-items:center;gap:12px;margin-top:10px;opacity:0;animation:gphin .8s ease-out forwards}.gtm b{font-size:calc(var(--gl,22px) * .72);color:#0c1b3a;font-weight:700;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtm svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.bln .bsts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:2px;font-size:15px;line-height:1.2}.bln .bst i{font-style:normal;font-size:10px;font-weight:700;color:#4b5563;margin-left:1px}.bln .bst.me{filter:drop-shadow(0 0 3px #f59e0b)}.gtm{display:flex;align-items:center;gap:12px;margin-top:10px;opacity:0;animation:gphin .8s ease-out forwards}.gtm b{font-size:calc(var(--gl,22px) * .72);color:#0c1b3a;font-weight:700;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtm svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .glass::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 0/260px 260px;mix-blend-mode:soft-light;opacity:.38}
 .glass .gtop{position:sticky;top:0;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;padding:14px 0 10px;z-index:2}.gph{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;opacity:0;animation:gphin .8s ease-out forwards}.gph img{max-width:46vw;max-height:30vh;border-radius:8px;border:3px solid rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.3)}@keyframes gphin{to{opacity:1}}.gsm{margin:6px 0 14px;padding:10px;border-radius:16px;background:rgba(255,255,255,.82)}.gleft{margin:4px 0 0;font-size:12px;color:#eef3fb;text-shadow:0 1px 3px rgba(0,0,0,.4)}.rpv{display:flex;gap:6px;flex-wrap:wrap}.rpv img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .glass .gtx{padding-top:30px;position:relative;font-family:'Yomogi','Zen Kurenaido','Hiragino Maru Gothic ProN',cursive,sans-serif}
@@ -1314,7 +1314,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-31 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-32 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -5274,11 +5274,16 @@ function bdSearch_(q, anim) {
   var m = $('#bsm'); if (m) m.textContent = !ws.length ? '' : n ? '「' + q.trim() + '」の雲が ' + n + '個 見つかりました' : '「' + q.trim() + '」の雲は ありません';
   var x = $('#bsx'); if (x) x.hidden = !ws.length;
 }
+/** 雲に、押されたスタンプを出す(絵文字+数) */
+function blStamps_(p, d) {
+  var c = (p.react && p.react.counts) || {}, h = (d.items || []).filter(function (x) { return c[x.k] > 0; }).map(function (x) { return '<span class="bst' + (p.react.mine === x.k ? ' me' : '') + '">' + esc(x.e) + (c[x.k] > 1 ? '<i>' + c[x.k] + '</i>' : '') + '</span>'; }).join('');
+  return h ? '<div class="bsts" aria-label="押されたスタンプ">' + h + '</div>' : '';
+}
 function bdBalloon(p, i, d) {
   var txt = bodyText(p.body), long = txt.length > 30 || /\[\[写真:/.test(p.body || ''), exp = blExp(p, d);
   var cc = (p.cmts || []).slice(0, 3).map(function (c, k) { return '<div class="cc c' + k + '">' + CLOUD + '<span>' + esc(String(c.body).slice(0, 14)) + '</span></div>'; }).join('');
   return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '"' + (p.mine ? ' data-me="1"' : '') + (p.dist ? ' data-d="' + esc(bdNorm_(p.dist)) + '"' : '') + ' data-s="' + esc(bdNorm_(txt + ' ' + (p.cmts || []).map(function (c) { return c.body; }).join(' '))) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
-    '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + (p.comments > 0 ? '💬' + p.comments : '') + '</div><div class="bl2" data-left>' + esc(blLeft(exp - Date.now()).replace(/で消えます$/, '')) + '</div></div></div>';
+    '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + (p.comments > 0 ? '💬' + p.comments : '') + '</div>' + blStamps_(p, d) + '<div class="bl2" data-left>' + esc(blLeft(exp - Date.now()).replace(/で消えます$/, '')) + '</div></div></div>';
 }
 /** 雲をタップ: くもったガラスに、手書きの文字で会話が浮かぶ。スタンプ・返信(写真つき)・削除・非表示・閉じる */
 function blPhotos_(body) { var ids = []; String(body || '').replace(/\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; }); return ids; }
