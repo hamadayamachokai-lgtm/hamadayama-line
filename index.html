@@ -321,7 +321,9 @@ button.mi{cursor:pointer;min-height:32px}
 .bln .av{flex:0 0 auto;width:22px;height:22px;font-size:13px;margin:0 0 2px}.bln .bm,.bln .bl2{flex:0 0 auto}
 @keyframes blf{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .bln.swirl{animation:blsw 2.4s cubic-bezier(.5,0,.8,.4) forwards;pointer-events:none}@keyframes blsw{0%{transform:rotate(0) scale(1);opacity:1}60%{transform:rotate(540deg) scale(.55);opacity:.8}100%{transform:rotate(1080deg) scale(0);opacity:0}}
-.blov{position:fixed;inset:0;z-index:8000;background:rgba(30,40,60,.5);display:flex;align-items:flex-start;justify-content:center;padding:22px 12px 30px;overflow:auto;box-sizing:border-box}
+.bln .cc{position:absolute;width:56%;aspect-ratio:10/7;z-index:0}.bln .cc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.bln .cc .cl path,.cb path{fill:#d6eaff}.bln .cc span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18% 16% 14%;font-size:9.5px;line-height:1.25;color:#1f3a63;text-align:center;overflow:hidden}.bln .cc.c0{right:-5%;bottom:-16%}.bln .cc.c1{left:-12%;bottom:-20%;width:50%}.bln .cc.c2{right:6%;top:-17%;width:44%}.bln.hc{margin-bottom:22px}.bln .cl,.bln .bo{z-index:1}
+.blcms{width:100%;max-width:440px;margin:-34px auto 0;position:relative}.blcm{position:relative;width:74%;min-height:92px;padding:30px 30px 26px;box-sizing:border-box;font-size:14px;line-height:1.5;color:#1f3a63;word-break:break-word;cursor:pointer;margin-top:-26px}.blcm:nth-child(even){margin-left:auto}.blcm .cl{position:absolute;inset:0;width:100%;height:100%}.blcm .cl path{fill:#d6eaff}.blcm span{position:relative;display:block;text-align:center}
+.blov{position:fixed;inset:0;z-index:8000;background:rgba(30,40,60,.5);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;justify-content:center;padding:22px 12px 30px;overflow:auto;box-sizing:border-box}
 .blbig{position:relative;width:100%;max-width:440px;margin:auto;padding:84px 62px 76px;min-height:300px;animation:blinf .6s cubic-bezier(.2,1.5,.4,1);transform-origin:50% 60%;box-sizing:border-box}
 .blbig .cl{filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}.blbig .blc{position:relative}
 .blbig .blin{background:transparent;overflow-wrap:anywhere}
@@ -1188,7 +1190,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '" data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (badgeOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + badgeOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-2 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   $('#hav').onclick = function () { go('icon'); };
@@ -4973,7 +4975,8 @@ function blLeft(ms) { if (ms <= 0) return 'まもなく消えます'; var m = Ma
 var CLOUD = '<svg class="cl" viewBox="0 0 100 74" preserveAspectRatio="none" aria-hidden="true"><path d="M22 66C9 66 3 54 8 45C1 38 6 26 17 27C19 14 33 8 44 14C50 5 66 5 72 14C83 11 94 19 92 31C99 36 99 52 88 57C85 66 73 68 66 63C58 70 45 68 40 62C34 67 25 68 22 66Z"/></svg>';
 function bdBalloon(p, i, d) {
   var txt = bodyText(p.body), long = txt.length > 30 || /\[\[写真:/.test(p.body || ''), exp = blExp(p, d);
-  return '<div class="bln" data-id="' + esc(p.id) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
+  var cc = (p.cmts || []).slice(0, 3).map(function (c, k) { return '<div class="cc c' + k + '">' + CLOUD + '<span>' + esc(String(c.body).slice(0, 14)) + '</span></div>'; }).join('');
+  return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
     '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + (p.comments > 0 ? '💬' + p.comments : '') + '</div><div class="bl2" data-left>' + esc(blLeft(exp - Date.now()).replace(/で消えます$/, '')) + '</div></div></div>';
 }
 var BL_T = null;
@@ -4984,7 +4987,7 @@ function bdBalloonBind(d, redraw) {
     el.onclick = function () {
       var p = byId[el.dataset.id]; if (!p) return; closeOv();
       var o = document.createElement('div'); o.id = 'blov'; o.className = 'blov'; o.setAttribute('data-id', p.id);
-      o.innerHTML = '<div class="blbig">' + CLOUD + '<div class="blc"><div class="blin">' + bdBubble(p, { kind: 'board', staff: d.staff, link: true, thread: true, line: false }) + '</div><div class="bl2" style="text-align:center;margin-top:8px;color:#555a66;font-size:12px">' + esc(blLeft(blExp(p, d) - Date.now())) + '</div><button type="button" class="blx">とじる</button></div></div>';
+      o.innerHTML = '<div class="blbig">' + CLOUD + '<div class="blc"><div class="blin">' + bdBubble(p, { kind: 'board', staff: d.staff, link: true, thread: true, line: false }) + '</div><div class="bl2" style="text-align:center;margin-top:8px;color:#555a66;font-size:12px">' + esc(blLeft(blExp(p, d) - Date.now())) + '</div><button type="button" class="blx">とじる</button></div></div>' + (p.cmts && p.cmts.length ? '<div class="blcms">' + p.cmts.map(function (c) { return '<div class="blcm" data-cm="' + esc(p.id) + '">' + CLOUD + '<span>💬 ' + esc(c.body) + '</span></div>'; }).join('') + (p.comments > p.cmts.length ? '<div style="text-align:center;color:#fff;font-size:13px;margin-top:10px">ほか ' + (p.comments - p.cmts.length) + '件(💬を押すと全部読めます)</div>' : '') + '</div>' : '');
       document.body.appendChild(o);
       o.onclick = function (ev) { if (ev.target === o) closeOv(); };
       o.querySelector('.blx').onclick = closeOv;
