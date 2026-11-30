@@ -375,6 +375,30 @@ button.mi{cursor:pointer;min-height:32px}
 .bln .pfx{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:800;font-size:22px;color:#e0554a;text-shadow:0 0 4px #fff;opacity:0;animation:pfx 1.2s ease-out .25s forwards;z-index:3;white-space:nowrap}@keyframes pfx{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%) scale(1.3)}}
 .bln .pfp{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;border:2px solid #111;opacity:0;animation:pfp .9s ease-out .25s forwards;z-index:2}@keyframes pfp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
 .bln.v-bounce{animation:blbn 2.4s ease-in-out forwards;pointer-events:none}@keyframes blbn{0%{transform:translateY(0) scale(1)}14%{transform:translateY(-46px) scale(1.04,.96)}28%{transform:translateY(0) scale(1.08,.9)}42%{transform:translateY(-30px)}56%{transform:translateY(0) scale(1.05,.94)}70%{transform:translateY(-16px)}82%{transform:translateY(0);opacity:1}100%{transform:translateY(-10px) scale(.1);opacity:0}}
+.bln.v-burst{z-index:60;animation:blbu 2s ease-in forwards;pointer-events:none}@keyframes blbu{0%{transform:scale(1)}12%{transform:scale(1.12,.9)}24%{transform:scale(.95,1.1)}36%{transform:scale(1.3)}60%{transform:scale(3.4)}62%{transform:scale(3.6);opacity:1}63%,100%{transform:scale(3.6);opacity:0}}
+.bflash{position:fixed;inset:0;z-index:99;pointer-events:none;background:#fff;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:900;color:#e53935;-webkit-text-stroke:3px #fff;paint-order:stroke fill;animation:bfl 1s ease-out forwards}@keyframes bfl{0%{opacity:.95;transform:scale(.8)}100%{opacity:0;transform:scale(1.4)}}
+.bln.v-rainbow,.bln.v-sun,.bln.v-raijin,.bln.v-kita,.bln.v-kitaminami{pointer-events:none;z-index:20;animation:none}
+.bln.v-rainbow>:not(.rbw){animation:rbf 2.6s ease-in forwards}@keyframes rbf{0%,25%{opacity:1}75%,100%{opacity:0}}
+.bln .rbw{position:absolute;left:50%;top:50%;width:190px;height:95px;margin:-62px 0 0 -95px;border-radius:190px 190px 0 0;box-shadow:inset 0 0 0 9px #ef5350,inset 0 0 0 18px #ffa726,inset 0 0 0 27px #ffee58,inset 0 0 0 36px #66bb6a,inset 0 0 0 45px #42a5f5,inset 0 0 0 54px #7e57c2;clip-path:inset(0 100% 0 0);animation:rbd 3.3s ease-out forwards;z-index:4}@keyframes rbd{0%,10%{clip-path:inset(0 100% 0 0);opacity:1}50%,82%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+.bln.v-sun>:not(.sun){animation:sunf 3.4s forwards}@keyframes sunf{0%,50%{opacity:1}72%,100%{opacity:0}}
+.bln .sun{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff8b0,#ffd54a 55%,#ffb300);box-shadow:0 0 0 6px rgba(255,200,0,.3),0 0 30px 14px rgba(255,190,0,.6);z-index:4;opacity:0;animation:sunr 3.5s ease-in-out forwards}
+.bln .sun::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(rgba(255,200,0,.6) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,transparent 36%,#000 38%,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 36%,#000 38%,#000 70%,transparent 72%);animation:sunsp 5s linear infinite}@keyframes sunsp{to{transform:rotate(360deg)}}
+@keyframes sunr{0%{opacity:0;transform:translate(130px,-130px) scale(.4)}25%{opacity:1}65%{opacity:1;transform:translate(0,0) scale(2.6)}85%{opacity:1;transform:translate(0,0) scale(2.6)}100%{opacity:0;transform:translate(0,0) scale(3)}}
+.bln.v-raijin>:not(.rj):not(.rjt){animation:rjc 4.8s forwards}@keyframes rjc{0%,56%{scale:1;opacity:1}72%{scale:.12;translate:0 28%;opacity:1}76%,100%{scale:0;opacity:0}}
+.bln .rj{position:absolute;left:50%;bottom:-8px;width:46px;height:54px;margin-left:-23px;z-index:5;animation:rjw 4.8s linear forwards}@keyframes rjw{0%{transform:translateX(-200px)}52%{transform:translateX(0)}84%{transform:translateX(0);opacity:1}100%{transform:translateX(200px);opacity:0}}
+.bln .rj svg{display:block;animation:rjb .34s steps(2) infinite}@keyframes rjb{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
+.bln .rj .lg1{transform-origin:17px 45px;animation:rjl .34s steps(2) infinite}.bln .rj .lg2{transform-origin:28px 45px;animation:rjl .34s steps(2) infinite reverse}@keyframes rjl{0%{transform:rotate(-18deg)}100%{transform:rotate(18deg)}}
+.bln .rj .mo{transform-origin:23px 29px;animation:rjm 4.8s forwards}@keyframes rjm{0%,48%{transform:scale(1)}56%,70%{transform:scale(1.8,5)}78%,100%{transform:scale(1)}}
+.bln .rjt{position:absolute;left:50%;top:6%;margin-left:-28px;z-index:6;font-size:20px;font-weight:900;color:#e53935;-webkit-text-stroke:3px #fff;paint-order:stroke fill;opacity:0;animation:rjt 4.8s forwards}@keyframes rjt{0%,70%{opacity:0;transform:scale(.5)}78%{opacity:1;transform:scale(1.2)}92%{opacity:1}100%{opacity:0}}
+.bln.v-kita>:not(.kz):not(.wl):not(.wt){animation:kcl 2.8s ease-in forwards}@keyframes kcl{0%{translate:0;rotate:0;opacity:1}15%{translate:10px;rotate:3deg}28%{translate:-4px;rotate:-2deg}40%{translate:16px;rotate:5deg;opacity:1}100%{translate:420px -30px;rotate:40deg;scale:.5;opacity:0}}
+.bln .kz,.bln .ms{position:absolute;top:34%;z-index:5;width:46px;height:46px;animation:kzp 1s ease-in-out infinite}.bln .kz{left:-10px}.bln .ms{right:-10px}@keyframes kzp{0%,100%{scale:1}50%{scale:1.18}}
+.bln .wl{position:absolute;left:30px;width:60px;height:3px;border-radius:3px;background:rgba(111,159,208,.85);opacity:0;z-index:5;animation:wlm .7s ease-out infinite}.bln .wl.wr{left:auto;right:30px;background:rgba(240,138,60,.85);animation-name:wlr}
+@keyframes wlm{0%{opacity:0;transform:translateX(0)}25%{opacity:1}100%{opacity:0;transform:translateX(150px)}}@keyframes wlr{0%{opacity:0;transform:translateX(0)}25%{opacity:1}100%{opacity:0;transform:translateX(-150px)}}
+.bln .wt{position:absolute;left:50%;top:-4%;transform:translateX(-50%);z-index:6;white-space:nowrap;font-size:16px;font-weight:900;color:#2a5d9f;-webkit-text-stroke:3px #fff;paint-order:stroke fill;opacity:0}.bln .kt1{animation:wtk 2.8s forwards}@keyframes wtk{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+.bln.v-kitaminami>:not(.kz):not(.ms):not(.wl):not(.wt){animation:kmc 5.6s ease-in-out forwards}@keyframes kmc{0%{translate:0;rotate:0;scale:1;opacity:1}18%{translate:34px;rotate:5deg}36%{translate:-34px;rotate:-5deg}54%{translate:58px;rotate:9deg}72%{translate:-58px;rotate:-9deg}84%{translate:0;rotate:0;scale:1;opacity:1}86%{translate:4px}88%{translate:-4px}100%{translate:0;scale:0;opacity:0}}
+.bln .kt2{animation:wk2 5.6s forwards}.bln .kt3{color:#c25b00;animation:wk3 5.6s forwards}.bln .kt4{left:50%;top:30%;font-size:26px;color:#e53935;animation:wk4 5.6s forwards}
+@keyframes wk2{0%{opacity:1}18%{opacity:1}22%,36%{opacity:0}40%{opacity:0}54%{opacity:1}58%,100%{opacity:0}}@keyframes wk3{0%,20%{opacity:0}22%,36%{opacity:1}40%,56%{opacity:0}58%,72%{opacity:1}76%,100%{opacity:0}}@keyframes wk4{0%,86%{opacity:0;transform:translateX(-50%) scale(.5)}90%{opacity:1;transform:translateX(-50%) scale(1.3)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bln .wl,.bln .rj svg{animation:none}}
 .bln.v-rain{animation:blrn 2.6s ease-in forwards;pointer-events:none}@keyframes blrn{0%{filter:none;transform:scale(1);opacity:1}45%{filter:brightness(.72) saturate(.6);transform:scale(1)}100%{filter:brightness(.6);transform:scale(.7) translateY(14px);opacity:0}}
 .bln .rd{position:absolute;top:70%;width:2px;height:16px;border-radius:2px;background:#4a8fe0;opacity:0;animation:rdrop .55s linear infinite;z-index:3}@keyframes rdrop{0%{opacity:0;transform:translateY(-6px)}20%{opacity:.9}100%{opacity:0;transform:translateY(70px)}}
 .blov{position:fixed;inset:0;z-index:8000;background:rgba(30,40,60,.5);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;justify-content:center;padding:22px 12px 30px;overflow:auto;box-sizing:border-box}
@@ -1259,7 +1283,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-17 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-18 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1310,7 +1334,7 @@ function openTile(k, noRe) {
   try { var bn = badgeOf(k); if (bn > 0) tbSeen_(k, bn); } catch (e) { /* 無視 */ }
   if (k === 'event') EV.intro = true;
   if (k === 'blog') { openExternal(CFG.BLOG_URL); return; }
-  if (k === 'tv') { openExternal('https://tv.yahoo.co.jp/'); return; }   // Yahoo!テレビ.Gガイド(番組表・番組のあらすじ)
+  if (k === 'tv') { openExternal('https://thetv.jp/'); return; }   // ザテレビジョン(番組表・番組の紹介)。Yahoo!テレビは終了のため
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
   go({ flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', dashboard: 'dash', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_disaster: 'a_disaster', a_notice: 'a_notice', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
@@ -5192,14 +5216,24 @@ function blGlass(p, d, redraw, cloudEl) {
   }).catch(function (e) { g.querySelector('.gtx').innerHTML = '<p class="gl">' + esc(e.message || '読めませんでした') + '</p>'; });
 }
 /** 雲が消える動き(ランダム): 渦まき / プシュッ / 跳ねながら / 雨 */
-function blVanish(el, after) {
-  var kinds = ['swirl', 'poof', 'bounce', 'rain'], k = kinds[Math.floor(Math.random() * kinds.length)], h = '';
+var BLV_MS = { burst: 2300, rainbow: 3400, sun: 3600, raijin: 4800, kita: 2800, kitaminami: 5600 };
+var BLV_FACE = function (c1, c2, mouth) { return '<svg viewBox="0 0 46 46" width="46" height="46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="2"/><circle cx="10" cy="27" r="5" fill="#f8b4c4" opacity=".8"/><circle cx="36" cy="27" r="5" fill="#f8b4c4" opacity=".8"/><path d="M12 18q4-4 8 0M26 18q4-4 8 0" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/><ellipse cx="23" cy="31" rx="4" ry="5" fill="' + mouth + '"/></svg>'; };
+var BLV_RJ = '<svg viewBox="0 0 46 54" width="46" height="54" aria-hidden="true"><circle cx="9" cy="35" r="7" fill="#e53935" stroke="#fff" stroke-width="1.5"/><polygon points="13,10 16,0 20,10" fill="#ffe27a"/><polygon points="26,10 30,0 33,10" fill="#ffe27a"/><circle cx="23" cy="21" r="14" fill="#6ec1e4"/><path d="M10 14q13-14 26 0" fill="#222"/><circle cx="18" cy="21" r="3.2" fill="#fff"/><circle cx="28" cy="21" r="3.2" fill="#fff"/><circle cx="18" cy="21" r="1.5" fill="#222"/><circle cx="28" cy="21" r="1.5" fill="#222"/><ellipse class="mo" cx="23" cy="29" rx="5" ry="2.5" fill="#b71c1c"/><rect x="14" y="34" width="18" height="12" rx="3" fill="#ffd24a"/><path d="M17 34v8M23 34v9M29 34v8" stroke="#222" stroke-width="2"/><rect class="lg1" x="15" y="45" width="5" height="8" rx="2" fill="#6ec1e4"/><rect class="lg2" x="26" y="45" width="5" height="8" rx="2" fill="#6ec1e4"/></svg>';
+function blVanish(el, after, force) {
+  var kinds = ['swirl', 'poof', 'bounce', 'rain', 'burst', 'rainbow', 'sun', 'raijin', 'kita', 'kitaminami'], k = force || kinds[Math.floor(Math.random() * kinds.length)], h = '', ms = BLV_MS[k] || 2700;
+  if (k === 'burst') setTimeout(function () { var f = document.createElement('div'); f.className = 'bflash'; f.textContent = 'パーン!'; document.body.appendChild(f); setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1000); }, 1250);
+  if (k === 'rainbow') h = '<i class="rbw"></i>';
+  if (k === 'sun') h = '<i class="sun"></i>';
+  if (k === 'raijin') h = '<div class="rj">' + BLV_RJ + '</div><b class="rjt">ゴクン!</b>';
+  if (k === 'kita') { h = '<div class="kz">' + BLV_FACE('#d6e8fa', '#6f9fd0', '#7a9fc9') + '</div><b class="wt kt1">ビュ〜〜!</b>'; for (var w = 0; w < 5; w++) h += '<i class="wl" style="top:' + (18 + w * 14) + '%;animation-delay:' + (w * .12).toFixed(2) + 's"></i>'; }
+  if (k === 'kitaminami') { h = '<div class="kz">' + BLV_FACE('#d6e8fa', '#6f9fd0', '#7a9fc9') + '</div><div class="ms">' + BLV_FACE('#ffe0b2', '#f08a3c', '#e57373') + '</div><b class="wt kt2">北風「ビュー!」</b><b class="wt kt3">南風「ふーっ!」</b><b class="wt kt4">ポンッ!</b>'; for (var w2 = 0; w2 < 4; w2++) h += '<i class="wl" style="top:' + (24 + w2 * 16) + '%;animation-delay:' + (w2 * .15).toFixed(2) + 's"></i><i class="wl wr" style="top:' + (30 + w2 * 16) + '%;animation-delay:' + (w2 * .15 + .5).toFixed(2) + 's"></i>'; }
   if (k === 'poof') { h = '<b class="pfx">プシュッ</b>'; for (var i = 0; i < 7; i++) { var a = (i / 7) * 6.283; h += '<i class="pfp" style="--x:' + Math.round(Math.cos(a) * 70) + 'px;--y:' + Math.round(Math.sin(a) * 50) + 'px"></i>'; } }
   if (k === 'rain') { for (var j = 0; j < 14; j++) h += '<i class="rd" style="left:' + (8 + j * 6.2) + '%;animation-delay:' + (Math.random() * .6).toFixed(2) + 's"></i>'; }
   if (h) el.insertAdjacentHTML('beforeend', h);
   el.classList.add(k === 'swirl' ? 'swirl' : 'v-' + k);
-  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); if (after) after(); }, 2700);
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); if (after) after(); }, ms);
 }
+try { window.HMD_blVanish = blVanish; } catch (e) { /* 無視 */ }
 var BL_T = null;
 function bdBalloonBind(d, redraw) {
   var byId = {}; d.posts.forEach(function (p) { byId[p.id] = p; });
