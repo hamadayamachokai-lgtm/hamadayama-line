@@ -373,23 +373,23 @@
       '#qz .gsl:focus-visible{outline:3px solid #6b4fd8;outline-offset:-3px}' +
       '#qz .gdots{display:flex;justify-content:center;gap:6px;padding:0 0 8px}#qz .gdots b{width:7px;height:7px;border-radius:50%;background:#c9c4b4}#qz .gdots b.on{background:#16a34a;width:18px;border-radius:4px}' +
       '#qz .gar{all:unset;cursor:pointer;position:absolute;top:50%;margin-top:-18px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);color:#2b2f3a;text-align:center;line-height:36px;font-size:16px;font-weight:800;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.3)}#qz .gar.l{left:6px}#qz .gar.r{right:6px}' +
-      '#qz .gwall{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0}' +
+      '#qz .gwall{display:flex;flex-direction:column;gap:8px;padding:2px 0}#qz .gr{display:flex;flex-wrap:wrap;gap:8px}' +
       '#qz .gcd{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid #d9d4c4;font-weight:700;font-size:13px;line-height:1.2;color:#2f2a22;touch-action:manipulation}' +
-      '#qz .gcd i{font-style:normal;font-size:18px;line-height:1}#qz .gcd.cur{background:#e3f4e0;border-color:#86c98a}#qz .gcd:focus-visible{outline:3px solid #6b4fd8}' +
+      '#qz .gcd.cur{background:#e3f4e0;border-color:#86c98a}#qz .gcd:focus-visible{outline:3px solid #6b4fd8}' +
       '@media (prefers-reduced-motion:reduce){#qz .gtr{scroll-behavior:auto}}'; document.head.appendChild(st); }
     var G = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gcards', '🃏', 'カードゲーム'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理']];
     var run = { gox: ox, gatama2: openAtama, gcards: openCards, gcube: openCube, ghun: openHundred, gtrip: openTrip, gdraw: openDraw, gmys: function () { location.hash = 'mystery'; } };
     draw('<h2 class="hph">GAME</h2><div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
       '<div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' + G.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + G.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
-      '<p class="small" style="margin:0 2px 6px">よこにスライドして えらびます。下の小さなボタンからも えらべます。</p><div class="gwall">' + G.map(function (g) { return '<button type="button" class="gcd" id="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '</button>'; }).join('') + '</div>');
+      '<p class="small" style="margin:0 2px 6px">よこにスライドして えらびます。下の小さなボタンからも えらべます。</p><div class="gwall">' + [[['gox', '○×'], ['gtrip', 'スゴロク'], ['gcards', 'カード']], [['ghun', '100万死守クイズ'], ['gdraw', 'お絵かき']], [['gcube', 'ルービックキューブ'], ['gatama2', 'あたまおしり']], [['gmys', '歴史推理']]].map(function (row) { return '<div class="gr">' + row.map(function (g) { return '<button type="button" class="gcd" id="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '</div>'; }).join('') + '</div>');
     var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
-    function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(G.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); Array.prototype.forEach.call(document.querySelectorAll('#qz .gcd'), function (b, k) { b.classList.toggle('cur', k === i); }); }
+    function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(G.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); var cid = G[i][0]; Array.prototype.forEach.call(document.querySelectorAll('#qz .gcd'), function (b) { b.classList.toggle('cur', b.id === cid); }); }
     function to(i) { i = (i + G.length) % G.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
     tr.addEventListener('scroll', function () { mark(); }, { passive: true });
     $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { run[b.dataset.run](); }; });
     G.forEach(function (g) { $('#' + g[0]).onclick = run[g[0]]; });
-    document.querySelectorAll('#qz .gcd')[0].classList.add('cur');
+    $('#gox').classList.add('cur');
   }
 
   /* --- ○×ゲーム(ひとりプレイ / 2人以上プレイ。レベル1〜3 = 3×3・5×5・7×7、1手の時間つき) --- */
