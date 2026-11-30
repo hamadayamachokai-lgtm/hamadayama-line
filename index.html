@@ -367,7 +367,7 @@ button.mi{cursor:pointer;min-height:32px}
 .glass{position:fixed;inset:0;z-index:8100;overflow:auto;padding:0 20px 80px;box-sizing:border-box;-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 0/260px 260px,
   radial-gradient(ellipse at 25% 8%,rgba(255,226,240,.95),transparent 38%),radial-gradient(ellipse at 85% 6%,rgba(190,225,255,.95),transparent 40%),radial-gradient(ellipse at 55% 38%,rgba(120,140,100,.75),transparent 34%),radial-gradient(ellipse at 20% 55%,rgba(235,240,245,.9),transparent 38%),radial-gradient(ellipse at 70% 80%,rgba(225,232,236,.85),transparent 40%),linear-gradient(180deg,#d9e3ea 0%,#b9c4c8 45%,#6f8586 85%,#4d6666 100%);background-blend-mode:soft-light,normal,normal,normal,normal,normal,normal}
-.bln .bsts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:2px;font-size:15px;line-height:1.2}.bln .bst i{font-style:normal;font-size:10px;font-weight:700;color:#4b5563;margin-left:1px}.bln .bst.me{filter:drop-shadow(0 0 3px #f59e0b)}.gtm{display:flex;align-items:center;gap:12px;margin-top:10px;opacity:0;animation:gphin .8s ease-out forwards}.gtm b{font-size:calc(var(--gl,22px) * .72);color:#0c1b3a;font-weight:700;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtm svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.bln .bsts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:2px;font-size:15px;line-height:1.2}.bln .bst i{font-style:normal;font-size:10px;font-weight:700;color:#4b5563;margin-left:1px}.bln .bst.me{filter:drop-shadow(0 0 3px #f59e0b)}.gload{padding:6px 0 0}.gload b{display:block;margin-top:8px;font-size:15px;color:#0c1b3a;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtrk{position:relative;height:16px;border-radius:9px;background:rgba(255,255,255,.55);border:2px solid #0c1b3a;overflow:visible;margin:10px 18px 0 2px}.gtrk i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:7px;background:#ffd23f;transform-origin:left;animation:gtfill 2.4s ease-in-out infinite}.gtrk span{position:absolute;top:-12px;left:0;font-size:26px;line-height:1;animation:gtchick 2.4s ease-in-out infinite}@keyframes gtfill{0%{transform:scaleX(.04)}85%,100%{transform:scaleX(1)}}@keyframes gtchick{0%{left:0}85%,100%{left:calc(100% - 4px)}}.gtm{display:flex;align-items:center;gap:12px;margin-top:10px;opacity:0;animation:gphin .8s ease-out forwards}.gtm b{font-size:calc(var(--gl,22px) * .72);color:#0c1b3a;font-weight:700;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtm svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .glass::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 0/260px 260px;mix-blend-mode:soft-light;opacity:.38}
 .glass .gtop{position:sticky;top:0;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;padding:14px 0 10px;z-index:2}.gph{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;opacity:0;animation:gphin .8s ease-out forwards}.gph img{max-width:46vw;max-height:30vh;border-radius:8px;border:3px solid rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.3)}@keyframes gphin{to{opacity:1}}.gsm{margin:6px 0 14px;padding:10px;border-radius:16px;background:rgba(255,255,255,.82)}.gleft{margin:4px 0 0;font-size:12px;color:#eef3fb;text-shadow:0 1px 3px rgba(0,0,0,.4)}.rpv{display:flex;gap:6px;flex-wrap:wrap}.rpv img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .glass .gtx{padding-top:30px;position:relative;font-family:'Yomogi','Zen Kurenaido','Hiragino Maru Gothic ProN',cursive,sans-serif}
@@ -1108,7 +1108,7 @@ var GM_ = [   // 1段目: メニュー → 2段目: したいこと → ガイ�
   ['card', '会員証', [['見たい(QRコードを出す)', 'card'], ['編集したい', 'cardedit'], ['削除(LINE会員登録の解除)', 'carddel']]],
   ['dashboard', '掲示板・口コミ', [['情報を見たい', 'board'], ['口コミ・ご意見を出したい', 'tweetbox']]],
   ['flyer', 'イベントチラシ', [['チラシを見たい', 'flyer']]],
-  ['board', 'ツイート', [['見たい', 'tweetlook'], ['投稿したい', 'tweetnew']]],
+  ['board', 'つぶやき', [['見たい', 'tweetlook'], ['投稿したい', 'tweetnew'], ['言葉で探したい(自分・3丁目)', 'tweetfind']]],
   ['mail', 'チャット', [['役員に連絡したい(新規作成)', 'chat'], ['使い方を質問したい(ロボット)', 'chatai']]],
   ['event', 'イベント', [['祭礼に申し込みたい', 'evfest'], ['祭礼をキャンセルしたい', 'evfestx'], ['演芸会に申し込みたい', 'evengei'], ['演芸会をキャンセルしたい', 'evgeix'], ['申し込み状況を見たい', 'evstat']]],
   ['help', '助け合い', [['探したい(見てみる)', 'helplook'], ['募集したい', 'helprec']]],
@@ -1314,7 +1314,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (tbOf(m.key) ? '<b class="bdg' + bdgCls(m.key) + '">' + tbOf(m.key) + '</b>' : '') + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-33 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261130-34 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2686,12 +2686,26 @@ var TOURS_ = {
   g_trip: { t: '日本一周スゴロクの場所を、教えてもらう', home: 1, steps: GTOP_('#gtrip', '日本一周スゴロク') },
   g_draw: { t: 'おえかきゲームの場所を、教えてもらう', home: 1, steps: GTOP_('#gdraw', 'おえかきを完成させろ') },
   g_mys: { t: '歴史推理の場所を、教えてもらう', home: 1, steps: GTOP_('#gmys', '歴史推理') },
-  tweetlook: { t: 'つぶやきを見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押すと、みんなの投稿が雲で見られます' }, { sel: '.bln, #bin', say: '雲をタップすると、ふくらんで全文が読めます。投稿から1日たつと、雲は消えます(消えかたはいろいろです)。上の🔍で言葉を入れると、合う雲だけ出てきます' }] },
-  tweetnew: { t: 'つぶやきを書く場所を、教えてもらう', home: 1, steps: [
+  tweetlook: { t: 'つぶやきを見る方法を、教えてもらう', home: 1, steps: [
+    { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押すと、みんなの投稿が雲で見られます' },
+    { skipif: function () { return !document.querySelector('.bln'); }, sel: '.bln', say: '見たい雲を、タップしてみましょう' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#glass .gtx', next: 1, say: 'くもったガラスの画面になって、この投稿と返信が、ぜんぶ出てきます。\n開いた直後は、🐤のゲージが動いて「読み込み中」です。少し待ってください' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#glass .gtm', next: 1, wait: '読み込み中です。少し待ちましょう', say: '文字の下の「時計」は、この投稿が消えるまでの残り時間です。白い部分が残り、黒い部分が過ぎた時間。投稿から24時間で消えます' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gst', say: 'この投稿に「スタンプ」を押してみましょう。ここを押してください' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gsm', next: 1, say: '好きなスタンプを選んでみましょう。押されたスタンプは、雲にも出ます' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#grp', next: 1, noact: '#grp', noactMsg: '説明中は押せません。「次へ」を押してください', say: '「返信」を押すと、返事が書けます。返信には写真も付けられます' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gcl', say: '見終わったら「閉じる」を押すと、雲の一覧にもどります' },
+    { sel: '#bsq', next: 1, say: 'この🔍の欄に、探したい言葉(例: 映画)を入れると、合う雲だけが出てきます。\n「自分」「わたし」と入れると自分の投稿、「3丁目」と入れるとその丁目の方の投稿が出ます' } ] },
+  tweetnew: { t: 'つぶやきを書く方法を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押します' },
-    { sel: '#bin', say: 'この欄に、書きたいことを書きます(名前は出ません)。絵文字は、ふだんのキーボードのものが使えます', next: 1 },
-    { sel: '#bpick', say: '写真をつけたいときは、この「＋」から選びます', next: 1 },
-    { sel: '.bcomp .bsend', say: '書けたら、この送るボタンを押します' } ] },
+    { sel: '#bin', say: '投稿の仕方: この欄に、書きたいことを書きます(名前は出ません)。絵文字は、ふだんのキーボードのものが使えます', next: 1 },
+    { sel: '#battbtn', say: '写真をつけたいときは、この「＋」を押して、「写真をつける」から選びます', next: 1 },
+    { sel: '.bcomp .bsend', say: '書けたら、この送るボタンを押します。雲になって出ます' },
+    { skipif: function () { return !document.querySelector('.bln[data-me="1"]'); }, sel: '.bln[data-me="1"]', say: '自分の投稿の見方: 自分の投稿の雲です(上の🔍に「自分」と入れても出せます)。タップして開いてみましょう' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#glass .gtx', next: 1, say: '開くと、投稿と返信がぜんぶ読めます。\n開いた直後は、🐤のゲージが動く「読み込み中」です。少し待ってください' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#glass .gtm', next: 1, wait: '読み込み中です。少し待ちましょう', say: '時計の意味: 投稿が消えるまでの残り時間です。白い部分が残り、黒い部分が過ぎた時間。投稿から24時間で消える、時限式です' },
+    { skipif: function () { return !document.querySelector('#gdl'); }, sel: '#gdl', next: 1, noact: '#gdl', noactMsg: '説明中は押せません。「次へ」を押してください', say: '削除の仕方: 自分の投稿には「削除」が出ます。押すと確認が出て、「はい」で消えます' },
+    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gcl', say: '「閉じる」を押すと、雲の一覧にもどります' } ] },
   tweetbox: { t: '投稿BOX(口コミ・ご意見)の出し方を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="dashboard"]', say: 'この「掲示板・口コミ」を押します' },
     { sel: '.pbent', say: 'この青い吹き出し「口コミ投稿をお願いします」を押します(「投稿BOXを開く」ボタンです)。イベントの口コミや、町会へのご意見を、お手紙で出せます' },
@@ -2776,7 +2790,7 @@ var TOURS_ = {
   ] },
   tweetfind: { t: 'つぶやきを言葉で探す方法を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押します' },
-    { sel: '#bsq', say: 'この🔍の欄に、探したい言葉(例: 映画)を入れます。合う雲が、下からもくもくと出てきます', next: 1 } ] },
+    { sel: '#bsq', say: 'この🔍の欄に、探したい言葉(例: 映画)を入れます。合う雲が、下からもくもくと出てきます。\n「自分」「わたし」「僕」などで自分の投稿、「3丁目」でその丁目の方の投稿が出ます', next: 1 } ] },
   scut: { t: 'ショートカット(上のボタン)を、登録・削除してみる', home: 1, nocount: 0, fin: { say: 'このガイドを終了します。\n好きなショートカットを設定してみてください', btn: 'ガイドを終了する', other: '別のガイドをする' }, steps: [
     { sel: function () { var k = ['weather', 'dashboard', 'card', 'suginami', 'blog', 'board'], i, e; for (i = 0; i < k.length; i++) { e = document.querySelector('.tile[data-k="' + k[i] + '"]'); if (tourVisible(e)) return e; } return document.querySelector('.tile[data-k]'); }, say: 'ショートカットは、ホーム以外の画面の上に出ます。\nまず、この光っているボタンを押して、画面を開いてください' },
     { skipif: function () { return !!document.querySelector('#hnav .pl.add'); }, sel: '#hnav .pe', say: '3つの場所が、すでに使われています。\nまず「✏️」を押してください(入れかえモードになります)', pick: function () { S.navEdit = false; } },
@@ -5294,7 +5308,7 @@ function blGlass(p, d, redraw, cloudEl) {
   var g = document.createElement('div'); g.id = 'glass'; g.className = 'glass'; g.setAttribute('data-id', p.id); g.style.setProperty('--gl', ({ s: '18px', m: '22px', l: '28px' })[tpGet_('gsz', 'm')] || '22px');
   var hid = p.status !== '公開', can = p.mine || d.staff;
   g.innerHTML = '<div class="gtop"><button type="button" class="bsm" id="gst">スタンプ</button><button type="button" class="bsm" id="grp">返信</button>' + (can ? '<button type="button" class="bsm" id="gdl">削除</button>' : '') + (d.staff ? '<button type="button" class="bsm" id="ghd">' + (hid ? '再表示' : '非表示') + '</button>' : '') + '<button type="button" class="bsm" id="gcl">閉じる</button></div>' +
-    '<div class="gtx"><p class="gl">…</p></div><div class="gsm" id="gsm" hidden><div class="rxbox" data-rk="board" data-rid="' + esc(p.id) + '"></div></div><div id="grw"></div>';
+    '<div class="gtx"><div class="gload" role="status" aria-label="読み込み中"><div class="gtrk"><i></i><span>🐤</span></div><b>読み込み中…</b></div></div><div class="gsm" id="gsm" hidden><div class="rxbox" data-rk="board" data-rid="' + esc(p.id) + '"></div></div><div id="grw"></div>';
   document.body.appendChild(g);
   var close = function () { g.remove(); };
   g.querySelector('#gcl').onclick = close;
