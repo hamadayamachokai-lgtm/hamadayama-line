@@ -11,6 +11,22 @@
     '#qz .mj.s{width:19px;height:26px;font-size:11px}#qz .mj.s small{font-size:8px}#qz .mj.l{flex:1 1 0;max-width:40px;min-width:0;aspect-ratio:.72;font-size:clamp(11px,4.2vw,20px);cursor:pointer}#qz .mj.l small{font-size:.62em;margin-top:2px}' +
     '#qz .mj.m{color:#c0392b}#qz .mj.p{color:#1f5fbf}#qz .mj.o{color:#1b8a3a}#qz .mj.z0{color:#111}#qz .mj.z1{color:#c0392b}#qz .mj.z2{color:#1b8a3a}#qz .mj.z3{color:#778}#qz .mj.sel{transform:translateY(-10px);border-color:#e91e63;box-shadow:0 0 0 2px #e91e63}' +
     '#qz .mj.rc{background:#ffe9a8}#qz .mj.hn{box-shadow:0 0 0 3px #ff4fa3}#qz .mj.rt{outline:2px solid #ffeb3b}#qz .mjhand{display:flex;gap:2px;align-items:flex-end;margin:8px 0 4px;min-height:62px}#qz .mjhand .gap{width:8px;flex:0 0 8px}' +
+    '#qz .mjtb{--t:min(18px,4.9vw);position:relative;display:grid;justify-content:center;grid-template-columns:calc(var(--t)*1.5) calc(var(--t)*4.2) calc(var(--t)*7) calc(var(--t)*4.2) calc(var(--t)*1.5);grid-template-rows:calc(var(--t)*1.6) calc(var(--t)*4.2) calc(var(--t)*7) calc(var(--t)*4.2);margin:6px auto;background:radial-gradient(#2a8a58,#1c6b43);border:4px solid #7a5230;border-radius:14px;padding:4px 0;box-sizing:content-box;width:calc(var(--t)*18.4)}' +
+    '#qz .mjtb .mj.r{width:var(--t);height:calc(var(--t)*1.36);font-size:calc(var(--t)*.62);border-bottom-width:2px}#qz .mjtb .mj.r small{font-size:.5em;margin-top:1px}#qz .mjtb .mj.r.rc{opacity:.45}#qz .mjtb .mj.r.rt{outline:2px solid #ffeb3b;transform:rotate(90deg) scale(.82)}#qz .mjtb .mj.r.lst{animation:mjlast 1s ease-in-out 3;box-shadow:0 0 0 2px #ff4fa3}' +
+    '#qz .mjtb .mj.bk{background:#c9a04a;border-color:#8a6a22;color:transparent;width:calc(var(--t)*.72);height:calc(var(--t)*1.05)}#qz .mjtb .mj.bk.v{width:calc(var(--t)*1.05);height:calc(var(--t)*.72)}' +
+    '#qz .mjtb .hb{grid-row:1;grid-column:2/5;display:flex;justify-content:center;align-items:center}#qz .mjtb .vb{display:flex;flex-direction:column;justify-content:center;align-items:center;grid-row:2/5}#qz .mjtb .vb.l{grid-column:1}#qz .mjtb .vb.r2{grid-column:5}' +
+    '#qz .mjtb .rv{position:absolute;left:0;top:0;right:0;bottom:0}#qz .mjtb .rb{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;width:calc(var(--t)*6);height:calc(var(--t)*4.12);position:absolute;left:50%;top:50%;margin-left:calc(var(--t)*-3);margin-top:calc(var(--t)*-2.06)}' +
+    '#qz .mjtb .rv.t .rb{transform:rotate(180deg)}#qz .mjtb .rv.lf .rb{transform:rotate(90deg)}#qz .mjtb .rv.rg .rb{transform:rotate(-90deg)}' +
+    '#qz .mjtb .cn{grid-row:3;grid-column:3;position:relative;background:#14513a;border:2px solid #0d3a29;border-radius:6px;color:#fff;font-size:calc(var(--t)*.55);font-weight:800}' +
+    '#qz .mjtb .cn .ci{position:absolute;left:calc(var(--t)*1.5);right:calc(var(--t)*1.5);top:calc(var(--t)*1.5);bottom:calc(var(--t)*1.5);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25}' +
+    '#qz .mjtb .sl{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-size:calc(var(--t)*.5);border-radius:5px;padding:1px 2px;box-sizing:border-box;overflow:hidden}#qz .mjtb .sl.on{background:#ffd54a;color:#222}' +
+    '#qz .mjtb .sl.b{left:calc(var(--t)*1.5);right:calc(var(--t)*1.5);bottom:0;height:calc(var(--t)*1.4);flex-direction:column}#qz .mjtb .sl.t{left:calc(var(--t)*1.5);right:calc(var(--t)*1.5);top:0;height:calc(var(--t)*1.4);flex-direction:column}' +
+    '#qz .mjtb .sl.lf{left:0;top:calc(var(--t)*1.5);bottom:calc(var(--t)*1.5);width:calc(var(--t)*1.4);writing-mode:vertical-rl}#qz .mjtb .sl.rg{right:0;top:calc(var(--t)*1.5);bottom:calc(var(--t)*1.5);width:calc(var(--t)*1.4);writing-mode:vertical-rl}' +
+    '#qz .mjtb .mc{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;justify-content:center;padding:2px;box-sizing:border-box}#qz .mjtb .mc .mj.r{transform:scale(.8)}#qz .mjtb .mc>span{display:inline-flex;margin:0 1px}' +
+    '#qz .mjbub{position:absolute;z-index:5;background:#fff;color:#222;border:2px solid #333;border-radius:14px;padding:3px 10px;font-weight:900;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;animation:mjb 2.4s forwards;transform:translate(-50%,-50%)}' +
+    '#qz .mjbub::after{content:"";position:absolute;width:0;height:0;border:7px solid transparent}#qz .mjbub.b::after{bottom:-14px;left:calc(50% - 7px);border-top-color:#333}#qz .mjbub.t::after{top:-14px;left:calc(50% - 7px);border-bottom-color:#333}#qz .mjbub.lf::after{left:-14px;top:calc(50% - 7px);border-right-color:#333}#qz .mjbub.rg::after{right:-14px;top:calc(50% - 7px);border-left-color:#333}' +
+    '#qz .mjbub.win{background:#ff4f6d;color:#fff;font-size:18px}' +
+    '@keyframes mjb{0%{opacity:0;scale:.5}8%{opacity:1;scale:1.12}14%{scale:1}85%{opacity:1}100%{opacity:0}}@keyframes mjlast{50%{box-shadow:0 0 0 4px #ffeb3b}}' +
     '#qz .mjact{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#qz .mjact .qb{flex:1;min-width:30%;margin:0}#qz .mjmsg{min-height:2.6em;font-weight:700;margin:4px 0;line-height:1.5}#qz .mjd{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0;font-size:.85em}';
 
   function $(s) { return A.root().querySelector(s); }
@@ -66,9 +82,9 @@
   function points(han, dealerWin) { var b = han >= 8 ? 16000 : han >= 6 ? 12000 : han >= 5 ? 8000 : Math.min(7700, han * 1000); return Math.ceil(b * (dealerWin ? 1.5 : 1) / 100) * 100; }
 
   /* ================= 局の進行(状態機械: step() が 1つずつ 進める) ================= */
-  var SAVE = ['round', 'dealer', 'scores', 'pot', 'wall', 'hands', 'melds', 'rivers', 'riichi', 'dora', 'cur', 'drawn', 'pend', 'q', 'last', 'result', 'msg', 'names', 'hum', 'n'];
+  var SAVE = ['round', 'dealer', 'scores', 'pot', 'wall', 'hands', 'melds', 'rivers', 'riichi', 'dora', 'cur', 'drawn', 'pend', 'q', 'last', 'result', 'msg', 'names', 'hum', 'n', 'ev', 'evn'];
   function snap() { var o = {}; SAVE.forEach(function (k) { o[k] = G[k]; }); o.gp = G.phase; return JSON.parse(JSON.stringify(o)); }
-  function newGame(names, hum) { G = { round: 0, dealer: 0, scores: [25000, 25000, 25000, 25000], pot: 0, names: names, hum: hum, n: 0 }; newHand(); }
+  function newGame(names, hum) { G = { round: 0, dealer: 0, scores: [25000, 25000, 25000, 25000], pot: 0, names: names, hum: hum, n: 0, ev: null, evn: 0 }; newHand(); }
   function newHand() {
     var w = []; for (var t = 0; t < 34; t++) for (var k = 0; k < 4; k++) w.push(t); shuffle(w);
     G.wall = w; G.hands = [[], [], [], []]; G.melds = [[], [], [], []]; G.rivers = [[], [], [], []]; G.riichi = [false, false, false, false]; G.result = null; G.pend = null; G.q = []; G.drawn = -1; G.msg = ''; G.last = null;
@@ -77,6 +93,7 @@
     G.hands.forEach(function (h) { h.sort(function (a, b) { return a - b; }); });
     G.cur = G.dealer; G.phase = 'draw'; hintD = null; hintTile = null; selI = null; rpend = false;
   }
+  function say(p, t, win) { G.evn = (G.evn || 0) + 1; G.ev = { p: p, t: t, n: G.evn, w: !!win }; }
   function sortH(p) { G.hands[p].sort(function (a, b) { return a - b; }); }
   function canTsumo(p) { return winCounts(cnt(G.hands[p]), !G.melds[p].length); }
   function riTiles(p) { var out = {}; if (G.melds[p].length || G.riichi[p] || G.scores[p] < 1000) return out; G.hands[p].forEach(function (t) { if (out[t] != null) return; var h = G.hands[p].slice(); h.splice(h.indexOf(t), 1); var save = G.hands[p]; G.hands[p] = h; out[t] = waits(p).length > 0; G.hands[p] = save; }); return out; }
@@ -95,7 +112,7 @@
   function doDiscard(t, ri) {
     var p = G.cur, h = G.hands[p]; h.splice(h.indexOf(t), 1); G.rivers[p].push({ t: t, r: !!ri }); G.drawn = -1;
     if (ri) { G.riichi[p] = true; G.scores[p] -= 1000; G.pot += 1000; G.msg = G.names[p] + ' がリーチ!'; } else G.msg = '';
-    G.last = { p: p, t: t };
+    G.last = { p: p, t: t }; say(p, ri ? 'リーチ! ' + nm(t) : nm(t));
     var order = [1, 2, 3].map(function (k) { return (p + k) % 4; }), q = [];
     order.forEach(function (s) { var c = cnt(G.hands[s]); c[t]++; if (winCounts(c, !G.melds[s].length)) q.push({ seat: s, kind: 'ron' }); });   // フリテンは なし
     order.forEach(function (s) { if (!G.riichi[s] && cnt(G.hands[s])[t] >= 2) q.push({ seat: s, kind: 'pon' }); });
@@ -106,7 +123,7 @@
   function callTile(s, kind, use) {
     var from = G.last.p, t = G.last.t, r = G.rivers[from]; r[r.length - 1].c = true; if (kind === 'pon') use = [t, t];
     var tiles = use.concat([t]).sort(function (a, b) { return a - b; }); use.forEach(function (x) { G.hands[s].splice(G.hands[s].indexOf(x), 1); });
-    G.melds[s].push({ k: kind, t: tiles }); G.msg = G.names[s] + ' が ' + (kind === 'pon' ? 'ポン' : 'チー') + '!'; G.cur = s; G.drawn = -1; G.q = []; G.pend = null; G.phase = 'discard';
+    G.melds[s].push({ k: kind, t: tiles }); G.msg = G.names[s] + ' が ' + (kind === 'pon' ? 'ポン' : 'チー') + '!'; say(s, kind === 'pon' ? 'ポン!' : 'チー!'); G.cur = s; G.drawn = -1; G.q = []; G.pend = null; G.phase = 'discard';
   }
   function win(p, kind, from, t) {
     var ys = yakuOf(p, kind === 'ron' ? t : null, kind === 'tsumo'), han = 1 + ys.reduce(function (a, y) { return a + y.h; }, 0), dw = p === G.dealer, tot = points(han, dw), d = [0, 0, 0, 0];
@@ -115,13 +132,13 @@
     else { [0, 1, 2, 3].forEach(function (q) { if (q === p) return; var e2 = Math.ceil(tot / (q === G.dealer ? 2 : 4) / 100) * 100; d[q] -= e2; d[p] += e2; }); }
     d[p] += G.pot; var pot = G.pot; G.pot = 0; for (var i = 0; i < 4; i++) G.scores[i] += d[i];
     var hand = G.hands[p].slice(); if (kind === 'ron') hand.push(t); hand.sort(function (a, b) { return a - b; });
-    G.result = { p: p, kind: kind, from: from, ys: ys, han: han, tot: tot, d: d, hand: hand, melds: G.melds[p].slice(), pot: pot }; G.phase = 'result'; G.pend = null; G.q = [];
+    say(p, kind === 'tsumo' ? 'ツモ!' : 'ロン!', true); G.result = { p: p, kind: kind, from: from, ys: ys, han: han, tot: tot, d: d, hand: hand, melds: G.melds[p].slice(), pot: pot }; G.phase = 'result'; G.pend = null; G.q = [];
   }
   /* 1歩 すすめる。ミリ秒(つぎまでの間)を返す。人の入力まちなら null */
   function step() {
     var p = G.cur;
     if (G.phase === 'draw') {
-      if (G.wall.length <= 14) { G.result = { draw: true, d: [0, 0, 0, 0] }; G.phase = 'result'; return 300; }
+      if (G.wall.length <= 14) { say(G.cur, '流局'); G.result = { draw: true, d: [0, 0, 0, 0] }; G.phase = 'result'; return 300; }
       var t = G.wall.pop(); G.hands[p].push(t); sortH(p); G.drawn = t; hintD = null;
       if (canTsumo(p)) { if (G.hum[p]) { G.pend = { seat: p, kind: 'tsumo' }; G.phase = 'ask'; G.msg = 'あがれます! ツモしますか?'; return null; } win(p, 'tsumo', -1, null); return 700; }
       G.phase = 'discard'; if (!G.msg || /^(.*)がリーチ/.test(G.msg)) G.msg = ''; return G.hum[p] ? null : 500;
@@ -169,11 +186,35 @@
   function meldHtml(p) { return G.melds[p].map(function (m) { return '<span style="margin-right:4px">' + m.t.map(function (x) { return tile(x, 's'); }).join('') + '</span>'; }).join(''); }
   function waitingFor() { var s = G.phase === 'ask' ? G.pend.seat : G.cur; return s; }
   function needHuman() { return G.hum[waitingFor()] && (G.phase === 'ask' || G.phase === 'discard'); }
+  var evSeen = {};
+  function seatInfo(p) { var sw = WN[(p - G.dealer + 4) % 4]; return esc(G.names[p]) + (G.riichi[p] ? '🔴' : '') + '<br>' + sw + (p === G.dealer ? '親' : '') + ' ' + G.scores[p]; }
+  function rvHtml(p, cls) {
+    var r = G.rivers[p], last = G.last && G.last.p === p && G.phase !== 'draw' ? r.length - 1 : -1;
+    return '<div class="rv ' + cls + '"><div class="rb">' + r.map(function (x, i) { return tile(x.t, 'r' + (x.c ? ' rc' : '') + (x.r ? ' rt' : '') + (i === last && !x.c ? ' lst' : '')); }).join('') + '</div></div>';
+  }
+  function backs(p, vert) { var n = G.hands[p].length, h = ''; for (var i = 0; i < n; i++) h += '<span class="mj bk' + (vert ? ' v' : '') + '"></span>'; return h; }
+  function meldsOf(p, row, col) { return G.melds[p].length ? '<div class="mc" style="grid-row:' + row + ';grid-column:' + col + '">' + G.melds[p].map(function (m) { return '<span>' + m.t.map(function (x) { return tile(x, 'r'); }).join('') + '</span>'; }).join('') + '</div>' : ''; }
+  function bubbleHtml(pos) {   // pos: 'b' | 't' | 'lf' | 'rg'
+    var e = G.ev; if (!e) return ''; var seatPos = ['b', 'rg', 't', 'lf'][(e.p - viewer + 4) % 4]; if (seatPos !== pos) return '';
+    if (evSeen[e.n] == null) evSeen[e.n] = Date.now(); var el = (Date.now() - evSeen[e.n]) / 1000; if (el > 2.4) return '';
+    var xy = { b: 'left:50%;top:84%', t: 'left:50%;top:17%', lf: 'left:20%;top:50%', rg: 'left:80%;top:50%' }[pos];
+    return '<div class="mjbub ' + pos + (e.w ? ' win' : '') + '" style="' + xy + ';animation-delay:-' + el.toFixed(2) + 's">' + esc(e.t) + '</div>';
+  }
+  function tableHtml() {
+    var v = viewer, T = (v + 2) % 4, L = (v + 3) % 4, Rt = (v + 1) % 4, cur = G.phase !== 'result' ? G.cur : -1;
+    var h = '<div class="mjtb">';
+    h += '<div class="hb">' + backs(T, false) + '</div><div class="vb l">' + backs(L, true) + '</div><div class="vb r2">' + backs(Rt, true) + '</div>';
+    h += '<div style="grid-row:2;grid-column:3;position:relative">' + rvHtml(T, 't') + '</div>';
+    h += '<div style="grid-row:3;grid-column:2;position:relative">' + rvHtml(L, 'lf') + '</div><div style="grid-row:3;grid-column:4;position:relative">' + rvHtml(Rt, 'rg') + '</div>';
+    h += '<div style="grid-row:4;grid-column:3;position:relative">' + rvHtml(v, 'b') + '</div>';
+    h += meldsOf(T, 2, 2) + meldsOf(Rt, 2, 4) + meldsOf(L, 4, 2) + meldsOf(v, 4, 4);
+    h += '<div class="cn"><div class="ci"><span>山 ' + Math.max(0, G.wall.length - 14) + '</span><span>ドラ ' + tile(G.dora[0], 'r') + '</span>' + (G.pot ? '<span>場 ' + G.pot + '</span>' : '') + '</div>' +
+      '<div class="sl t' + (cur === T ? ' on' : '') + '">' + seatInfo(T) + '</div><div class="sl b' + (cur === v ? ' on' : '') + '">' + seatInfo(v) + '</div><div class="sl lf' + (cur === L ? ' on' : '') + '">' + seatInfo(L) + '</div><div class="sl rg' + (cur === Rt ? ' on' : '') + '">' + seatInfo(Rt) + '</div></div>';
+    return h + ['b', 't', 'lf', 'rg'].map(bubbleHtml).join('') + '</div>';
+  }
   function render() {
-    if (!$('#mjroot') && !G) return; var v = viewer, sw = function (p) { return WN[(p - G.dealer + 4) % 4]; };
-    var h = '<h2>麻雀</h2><div id="mjroot"><div class="mjh"><span>東' + (G.round + 1) + '局 / 親: ' + esc(G.names[G.dealer]) + '</span><span>山 ' + Math.max(0, G.wall.length - 14) + '枚</span><span>ドラ表示 ' + tile(G.dora[0], 's') + '</span></div>';
-    for (var k = 1; k < 4; k++) { var p = (v + k) % 4; h += '<div class="mjp"><b>' + (G.cur === p && G.phase !== 'result' ? '▶ ' : '') + esc(G.names[p]) + '(' + sw(p) + ')' + (G.riichi[p] ? ' 🔴リーチ' : '') + '</b> ' + G.scores[p] + '点 ・手牌 ' + G.hands[p].length + '枚 ' + meldHtml(p) + '<div class="mjr">' + riverHtml(p) + '</div></div>'; }
-    h += '<div class="mjp" style="background:#264a7a"><b>' + (G.cur === v && G.phase !== 'result' ? '▶ ' : '') + esc(G.names[v]) + (v === me && mode !== 'hot' && G.names[v] !== 'あなた' ? '(あなた)' : '') + '(' + sw(v) + ')' + (G.riichi[v] ? ' 🔴リーチ' : '') + '</b> ' + G.scores[v] + '点' + (G.pot ? ' ・場に ' + G.pot + '点' : '') + '<div class="mjr">' + riverHtml(v) + '</div></div>';
+    if (!$('#mjroot') && !G) return; var v = viewer;
+    var h = '<h2>麻雀</h2><div id="mjroot"><div class="mjh"><span>東' + (G.round + 1) + '局 / 親: ' + esc(G.names[G.dealer]) + '</span><span>' + (G.names[v] === 'あなた' ? '' : esc(G.names[v]) + ' の視点') + '</span></div>' + tableHtml();
     if (G.phase === 'result') h += resultHtml(); else h += handHtml();
     h += '</div>'; A.draw(h); bind();
   }
