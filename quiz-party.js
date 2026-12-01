@@ -7,6 +7,14 @@
     '#qz .prow{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:6px 0}#qz .pn{all:unset;box-sizing:border-box;flex:1;min-height:46px;border:2px solid #d9d4c4;border-radius:12px;padding:6px 10px;background:#fff;font-weight:700;cursor:pointer;touch-action:manipulation}' +
     '#qz .pn.on{border-color:#6a4fd8;background:#efe8ff}#qz .pbig{font-size:1.25em;font-weight:900;text-align:center;margin:8px 0;line-height:1.5}#qz .ptrack{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}' +
     '#qz .pt{border-radius:8px;padding:3px 2px;min-height:48px;font-size:.62em;line-height:1.2;text-align:center;background:#fff;border:1.5px solid #d9d4c4;position:relative;overflow:hidden}#qz .pt.p{background:#e6f6ec}#qz .pt.m{background:#fdeaea}#qz .pt.s{background:#fff6d8}#qz .pt .tk{position:absolute;right:1px;bottom:0;font-size:1.3em}' +
+    '#qz .icrow{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;margin:10px 0;perspective:900px}#qz .icw{width:calc(33.33% - 8px);max-width:104px;min-width:84px;text-align:center}#qz .icpos{font-size:11px;font-weight:800;color:#6a5fb0;margin-bottom:2px}' +
+    '#qz .icd{position:relative;width:100%;aspect-ratio:5/7;cursor:pointer;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .45s;touch-action:manipulation}#qz .icd.fl{transform:rotateY(180deg)}' +
+    '#qz .icf,#qz .icb{position:absolute;inset:0;box-sizing:border-box;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,.25)}' +
+    '#qz .icf{background:repeating-linear-gradient(45deg,#7b66d9,#7b66d9 6px,#6a56c9 6px,#6a56c9 12px);color:#fff;border:3px solid #fff}#qz .icf .icn{font-size:34px;font-weight:900;line-height:1.1}#qz .icf .icnm{font-size:12px;font-weight:800;word-break:break-all;line-height:1.2}' +
+    '#qz .icd.me .icf,#qz .icd.rv .icf{background:#fff;color:#4b36b0;border:3px solid #7b66d9}#qz .icd.bad .icf{border-color:#e05555;background:#fff0f0}#qz .icd.rv{animation:icpop .5s both}' +
+    '#qz .icb{background:#fffbea;border:3px solid #e6c06a;transform:rotateY(180deg);font-size:12px;font-weight:700;line-height:1.35;color:#5b4a14}' +
+    '#qz .icmv{display:flex;gap:6px;justify-content:center;margin-top:6px}#qz .icmv button{all:unset;cursor:pointer;min-width:38px;min-height:34px;text-align:center;border-radius:10px;background:#efe8ff;border:2px solid #b8a9ee;font-weight:900;color:#4b36b0}#qz .icmv button[disabled]{opacity:.3}' +
+    '@keyframes icpop{0%{transform:rotateY(90deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}' +
     '#qz .pnl{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}#qz .pnl .qb{flex:1;min-width:30%}#qz .pdice{font-size:72px;text-align:center;margin:6px 0;line-height:1}';
   function $(s) { return A.root().querySelector(s); }
   function esc(s) { return A.esc(s); }
@@ -35,6 +43,31 @@
     $('#pshow').onclick = then;
   }
 
+  /* ---- ito: カード表示(おなじ カードが ならぶ。◀▶ で 入れかえ / タップで うら=ヒント) ---- */
+  var ioFlip = {};
+  function ordFull(order, n) { var o = (order || []).slice(), i; if (o.length !== n) { o = []; for (i = 0; i < n; i++) o.push(i); } return o; }
+  function cardRow(o) {   // o: {names, nums, ord, my(-1=だれも見ない), clue(array|null), done}
+    var h = '<div class="icrow">', prev = 0;
+    o.ord.forEach(function (p, pos) {
+      var mine = p === o.my, num = o.nums[p], back, front;
+      if (o.done) front = '<b class="icn">' + num + '</b><span class="icnm">' + esc(o.names[p]) + '</span>';
+      else if (mine) front = '<span class="icnm">あなた</span><b class="icn">' + num + '</b>';
+      else front = '<span class="icnm">' + esc(o.names[p]) + '</span><b class="icn">?</b>';
+      if (mine) back = '💡 ヒント<br>10段階で<br><u>' + Math.max(1, Math.min(10, Math.ceil(num / 10))) + '</u> くらい';
+      else if (o.clue && o.clue[p] != null) back = '🤖 ' + esc(o.names[p]) + '<br>10段階で<br><u>' + o.clue[p] + '</u> くらい';
+      else back = esc(o.names[p]) + ' の<br>数字は ひみつ<br>ことばで きいてね';
+      var bad = o.done && pos > 0 && num < prev; if (o.done) prev = Math.max(prev, num);
+      h += '<div class="icw"><div class="icpos">' + (pos + 1) + '番め</div><div class="icd' + (o.done ? ' rv' : '') + (mine && !o.done ? ' me' : '') + (bad ? ' bad' : '') + (!o.done && ioFlip[p] ? ' fl' : '') + '" data-i="' + p + '" role="button" tabindex="0" style="' + (o.done ? 'animation-delay:' + (pos * 0.25) + 's' : '') + '"><div class="icf">' + front + '</div><div class="icb">' + back + '</div></div>' +
+        (o.done ? '' : '<div class="icmv"><button type="button" data-i="' + p + '" data-d="-1" aria-label="ひだりへ"' + (pos === 0 ? ' disabled' : '') + '>◀</button><button type="button" data-i="' + p + '" data-d="1" aria-label="みぎへ"' + (pos === o.ord.length - 1 ? ' disabled' : '') + '>▶</button></div>') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function cardBind(onMove) {
+    Array.prototype.forEach.call(A.root().querySelectorAll('.icd:not(.rv)'), function (c) { var f = function () { var i = +c.dataset.i; ioFlip[i] = !ioFlip[i]; c.classList.toggle('fl', !!ioFlip[i]); }; c.onclick = f; c.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
+    Array.prototype.forEach.call(A.root().querySelectorAll('.icmv button'), function (b) { b.onclick = function () { onMove(+b.dataset.i, +b.dataset.d); }; });
+  }
+  function moveCard(order, n, p, d) { var o = ordFull(order, n), k = o.indexOf(p), t = k + d; if (k < 0 || t < 0 || t >= n) return o; var x = o[k]; o[k] = o[t]; o[t] = x; return o; }
+
   /* ---------------- ito ---------------- */
   var THEMES = ['あったらうれしい もの(ほしさ)', '「大きい」と おもう 生き物(大きさ)', 'いきたい 場所(いきたさ)', 'こわいもの(こわさ)', 'おいしい たべもの(おいしさ)', '町会で あったら いいな と思う 行事(にぎやかさ)', 'ねぼうしたときの やばさ(やばさ)', '重いと おもう もの(重さ)', 'あつい と感じる もの(あつさ)', '持っていると 自まんできる もの(すごさ)'];
   var it = null;
@@ -50,17 +83,16 @@
     });
   }
   function itoTheme() {
-    A.draw('<h2>ito</h2><div class="qc"><p class="qm" style="margin:0">お題</p><div class="pbig">' + esc(it.theme) + '</div></div><p class="qm">みんな、この お題に あう「ことば」で 自分の 数字の大きさを 言います。(数字そのものは NG)<br>話しあって、小さい順に 下で タップして ならべてね。</p><div id="plist"></div><div class="pnl"><button class="qb" id="prs">ならびなおし</button><button class="qb pri" id="pok">これで けってい</button></div>');
-    function paint() {
-      var h = ''; for (var i = 0; i < N; i++) { var pos = it.order.indexOf(i); h += '<button type="button" class="pn' + (pos >= 0 ? ' on' : '') + '" data-i="' + i + '">' + (pos >= 0 ? (pos + 1) + '番め  ' : '') + esc(nm(i)) + '</button>'; }
-      $('#plist').innerHTML = h; A.bind('#plist .pn', function (b) { var i = +b.dataset.i, p = it.order.indexOf(i); if (p >= 0) it.order.splice(p, 1); else it.order.push(i); paint(); });
-    }
-    paint(); $('#prs').onclick = function () { it.order = []; paint(); }; $('#pok').onclick = function () { if (it.order.length < N) { A.toast && A.toast('ぜんいん ならべてね'); return; } itoEnd(); };
+    ioFlip = {};
+    A.draw('<h2>ito</h2><div class="qc"><p class="qm" style="margin:0">お題</p><div class="pbig">' + esc(it.theme) + '</div></div><p class="qm">みんな、この お題に あう「ことば」で 自分の 数字の大きさを 言います。(数字そのものは 言わない!)<br>カードを ◀▶ で 入れかえて、<b>小さい順(左→右、上→下)</b>に ならべてね。カードを タップすると うらが 見えます。</p><div id="plist"></div><div class="pnl"><button class="qb" id="prs">ならべなおす</button><button class="qb pri" id="pok">けってい</button></div>');
+    var nms = []; for (var i = 0; i < N; i++) nms.push(nm(i));
+    function paint() { $('#plist').innerHTML = cardRow({ names: nms, nums: it.nums, ord: ordFull(it.order, N), my: -1, clue: null, done: false }); cardBind(function (p, d) { it.order = moveCard(it.order, N, p, d); paint(); }); }
+    paint(); $('#prs').onclick = function () { it.order = []; paint(); }; $('#pok').onclick = function () { it.order = ordFull(it.order, N); itoEnd(); };
   }
   function itoEnd() {
     var ok = true; for (var i = 1; i < N; i++) if (it.nums[it.order[i - 1]] > it.nums[it.order[i]]) ok = false;
-    var rows = it.order.map(function (p) { return '<div class="prow"><span>' + esc(nm(p)) + '</span><b style="font-size:1.4em">' + it.nums[p] + '</b></div>'; }).join('');
-    A.draw('<h2>けっか</h2><div class="pbig">' + (ok ? '🎉 せいこう!' : '😢 ざんねん…') + '</div><div class="qc">' + rows + '</div><p class="qm">' + (ok ? 'ぴったり 小さい順に ならびました。' : '小さい順に なっていませんでした。つぎは ことばの えらびかたを 工夫してみよう。') + '</p><button class="qb pri" id="pag">もういちど</button><button class="qb" id="pmn">メニューへ</button>');
+    var nms = []; for (i = 0; i < N; i++) nms.push(nm(i));
+    A.draw('<h2>こたえあわせ</h2><div class="pbig">' + (ok ? '🎉 せいこう!' : '😢 ざんねん…') + '</div>' + cardRow({ names: nms, nums: it.nums, ord: it.order, my: -1, clue: null, done: true }) + '<p class="qm">' + (ok ? 'ぴったり 小さい順に ならびました。' : '赤いわくの カードが 小さい順に なっていませんでした。つぎは ことばの えらびかたを 工夫してみよう。') + '</p><button class="qb pri" id="pag">もういちど</button><button class="qb" id="pmn">メニューへ</button>');
     $('#pag').onclick = ito; $('#pmn').onclick = itoEntry;
   }
 
@@ -85,26 +117,23 @@
     if (ioBusy) return; ioBusy = true; HmtMode.update(R, function (st) { return fn(st); }, 8).then(function () { ioBusy = false; S = R.state; itoView(); });
   }
   function itoView() {
-    var my = ioMode === 'net' ? R.my : 0, N2 = S.names.length, h = '<h2>ito(イト)' + (S.round > 1 ? ' ・ ' + S.round + '回め' : '') + '</h2><div class="qc"><p class="qm" style="margin:0">お題</p><div class="pbig" style="margin:2px 0">' + esc(S.theme) + '</div></div>';
+    var my = ioMode === 'net' ? R.my : 0, N2 = S.names.length, ord = ordFull(S.order, N2), h = '<h2>ito(イト)' + (S.round > 1 ? ' ・ ' + S.round + '回め' : '') + '</h2><div class="qc"><p class="qm" style="margin:0">お題</p><div class="pbig" style="margin:2px 0">' + esc(S.theme) + '</div></div>';
     if (!S.done) {
-      h += '<div class="qc" style="text-align:center"><p class="qm" style="margin:0">あなたの数字(ほかの人に 見せない)</p><div class="pnum" style="margin:2px 0">' + S.nums[my] + '</div></div>';
-      var rc = S.names.map(function (n, i) { return S.clue[i] != null ? '<div class="prow"><span>🤖 ' + esc(n) + '</span><b>「10段階で ' + S.clue[i] + ' くらい」</b></div>' : ''; }).join('');
-      if (rc) h += '<div class="qc"><b>ロボットの ヒント</b>' + rc + '<p class="qm" style="margin:4px 0 0">(1=ちいさい 〜 10=おおきい。すこし まちがうことも)</p></div>';
-      h += '<p class="qm">' + (ioMode === 'net' ? 'チャットで ことばを つたえあって、' : 'あなたの数字も 考えて、') + '小さい順に タップして ならべてね。</p><div id="plist"></div><div class="pnl"><button class="qb" id="prs">ならべなおす</button><button class="qb pri" id="pok">' + (ioMode === 'net' && my !== 0 ? 'ホストが けってい' : 'けってい') + '</button></div><div class="pnl"><button class="qb" id="phn">💡 ヒント</button><button class="qb" id="pqq">おわる</button></div><div id="phint"></div>';
+      h += '<p class="qm">' + (ioMode === 'net' ? 'チャットで ことばを つたえあって、' : 'あなたの数字も 考えて、') + '<b>小さい順(左→右、上→下)</b>に ◀▶ で カードを 入れかえてね。<br>カードを タップすると うら(ヒント)が 見えます。他の人の カードには 名前が 出ています。</p><div id="plist"></div>' +
+        '<div class="pnl"><button class="qb" id="prs">ならべなおす</button><button class="qb pri" id="pok">' + (ioMode === 'net' && my !== 0 ? 'ホストが こたえあわせ' : 'こたえあわせ') + '</button></div><div class="pnl"><button class="qb" id="pqq">おわる</button></div>';
     } else {
-      var ok = true; for (var i = 1; i < N2; i++) if (S.nums[S.order[i - 1]] > S.nums[S.order[i]]) ok = false;
-      h += '<div class="pbig">' + (ok ? '🎉 せいこう!' : '😢 ざんねん…') + '</div><div class="qc">' + S.order.map(function (p) { return '<div class="prow"><span>' + esc(S.names[p]) + '</span><b style="font-size:1.4em">' + S.nums[p] + '</b></div>'; }).join('') + '</div><p class="qm">' + (ok ? 'ぴったり 小さい順に ならびました。' : '小さい順に なっていませんでした。') + '</p>';
+      var ok = true; for (var i = 1; i < N2; i++) if (S.nums[ord[i - 1]] > S.nums[ord[i]]) ok = false;
+      h += '<div class="pbig">' + (ok ? '🎉 せいこう!' : '😢 ざんねん…') + '</div>' + cardRow({ names: S.names, nums: S.nums, ord: ord, my: my, clue: null, done: true }) + (ok ? '' : '<p class="qm">赤いわくの カードが 小さい順に なっていませんでした。</p>');
       if (ok && ioMode === 'solo' && A.addXp) { A.addXp(5); }
       h += (ioMode === 'net' && my !== 0 ? '<p class="qm">ホストが つぎへ すすめるのを まっています…</p>' : '<button class="qb pri" id="pag">もういちど</button>') + '<button class="qb" id="pqq">おわる</button>';
     }
     A.draw(h);
-    if ($('#plist')) { var l = ''; for (var k = 0; k < N2; k++) { var pos = S.order.indexOf(k); l += '<button type="button" class="pn' + (pos >= 0 ? ' on' : '') + '" data-i="' + k + '">' + (pos >= 0 ? (pos + 1) + '番め  ' : '') + esc(S.names[k]) + (k === my ? '(あなた)' : '') + '</button>'; } $('#plist').innerHTML = l;
-      A.bind('#plist .pn', function (b) { var i = +b.dataset.i; itoMutate(function (st) { if (st.done) return false; var p = st.order.indexOf(i); if (p >= 0) st.order.splice(p, 1); else st.order.push(i); }); }); }
+    if ($('#plist')) { $('#plist').innerHTML = cardRow({ names: S.names, nums: S.nums, ord: ord, my: my, clue: S.clue, done: false });
+      cardBind(function (p, d) { itoMutate(function (st) { if (st.done) return false; st.order = moveCard(st.order, st.names.length, p, d); }); }); }
     var q = function (id) { return $(id); };
     if (q('#prs')) q('#prs').onclick = function () { itoMutate(function (st) { st.order = []; }); };
-    if (q('#pok')) q('#pok').onclick = function () { if (ioMode === 'net' && my !== 0) { A.toast('ホストが 「けってい」を おします'); return; } if (S.order.length < N2) { A.toast('ぜんいん ならべてね'); return; } itoMutate(function (st) { if (st.order.length < st.names.length) return false; st.done = true; }); };
-    if (q('#phn')) q('#phn').onclick = function () { var v = S.nums[my], lv = Math.max(1, Math.min(10, Math.ceil(v / 10))); $('#phint').innerHTML = '<div class="qc"><b>💡 あなたの数字は 10段階で <u>' + lv + '</u> くらい。</b><br><span class="qm">ロボットの「10段階」と くらべて、近い人の となりに ならべよう。数字が 大きいほど 右(あと)です。</span></div>'; };
-    if (q('#pag')) q('#pag').onclick = function () { if (ioMode === 'solo') { S = newRound(S.names, S.hum, S.round + 1); itoView(); } else itoMutate(function (st) { var n = newRound(st.names, st.hum, (st.round || 1) + 1); Object.keys(n).forEach(function (k) { st[k] = n[k]; }); }); };
+    if (q('#pok')) q('#pok').onclick = function () { if (ioMode === 'net' && my !== 0) { A.toast('ホストが 「こたえあわせ」を おします'); return; } itoMutate(function (st) { st.order = ordFull(st.order, st.names.length); st.done = true; }); };
+    if (q('#pag')) q('#pag').onclick = function () { ioFlip = {}; if (ioMode === 'solo') { S = newRound(S.names, S.hum, S.round + 1); itoView(); } else itoMutate(function (st) { var n = newRound(st.names, st.hum, (st.round || 1) + 1); Object.keys(n).forEach(function (k) { st[k] = n[k]; }); }); };
     if (q('#pqq')) q('#pqq').onclick = function () { if (R) R.leave(); itoEntry(); };
   }
 
