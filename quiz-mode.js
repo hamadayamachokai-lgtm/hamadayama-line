@@ -4,16 +4,26 @@
   'use strict';
   var A = null, dock = null, tmr = 0;
   function esc(s) { return A.esc(s); }
+  /* あそびかたの えらびかた。ボタンは 名前だけ(うすい いろ・ばらばら)。せつめいは ボタンを 長押しすると 出る */
+  var MODES = [['solo', 'ひとりモード', '#d9f3e5', '#8fcfae'], ['hot', 'みんなでモード', '#ffe8cc', '#efbd82'], ['net', 'オンラインモード', '#e8defb', '#b9a3ea']];
   function pick(a, sp) {
     A = a; chatOff();
-    var h = '<h2>' + esc(sp.title) + '</h2><div class="qc"><p class="qm" style="margin:0">あそびかたを えらんでね</p></div>';
-    if (sp.solo) h += '<button class="qb pri" id="mdsolo">🤖 ひとりで(ロボットと)<br><small style="font-weight:600">' + esc(sp.solo.desc || '') + '</small></button>';
-    if (sp.hot) h += '<button class="qb pri" id="mdhot">📱 みんなで(1台を まわして)<br><small style="font-weight:600">' + esc(sp.hot.desc || '') + '</small></button>';
-    if (sp.net) h += '<button class="qb pri" id="mdnet">🌐 オンライン(へやを つくる)<br><small style="font-weight:600">' + esc(sp.net.desc || (sp.net.min + '〜' + sp.net.max + '人。たりない ところは ロボット')) + '</small></button>';
-    h += '<button class="qb" id="mdback">もどる</button>'; a.draw(h);
-    var r = a.root(), q = function (s) { return r.querySelector(s); };
-    if (q('#mdsolo')) q('#mdsolo').onclick = sp.onSolo; if (q('#mdhot')) q('#mdhot').onclick = sp.onHot;
-    if (q('#mdnet')) q('#mdnet').onclick = function () { net(sp); };
+    var h = '<h2>' + esc(sp.title) + '</h2><div class="qc"><p class="qm" style="margin:0">あそびかたを えらんでね<br><small>(ボタンを 長押しすると せつめいが 出ます)</small></p></div>', ds = {};
+    MODES.forEach(function (m) {
+      var o = sp[m[0]]; if (!o) return;
+      ds[m[0]] = o.desc || (m[0] === 'net' ? (sp.net.min + '〜' + sp.net.max + '人。たりない ところは ロボット') : '');
+      h += '<button class="qb mdb" id="md' + m[0] + '" type="button" style="background:' + m[2] + ';border:2px solid ' + m[3] + ';color:#2b3345;font-weight:800;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none">' + m[1] + '</button>';
+    });
+    h += '<div id="mddesc" style="display:none;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#fff;border:2px solid #cfc7b4;font-size:.92em;line-height:1.55"></div><button class="qb" id="mdback">もどる</button>'; a.draw(h);
+    var r = a.root(), q = function (x) { return r.querySelector(x); }, box = q('#mddesc'), longed = false, tm = 0, hide = 0;
+    function show(k) { box.textContent = ds[k] || 'せつめいは ありません'; box.style.display = 'block'; clearTimeout(hide); hide = setTimeout(function () { box.style.display = 'none'; }, 6000); }
+    MODES.forEach(function (m) {
+      var el = q('#md' + m[0]); if (!el) return;
+      var start = function () { longed = false; clearTimeout(tm); tm = setTimeout(function () { longed = true; show(m[0]); }, 420); }, stop = function () { clearTimeout(tm); };
+      el.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, stop); });
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      el.onclick = function (e) { if (longed) { longed = false; e.preventDefault(); return; } if (m[0] === 'solo') sp.onSolo(); else if (m[0] === 'hot') sp.onHot(); else net(sp); };
+    });
     q('#mdback').onclick = function () { chatOff(); (sp.back || a.hub)(); };
   }
   function net(sp) {
