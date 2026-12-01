@@ -16,20 +16,25 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* 保存できなくても あそべる */ } }
   function clearT() { timers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); timers = []; }
+  var PL = [['ゆっくり', 900], ['ふつう', 650], ['はやい', 420], ['ものすごく はやい', 250]], BL = [['かんたん', 0], ['ふつう', 1], ['むずかしい', 2]];
+  function lvPick(title, list, cur, key, go) {
+    A.draw('<h2>' + title + '</h2><div class="qc"><p style="margin:0 0 6px;font-weight:800">レベルを えらんでね</p>' + list.map(function (l, i) { return '<button class="qb' + (i === cur ? ' pri' : '') + '" data-l="' + i + '">' + l[0] + '</button>'; }).join('') + '</div><button class="qb" id="zk2">もどる</button>');
+    A.bind('[data-l]', function (b) { var o = load(); o[key] = +b.dataset.l; save(o); go(+b.dataset.l); }); $('#zk2').onclick = menu;
+  }
   function menu() {
     clearT(); var b = load();
     A.draw('<h2>パズル</h2><div class="qc"><p class="qm" style="margin:0">ひとりで あそぶ パズルです。ベスト: ぽよぽよ ' + (b.puyo || 0) + ' 点 / ブロック ' + (b.block || 0) + ' 点</p></div><button class="qb pri" id="zp">🟣 ぽよぽよ</button><button class="qb pri" id="zb">🟦 ブロック組み立て</button><button class="qb" id="zk">GAMEにもどる</button>');
-    $('#zp').onclick = puyo; $('#zb').onclick = block; $('#zk').onclick = function () { clearT(); A.hub(); };
+    $('#zp').onclick = function () { lvPick('ぽよぽよ(おちる はやさ)', PL, load().pl == null ? 1 : load().pl, 'pl', puyo); }; $('#zb').onclick = function () { lvPick('ブロック組み立て(むずかしさ)', BL, load().bl == null ? 1 : load().bl, 'bl', block); }; $('#zk').onclick = function () { clearT(); A.hub(); };
   }
   function addBest(k, sc) { var b = load(); if (sc > (b[k] || 0)) { b[k] = sc; save(b); return true; } return false; }
 
   /* ============ ぽよぽよ ============ */
   var W = 6, H = 12, CS = 40;
-  function puyo() {
-    clearT();
-    var g = [], i, j, cur = null, nxt = null, score = 0, chain = 0, busy = false, over = false, speed = 700, ctx;
+  function puyo(lv) {
+    clearT(); lv = lv == null ? (load().pl == null ? 1 : load().pl) : lv; var speedMs = PL[lv][1];
+    var g = [], i, j, cur = null, nxt = null, score = 0, chain = 0, busy = false, over = false, speed = speedMs, ctx;
     for (i = 0; i < H; i++) { g.push([0, 0, 0, 0, 0, 0]); }
-    A.draw('<h2>ぽよぽよ</h2><div class="pzh"><span id="zs">0 点</span><span id="zc"></span><span id="zn"></span></div><canvas class="pzc" id="pcv" width="' + W * CS + '" height="' + H * CS + '"></canvas>' +
+    A.draw('<h2>ぽよぽよ(' + PL[lv][0] + ')</h2><div class="pzh"><span id="zs">0 点</span><span id="zc"></span><span id="zn"></span></div><canvas class="pzc" id="pcv" width="' + W * CS + '" height="' + H * CS + '"></canvas>' +
       '<div class="pzp"><button id="zl" aria-label="ひだり">◀</button><button id="zr" aria-label="みぎ">▶</button><button id="zt" aria-label="まわす">⟳</button><button id="zd" aria-label="した">▼</button></div><p class="qm" style="margin:2px 0">同じ色を 4つ以上 くっつけると 消えるよ。(画面を タップでも まわせます)</p><button class="qb" id="zx">おわる</button>');
     ctx = $('#pcv').getContext('2d');
     function rnd() { return 1 + Math.floor(Math.random() * 4); }
@@ -56,7 +61,7 @@
     function end() {
       clearT(); var nb = addBest('puyo', score); try { if (A.addXp) A.addXp(Math.min(10, Math.floor(score / 300))); } catch (e) { /* 無視 */ }
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, H * CS / 2 - 50, W * CS, 100); ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ゲームオーバー', W * CS / 2, H * CS / 2); ctx.font = '16px sans-serif'; ctx.fillText(score + '点' + (nb ? '  ベスト更新!' : ''), W * CS / 2, H * CS / 2 + 28);
-      var b = document.createElement('button'); b.className = 'qb pri'; b.textContent = 'もういちど'; b.onclick = puyo; $('#zx').parentNode.insertBefore(b, $('#zx'));
+      var b = document.createElement('button'); b.className = 'qb pri'; b.textContent = 'もういちど'; b.onclick = function () { puyo(lv); }; $('#zx').parentNode.insertBefore(b, $('#zx'));
     }
     function gravity() { var moved = false; for (j = 0; j < W; j++) for (i = H - 2; i >= 0; i--) { if (g[i][j] && !g[i + 1][j]) { var r = i; while (r + 1 < H && !g[r + 1][j]) { g[r + 1][j] = g[r][j]; g[r][j] = 0; r++; } moved = true; } } return moved; }
     function groups() {
@@ -92,14 +97,15 @@
 
   /* ============ ブロック組み立て ============ */
   var SH = [[[1]], [[1, 1]], [[1, 1, 1]], [[1, 1, 1, 1]], [[1], [1]], [[1], [1], [1]], [[1, 1], [1, 1]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]], [[1, 0], [1, 0], [1, 1]], [[0, 1], [0, 1], [1, 1]], [[1, 1, 1], [1, 0, 0], [1, 0, 0]], [[1, 1], [1, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]], [[1, 1, 1], [0, 1, 0]], [[1, 1, 1, 1, 1]]];
-  function block() {
-    clearT(); var N = 8, grid = [], pcs = [], score = 0, i, j, over = false, combo = 0, cell = 40, drag = null;
+  function block(lv) {
+    clearT(); lv = lv == null ? (load().bl == null ? 1 : load().bl) : lv; var pool = SH.filter(function (s, i) { return lv === 0 ? i < 7 || i === 11 || i === 12 : lv === 1 ? true : i >= 3; }); var N = 8, grid = [], pcs = [], score = 0, i, j, over = false, combo = 0, cell = 40, drag = null;
     for (i = 0; i < N; i++) { grid.push([0, 0, 0, 0, 0, 0, 0, 0]); }
-    A.draw('<h2>ブロック組み立て</h2><div class="pzh"><span id="zs">0 点</span><span id="zc"></span></div><div class="bk" id="bk"></div><div class="btray" id="btray"></div><p class="qm" style="margin:2px 0">下のブロックを ドラッグして 盤に おこう。たて・よこ 1列 そろうと 消えます。</p><div id="bend"></div><button class="qb" id="zx">おわる</button>');
+    A.draw('<h2>ブロック組み立て(' + BL[lv][0] + ')</h2><div class="pzh"><span id="zs">0 点</span><span id="zc"></span></div><div class="bk" id="bk"></div><div class="btray" id="btray"></div><p class="qm" style="margin:2px 0">下のブロックを ドラッグして 盤に おこう。<b>ブロックを ちょんと タップすると 回転</b>します。たて・よこ 1列 そろうと 消えます。</p><div id="bend"></div><button class="qb" id="zx">おわる</button>');
     $('#zx').onclick = menu;
-    function refill() { pcs = []; for (var k = 0; k < 3; k++) pcs.push({ s: SH[Math.floor(Math.random() * SH.length)], c: 1 + Math.floor(Math.random() * 5), used: false }); }
+    function refill() { pcs = []; for (var k = 0; k < 3; k++) pcs.push({ s: pool[Math.floor(Math.random() * pool.length)], c: 1 + Math.floor(Math.random() * 5), used: false }); }
     function fits(s, r, c) { for (var y = 0; y < s.length; y++) for (var x = 0; x < s[0].length; x++) if (s[y][x]) { var rr = r + y, cc = c + x; if (rr < 0 || rr >= N || cc < 0 || cc >= N || grid[rr][cc]) return false; } return true; }
-    function canAny() { return pcs.some(function (p) { if (p.used) return false; for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (fits(p.s, r, c)) return true; return false; }); }
+    function rotS(s) { var h = s.length, w = s[0].length, n = []; for (var x = 0; x < w; x++) { var row = []; for (var y = h - 1; y >= 0; y--) row.push(s[y][x]); n.push(row); } return n; }
+    function canAny() { return pcs.some(function (p) { if (p.used) return false; var s = p.s; for (var k = 0; k < 4; k++) { for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (fits(s, r, c)) return true; s = rotS(s); } return false; }); }
     function paint(prev, ok) {
       var h = ''; for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) { var v = grid[r][c], cl = v ? 'f' : '', st = v ? ' style="background:' + COL[v] + '"' : ''; if (prev && prev[r + ',' + c]) { cl += ok ? ' ok' : ''; if (!v) st = ' style="background:' + (ok ? 'rgba(255,235,59,.55)' : 'rgba(255,80,80,.35)') + '"'; } h += '<i class="' + cl + '"' + st + ' data-r="' + r + '" data-c="' + c + '"></i>'; }
       $('#bk').innerHTML = h;
@@ -115,22 +121,23 @@
       var lines = rows.length + cols.length; rows.forEach(function (rr) { for (j = 0; j < N; j++) grid[rr][j] = 0; }); cols.forEach(function (cc) { for (j = 0; j < N; j++) grid[j][cc] = 0; });
       combo = lines ? combo + 1 : 0; score += n + lines * 10 * lines + (combo > 1 ? combo * 5 : 0); $('#zs').textContent = score + ' 点'; $('#zc').textContent = lines ? (lines + '列 消した!' + (combo > 1 ? ' ' + combo + 'れんぞく' : '')) : '';
       if (pcs.every(function (q) { return q.used; })) refill();
-      paint(); tray(); if (!canAny()) { over = true; var nb = addBest('block', score); try { if (A.addXp) A.addXp(Math.min(10, Math.floor(score / 100))); } catch (e) { /* 無視 */ } $('#bend').innerHTML = '<div class="qc" style="text-align:center"><b style="font-size:1.3em">ゲームオーバー</b><p style="margin:4px 0">' + score + ' 点' + (nb ? '  🎉ベスト更新!' : '') + '</p></div><button class="qb pri" id="zag">もういちど</button>'; $('#zag').onclick = block; }
+      paint(); tray(); if (!canAny()) { over = true; var nb = addBest('block', score); try { if (A.addXp) A.addXp(Math.min(10, Math.floor(score / 100))); } catch (e) { /* 無視 */ } $('#bend').innerHTML = '<div class="qc" style="text-align:center"><b style="font-size:1.3em">ゲームオーバー</b><p style="margin:4px 0">' + score + ' 点' + (nb ? '  🎉ベスト更新!' : '') + '</p></div><button class="qb pri" id="zag">もういちど</button>'; $('#zag').onclick = function () { block(lv); }; }
     }
     var root = A.root();
     $('#btray').addEventListener('pointerdown', function (e) {
       if (over) return; var el = e.target.closest ? e.target.closest('.bpc') : null; if (!el) return; var p = pcs[+el.dataset.k], b = $('#bk').getBoundingClientRect(), cs = (b.width - 8) / N;
       var g = document.createElement('div'); g.className = 'bgh'; g.style.gridTemplateColumns = 'repeat(' + p.s[0].length + ',' + cs + 'px)'; g.innerHTML = p.s.map(function (row) { return row.map(function (v) { return '<i class="' + (v ? '' : 'e') + '" style="width:' + cs + 'px;height:' + cs + 'px;' + (v ? 'background:' + COL[p.c] : '') + '"></i>'; }).join(''); }).join('');
-      root.appendChild(g); drag = { p: p, g: g, cs: cs }; mv(e); e.preventDefault();
+      root.appendChild(g); drag = { p: p, g: g, cs: cs, x0: e.clientX, y0: e.clientY, moved: false }; mv(e); e.preventDefault();
     });
     function mv(e) {
-      if (!drag) return; var s = drag.p.s, w = s[0].length * drag.cs, h = s.length * drag.cs, px = e.clientX, py = e.clientY - 70;   // 指でかくれないよう、すこし上に
+      if (!drag) return; if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 8) drag.moved = true; var s = drag.p.s, w = s[0].length * drag.cs, h = s.length * drag.cs, px = e.clientX, py = e.clientY - 70;   // 指でかくれないよう、すこし上に
       drag.g.style.left = (px - w / 2) + 'px'; drag.g.style.top = (py - h / 2) + 'px';
       var gp = gridPos(px, py, s), ok = fits(s, gp.r, gp.c), pv = {}; for (var y = 0; y < s.length; y++) for (var x = 0; x < s[0].length; x++) if (s[y][x]) pv[(gp.r + y) + ',' + (gp.c + x)] = 1;
       drag.gp = gp; drag.ok = ok; paint(pv, ok);
     }
     root.addEventListener('pointermove', function (e) { if (drag) { mv(e); e.preventDefault(); } }, { passive: false });
-    function up() { if (!drag) return; var d = drag; drag = null; d.g.remove(); if (d.ok) place(d.p, d.gp.r, d.gp.c); else paint(); }
+    function rot(p) { p.s = rotS(p.s); }
+    function up() { if (!drag) return; var d = drag; drag = null; d.g.remove(); if (!d.moved) { rot(d.p); paint(); tray(); return; } if (d.ok) place(d.p, d.gp.r, d.gp.c); else paint(); }
     root.addEventListener('pointerup', up); root.addEventListener('pointercancel', function () { if (drag) { drag.g.remove(); drag = null; paint(); } });
     refill(); paint(); tray();
     A._bz = { grid: grid, pcs: function () { return pcs; }, place: place, fits: fits };
