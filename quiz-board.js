@@ -1,9 +1,10 @@
 /* ボードゲーム: オセロ・将棋(quiz.js の GAME メニューから呼ばれます: HmtBoard.start(api, 'othello'|'shogi'))
+   3つのあそびかた: ひとり(ロボットと) / みんなで(1台を まわして 2人) / オンライン(2人。へやを つくる)
    ・駒/石は「ドラッグ(すべらせて置く)」でも「タップ→タップ」でも置けます。
-   ・おけるマスに ●、ヒントボタンで おすすめの手、「ひとつもどす」つき。コンピュータと対戦(やさしい/ふつう)。 */
+   ・おけるマスに ●、ヒントボタンで おすすめの手、「ひとつもどす」つき(オンラインでは もどせません)。 */
 (function () {
   'use strict';
-  var A, kind = 'othello', lvl = 1, S = null, sel = null, hintMv = null, drag = null, busy = false;
+  var A, kind = 'othello', lvl = 1, S = null, sel = null, hintMv = null, drag = null, busy = false, mode = 'solo', me = 0, R = null;
   var CSS = '#qz .bd{position:relative;width:100%;max-width:440px;margin:8px auto;aspect-ratio:1;display:grid;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid #6b4a1d;border-radius:6px;overflow:hidden}' +
     '#qz .bd.o{grid-template-columns:repeat(8,1fr);background:#1f7a46}#qz .bd.s{grid-template-columns:repeat(9,1fr);background:#e8c27a}' +
     '#qz .bc{position:relative;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.45)}' +
@@ -18,12 +19,6 @@
     '#qz .tray{display:flex;align-items:center;gap:10px;justify-content:center;margin:2px 0}#qz .tray .dk{width:44px;height:44px;touch-action:none;cursor:grab}' +
     '#qz .sc{display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:2px 4px}#qz .msg{min-height:2.6em;margin:4px 0;font-weight:700;line-height:1.5}' +
     '#qz .btnrow{display:flex;gap:6px;flex-wrap:wrap}#qz .btnrow .qb{flex:1;min-width:30%}';
-  function $(s) { return A.root().querySelector(s); }
-  function esc(s) { return A.esc(s); }
-  function cp(o) { return JSON.parse(JSON.stringify(o)); }
-  function sty() { if (!document.getElementById('bdcss')) { var st = document.createElement('style'); st.id = 'bdcss'; st.textContent = CSS; document.head.appendChild(st); } }
-
-  /* ================= オセロ ================= */
   var OW = [[100, -20, 10, 5, 5, 10, -20, 100], [-20, -50, -2, -2, -2, -2, -50, -20], [10, -2, 1, 1, 1, 1, -2, 10], [5, -2, 1, 0, 0, 1, -2, 5], [5, -2, 1, 0, 0, 1, -2, 5], [10, -2, 1, 1, 1, 1, -2, 10], [-20, -50, -2, -2, -2, -2, -50, -20], [100, -20, 10, 5, 5, 10, -20, 100]];
   var DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
   function oNew() { var b = []; for (var r = 0; r < 8; r++) { b.push([0, 0, 0, 0, 0, 0, 0, 0]); } b[3][3] = 2; b[3][4] = 1; b[4][3] = 1; b[4][4] = 2; return { b: b, t: 1, hist: [] }; }   // 1=黒(あなた) 2=白(コンピュータ)
@@ -43,36 +38,6 @@
     return best;
   }
   function oName(m) { return '横' + (m.c + 1) + '・たて' + (m.r + 1); }
-  function oDraw() {
-    var ms = oMoves(S.b, 1), n = oCount(S.b), h = '';
-    var lmset = {}; ms.forEach(function (m) { lmset[m.r + ',' + m.c] = 1; });
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      var v = S.b[r][c], cl = 'bc' + (S.t === 1 && lmset[r + ',' + c] ? ' lm' : '') + (S.last && S.last[0] === r && S.last[1] === c ? ' last' : '') + (hintMv && hintMv.r === r && hintMv.c === c ? ' hn' : '');
-      h += '<div class="' + cl + '" data-r="' + r + '" data-c="' + c + '">' + (v === 1 ? '<span class="dk"></span>' : v === 2 ? '<span class="wh"></span>' : '') + '</div>';
-    }
-    $('#bd').innerHTML = h;
-    $('#bsc').innerHTML = '<span>⚫ あなた ' + n[1] + '</span><span>⚪ コンピュータ ' + n[2] + '</span>';
-  }
-  function oUp(cell) {
-    if (busy || S.over || S.t !== 1 || !cell) return;
-    var r = +cell.dataset.r, c = +cell.dataset.c, f = oFlips(S.b, r, c, 1);
-    if (!f.length) { msg('そこには おけません。●のマスに おいてね。'); return; }
-    S.hist.push(cp({ b: S.b, t: S.t, last: S.last })); hintMv = null; oPlay(S, { r: r, c: c, f: f }, 1); S.t = 2; oDraw(); oNext();
-  }
-  function oNext() {
-    var mine = oMoves(S.b, 1), cpu = oMoves(S.b, 2);
-    if (!mine.length && !cpu.length) return oEnd();
-    if (S.t === 2) {
-      if (!cpu.length) { S.t = 1; msg('コンピュータは おけないので パス。あなたの番です。'); return oDraw(); }
-      busy = true; msg('コンピュータが考え中…');
-      setTimeout(function () { busy = false; var m = oBest(S.b, 2, lvl); oPlay(S, m, 2); S.t = 1; if (!oMoves(S.b, 1).length) { if (oMoves(S.b, 2).length) { S.t = 2; msg('あなたは おけないので パス。'); oDraw(); return oNext(); } return oEnd(); } oDraw(); msg('あなたの番です。 ●の マスへ 石をおいてね。'); }, 600);
-    } else if (!mine.length) { S.t = 2; msg('あなたは おけないので パス。'); oDraw(); oNext(); }
-  }
-  function oEnd() { S.over = true; oDraw(); var n = oCount(S.b); msg(n[1] > n[2] ? '🎉 あなたの勝ち! (' + n[1] + '対' + n[2] + ')' : n[1] < n[2] ? '😢 コンピュータの勝ち (' + n[1] + '対' + n[2] + ')' : '🤝 ひきわけ'); if (n[1] > n[2]) { try { A.addXp && A.addXp(5); } catch (e) { /* 無視 */ } } }
-  function oHint() { if (S.over || S.t !== 1) return; var m = oBest(S.b, 1, 1); if (!m) return; hintMv = m; oDraw(); msg('💡 おすすめは ピンクのマス(' + oName(m) + ')。角(すみ)は とると 強いよ。'); }
-  function oUndo() { if (busy || !S.hist.length) return; var h = S.hist.pop(); S.b = h.b; S.t = 1; S.last = h.last; S.over = false; hintMv = null; oDraw(); msg('ひとつ もどしました。'); }
-
-  /* ================= 将棋 ================= */
   var NM = { K: '玉', R: '飛', B: '角', G: '金', S: '銀', N: '桂', L: '香', P: '歩', '+R': '竜', '+B': '馬', '+S': '全', '+N': '圭', '+L': '杏', '+P': 'と' };
   var VAL = { K: 10000, R: 9, B: 8, G: 6, S: 5, N: 4, L: 3, P: 1, '+R': 11, '+B': 10, '+S': 6, '+N': 6, '+L': 6, '+P': 5 };
   var PRO = { R: '+R', B: '+B', S: '+S', N: '+N', L: '+L', P: '+P' };
@@ -151,47 +116,113 @@
     return best;
   }
   function mName(m, st) { var p = m.drop ? m.drop : st.b[m.fr][m.fc].t; return '▲' + FN[8 - m.c] + KN[m.r] + NM[p] + (m.drop ? '(うつ)' : m.pr ? '(成る)' : '') + (!m.drop ? ' ← ' + FN[8 - m.fc] + KN[m.fr] : ''); }
-  function sDraw() {
-    var h = '', dest = {}, selTxt = '';
-    if (sel) { sLegalFor(sel).forEach(function (m) { dest[m.r + ',' + m.c] = m.cap ? 'cap' : 'lm'; }); }
-    for (var r = 0; r < 9; r++) for (var c = 0; c < 9; c++) {
-      var p = S.b[r][c], k = r + ',' + c, cl = 'bc' + (dest[k] ? ' ' + dest[k] : '') + (S.last && S.last[0] === r && S.last[1] === c ? ' last' : '') + (sel && !sel.drop && sel.r === r && sel.c === c ? ' sl' : '') + (hintMv && ((!hintMv.drop && hintMv.fr === r && hintMv.fc === c) || (hintMv.r === r && hintMv.c === c)) ? ' hn' : '');
-      h += '<div class="' + cl + '" data-r="' + r + '" data-c="' + c + '">' + (p ? '<span class="pc' + (p.o ? ' e' : '') + (p.t[0] === '+' ? ' pr' : '') + '">' + NM[p.t] + '</span>' : '') + '</div>';
+
+  function $(s) { return A.root().querySelector(s); }
+  function esc(s) { return A.esc(s); }
+  function cp(o) { return JSON.parse(JSON.stringify(o)); }
+  function sty() { if (!document.getElementById('bdcss')) { var st = document.createElement('style'); st.id = 'bdcss'; st.textContent = CSS; document.head.appendChild(st); } }
+  function later(f, ms) { return setTimeout(function () { if ($('#bd')) f(); }, ms); }
+  /* ---- あそびかた ごとの 決まりごと ---- */
+  function curSide() { return kind === 'othello' ? S.t - 1 : S.t; }   // 0=先手(黒・下) 1=後手
+  function human() { var c = curSide(); return mode === 'hot' || (mode === 'solo' && c === 0) || (mode === 'net' && c === me); }
+  function viewer() { return mode === 'net' ? me : 0; }
+  function nameOf(side) {
+    if (mode === 'solo') return side === 0 ? 'あなた' : 'コンピュータ';
+    if (mode === 'net') return side === me ? 'あなた' : ((R && R.players && R.players[side]) || 'あいて');
+    return kind === 'othello' ? (side === 0 ? '黒' : '白') : (side === 0 ? '先手(下)' : '後手(上)');
+  }
+  function msg(t) { var e = $('#bmsg'); if (e) e.textContent = t; }
+  function turnMsg() { if (S.over) return; msg(human() ? (mode === 'solo' ? 'あなたの番です。' : nameOf(curSide()) + (mode === 'net' ? 'の番です。' : ' の番です。')) + (kind === 'othello' ? ' ●の マスへ 石をおいてね。' : ' 駒をえらんで すべらせてね。') : (mode === 'net' ? nameOf(curSide()) + ' の番を まっています…' : 'コンピュータが考え中…')); }
+  function push() {
+    if (mode !== 'net' || !R) return; S.n = (S.n || 0) + 1;
+    var st = kind === 'othello' ? { phase: 'play', b: S.b, t: S.t, last: S.last || null, over: !!S.over, n: S.n } : { phase: 'play', b: S.b, hand: S.hand, t: S.t, last: S.last || null, over: !!S.over, win: S.win == null ? -1 : S.win, chk: !!S.chk, n: S.n };
+    R.set(st).then(function (ok) { if (!ok && R.state && (R.state.n || 0) > S.n) applyRemote(R.state); }, function () { /* 次の更新で そろう */ });
+  }
+  function applyRemote(st) {
+    if (!S || !st || st.phase !== 'play' || (st.n || 0) <= (S.n || 0)) return;
+    S.b = st.b; S.t = st.t; S.last = st.last; S.over = !!st.over; S.n = st.n; if (kind === 'shogi') { S.hand = st.hand; S.chk = !!st.chk; S.win = st.win; }
+    sel = null; hintMv = null; busy = false;
+    if (kind === 'othello') { oDraw(); if (S.over) oEnd(); else turnMsg(); } else { sDraw(); if (S.over) sEndMsg(); else msg(S.chk ? '王手です!' : '') ; if (!S.over) turnMsg(); }
+  }
+  function xp(n) { try { A.addXp && A.addXp(n); } catch (e) { /* 無視 */ } }
+  /* ================= オセロ(画面) ================= */
+  function oDraw() {
+    var ms = human() && !S.over ? oMoves(S.b, S.t) : [], n = oCount(S.b), h = '';
+    var lmset = {}; ms.forEach(function (m) { lmset[m.r + ',' + m.c] = 1; });
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var v = S.b[r][c], cl = 'bc' + (lmset[r + ',' + c] ? ' lm' : '') + (S.last && S.last[0] === r && S.last[1] === c ? ' last' : '') + (hintMv && hintMv.r === r && hintMv.c === c ? ' hn' : '');
+      h += '<div class="' + cl + '" data-r="' + r + '" data-c="' + c + '">' + (v === 1 ? '<span class="dk"></span>' : v === 2 ? '<span class="wh"></span>' : '') + '</div>';
     }
     $('#bd').innerHTML = h;
-    function hand(o) { var ks = ['R', 'B', 'G', 'S', 'N', 'L', 'P'].filter(function (t) { return S.hand[o][t]; }); return ks.length ? ks.map(function (t) { return o === 0 ? '<button type="button" class="hp' + (sel && sel.drop === t ? ' sl' : '') + '" data-h="' + t + '"><span class="pc">' + NM[t] + '</span>' + (S.hand[o][t] > 1 ? '<b>' + S.hand[o][t] + '</b>' : '') + '</button>' : '<span class="hp"><span class="pc e">' + NM[t] + '</span>' + (S.hand[o][t] > 1 ? '<b>' + S.hand[o][t] + '</b>' : '') + '</span>'; }).join('') : '<span class="muted" style="font-size:.85em">なし</span>'; }
-    $('#hd1').innerHTML = hand(1); $('#hd0').innerHTML = hand(0);
-    $('#bsc').innerHTML = '<span>' + (S.t === 0 ? '▲ あなたの番' : '△ コンピュータの番') + '</span>' + (S.chk ? '<span style="color:#c00">王手!</span>' : '');
+    $('#bsc').innerHTML = '<span>⚫ ' + esc(nameOf(0)) + ' ' + n[1] + '</span><span>⚪ ' + esc(nameOf(1)) + ' ' + n[2] + '</span>';
   }
-  function sLegalFor(s) { return legal(S, 0).filter(function (m) { return s.drop ? m.drop === s.drop : (!m.drop && m.fr === s.r && m.fc === s.c); }); }
+  function oUp(cell) {
+    if (busy || S.over || !human() || !cell) return;
+    var r = +cell.dataset.r, c = +cell.dataset.c, f = oFlips(S.b, r, c, S.t);
+    if (!f.length) { msg('そこには おけません。●のマスに おいてね。'); return; }
+    S.hist = S.hist || []; S.hist.push(cp({ b: S.b, t: S.t, last: S.last })); hintMv = null; oPlay(S, { r: r, c: c, f: f }, S.t); S.t = 3 - S.t; oAfter();
+  }
+  function oAfter() {
+    var t = S.t, pm = '';
+    if (!oMoves(S.b, t).length) { if (!oMoves(S.b, 3 - t).length) S.over = true; else { pm = nameOf(t - 1) + ' は おけないので パス。'; S.t = 3 - t; } }
+    oDraw(); push(); if (S.over) return oEnd();
+    turnMsg(); if (pm) msg(pm + ' ' + ($('#bmsg') ? $('#bmsg').textContent : ''));
+    if (mode === 'solo' && S.t === 2) {
+      busy = true; if (!pm) msg('コンピュータが考え中…');
+      later(function () { busy = false; var m = oBest(S.b, 2, lvl); if (!m) return; oPlay(S, m, 2); S.t = 1; oAfter(); }, 600);
+    }
+  }
+  function oEnd() {
+    S.over = true; oDraw(); var n = oCount(S.b), w = n[1] > n[2] ? 0 : n[1] < n[2] ? 1 : -1, sc = ' (' + n[1] + '対' + n[2] + ')';
+    if (w < 0) msg('🤝 ひきわけ' + sc); else if (mode === 'hot') msg('🎉 ' + nameOf(w) + ' の勝ち!' + sc); else { var mineW = w === viewer(); msg(mineW ? '🎉 あなたの勝ち!' + sc : '😢 ' + nameOf(w) + ' の勝ち…' + sc); if (mineW) xp(5); }
+  }
+  function oHint() { if (S.over || !human()) return; var m = oBest(S.b, S.t, 1); if (!m) return; hintMv = m; oDraw(); msg('💡 おすすめは ピンクのマス(' + oName(m) + ')。角(すみ)は とると 強いよ。'); }
+  function oUndo() { if (busy || mode === 'net' || !S.hist || !S.hist.length) return; var h = S.hist.pop(); S.b = h.b; S.t = h.t; S.last = h.last; S.over = false; hintMv = null; oDraw(); turnMsg(); }
+
+  /* ================= 将棋(画面) ================= */
+  function sDraw() {
+    var h = '', dest = {}, v = viewer();
+    if (sel && human()) { sLegalFor(sel).forEach(function (m) { dest[m.r + ',' + m.c] = m.cap ? 'cap' : 'lm'; }); }
+    for (var dr = 0; dr < 9; dr++) for (var dc = 0; dc < 9; dc++) {
+      var r = v ? 8 - dr : dr, c = v ? 8 - dc : dc, p = S.b[r][c], k = r + ',' + c, cl = 'bc' + (dest[k] ? ' ' + dest[k] : '') + (S.last && S.last[0] === r && S.last[1] === c ? ' last' : '') + (sel && !sel.drop && sel.r === r && sel.c === c ? ' sl' : '') + (hintMv && ((!hintMv.drop && hintMv.fr === r && hintMv.fc === c) || (hintMv.r === r && hintMv.c === c)) ? ' hn' : '');
+      h += '<div class="' + cl + '" data-r="' + r + '" data-c="' + c + '">' + (p ? '<span class="pc' + (p.o !== v ? ' e' : '') + (p.t[0] === '+' ? ' pr' : '') + '">' + NM[p.t] + '</span>' : '') + '</div>';
+    }
+    $('#bd').innerHTML = h;
+    function hand(o) {
+      var ks = ['R', 'B', 'G', 'S', 'N', 'L', 'P'].filter(function (t) { return S.hand[o][t]; }), live = human() && !S.over && o === S.t;
+      return ks.length ? ks.map(function (t) { var n = S.hand[o][t], pc = '<span class="pc' + (o !== v ? ' e' : '') + '">' + NM[t] + '</span>' + (n > 1 ? '<b>' + n + '</b>' : ''); return live ? '<button type="button" class="hp' + (sel && sel.drop === t ? ' sl' : '') + '" data-h="' + t + '">' + pc + '</button>' : '<span class="hp">' + pc + '</span>'; }).join('') : '<span class="muted" style="font-size:.85em">なし</span>';
+    }
+    $('#hd1').innerHTML = '<span style="font-size:.8em;margin-right:4px">' + esc(nameOf(1 - v)) + ' の持ち駒</span>' + hand(1 - v); $('#hd0').innerHTML = '<span style="font-size:.8em;margin-right:4px">' + esc(nameOf(v)) + ' の持ち駒</span>' + hand(v);
+    $('#bsc').innerHTML = '<span>' + (S.t === 0 ? '▲ ' : '△ ') + esc(nameOf(S.t)) + 'の番</span>' + (S.chk ? '<span style="color:#c00">王手!</span>' : '');
+  }
+  function sLegalFor(s) { return legal(S, S.t).filter(function (m) { return s.drop ? m.drop === s.drop : (!m.drop && m.fr === s.r && m.fc === s.c); }); }
+  function sEndMsg() {
+    var w = S.win; if (mode === 'hot') return msg('🎉 つみ! ' + nameOf(w) + ' の勝ち!');
+    var mineW = w === viewer(); msg(mineW ? '🎉 つみ! あなたの勝ち!' : '😢 つまれました…' + nameOf(w) + ' の勝ち。'); if (mineW) xp(8);
+  }
   function sAfter() {
-    S.chk = inCheck(S, S.t);
-    var ms = legal(S, S.t);
-    if (!ms.length) { S.over = true; sDraw(); msg(S.t === 1 ? '🎉 つみ! あなたの勝ち!' : '😢 つまれました…コンピュータの勝ち。'); if (S.t === 1) { try { A.addXp && A.addXp(8); } catch (e) { /* 無視 */ } } return; }
-    sDraw();
-    if (S.t === 1) {
+    S.chk = inCheck(S, S.t); var ms = legal(S, S.t);
+    if (!ms.length) { S.over = true; S.win = 1 - S.t; sDraw(); sEndMsg(); push(); return; }
+    sDraw(); push(); turnMsg(); if (S.chk) msg('王手です! ' + $('#bmsg').textContent);
+    if (mode === 'solo' && S.t === 1) {
       busy = true; msg('コンピュータが考え中…');
-      setTimeout(function () {
+      later(function () {
         var m = sBest(S, 1, lvl); if (!m) { busy = false; return; }
         if (m.pr === false) { var alt = legal(S, 1).filter(function (x) { return !x.drop && x.fr === m.fr && x.fc === m.fc && x.r === m.r && x.c === m.c && x.pr; }); if (alt.length && lvl > 0) m = alt[0]; }
-        doMove(S, m, 1); S.last = [m.r, m.c]; S.t = 0; busy = false; sAfter(); if (!S.over) msg(S.chk ? '王手です! 王(玉)を まもってね。' : 'あなたの番です。 駒をえらんで すべらせてね。');
+        doMove(S, m, 1); S.last = [m.r, m.c]; S.t = 0; busy = false; sAfter();
       }, 700);
     }
   }
   function sUp(cell, hand) {
-    if (busy || S.over || S.t !== 0) return;
+    if (busy || S.over || !human()) return;
     var r = cell ? +cell.dataset.r : -1, c = cell ? +cell.dataset.c : -1;
     if (sel && cell) {
       var cands = sLegalFor(sel).filter(function (m) { return m.r === r && m.c === c; });
-      if (cands.length) {
-        var m = cands[0];
-        if (cands.length > 1) { var yes = cands.filter(function (x) { return x.pr; })[0], no = cands.filter(function (x) { return !x.pr; })[0]; return askPromote(yes, no); }
-        return playUser(m);
-      }
+      if (cands.length) { if (cands.length > 1) { var yes = cands.filter(function (x) { return x.pr; })[0], no = cands.filter(function (x) { return !x.pr; })[0]; return askPromote(yes, no); } return playUser(cands[0]); }
     }
     if (hand) { sel = (sel && sel.drop === hand) ? null : { drop: hand }; hintMv = null; return sDraw(); }
     var p = cell && S.b[r][c];
-    if (p && p.o === 0) { sel = (sel && !sel.drop && sel.r === r && sel.c === c) ? null : { r: r, c: c }; hintMv = null; }
+    if (p && p.o === S.t) { sel = (sel && !sel.drop && sel.r === r && sel.c === c) ? null : { r: r, c: c }; hintMv = null; }
     else { if (sel && cell) msg('そこには うごかせません。'); sel = null; }
     sDraw();
   }
@@ -201,32 +232,32 @@
     document.body.appendChild(el);
     el.querySelector('#pyes').onclick = function () { el.remove(); playUser(yes); }; el.querySelector('#pno').onclick = function () { el.remove(); playUser(no); };
   }
-  function playUser(m) { S.hist.push(cp({ b: S.b, hand: S.hand, t: S.t, last: S.last })); hintMv = null; sel = null; doMove(S, m, 0); S.last = [m.r, m.c]; S.t = 1; sAfter(); }
-  function sHint() { if (S.over || S.t !== 0) return; var m = sBest(S, 0, 1); if (!m) return; hintMv = m; sel = null; sDraw(); msg('💡 おすすめ: ' + mName(m, S) + '(ピンクのマス)'); }
-  function sUndo() { if (busy || !S.hist.length) return; var h = S.hist.pop(); S.b = h.b; S.hand = h.hand; S.t = 0; S.last = h.last; S.over = false; S.chk = false; sel = null; hintMv = null; sDraw(); msg('ひとつ もどしました。'); }
+  function playUser(m) { S.hist = S.hist || []; S.hist.push(cp({ b: S.b, hand: S.hand, t: S.t, last: S.last })); hintMv = null; sel = null; var o = S.t; doMove(S, m, o); S.last = [m.r, m.c]; S.t = 1 - o; sAfter(); }
+  function sHint() { if (S.over || !human()) return; var m = sBest(S, S.t, 1); if (!m) return; hintMv = m; sel = null; sDraw(); msg('💡 おすすめ: ' + mName(m, S) + '(ピンクのマス)'); }
+  function sUndo() { if (busy || mode === 'net' || !S.hist || !S.hist.length) return; var h = S.hist.pop(); S.b = h.b; S.hand = h.hand; S.t = h.t; S.last = h.last; S.over = false; S.chk = false; S.win = null; sel = null; hintMv = null; sDraw(); turnMsg(); }
 
   /* ================= 共通の画面・ドラッグ ================= */
-  function msg(t) { var e = $('#bmsg'); if (e) e.textContent = t; }
   function cellAt(x, y) { var el = document.elementFromPoint(x, y); while (el && el !== A.root() && !(el.dataset && el.dataset.r != null && el.classList.contains('bc'))) el = el.parentNode; return el && el.classList && el.classList.contains('bc') ? el : null; }
   function ghost(x, y, html, cls) { if (!drag) return; if (!drag.g) { var g = document.createElement('div'); g.className = 'gh ' + (cls || ''); g.innerHTML = html; A.root().appendChild(g); drag.g = g; } drag.g.style.left = x + 'px'; drag.g.style.top = y + 'px'; }
   function endGhost() { if (drag && drag.g) drag.g.remove(); drag = null; }
+  function canAct() { return S && !busy && !S.over && human() && !!$('#bd'); }
   function bindBoard() {
     var root = A.root(); if (root.__bdb) return; root.__bdb = 1;
     root.addEventListener('pointerdown', function (e) {
       var hp = e.target.closest ? e.target.closest('.hp[data-h]') : null, tray = e.target.closest ? e.target.closest('#otray .dk') : null, cell = e.target.closest ? e.target.closest('.bc') : null;
       if (!(hp || tray || cell) || !$('#bd')) return;
       drag = { x: e.clientX, y: e.clientY, moved: false, hand: hp ? hp.dataset.h : null, tray: !!tray, cell: cell, html: '' };
-      if (kind === 'shogi' && !busy && !S.over && S.t === 0) {
+      if (kind === 'shogi' && canAct()) {
         if (hp) { drag.keep = !!(sel && sel.drop === hp.dataset.h); drag.sd = !drag.keep; sel = { drop: hp.dataset.h }; hintMv = null; sDraw(); drag.html = '<span class="pc">' + NM[hp.dataset.h] + '</span>'; }
-        else if (cell) { var r = +cell.dataset.r, c = +cell.dataset.c, p = S.b[r][c]; if (p && p.o === 0) { var again = sel && !sel.drop && sel.r === r && sel.c === c; sel = { r: r, c: c }; drag.keep = !!again; drag.sd = !again; hintMv = null; sDraw(); drag.html = '<span class="pc' + (p.t[0] === '+' ? ' pr' : '') + '">' + NM[p.t] + '</span>'; } }
-      } else if (tray) { drag.html = '<span class="dk" style="display:block;width:100%;height:100%"></span>'; }
+        else if (cell) { var r = +cell.dataset.r, c = +cell.dataset.c, p = S.b[r][c]; if (p && p.o === S.t) { var again = sel && !sel.drop && sel.r === r && sel.c === c; sel = { r: r, c: c }; drag.keep = !!again; drag.sd = !again; hintMv = null; sDraw(); drag.html = '<span class="pc' + (p.t[0] === '+' ? ' pr' : '') + '">' + NM[p.t] + '</span>'; } }
+      } else if (tray) { drag.html = '<span class="' + (S && S.t === 2 ? 'wh' : 'dk') + '" style="display:block;width:100%;height:100%"></span>'; }
     });
     root.addEventListener('pointermove', function (e) {
       if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
       if (drag.moved && drag.html) { ghost(e.clientX, e.clientY, drag.html, drag.tray ? 'd' : ''); e.preventDefault(); }
     }, { passive: false });
     function fin(e) {
-      if (!drag) return; var d = drag, cell = cellAt(e.clientX, e.clientY); endGhost();
+      if (!drag) return; var d = drag, cell = cellAt(e.clientX, e.clientY); endGhost(); if (!S) return;
       if (kind === 'othello') { if (cell) oUp(cell); return; }
       if (d.hand && !d.moved) { if (d.keep) { sel = null; sDraw(); } return; }
       if (d.hand && d.moved) { return sUp(cell, null); }
@@ -237,27 +268,34 @@
     }
     root.addEventListener('pointerup', fin); root.addEventListener('pointercancel', function () { endGhost(); });
   }
-  function menu() {
-    A.draw('<h2>ボードゲーム</h2><div class="qc"><p class="qm" style="margin:0">ドラッグで 駒や石を すべらせて おけます(タップでもOK)。ヒントと「ひとつもどす」つき。</p></div>' +
-      '<button class="qb pri" id="bo">⚫⚪ オセロ</button><button class="qb pri" id="bs">☗ 将棋(9×9)</button><button class="qb" id="bb">GAMEにもどる</button>');
-    $('#bo').onclick = function () { ready('othello'); }; $('#bs').onclick = function () { ready('shogi'); }; $('#bb').onclick = function () { A.hub(); };
+  function stopAll() { busy = false; if (R) { try { R.stop(); } catch (e) { /* 無視 */ } } R = null; S = null; }
+  function entry() {
+    stopAll(); sty(); bindBoard(); var title = kind === 'othello' ? 'オセロ' : '将棋';
+    HmtMode.pick(A, { title: title, game: 'board-' + kind, back: function () { A.hub(); },
+      solo: { desc: 'コンピュータと対戦(やさしい/ふつう)' }, hot: { desc: '2人で 1台を まわして(交代で さす)' }, net: { min: 2, max: 2, desc: '2人。へやを つくって ともだちと', cfgText: title + '(2人)',
+        init: function () { var s = kind === 'othello' ? oNew() : sNew(); return kind === 'othello' ? { b: s.b, t: s.t, last: null, over: false, n: 0 } : { b: s.b, hand: s.hand, t: s.t, last: null, over: false, win: -1, chk: false, n: 0 }; } },
+      onSolo: function () { mode = 'solo'; ready(); }, onHot: function () { mode = 'hot'; startBoard(); }, onNet: function (rr) { mode = 'net'; R = rr; me = rr.my; startNet(); } });
   }
-  function ready(k) {
-    kind = k;
-    A.draw('<h2>' + (k === 'othello' ? 'オセロ' : '将棋') + '</h2><div class="qc"><p style="margin:0 0 8px;font-weight:800">コンピュータの つよさ</p><div class="btnrow"><button class="qb" data-l="0">やさしい</button><button class="qb" data-l="1">ふつう</button></div>' +
-      '<p class="qm" style="margin:8px 0 0">' + (k === 'othello' ? 'あなたは 黒(先手)。黄色い●の マスに 石をおくと、はさんだ白が ひっくり返ります。' : 'あなたは 下がわ(先手)。駒をさわると 動けるマスが ●、相手の駒が とれるマスは 赤わくで出ます。相手の王(玉)を つめば勝ち。') + '</p></div><button class="qb" id="bk">もどる</button>');
-    A.bind('[data-l]', function (b) { lvl = +b.dataset.l; startBoard(); }); $('#bk').onclick = menu;
+  function ready() {
+    A.draw('<h2>' + (kind === 'othello' ? 'オセロ' : '将棋') + '</h2><div class="qc"><p style="margin:0 0 8px;font-weight:800">コンピュータの つよさ</p><div class="btnrow"><button class="qb" data-l="0">やさしい</button><button class="qb" data-l="1">ふつう</button></div>' +
+      '<p class="qm" style="margin:8px 0 0">' + (kind === 'othello' ? 'あなたは 黒(先手)。黄色い●の マスに 石をおくと、はさんだ白が ひっくり返ります。' : 'あなたは 下がわ(先手)。駒をさわると 動けるマスが ●、相手の駒が とれるマスは 赤わくで出ます。相手の王(玉)を つめば勝ち。') + '</p></div><button class="qb" id="bk">もどる</button>');
+    A.bind('[data-l]', function (b) { lvl = +b.dataset.l; startBoard(); }); $('#bk').onclick = entry;
   }
-  function startBoard() {
-    sel = null; hintMv = null; busy = false; S = kind === 'othello' ? oNew() : sNew();
+  function layout() {
     A.draw('<h2>' + (kind === 'othello' ? 'オセロ' : '将棋') + '</h2><div id="bsc" class="sc"></div>' + (kind === 'shogi' ? '<div class="hd" id="hd1" aria-label="相手の持ち駒"></div>' : '') +
       '<div id="bd" class="bd ' + (kind === 'othello' ? 'o' : 's') + '"></div>' + (kind === 'shogi' ? '<div class="hd" id="hd0" aria-label="あなたの持ち駒"></div>' : '<div class="tray" id="otray"><span class="qm">この石を ●の マスへ すべらせて</span><span class="dk"></span></div>') +
-      '<div class="msg" id="bmsg"></div><div class="btnrow"><button class="qb" id="bh">💡 ヒント</button><button class="qb" id="bu">↩ ひとつもどす</button><button class="qb" id="bn">はじめから</button><button class="qb" id="bx">おわる</button></div>');
-    $('#bh').onclick = function () { kind === 'othello' ? oHint() : sHint(); }; $('#bu').onclick = function () { kind === 'othello' ? oUndo() : sUndo(); };
-    $('#bn').onclick = startBoard; $('#bx').onclick = menu;
-    if (kind === 'othello') { oDraw(); msg('あなたの番です。 ●の マスへ 石をおいてね。'); } else { sDraw(); msg('あなたの番です。 駒をえらんで すべらせてね。'); }
+      '<div class="msg" id="bmsg"></div><div class="btnrow"><button class="qb" id="bh">💡 ヒント</button>' + (mode === 'net' ? '' : '<button class="qb" id="bu">↩ ひとつもどす</button>') + (mode === 'net' ? '' : '<button class="qb" id="bn">はじめから</button>') + '<button class="qb" id="bx">おわる</button></div>');
+    $('#bh').onclick = function () { kind === 'othello' ? oHint() : sHint(); }; var u = $('#bu'); if (u) u.onclick = function () { kind === 'othello' ? oUndo() : sUndo(); };
+    var n = $('#bn'); if (n) n.onclick = startBoard; $('#bx').onclick = function () { if (R) R.leave(); entry(); };
   }
-  var bound = false;
-  function startGame(api, which) { A = api; sty(); if (!bound) { bound = false; } bindBoard(); if (which === 'othello' || which === 'shogi') ready(which); else menu(); }
-  window.HmtBoard = { start: startGame, _o: { oNew: oNew, oMoves: oMoves, oFlips: oFlips, oBest: oBest }, _s: { sNew: sNew, legal: legal, sBest: sBest, doMove: doMove, undoMove: undoMove, inCheck: inCheck } };
+  function startBoard() {
+    sel = null; hintMv = null; busy = false; S = kind === 'othello' ? oNew() : sNew(); layout();
+    if (kind === 'othello') oDraw(); else sDraw(); turnMsg();
+  }
+  function startNet() {
+    var st = R.state; sel = null; hintMv = null; busy = false; S = kind === 'othello' ? oNew() : sNew(); S.n = 0; layout(); applyBase(st); if (kind === 'othello') oDraw(); else sDraw(); turnMsg();
+    HmtMode.watch(R, function (r, err) { if (err) { A.toast('へやが きえました'); stopAll(); return entry(); } applyRemote(r.state); });
+  }
+  function applyBase(st) { S.b = st.b; S.t = st.t; if (kind === 'shogi') S.hand = st.hand; S.n = st.n || 0; }
+  window.HmtBoard = { start: function (api, which) { A = api; kind = which === 'shogi' ? 'shogi' : 'othello'; var go = function () { entry(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=1'; sc.onload = go; document.head.appendChild(sc); } }, _o: { oNew: oNew, oMoves: oMoves, oFlips: oFlips, oBest: oBest }, _s: { sNew: sNew, legal: legal, sBest: sBest, doMove: doMove, undoMove: undoMove, inCheck: inCheck } };
 })();
