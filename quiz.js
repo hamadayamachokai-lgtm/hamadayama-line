@@ -608,7 +608,7 @@
   function openWhich() { loadGame('quiz-which.js?v=1', 'HmtWhich', 'どっちが正解?', function (M) { M.start(api()); }); }
   function openBoard(k) { loadGame('quiz-board.js?v=2', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
   function openMahjong() { loadGame('quiz-mahjong.js?v=2', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
-  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=2', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
+  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=3', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
   function openJinro() { loadGame('quiz-jinro.js?v=1', 'HmtJinro', '人狼', function (M) { M.start(api()); }); }
   function openParty(k) { loadGame('quiz-party.js?v=2', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
