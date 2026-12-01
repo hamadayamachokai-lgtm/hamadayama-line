@@ -100,7 +100,25 @@
     });
     start();
   }
-  function addBest(k, sc) { var b = load(); if (sc > (b[k] || 0)) { b[k] = sc; save(b); try { var o = {}; o[k] = sc; A.call('game_sync', o).catch(function () { /* 順位に のらなくても あそべる */ }); } catch (e) { /* 無視 */ } return true; } return false; }
+  var syncP = null;
+  function addBest(k, sc) { var b = load(); if (sc > (b[k] || 0)) { b[k] = sc; save(b); try { var o = {}; o[k] = sc; syncP = A.call('game_sync', o).catch(function () { /* 順位に のらなくても あそべる */ }); } catch (e) { /* 無視 */ } return true; } return false; }
+  /* ゲームオーバー画面(ブロック/ぽよぽよ共通): 点数・ベスト・ポイント・全会員の順位 */
+  function overHtml(kind, score, nb, gain, timeUp, noRank) {
+    var best = load()[kind] || score;
+    return '<div class="qc zov" style="text-align:center;border:3px solid #e91e63;background:#fff5f8"><div style="font-size:1.6em;font-weight:900;letter-spacing:.06em;color:#c2185b">' + (timeUp ? 'TIME UP' : 'GAME OVER') + '</div><div style="font-size:.9em;font-weight:700">' + (timeUp ? 'じかんぎれ!' : 'ゲームオーバー') + '</div>' +
+      '<div style="font-size:2.2em;font-weight:900;margin:2px 0">' + score + ' <small style="font-size:.45em">点</small></div>' + (nb ? '<div style="font-weight:800;color:#d81b60">🎉 ベスト更新!</div>' : '<div class="small">ベスト ' + best + ' 点</div>') +
+      '<div style="margin:6px auto;display:inline-block;padding:3px 14px;border-radius:99px;background:#fff0c9;border:1px solid #e6c06a;font-weight:800;color:#8a5a00">ポイント +' + gain + '</div>' + (noRank ? '' : '<div id="zrk" class="small" style="margin-top:6px;text-align:left">順位を かくにん中…</div>') + '</div>';
+  }
+  function overRank(kind) {
+    var box = $('#zrk'); if (!box) return;
+    Promise.resolve(syncP).then(function () { return A.call('game_rank', {}); }).then(function (r) {
+      var el = $('#zrk'); if (!el) return; var b = r && r.board && r.board[kind] || [], m = r && r.me && r.me[kind], medal = ['🥇', '🥈', '🥉'];
+      var h = (m ? '<div style="text-align:center;font-weight:900;font-size:1.05em;margin-bottom:4px">LINE会員 ' + (m.of || r.total || '') + '人中 <span style="color:#d81b60;font-size:1.3em">' + m.rank + '</span> 位</div>' : '<div style="text-align:center" class="small">まだ 順位に のっていません</div>');
+      h += b.slice(0, 5).map(function (x) { return '<div style="display:flex;justify-content:space-between;padding:2px 6px;border-radius:6px;' + (x.me ? 'background:#ffe3ec;font-weight:900' : '') + '"><span>' + (x.rank <= 3 ? medal[x.rank - 1] : x.rank + '位') + ' ' + A.esc(x.name) + (x.me ? '(あなた)' : '') + '</span><b>' + x.v + '点</b></div>'; }).join('');
+      var px = r && r.me && r.me.xp; if (px) h += '<div style="text-align:center;margin-top:4px" class="small">ポイント合計 ' + px.v + '(' + px.rank + '位)</div>';
+      el.innerHTML = h;
+    }).catch(function () { var el = $('#zrk'); if (el) el.innerHTML = '<div style="text-align:center">(ランキングに つながりませんでした)</div>'; });
+  }
 
   /* ============ ぽよぽよ ============ */
   var W = 6, H = 12, CS = 40;
@@ -134,9 +152,9 @@
       if (!free(cur)) { over = true; cur = null; draw(); end(); }
     }
     function end() {
-      clearT(); var nb = addBest('puyo', score); try { if (A.addXp) A.addXp(Math.min(10, Math.floor(score / 300))); } catch (e) { /* 無視 */ }
+      clearT(); var nb = addBest('puyo', score), gain = Math.min(10, Math.floor(score / 300)); try { if (A.addXp) A.addXp(gain); } catch (e) { /* 無視 */ }
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, H * CS / 2 - 50, W * CS, 100); ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(GT && tleft <= 0 ? 'じかんぎれ!' : 'ゲームオーバー', W * CS / 2, H * CS / 2); ctx.font = '16px sans-serif'; ctx.fillText(score + '点' + (nb ? '  ベスト更新!' : ''), W * CS / 2, H * CS / 2 + 28);
-      var b = document.createElement('button'); b.className = 'qb pri'; b.textContent = 'もういちど'; b.onclick = function () { puyo(lv); }; if (opt) { timers.push(setTimeout(function () { opt.onEnd(score); }, 1800)); return; } $('#zx').parentNode.insertBefore(b, $('#zx'));
+      var pv = document.createElement('div'); pv.innerHTML = overHtml('puyo', score, nb, gain, GT && tleft <= 0, !!opt); $('#zx').parentNode.insertBefore(pv, $('#zx')); var b = document.createElement('button'); b.className = 'qb pri'; b.textContent = 'もういちど'; b.onclick = function () { puyo(lv); }; if (opt) { b.style.display = 'none'; timers.push(setTimeout(function () { opt.onEnd(score); }, 1800)); } else overRank('puyo'); $('#zx').parentNode.insertBefore(b, $('#zx')); try { pv.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 無視 */ }
     }
     function gravity() { var moved = false; for (j = 0; j < W; j++) for (i = H - 2; i >= 0; i--) { if (g[i][j] && !g[i + 1][j]) { var r = i; while (r + 1 < H && !g[r + 1][j]) { g[r + 1][j] = g[r][j]; g[r][j] = 0; r++; } moved = true; } } return moved; }
     function groups() {
@@ -245,8 +263,8 @@
     }
     var fin = false;
     function finish() {
-      if (fin) return; fin = true; over = true; var nb = addBest('block', score); try { if (A.addXp) A.addXp(Math.min(10, Math.floor(score / 100))); } catch (e) { /* 無視 */ }
-      $('#bend').innerHTML = '<div class="qc" style="text-align:center"><b style="font-size:1.3em">' + (tleft0 && tleft <= 0 ? 'じかんぎれ!' : 'ゲームオーバー') + '</b><p style="margin:4px 0">' + score + ' 点' + (nb ? '  🎉ベスト更新!' : '') + '</p></div><button class="qb pri" id="zag">もういちど</button>'; $('#zag').onclick = function () { block(lv); };
+      if (fin) return; fin = true; over = true; var nb = addBest('block', score), gain = Math.min(10, Math.floor(score / 100)); try { if (A.addXp) A.addXp(gain); } catch (e) { /* 無視 */ }
+      $('#bend').innerHTML = overHtml('block', score, nb, gain, tleft0 && tleft <= 0, !!opt) + '<button class="qb pri" id="zag">もういちど</button>'; $('#zag').onclick = function () { block(lv); }; if (!opt) overRank('block'); try { $('#bend').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 無視 */ }
       if (opt) { $('#zag').style.display = 'none'; timers.push(setTimeout(function () { opt.onEnd(score); }, 1800)); }
     }
     var tleft0 = GT, tleft = GT; function tshow() { var e = $('#ztm'); if (e && GT) e.textContent = '⏱ ' + Math.floor(tleft / 60) + ':' + ('0' + (tleft % 60)).slice(-2); }
