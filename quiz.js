@@ -360,6 +360,38 @@
   }
 
   /* --- GAME メニュー(助け合いの最初の画面と同じ作り) --- */
+  /* ===== LINE会員のなかの順位 / ニックネーム =====
+   順位の元になる成績(ポイント・ブロック・ぽよぽよの最高点)は、ゲームのトップを開いたときと、ゲームを終えたときに、サーバーへ送ります */
+  function bestOf(k) { try { var o = JSON.parse(localStorage.getItem('hmt_puzzle_v1') || '{}') || {}; return Math.max(0, +o[k] || 0); } catch (e) { return 0; } }
+  function syncScores() {
+    if (!CALL) return; var xp = 0; try { xp = Math.max(0, st().xp | 0); } catch (e) { /* 無視 */ }
+    CALL('game_sync', { xp: xp, block: bestOf('block'), puyo: bestOf('puyo') }).then(function (r) {
+      try { localStorage.setItem('hmt_gnick', r.nick || ''); localStorage.setItem('hmt_gname', r.name || ''); } catch (e) { /* 無視 */ }
+      var el = document.getElementById('gnm'); if (el && r.name) el.textContent = r.name;
+    }).catch(function () { /* 古いサーバーでも あそべる */ });
+  }
+  function nickView() {
+    var cur = ''; try { cur = localStorage.getItem('hmt_gnick') || ''; } catch (e) { /* 無視 */ }
+    draw('<h2>名前を変える</h2><div class="qc"><p class="qm" style="margin:0 0 8px">ランキングに出る 名前です(12文字まで)。空のままにすると「会員1」のように 番号になります。</p><input id="gnin" maxlength="12" autocomplete="off" value="' + esc(cur) + '" placeholder="ニックネーム" style="width:100%;box-sizing:border-box;min-height:48px;font-size:16px;border:2px solid #d9d4c4;border-radius:12px;padding:4px 12px"></div><button class="qb pri" id="gnok">この名前にする</button><button class="qb" id="gnback">もどる</button>');
+    $('#gnback').onclick = hub;
+    $('#gnok').onclick = function () { var v = ($('#gnin').value || '').trim(); CALL('game_nick', { nick: v }).then(function (r) { try { localStorage.setItem('hmt_gnick', r.nick || ''); localStorage.setItem('hmt_gname', r.name || ''); } catch (e) { /* 無視 */ } toastMsg(r.nick ? '名前を「' + r.nick + '」にしました' : '名前は「' + r.name + '」になりました'); hub(); }).catch(function (e) { toastMsg(e.message || '保存できませんでした'); }); };
+  }
+  function rankView(tab) {
+    tab = typeof tab === 'string' ? tab : 'xp'; var T = [['xp', 'ポイント'], ['block', 'ブロック'], ['puyo', 'ぽよぽよ']];
+    draw('<h2>ランキング</h2><div class="qc"><p class="qm" style="margin:0">LINE会員の なかでの 順位です(上位10人)。</p></div><p class="small">読みこみ中…</p><button class="qb" id="rkback">もどる</button>'); $('#rkback').onclick = hub;
+    syncScoresThen(function () {
+      CALL('game_rank', {}).then(function (r) {
+        var seg = '<div style="display:flex;gap:6px;margin:6px 0">' + T.map(function (t) { return '<button type="button" data-t="' + t[0] + '" style="flex:1;min-height:42px;border-radius:10px;border:2px solid ' + (t[0] === tab ? '#6aa6e0' : '#d9d4c4') + ';background:' + (t[0] === tab ? '#d7eafb' : '#fff') + ';font-weight:800;cursor:pointer">' + t[1] + '</button>'; }).join('') + '</div>';
+        var b = r.board[tab] || [], me = r.me[tab], unit = tab === 'xp' ? ' pt' : ' 点';
+        var rows = b.length ? b.map(function (x) { return '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;margin:0 0 6px;background:' + (x.me ? '#fff6d6' : '#fff') + ';border:2px solid ' + (x.me ? '#e6c06a' : '#e4ddcf') + '"><b style="min-width:34px;text-align:center;font-size:1.1em">' + (x.rank <= 3 ? ['①', '②', '③'][x.rank - 1] : x.rank) + '</b><span style="flex:1;font-weight:700">' + esc(x.name) + (x.me ? '(あなた)' : '') + '</span><span>' + x.v + unit + '</span></div>'; }).join('') : '<p class="qm">まだ だれも きろくが ありません。</p>';
+        var mine = me ? (b.some(function (x) { return x.me; }) ? '' : '<p class="qm" style="margin:6px 0">あなたは ' + me.of + '人中 <b>' + me.rank + '位</b>(' + me.v + unit + ')です。</p>') : '<p class="qm" style="margin:6px 0">あなたは まだ きろくが ありません。あそんでみよう!</p>';
+        draw('<h2>ランキング</h2><div class="qc"><p class="qm" style="margin:0">LINE会員の なかでの 順位です(上位10人)。あなたの名前: <b>' + esc(r.name) + '</b></p></div>' + seg + rows + mine + '<button class="qb" id="rkname">名前を変える</button><button class="qb" id="rkback">もどる</button>');
+        $('#rkback').onclick = hub; $('#rkname').onclick = nickView;
+        Array.prototype.forEach.call(document.querySelectorAll('#qz [data-t]'), function (x) { x.onclick = function () { rankView(x.dataset.t); }; });
+      }).catch(function (e) { draw('<h2>ランキング</h2><div class="qc"><p class="qm">読みこめませんでした(' + esc(e.message || '') + ')</p></div><button class="qb" id="rkback">もどる</button>'); $('#rkback').onclick = hub; });
+    });
+  }
+  function syncScoresThen(fn) { var xp = 0; try { xp = Math.max(0, st().xp | 0); } catch (e) { /* 無視 */ } if (!CALL) return fn(); CALL('game_sync', { xp: xp, block: bestOf('block'), puyo: bestOf('puyo') }).then(fn, fn); }
   function hub() {
     try { if (window.HmtMode) window.HmtMode.chatOff(); } catch (e) { /* 無視 */ }
     if (!document.getElementById('gwallcss')) { var st = document.createElement('style'); st.id = 'gwallcss'; st.textContent =
@@ -386,12 +418,14 @@
     function getRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (k) { return run[k]; }).slice(0, 3) : []; } catch (e) { return []; } }
     function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 3))); } catch (e) { /* 保存できなくても あそべる */ } run[k](); }
     function gName(k) { var g = G.filter(function (x) { return x[0] === k; })[0]; return g ? g[1] + ' ' + g[2] : k; }
+    var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
     var rec = getRecent(), chip = 'min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #cfc7b4;background:#fff;font-weight:700;font-size:13px;cursor:pointer';
-    var topHtml = '<div id="gtop" style="margin:4px 0 8px">' + (rec.length ? '<button type="button" id="gcont" style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0 0 8px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-size:16px;font-weight:800;cursor:pointer">▶ 続きから: ' + esc(gName(rec[0])) + '</button><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="small">さいきん:</span>' + rec.map(function (k) { return '<button type="button" class="grc" data-k="' + k + '" style="' + chip + '">' + esc(gName(k)) + '</button>'; }).join('') + '</div>' : '') +
+    var topHtml = '<div id="gtop" style="margin:4px 0 8px">' + (rec.length ? '<button type="button" id="gcont" style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0 0 8px;border:2px solid #a9cdf0;border-radius:14px;background:#d7eafb;color:#1c4a78;font-size:16px;font-weight:800;cursor:pointer">▶ 続きから: ' + esc(gName(rec[0])) + '</button><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="small">さいきん:</span>' + rec.map(function (k) { return '<button type="button" class="grc" data-k="' + k + '" style="' + chip + '">' + esc(gName(k)) + '</button>'; }).join('') + '</div>' : '') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="small">あなたの名前: <b id="gnm">' + esc(gname0) + '</b></span><button type="button" id="gnedit" style="' + chip + '">名前を変える</button><button type="button" id="grank" style="' + chip + ';background:#fff3d6;border-color:#e6c06a">ランキング</button></div>' +
       '<input id="gq" type="search" placeholder="🔍 ゲームを ことばで さがす(例: しょうぎ、ぷよ)" aria-label="ゲームをさがす" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid #d9d4c4;border-radius:12px;padding:4px 12px"><div id="gres" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>';
     draw('<h2 class="hph">GAME</h2>' + topHtml + '<div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
       '<div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' + G.map(function (g) { return '<button type="button" class="gsl" id="' + g[0] + '" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + G.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
-      '<label class="small" style="display:block;margin:0 2px 6px">よこにスライド、または ここから えらべます。<select id="gsel" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #d9d4c4;background:#fff;font-size:16px;font-weight:700"><option value="">▼ ゲームを えらぶ</option>' + G.map(function (g) { return '<option value="' + g[0] + '">' + g[1] + ' ' + g[2] + '</option>'; }).join('') + '</select></label>');
+      '<label class="small" style="display:block;margin:0 2px 6px">よこにスライド、または ここから えらべます。<select id="gsel" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #d9d4c4;background:#fff;font-size:16px;font-weight:700"><option value="">ゲームを えらぶ</option>' + G.map(function (g) { return '<option value="' + g[0] + '">' + g[2] + '</option>'; }).join('') + '</select></label>');
     var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
     function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(G.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); var cid = G[i][0]; var sl = document.getElementById('gsel'); if (sl) sl.value = cid; }
     function to(i) { i = (i + G.length) % G.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
@@ -400,6 +434,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
     $('#gsel').onchange = function () { var k = this.value; if (k && run[k]) launch(k); };
     if ($('#gcont')) $('#gcont').onclick = function () { launch(rec[0]); };
+    $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; syncScores();
     Array.prototype.forEach.call(document.querySelectorAll('#qz .grc'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
     $('#gq').oninput = function () {
       var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres'); if (!q) { box.innerHTML = ''; return; }
@@ -603,14 +638,14 @@
     tm = setTimeout(fail, 25000);
     document.head.appendChild(sc);
   }
-  function openAtama() { loadGame('quiz-atama.js?v=5', 'HmtAtama', 'あたまおしり', function (M) { M.start(api()); }); }
+  function openAtama() { loadGame('quiz-atama.js?v=6', 'HmtAtama', 'あたまおしり', function (M) { M.start(api()); }); }
   function openCards() { loadGame('quiz-cards.js?v=14', 'HmtCards', 'カードゲーム', function (M) { M.start(api()); }); }
   function openWhich() { loadGame('quiz-which.js?v=1', 'HmtWhich', 'どっちが正解?', function (M) { M.start(api()); }); }
-  function openBoard(k) { loadGame('quiz-board.js?v=2', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
-  function openMahjong() { loadGame('quiz-mahjong.js?v=2', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
-  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=4', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
-  function openJinro() { loadGame('quiz-jinro.js?v=1', 'HmtJinro', '人狼', function (M) { M.start(api()); }); }
-  function openParty(k) { loadGame('quiz-party.js?v=2', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
+  function openBoard(k) { loadGame('quiz-board.js?v=3', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
+  function openMahjong() { loadGame('quiz-mahjong.js?v=3', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
+  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=5', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
+  function openJinro() { loadGame('quiz-jinro.js?v=2', 'HmtJinro', '人狼', function (M) { M.start(api()); }); }
+  function openParty(k) { loadGame('quiz-party.js?v=3', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openDraw() { loadGame('quiz-draw.js?v=11', 'HmtDraw', 'おえかきを完成させろ', function (M) { M.start(api()); }); }
   function openHundred() { loadGame('quiz-hundred.js?v=12', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
