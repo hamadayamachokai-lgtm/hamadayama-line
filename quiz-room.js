@@ -9,7 +9,7 @@
   function makeRoom(view) {
     var R = { code: '', my: 0, players: [], cfg: {}, ver: 0, state: {}, max: 2, game: '', _t: null, _cb: null, _busy: false, _lastChange: Date.now() };
     R.apply = function (v) {
-      R.code = v.code; R.my = v.my; R.cfg = v.cfg || {}; R.ver = v.ver; R.state = v.state || {}; R.max = v.max; R.game = v.game;
+      R.code = v.code; R.my = v.my; R.cfg = v.cfg || {}; R.ver = v.ver; R.cv = v.cv || 0; R.chat = v.chat || []; R.state = v.state || {}; R.max = v.max; R.game = v.game;
       R.players = (v.players || []).map(function (p) { return p.name; }); R._lastChange = Date.now();
     };
     R.set = function (state) {
@@ -22,13 +22,14 @@
       R.stop(); R._cb = cb;
       R._t = setInterval(function () {
         if (R._busy) return; R._busy = true;
-        A.call('room_get', { code: R.code, ver: R.ver }).then(function (v) {
+        A.call('room_get', { code: R.code, ver: R.ver, cv: R.cv || 0 }).then(function (v) {
           R._busy = false; if (!R._cb) return;
           if (v && v.same) return;
           R.apply(v); R._cb(R);
         }, function (e) { R._busy = false; if (R._cb && e && /へや|メンバー/.test(e.message || '')) R._cb(R, e); });
       }, R.every || 2000);
     };
+    R.say = function (text, as) { return A.call('room_chat', { code: R.code, text: text, as: as || undefined }).then(function (r) { return r; }); };
     R.stop = function () { if (R._t) { clearInterval(R._t); R._t = null; } R._cb = null; };
     R.leave = function () { R.stop(); A.call('room_leave', { code: R.code }).catch(function () {}); };
     R.apply(view); return R;
@@ -139,10 +140,24 @@
   }
 
   function atamaMenu(a) {
-    A = a;
-    A.draw('<h2 class="hph">あたまおしり</h2><div class="card hpq"><div class="hpl" style="margin-top:0">あそびかた</div><p class="small" style="margin:0">おだいの ことばを、まえの ことばの <b>おしり</b>の 字から はじめて つなぎます。(りんご → ごりら → らっぱ …)<br>「ん」で おわると まけ。おなじ ことばは つかえません。じかんぎれも まけ。(は・ば・ぱ は おなじ あつかい)</p></div>' +
-      '<div class="card hpq"><div class="hpl" style="margin-top:0">だれと あそぶ?</div><button type="button" class="hmg wide" id="asolo" style="margin:0 0 10px">ひとりプレイ</button><button type="button" class="hmg wide alt" id="amany" style="margin:0">2人以上プレイ</button></div><button class="qb" id="aback">← GAMEの メニュー</button>');
-    $('#asolo').onclick = function () { level('cpu'); }; $('#amany').onclick = where; $('#aback').onclick = A.hub;
+    A = a; var S = window.__ats = window.__ats || { mode: 'cpu', lv: 0, n: 2 };
+    var op = function (v, t, c) { return '<option value="' + v + '"' + (String(c) === String(v) ? ' selected' : '') + '>' + t + '</option>'; };
+    var rw = function (l, id, o) { return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-weight:800"><span>' + l + '</span><select id="' + id + '" style="flex:1;max-width:62%;min-height:46px;font-size:1em;font-weight:700;border:2px solid #ccd;border-radius:10px;padding:0 8px;background:#fff;color:inherit">' + o + '</select></label>'; };
+    A.draw('<h2 class="hph">あたまおしり</h2><div class="card hpq"><p class="small" style="margin:0 0 4px">まえの ことばの おしりの 字から つなぐ。「ん」で まけ。</p>' +
+      rw('あそびかた', 'amode', op('cpu', '一人モード', S.mode) + op('local', '1台で遊ぶ', S.mode) + op('net', 'オンライン', S.mode)) +
+      (S.mode === 'local' ? rw('人数', 'apn', [2, 3, 4].map(function (n) { return op(n, n + '人', S.n); }).join('')) : '') +
+      rw('レベル', 'alv', ALV.map(function (L, i) { return op(i, 'レベル' + (i + 1), S.lv); }).join('')) +
+      '<button type="button" class="qb pri" id="ago2" style="margin-top:12px">' + (S.mode === 'net' ? 'へやへ' : 'スタート') + '</button>' + (S.mode === 'net' ? '<button type="button" class="qb" id="ajoin">ともだちの へやに はいる(番号)</button>' : '') + '</div><button class="qb" id="aback">もどる</button>');
+    $('#amode').onchange = function () { S.mode = this.value; atamaMenu(A); }; $('#alv').onchange = function () { S.lv = +this.value; }; var pn = $('#apn'); if (pn) pn.onchange = function () { S.n = +this.value; };
+    $('#aback').onclick = A.hub;
+    $('#ago2').onclick = function () {
+      var lv = +$('#alv').value; S.lv = lv;
+      if (S.mode === 'net') return lobby(A, netSpec(lv));
+      if (S.mode === 'cpu') return run({ mode: 'cpu', S: newState(['あなた', 'コンピューター'], ['h', 'c'], lv, 0) });
+      var names = []; for (var k = 0; k < S.n; k++) names.push((k + 1) + '人目');
+      run({ mode: 'local', S: newState(names, names.map(function () { return 'h'; }), lv, 0) });
+    };
+    var aj = $('#ajoin'); if (aj) aj.onclick = function () { lobby(A, netSpec(+$('#alv').value)); };
   }
   function where() {
     A.draw('<h2 class="hph">2人以上プレイ</h2><div class="card hpq"><button type="button" class="hmg wide" id="asame" style="margin:0 0 10px">同じスマホで(貸し借り)</button><button type="button" class="hmg wide alt" id="anet" style="margin:0">べつのスマホと(4けたの番号)</button></div><button class="qb" id="aback">← もどる</button>');
@@ -165,7 +180,7 @@
     };
   }
   function netSpec(lv) {
-    return { game: 'atama', title: 'あたまおしり', cfg: { lv: lv }, min: 2, max: 6, cfgText: alvLabel(lv), cfgTextFor: function (c) { return alvLabel(c.lv || 0); }, back: function () { level('net'); },
+    return { game: 'atama', title: 'あたまおしり', cfg: { lv: lv }, min: 2, max: 6, cfgText: alvLabel(lv), cfgTextFor: function (c) { return alvLabel(c.lv || 0); }, back: function () { atamaMenu(A); },
       init: function (R) { var lv2 = R.cfg.lv || 0; return newState(R.players.slice(), R.players.map(function () { return 'h'; }), lv2, 0); },
       onStart: function (R) { run({ mode: 'net', R: R }); } };
   }
