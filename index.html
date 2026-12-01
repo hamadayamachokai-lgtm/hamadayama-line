@@ -1324,7 +1324,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261201-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-1 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1397,6 +1397,8 @@ function tsetView() {
       '<button type="button" class="o" id="msev" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + 'イベント申込対象者登録</button></div>';
     var gz = tpGet_('gsz', 'm');
     h += '<h3 style="margin:16px 4px 6px">つぶやきの文字の大きさ <span class="small">(雲をタップしたあとの文字)</span></h3><div class="card"><div class="cchips" id="gszb" style="padding:2px 0 6px">' + [['s', '小さめ'], ['m', '標準'], ['l', '大きめ']].map(function (x) { return '<button type="button" data-gsz="' + x[0] + '" aria-pressed="' + (gz === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><p style="margin:4px 2px 0;font-family:Yomogi,Zen Kurenaido,cursive,sans-serif;font-weight:700;color:#0c1b3a;font-size:' + ({ s: 18, m: 22, l: 28 }[gz] || 22) + 'px">こんにちは、いい天気ですね</p></div>';
+    var gnk0 = ''; try { gnk0 = localStorage.getItem('hmt_gnick') || ''; } catch (e) { /* 無視 */ }
+    h += '<h3 style="margin:16px 4px 6px">ゲームの名前 <span class="small">(ランキングに出ます)</span></h3><div class="card"><input id="gnkin" maxlength="12" autocomplete="off" placeholder="ニックネーム(12文字まで)" value="' + esc(gnk0) + '" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--card);color:inherit"><p class="small" style="margin:6px 2px">空のままにすると「会員1」のように、番号になります。</p><button type="button" class="sbtn" id="gnkok">この名前にする</button></div>';
     secs.forEach(function (sc) {
       var items = tpOrdered_(list.filter(function (m) { return m.section === sc; })); if (!items.length) return;
       h += '<h3 style="margin:16px 4px 6px">' + NM[sc] + '</h3>' + (sc === 'common' && tsNote ? '<p class="small" style="margin:-2px 4px 8px;color:var(--sub);line-height:1.6">▲▼ 順番入れ替え　★ ショートカット　🎨 カラー変更　スイッチボタン 表示・非表示切り替え</p>' : '') + '<div class="card tpl">' + items.map(function (m, i) {
@@ -1412,6 +1414,8 @@ function tsetView() {
     h += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
     sub('ボタンの設定', h, 'home');
     var up = function (k, d) { var ord = tpOrdered_(list).map(function (m) { return m.key; }), sec = list.filter(function (m) { return m.key === k; })[0].section, inSec = ord.filter(function (x) { return list.filter(function (m) { return m.key === x; })[0].section === sec; }), i = inSec.indexOf(k), j = i + d; if (j < 0 || j >= inSec.length) return; var t = inSec[i]; inSec[i] = inSec[j]; inSec[j] = t; var rest = ord.filter(function (x) { return inSec.indexOf(x) < 0; }); tpSet_('order', rest.concat(inSec)); draw(); };
+    var gk = document.getElementById('gnkok'); if (gk) gk.onclick = function () { var v = (document.getElementById('gnkin').value || '').trim(); api('game_nick', { nick: v }).then(function (r) { try { localStorage.setItem('hmt_gnick', r.nick || ''); localStorage.setItem('hmt_gname', r.name || ''); } catch (e) { /* 無視 */ } toast(r.nick ? 'ゲームの名前を「' + r.nick + '」にしました' : 'ゲームの名前は「' + r.name + '」になりました'); }).catch(function (e) { toast(e.message || '保存できませんでした'); }); };
+    api('game_sync', {}).then(function (r) { try { localStorage.setItem('hmt_gnick', r.nick || ''); localStorage.setItem('hmt_gname', r.name || ''); } catch (e) { /* 無視 */ } var gi = document.getElementById('gnkin'); if (gi && !gi.value && r.nick) gi.value = r.nick; }).catch(function () { /* 古いサーバーでも画面は使える */ });
     Array.prototype.forEach.call(document.querySelectorAll('[data-gsz]'), function (b) { b.onclick = function () { tpSet_('gsz', b.dataset.gsz); pbFont(); draw(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-up]'), function (b) { b.onclick = function () { up(b.dataset.up, -1); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-dn]'), function (b) { b.onclick = function () { up(b.dataset.dn, 1); }; });
@@ -5042,7 +5046,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=50'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=51'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
