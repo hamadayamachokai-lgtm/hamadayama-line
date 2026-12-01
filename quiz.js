@@ -361,6 +361,7 @@
 
   /* --- GAME メニュー(助け合いの最初の画面と同じ作り) --- */
   function hub() {
+    try { if (window.HmtMode) window.HmtMode.chatOff(); } catch (e) { /* 無視 */ }
     if (!document.getElementById('gwallcss')) { var st = document.createElement('style'); st.id = 'gwallcss'; st.textContent =
       '#qz .gsw{position:relative;margin:6px 0 14px;padding:0 30px;border-radius:30px;background:#2b2f3a;box-shadow:0 8px 18px rgba(30,35,60,.35),inset 0 0 0 2px #3b4050}' +
       '#qz .gsw::before,#qz .gsw::after{content:"";position:absolute;top:10px;bottom:10px;width:24px;border-radius:20px}' +
@@ -377,8 +378,8 @@
       '#qz .gcd{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid #d9d4c4;font-weight:700;font-size:13px;line-height:1.2;color:#2f2a22;touch-action:manipulation}' +
       '#qz .gcd.cur{background:#e3f4e0;border-color:#86c98a}#qz .gcd:focus-visible{outline:3px solid #6b4fd8}' +
       '@media (prefers-reduced-motion:reduce){#qz .gtr{scroll-behavior:auto}}'; document.head.appendChild(st); }
-    var G = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gcards', '🃏', 'カードゲーム'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼カード'], ['glife', '🎲', '人生ゲーム'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gbb', '⚾', '野球'], ['gsoc', '⚽', 'サッカー(PK戦)'], ['gnyo', '👍', 'ニョッキ']];
-    var run = { gox: ox, gatama2: openAtama, gcards: openCards, gcube: openCube, ghun: openHundred, gtrip: openTrip, gdraw: openDraw, gmys: function () { location.hash = 'mystery'; }, gwhich: openWhich, goth: function () { openBoard('othello'); }, gshg: function () { openBoard('shogi'); }, gito: function () { openParty('ito'); }, gjin: function () { openParty('jinro'); }, glife: function () { openParty('life'); }, gpuyo: function () { openPuzzle('puyo'); }, gblk: function () { openPuzzle('block'); }, gmj: openMahjong, gbb: function () { openRetro('baseball'); }, gsoc: function () { openRetro('soccer'); }, gnyo: function () { openRetro('nyokki'); } };
+    var G = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gcards', '🃏', 'カードゲーム'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼(会話つき)'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gbb', '⚾', '野球'], ['gsoc', '⚽', 'サッカー(PK戦)'], ['gnyo', '👍', 'ニョッキ']];
+    var run = { gox: ox, gatama2: openAtama, gcards: openCards, gcube: openCube, ghun: openHundred, gtrip: openTrip, gdraw: openDraw, gmys: function () { location.hash = 'mystery'; }, gwhich: openWhich, goth: function () { openBoard('othello'); }, gshg: function () { openBoard('shogi'); }, gito: function () { openParty('ito'); }, gjin: openJinro, gpuyo: function () { openPuzzle('puyo'); }, gblk: function () { openPuzzle('block'); }, gmj: openMahjong, gbb: function () { openRetro('baseball'); }, gsoc: function () { openRetro('soccer'); }, gnyo: function () { openRetro('nyokki'); } };
     draw('<h2 class="hph">GAME</h2><div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
       '<div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' + G.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + G.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
       '<label class="small" style="display:block;margin:0 2px 6px">よこにスライド、または ここから えらべます。<select id="gsel" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #d9d4c4;background:#fff;font-size:16px;font-weight:700"><option value="">▼ ゲームを えらぶ</option>' + G.map(function (g) { return '<option value="' + g[0] + '">' + g[1] + ' ' + g[2] + '</option>'; }).join('') + '</select></label>');
@@ -592,6 +593,7 @@
   function openRetro(k) { loadGame('quiz-retro.js?v=1', 'HmtRetro', 'レトロゲーム', function (M) { M.start(api(), k); }); }
   function openMahjong() { loadGame('quiz-mahjong.js?v=1', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=1', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
+  function openJinro() { loadGame('quiz-jinro.js?v=1', 'HmtJinro', '人狼', function (M) { M.start(api()); }); }
   function openParty(k) { loadGame('quiz-party.js?v=1', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openDraw() { loadGame('quiz-draw.js?v=11', 'HmtDraw', 'おえかきを完成させろ', function (M) { M.start(api()); }); }
