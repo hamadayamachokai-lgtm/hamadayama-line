@@ -153,6 +153,6 @@
     $('#pag').onclick = jinro; $('#pmn').onclick = menu;
   }
 
-  function startGame(api, which) { A = api; sty(); var go = function () { itoEntry(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=1'; sc.onload = go; document.head.appendChild(sc); } }
+  function startGame(api, which) { A = api; sty(); var go = function () { itoEntry(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=2'; sc.onload = go; document.head.appendChild(sc); } }
   window.HmtParty = { start: startGame, _t: { init: function (pl) { var names = pl.slice(), hum = pl.map(function () { return true; }), ri = 0; while (names.length < 3) { names.push(ROBO[ri++]); hum.push(false); } var st = newRound(names, hum, 1); st.phase = 'play'; return st; }, net: function (rr) { ioMode = 'net'; R = rr; S = rr.state; HmtMode.chatOn(R, { quick: ['ちいさい'] }); HmtMode.watch(R, function (r) { S = r.state; itoView(); }); itoView(); } } };
 })();
