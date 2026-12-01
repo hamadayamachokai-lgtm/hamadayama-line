@@ -297,5 +297,5 @@
     HmtMode.watch(R, function (r, err) { if (err) { A.toast('へやが きえました'); stopAll(); return entry(); } applyRemote(r.state); });
   }
   function applyBase(st) { S.b = st.b; S.t = st.t; if (kind === 'shogi') S.hand = st.hand; S.n = st.n || 0; }
-  window.HmtBoard = { start: function (api, which) { A = api; kind = which === 'shogi' ? 'shogi' : 'othello'; var go = function () { entry(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=1'; sc.onload = go; document.head.appendChild(sc); } }, _o: { oNew: oNew, oMoves: oMoves, oFlips: oFlips, oBest: oBest }, _s: { sNew: sNew, legal: legal, sBest: sBest, doMove: doMove, undoMove: undoMove, inCheck: inCheck } };
+  window.HmtBoard = { start: function (api, which) { A = api; kind = which === 'shogi' ? 'shogi' : 'othello'; var go = function () { entry(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=2'; sc.onload = go; document.head.appendChild(sc); } }, _o: { oNew: oNew, oMoves: oMoves, oFlips: oFlips, oBest: oBest }, _s: { sNew: sNew, legal: legal, sBest: sBest, doMove: doMove, undoMove: undoMove, inCheck: inCheck } };
 })();
