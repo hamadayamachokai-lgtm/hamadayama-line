@@ -380,7 +380,16 @@
       '@media (prefers-reduced-motion:reduce){#qz .gtr{scroll-behavior:auto}}'; document.head.appendChild(st); }
     var G = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gcards', '🃏', 'カードゲーム'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼(会話つき)'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gbb', '⚾', '野球'], ['gsoc', '⚽', 'サッカー(PK戦)'], ['gnyo', '👍', 'ニョッキ']];
     var run = { gox: ox, gatama2: openAtama, gcards: openCards, gcube: openCube, ghun: openHundred, gtrip: openTrip, gdraw: openDraw, gmys: function () { location.hash = 'mystery'; }, gwhich: openWhich, goth: function () { openBoard('othello'); }, gshg: function () { openBoard('shogi'); }, gito: function () { openParty('ito'); }, gjin: openJinro, gpuyo: function () { openPuzzle('puyo'); }, gblk: function () { openPuzzle('block'); }, gmj: openMahjong, gbb: function () { openRetro('baseball'); }, gsoc: function () { openRetro('soccer'); }, gnyo: function () { openRetro('nyokki'); } };
-    draw('<h2 class="hph">GAME</h2><div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
+    var ALIAS = { gox: 'まるばつ ox さんもく', gatama2: 'しりとり あたま おしり', gcards: 'とらんぷ ばば ぽーかー しちならべ しんけいすいじゃく', gcube: 'るーびっく きゅーぶ', ghun: '100万 くいず', gtrip: 'すごろく にほんいっしゅう', gdraw: 'おえかき お絵描き', gmys: 'れきし すいり', gwhich: 'どっち せいかい くいず', goth: 'おせろ りばーし', gshg: 'しょうぎ', gito: 'いと', gjin: 'じんろう おおかみ', gpuyo: 'ぷよぷよ ぽよぽよ ぱずる', gblk: 'ぶろっく ぱずる ぶろっくぶらすと', gmj: 'まーじゃん まあじゃん', gbb: 'やきゅう べーすぼーる', gsoc: 'さっかー pk', gnyo: 'にょっき ゆびすま 指スマ', ghan: 'はなふだ こいこい', gbou: 'ぼうずめくり' };
+    var RKEY = 'hmt_recent_games';
+    function kana(x) { return String(x || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
+    function getRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (k) { return run[k]; }).slice(0, 3) : []; } catch (e) { return []; } }
+    function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 3))); } catch (e) { /* 保存できなくても あそべる */ } run[k](); }
+    function gName(k) { var g = G.filter(function (x) { return x[0] === k; })[0]; return g ? g[1] + ' ' + g[2] : k; }
+    var rec = getRecent(), chip = 'min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #cfc7b4;background:#fff;font-weight:700;font-size:13px;cursor:pointer';
+    var topHtml = '<div id="gtop" style="margin:4px 0 8px">' + (rec.length ? '<button type="button" id="gcont" style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0 0 8px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-size:16px;font-weight:800;cursor:pointer">▶ 続きから: ' + esc(gName(rec[0])) + '</button><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="small">さいきん:</span>' + rec.map(function (k) { return '<button type="button" class="grc" data-k="' + k + '" style="' + chip + '">' + esc(gName(k)) + '</button>'; }).join('') + '</div>' : '') +
+      '<input id="gq" type="search" placeholder="🔍 ゲームを ことばで さがす(例: しょうぎ、ぷよ)" aria-label="ゲームをさがす" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid #d9d4c4;border-radius:12px;padding:4px 12px"><div id="gres" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>';
+    draw('<h2 class="hph">GAME</h2>' + topHtml + '<div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
       '<div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' + G.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + G.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
       '<label class="small" style="display:block;margin:0 2px 6px">よこにスライド、または ここから えらべます。<select id="gsel" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #d9d4c4;background:#fff;font-size:16px;font-weight:700"><option value="">▼ ゲームを えらぶ</option>' + G.map(function (g) { return '<option value="' + g[0] + '">' + g[1] + ' ' + g[2] + '</option>'; }).join('') + '</select></label>');
     var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
@@ -388,8 +397,16 @@
     function to(i) { i = (i + G.length) % G.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
     tr.addEventListener('scroll', function () { mark(); }, { passive: true });
     $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { run[b.dataset.run](); }; });
-    $('#gsel').onchange = function () { var k = this.value; if (k && run[k]) run[k](); };
+    Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
+    $('#gsel').onchange = function () { var k = this.value; if (k && run[k]) launch(k); };
+    if ($('#gcont')) $('#gcont').onclick = function () { launch(rec[0]); };
+    Array.prototype.forEach.call(document.querySelectorAll('#qz .grc'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
+    $('#gq').oninput = function () {
+      var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres'); if (!q) { box.innerHTML = ''; return; }
+      var hit = G.filter(function (g) { return kana(g[2] + ' ' + (ALIAS[g[0]] || '')).replace(/\s+/g, '').indexOf(q) >= 0; });
+      box.innerHTML = hit.length ? hit.map(function (g) { return '<button type="button" class="grs" data-k="' + g[0] + '" style="' + chip + ';background:#e3f4e0;border-color:#86c98a">' + g[1] + ' ' + esc(g[2]) + '</button>'; }).join('') : '<span class="small">みつかりません</span>';
+      Array.prototype.forEach.call(box.querySelectorAll('.grs'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
+    };
     $('#gsel').value = 'gox';
   }
 
@@ -591,10 +608,10 @@
   function openWhich() { loadGame('quiz-which.js?v=1', 'HmtWhich', 'どっちが正解?', function (M) { M.start(api()); }); }
   function openBoard(k) { loadGame('quiz-board.js?v=2', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
   function openRetro(k) { loadGame('quiz-retro.js?v=1', 'HmtRetro', 'レトロゲーム', function (M) { M.start(api(), k); }); }
-  function openMahjong() { loadGame('quiz-mahjong.js?v=1', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
+  function openMahjong() { loadGame('quiz-mahjong.js?v=2', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=1', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
   function openJinro() { loadGame('quiz-jinro.js?v=1', 'HmtJinro', '人狼', function (M) { M.start(api()); }); }
-  function openParty(k) { loadGame('quiz-party.js?v=1', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
+  function openParty(k) { loadGame('quiz-party.js?v=2', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openDraw() { loadGame('quiz-draw.js?v=11', 'HmtDraw', 'おえかきを完成させろ', function (M) { M.start(api()); }); }
   function openHundred() { loadGame('quiz-hundred.js?v=12', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
