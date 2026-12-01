@@ -197,5 +197,5 @@
     }
     paint();
   }
-  window.HmtJinro = { start: function (api) { A = api; sty(); var go = function () { menu(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=1'; sc.onload = go; document.head.appendChild(sc); } }, _t: { deal: deal, tally: tally, robotLines: robotLines, robotVote: robotVote, robotNight: robotNight, finalRoles: finalRoles } };
+  window.HmtJinro = { start: function (api) { A = api; sty(); var go = function () { menu(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=2'; sc.onload = go; document.head.appendChild(sc); } }, _t: { deal: deal, tally: tally, robotLines: robotLines, robotVote: robotVote, robotNight: robotNight, finalRoles: finalRoles } };
 })();
