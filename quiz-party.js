@@ -13,7 +13,8 @@
   function sty() { if (!document.getElementById('pycss')) { var st = document.createElement('style'); st.id = 'pycss'; st.textContent = CSS; document.head.appendChild(st); } }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function nm(i) { return names[i] || ('プレイヤー' + (i + 1)); }
-  function menu() {
+  function menu() { itoEntry(); }
+  function menuOld() {
     A.draw('<h2>パーティーゲーム</h2><div class="qc"><p class="qm" style="margin:0">1台の スマホを みんなで まわして あそびます。(2〜6人)</p></div>' +
       '<button class="qb pri" id="pi">🔢 ito(イト)</button><button class="qb" id="pb">GAMEにもどる</button>');
     $('#pi').onclick = function () { setup('ito'); }; $('#pb').onclick = function () { A.hub(); };
@@ -60,7 +61,51 @@
     var ok = true; for (var i = 1; i < N; i++) if (it.nums[it.order[i - 1]] > it.nums[it.order[i]]) ok = false;
     var rows = it.order.map(function (p) { return '<div class="prow"><span>' + esc(nm(p)) + '</span><b style="font-size:1.4em">' + it.nums[p] + '</b></div>'; }).join('');
     A.draw('<h2>けっか</h2><div class="pbig">' + (ok ? '🎉 せいこう!' : '😢 ざんねん…') + '</div><div class="qc">' + rows + '</div><p class="qm">' + (ok ? 'ぴったり 小さい順に ならびました。' : '小さい順に なっていませんでした。つぎは ことばの えらびかたを 工夫してみよう。') + '</p><button class="qb pri" id="pag">もういちど</button><button class="qb" id="pmn">メニューへ</button>');
-    $('#pag').onclick = ito; $('#pmn').onclick = menu;
+    $('#pag').onclick = ito; $('#pmn').onclick = itoEntry;
+  }
+
+
+  /* ---------------- ito: 3つのあそびかた ---------------- */
+  var ROBO = ['ロボ太', 'ロボ子', 'ロボ吉'], S = null, R = null, ioMode = 'solo', ioBusy = false;
+  function newRound(names, hum, round) {
+    var n = names.length, nums = shuffle(Array.apply(null, Array(100)).map(function (_, i) { return i + 1; })).slice(0, n), clue = nums.map(function (v, i) { return hum[i] ? null : Math.max(1, Math.min(10, Math.round(v / 10 + (Math.random() * 2 - 1)))); });
+    return { names: names, hum: hum, nums: nums, clue: clue, theme: THEMES[Math.floor(Math.random() * THEMES.length)], order: [], done: false, round: round || 1 };
+  }
+  function itoEntry() {
+    if (R) { R.stop && R.stop(); R = null; } HmtMode.chatOff(); S = null;
+    HmtMode.pick(A, { title: 'ito(イト)', game: 'ito', back: function () { A.hub(); },
+      solo: { desc: 'あなた + ロボット2人(ロボは 数字の目安を 教えてくれる)' }, hot: { desc: '2〜6人で 1台を まわして' },
+      net: { min: 2, max: 6, desc: '2〜6人。3人に たりないときは ロボット',
+        init: function (R0) { var names = R0.players.slice(), hum = R0.players.map(function () { return true; }), ri = 0; while (names.length < 3) { names.push(ROBO[ri++]); hum.push(false); } var st = newRound(names, hum, 1); return st; } },
+      onSolo: function () { ioMode = 'solo'; S = newRound(['あなた', ROBO[0], ROBO[1]], [true, false, false], 1); itoView(); },
+      onHot: function () { setup('ito'); }, onNet: function (rr) { ioMode = 'net'; R = rr; S = rr.state; HmtMode.chatOn(R, { quick: ['ちいさい', 'まんなかくらい', 'おおきい', 'わからない!'] }); HmtMode.watch(R, function (r, err) { if (err) { A.toast('へやが きえました'); return itoEntry(); } S = r.state; itoView(); }); itoView(); } });
+  }
+  function itoMutate(fn) {   // solo: そのまま / net: 部屋のstateを ぶつからないように かきかえ
+    if (ioMode === 'solo') { fn(S); itoView(); return; }
+    if (ioBusy) return; ioBusy = true; HmtMode.update(R, function (st) { return fn(st); }, 8).then(function () { ioBusy = false; S = R.state; itoView(); });
+  }
+  function itoView() {
+    var my = ioMode === 'net' ? R.my : 0, N2 = S.names.length, h = '<h2>ito(イト)' + (S.round > 1 ? ' ・ ' + S.round + '回め' : '') + '</h2><div class="qc"><p class="qm" style="margin:0">お題</p><div class="pbig" style="margin:2px 0">' + esc(S.theme) + '</div></div>';
+    if (!S.done) {
+      h += '<div class="qc" style="text-align:center"><p class="qm" style="margin:0">あなたの数字(ほかの人に 見せない)</p><div class="pnum" style="margin:2px 0">' + S.nums[my] + '</div></div>';
+      var rc = S.names.map(function (n, i) { return S.clue[i] != null ? '<div class="prow"><span>🤖 ' + esc(n) + '</span><b>「10段階で ' + S.clue[i] + ' くらい」</b></div>' : ''; }).join('');
+      if (rc) h += '<div class="qc"><b>ロボットの ヒント</b>' + rc + '<p class="qm" style="margin:4px 0 0">(1=ちいさい 〜 10=おおきい。すこし まちがうことも)</p></div>';
+      h += '<p class="qm">' + (ioMode === 'net' ? 'チャットで ことばを つたえあって、' : 'あなたの数字も 考えて、') + '小さい順に タップして ならべてね。</p><div id="plist"></div><div class="pnl"><button class="qb" id="prs">ならべなおす</button><button class="qb pri" id="pok">' + (ioMode === 'net' && my !== 0 ? 'ホストが けってい' : 'けってい') + '</button></div><div class="pnl"><button class="qb" id="phn">💡 ヒント</button><button class="qb" id="pqq">おわる</button></div><div id="phint"></div>';
+    } else {
+      var ok = true; for (var i = 1; i < N2; i++) if (S.nums[S.order[i - 1]] > S.nums[S.order[i]]) ok = false;
+      h += '<div class="pbig">' + (ok ? '🎉 せいこう!' : '😢 ざんねん…') + '</div><div class="qc">' + S.order.map(function (p) { return '<div class="prow"><span>' + esc(S.names[p]) + '</span><b style="font-size:1.4em">' + S.nums[p] + '</b></div>'; }).join('') + '</div><p class="qm">' + (ok ? 'ぴったり 小さい順に ならびました。' : '小さい順に なっていませんでした。') + '</p>';
+      if (ok && ioMode === 'solo' && A.addXp) { A.addXp(5); }
+      h += (ioMode === 'net' && my !== 0 ? '<p class="qm">ホストが つぎへ すすめるのを まっています…</p>' : '<button class="qb pri" id="pag">もういちど</button>') + '<button class="qb" id="pqq">おわる</button>';
+    }
+    A.draw(h);
+    if ($('#plist')) { var l = ''; for (var k = 0; k < N2; k++) { var pos = S.order.indexOf(k); l += '<button type="button" class="pn' + (pos >= 0 ? ' on' : '') + '" data-i="' + k + '">' + (pos >= 0 ? (pos + 1) + '番め  ' : '') + esc(S.names[k]) + (k === my ? '(あなた)' : '') + '</button>'; } $('#plist').innerHTML = l;
+      A.bind('#plist .pn', function (b) { var i = +b.dataset.i; itoMutate(function (st) { if (st.done) return false; var p = st.order.indexOf(i); if (p >= 0) st.order.splice(p, 1); else st.order.push(i); }); }); }
+    var q = function (id) { return $(id); };
+    if (q('#prs')) q('#prs').onclick = function () { itoMutate(function (st) { st.order = []; }); };
+    if (q('#pok')) q('#pok').onclick = function () { if (ioMode === 'net' && my !== 0) { A.toast('ホストが 「けってい」を おします'); return; } if (S.order.length < N2) { A.toast('ぜんいん ならべてね'); return; } itoMutate(function (st) { if (st.order.length < st.names.length) return false; st.done = true; }); };
+    if (q('#phn')) q('#phn').onclick = function () { var v = S.nums[my], lv = Math.max(1, Math.min(10, Math.ceil(v / 10))); $('#phint').innerHTML = '<div class="qc"><b>💡 あなたの数字は 10段階で <u>' + lv + '</u> くらい。</b><br><span class="qm">ロボットの「10段階」と くらべて、近い人の となりに ならべよう。数字が 大きいほど 右(あと)です。</span></div>'; };
+    if (q('#pag')) q('#pag').onclick = function () { if (ioMode === 'solo') { S = newRound(S.names, S.hum, S.round + 1); itoView(); } else itoMutate(function (st) { var n = newRound(st.names, st.hum, (st.round || 1) + 1); Object.keys(n).forEach(function (k) { st[k] = n[k]; }); }); };
+    if (q('#pqq')) q('#pqq').onclick = function () { if (R) R.leave(); itoEntry(); };
   }
 
   /* ---------------- 人狼カード(ワンナイト) ---------------- */
@@ -108,6 +153,6 @@
     $('#pag').onclick = jinro; $('#pmn').onclick = menu;
   }
 
-  function startGame(api, which) { A = api; sty(); if (which === 'ito' || which === 'jinro' || false) setup(which); else menu(); }
-  window.HmtParty = { start: startGame, _SQ: SQ };
+  function startGame(api, which) { A = api; sty(); var go = function () { itoEntry(); }; if (window.HmtMode) go(); else { var sc = document.createElement('script'); sc.src = 'quiz-mode.js?v=1'; sc.onload = go; document.head.appendChild(sc); } }
+  window.HmtParty = { start: startGame, _t: { init: function (pl) { var names = pl.slice(), hum = pl.map(function () { return true; }), ri = 0; while (names.length < 3) { names.push(ROBO[ri++]); hum.push(false); } var st = newRound(names, hum, 1); st.phase = 'play'; return st; }, net: function (rr) { ioMode = 'net'; R = rr; S = rr.state; HmtMode.chatOn(R, { quick: ['ちいさい'] }); HmtMode.watch(R, function (r) { S = r.state; itoView(); }); itoView(); } } };
 })();
