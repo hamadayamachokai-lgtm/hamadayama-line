@@ -15,18 +15,18 @@
   function nm(i) { return names[i] || ('プレイヤー' + (i + 1)); }
   function menu() {
     A.draw('<h2>パーティーゲーム</h2><div class="qc"><p class="qm" style="margin:0">1台の スマホを みんなで まわして あそびます。(2〜6人)</p></div>' +
-      '<button class="qb pri" id="pi">🔢 ito(イト)</button><button class="qb pri" id="pj">🐺 人狼カード(ワンナイト)</button><button class="qb pri" id="pl">🎲 人生ゲーム</button><button class="qb" id="pb">GAMEにもどる</button>');
-    $('#pi').onclick = function () { setup('ito'); }; $('#pj').onclick = function () { setup('jinro'); }; $('#pl').onclick = function () { setup('life'); }; $('#pb').onclick = function () { A.hub(); };
+      '<button class="qb pri" id="pi">🔢 ito(イト)</button><button class="qb" id="pb">GAMEにもどる</button>');
+    $('#pi').onclick = function () { setup('ito'); }; $('#pb').onclick = function () { A.hub(); };
   }
   function setup(g) {
-    var min = g === 'jinro' ? 3 : 2, max = g === 'life' ? 4 : 6; if (N < min) N = min; if (N > max) N = max;
-    var title = g === 'ito' ? 'ito(イト)' : g === 'jinro' ? '人狼カード' : '人生ゲーム';
-    var rule = g === 'ito' ? '1〜100の 数字カードが ひとりに1まい くばられます。お題に ちなんだ「ことば」で 数字の大きさを つたえあい、小さい順に ならべられたら 成功!(数字そのものは 言わない)' : g === 'jinro' ? '役: おおかみ・うらない師・怪盗・むらびと。夜に こっそり 役を見て、昼に 話しあって 投票。おおかみを つるせば むらびと側の勝ち!' : 'ルーレットを まわして ゴールを めざそう。マスの できごとで お金が ふえたり へったり。ゴール時に 持ち金が いちばん多い人の勝ち!';
+    var min = g === 'jinro' ? 3 : 2, max = 6; if (N < min) N = min; if (N > max) N = max;
+    var title = g === 'ito' ? 'ito(イト)' : '人狼カード';
+    var rule = g === 'ito' ? '1〜100の 数字カードが ひとりに1まい くばられます。お題に ちなんだ「ことば」で 数字の大きさを つたえあい、小さい順に ならべられたら 成功!(数字そのものは 言わない)' : g === 'jinro' ? '役: おおかみ・うらない師・怪盗・むらびと。夜に こっそり 役を見て、昼に 話しあって 投票。おおかみを つるせば むらびと側の勝ち!' : '';
     A.draw('<h2>' + title + '</h2><div class="qc"><p class="qm" style="margin:0">' + rule + '</p></div><div class="qc"><b>人数</b><div class="prow"><button class="qb" id="pm">−</button><b style="font-size:1.6em" id="pnn">' + N + '人</b><button class="qb" id="pp">＋</button></div><div id="pnames"></div></div><button class="qb pri" id="pgo">はじめる</button><button class="qb" id="pk">もどる</button>');
     function nameBoxes() { var h = ''; for (var i = 0; i < N; i++) h += '<input class="pnm" data-i="' + i + '" placeholder="プレイヤー' + (i + 1) + 'の名前" maxlength="8" value="' + esc(names[i] || '') + '" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:10px;border:2px solid #d9d4c4;padding:4px 10px;margin:3px 0;font-size:1em">'; $('#pnames').innerHTML = h; $('#pnn').textContent = N + '人'; }
     function keep() { Array.prototype.forEach.call(A.root().querySelectorAll('.pnm'), function (e) { names[+e.dataset.i] = e.value.trim(); }); }
     nameBoxes(); $('#pm').onclick = function () { keep(); if (N > min) N--; nameBoxes(); }; $('#pp').onclick = function () { keep(); if (N < max) N++; nameBoxes(); };
-    $('#pgo').onclick = function () { keep(); (g === 'ito' ? ito : g === 'jinro' ? jinro : life)(); }; $('#pk').onclick = menu;
+    $('#pgo').onclick = function () { keep(); (g === 'ito' ? ito : jinro)(); }; $('#pk').onclick = menu;
   }
   /* 手わたし画面: 「○○さんに わたしてね」→タップ→ 中身を見せる */
   function pass(i, label, then) {
@@ -108,38 +108,6 @@
     $('#pag').onclick = jinro; $('#pmn').onclick = menu;
   }
 
-  /* ---------------- 人生ゲーム ---------------- */
-  var SQ = [
-    ['スタート', 'n', 0], ['入学 おめでとう', 'p', 100], ['アルバイトで 稼ぐ', 'p', 150], ['ともだちと 旅行', 'm', -100], ['資格に 合格!', 'p', 200], ['就職!', 's', 300],
-    ['残業で お給料アップ', 'p', 200], ['スマホを 買いかえる', 'm', -150], ['町会の 夏まつりで 大活躍', 'p', 120], ['けっこん!', 's', 400], ['ご祝儀を もらう', 'p', 300], ['新居を 買う', 'm', -500],
-    ['赤ちゃん 誕生', 's', 250], ['家族で キャンプ', 'm', -120], ['昇進!', 'p', 400], ['車が こわれた', 'm', -300], ['宝くじ 当たり!', 'p', 600], ['子どもの 入学式', 'm', -200],
-    ['マイホームの 修理', 'm', -250], ['趣味が 仕事に', 'p', 350], ['町会の 役員に えらばれる', 's', 200], ['病気で 入院', 'm', -300], ['ボーナス!', 'p', 500], ['孫が 生まれる', 's', 300],
-    ['同窓会', 'm', -80], ['ご近所で おすそわけ', 'p', 100], ['健康診断で 良好', 'p', 150], ['旅行券が 当たる', 'p', 250], ['のんびり 老後', 's', 100], ['ゴール!', 'g', 1000]
-  ];
-  var LF = null;
-  function life() {
-    LF = { pos: [], money: [], turn: 0, log: '', done: [], rolling: false }; for (var i = 0; i < N; i++) { LF.pos.push(0); LF.money.push(1000); LF.done.push(false); } lfDraw();
-  }
-  function lfDraw() {
-    var tr = ''; SQ.forEach(function (s, i) { var tk = ''; LF.pos.forEach(function (p, k) { if (p === i) tk += ['🔴', '🔵', '🟢', '🟡'][k]; }); tr += '<div class="pt ' + (s[1] === 'p' ? 'p' : s[1] === 'm' ? 'm' : s[1] === 's' ? 's' : '') + '"><b>' + i + '</b><br>' + esc(s[0]) + '<span class="tk">' + tk + '</span></div>'; });
-    var sc = LF.money.map(function (m, k) { return '<div class="prow"><span>' + ['🔴', '🔵', '🟢', '🟡'][k] + ' ' + esc(nm(k)) + (LF.done[k] ? ' 🏁' : '') + (k === LF.turn && !LF.over ? ' ◀' : '') + '</span><b>' + m + ' 万円</b></div>'; }).join('');
-    A.draw('<h2>人生ゲーム</h2><div class="qc">' + sc + '</div><div class="ptrack">' + tr + '</div><div class="pdice" id="pdi">🎲</div><div class="pbig" id="plg" style="white-space:pre-line">' + esc(LF.log || (nm(LF.turn) + ' さんの番です')) + '</div>' + (LF.over ? '<button class="qb pri" id="pag">もういちど</button><button class="qb" id="pmn">メニューへ</button>' : '<button class="qb pri" id="proll">🎲 ルーレットを まわす</button><button class="qb" id="pq">やめる</button>'));
-    if (LF.over) { $('#pag').onclick = life; $('#pmn').onclick = menu; return; }
-    $('#proll').onclick = roll; $('#pq').onclick = menu;
-  }
-  function roll() {
-    if (LF.rolling) return; LF.rolling = true; var n = 0, v = 1, d = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'], k = LF.turn;
-    var iv = setInterval(function () { v = 1 + Math.floor(Math.random() * 6); var e = $('#pdi'); if (e) e.textContent = d[v - 1]; if (++n >= 10) { clearInterval(iv); LF.rolling = false; move(k, v); } }, 80);
-  }
-  function move(k, v) {
-    var np = Math.min(LF.pos[k] + v, SQ.length - 1); LF.pos[k] = np; var s = SQ[np], t = nm(k) + ' は ' + v + ' 進んで「' + s[0] + '」';
-    if (s[1] === 'p') { LF.money[k] += s[2]; t += ' → +' + s[2] + '万円'; } else if (s[1] === 'm') { LF.money[k] += s[2]; t += ' → ' + s[2] + '万円'; } else if (s[1] === 's') { LF.money[k] += s[2]; t += ' → 人生のイベント +' + s[2] + '万円'; }
-    else if (s[1] === 'g') { LF.money[k] += s[2] - 0; LF.done[k] = true; t += ' → ゴール! ボーナス +' + s[2] + '万円'; }
-    if (np === SQ.length - 1) { LF.done[k] = true; }
-    if (LF.done.every(function (x) { return x; })) { LF.over = true; var bi = 0; LF.money.forEach(function (m, i) { if (m > LF.money[bi]) bi = i; }); t += '\n🏆 ' + nm(bi) + ' さんの 勝ち! (' + LF.money[bi] + '万円)'; LF.log = t; return lfDraw(); }
-    var nx = k; for (var i = 1; i <= N; i++) { var c = (k + i) % N; if (!LF.done[c]) { nx = c; break; } }
-    LF.turn = nx; LF.log = t + '\n→ つぎは ' + nm(nx) + ' さん'; lfDraw();
-  }
-  function startGame(api, which) { A = api; sty(); if (which === 'ito' || which === 'jinro' || which === 'life') setup(which); else menu(); }
+  function startGame(api, which) { A = api; sty(); if (which === 'ito' || which === 'jinro' || false) setup(which); else menu(); }
   window.HmtParty = { start: startGame, _SQ: SQ };
 })();
