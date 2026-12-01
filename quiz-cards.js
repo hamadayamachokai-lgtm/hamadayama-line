@@ -464,10 +464,10 @@
     deal(); paint();
   }
 
-  function start(api) {
+  function start(api, which) {
     A = api;
     if (!document.getElementById('qcardcss')) { var st = document.createElement('style'); st.id = 'qcardcss'; st.textContent = CSS; document.head.appendChild(st); }
-    hub();
+    if (which === 'sol') solitaire(); else if (which && GAMES[which]) setup(which); else hub();
   }
   window.HmtCards = { start: start, _t: { KAR: KAR, KP: KP, KG: KG, BABA: BABA, SEV: SEV, MEM: MEM, PK: PK, evalH: evalH, cmpH: cmpH, dropPairs: dropPairs } };
 })();
