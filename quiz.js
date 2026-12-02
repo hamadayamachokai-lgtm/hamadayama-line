@@ -404,8 +404,8 @@
     function inTag(g) { return gtag === 'all' || TAGOF[g[0]] === gtag; }
     var RKEY = 'hmt_recent_games';
     function kana(x) { return String(x || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
-    function getRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (k) { return run[k]; }).slice(0, 3) : []; } catch (e) { return []; } }
-    function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 3))); } catch (e) { /* 保存できなくても あそべる */ } run[k](); }
+    function getRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (k) { return run[k]; }).slice(0, 2) : []; } catch (e) { return []; } }
+    function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 2))); } catch (e) { /* 保存できなくても あそべる */ } run[k](); }
     function gName(k) { var g = G.filter(function (x) { return x[0] === k; })[0]; return g ? g[1] + ' ' + g[2] : k; }
     var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
     var rec = getRecent();
@@ -435,7 +435,7 @@
     function tagBar() { return '<div class="gtags" id="gtags" role="group" aria-label="ゲームの種類">' + TAGS.map(function (t) { var n = t[0] === 'all' ? G.length : G.filter(function (g) { return TAGOF[g[0]] === t[0]; }).length; return '<button type="button" class="gbt gtg' + (gtag === t[0] ? ' on' : '') + '" data-tag="' + t[0] + '" aria-pressed="' + (gtag === t[0]) + '">' + t[1] + (t[0] === 'all' ? ' (' + n + ')' : ' (' + n + ')') + '</button>'; }).join('') + '</div>'; }
     function listHtml() { return '<div class="glw">' + G.filter(inTag).map(function (g) { return '<button type="button" class="gli" id="' + g[0] + '" data-k="' + g[0] + '"><i>' + g[1] + '</i><span>' + esc(g[2]) + '</span></button>'; }).join('') + '</div>'; }
     draw('<h2 class="hph">GAME</h2>' +
-      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です <button type="button" id="gnedit" class="gbt ed">変更</button><button type="button" id="grank" class="gbt rk">🏆 ランキング</button></div>' +
+      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="grank" class="gbt rk">🏆 ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button></div></div>' +
       searchBox('') +
       '<div class="gsw" style="margin-top:14px"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button><div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' +
       GC.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + esc(g[2]) + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + GC.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
@@ -443,11 +443,18 @@
       sec('ゲーム一覧') + tagBar() + '<div id="glist">' + listHtml() + '</div>' +
       searchBox('2'));
     var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
-    function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(GC.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); }
-    function to(i) { i = (i + GC.length) % GC.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
+    function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(SL.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); }
+    function to(i) { i = (i + SL.length) % SL.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
     tr.addEventListener('scroll', mark, { passive: true });
     $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
+    var SL = GC;   // いまスライドに出しているゲーム(検索すると、見つかったゲームに入れかわる)
+    function setSlides(list) {
+      SL = list; cur = 0; tr.scrollLeft = 0;
+      tr.innerHTML = list.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + esc(g[2]) + '<span class="go">あそぶ ▶</span></button>'; }).join('');
+      $('#gdots').innerHTML = list.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join(''); dots = document.querySelectorAll('#gdots b');
+      Array.prototype.forEach.call(tr.querySelectorAll('.gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
+    }
     function bindList() { Array.prototype.forEach.call(document.querySelectorAll('#qz .gli'), function (b) { b.onclick = function () { launch(b.dataset.k); }; }); }
     bindList();
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (b) { b.onclick = function () { gtag = b.dataset.tag; $('#glist').innerHTML = listHtml(); bindList(); Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (x) { var on = x.dataset.tag === gtag; x.setAttribute('aria-pressed', on); x.className = 'gbt gtg' + (on ? ' on' : ''); }); }; });
@@ -455,9 +462,10 @@
     $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; syncScores();
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gq'), function (inp) {
       inp.oninput = function () {
-        var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres' + this.dataset.n); if (!q) { box.innerHTML = ''; return; }
+        var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres' + this.dataset.n); if (!q) { box.innerHTML = ''; setSlides(GC); return; }
         var hit = G.filter(function (g) { return kana(g[2] + ' ' + (ALIAS[g[0]] || '')).replace(/\s+/g, '').indexOf(q) >= 0; });
         box.innerHTML = hit.length ? hit.map(function (g) { return '<button type="button" class="gbt grs" data-k="' + g[0] + '" style="background:#e3f4e0;border-color:#86c98a;flex:1 1 auto">' + g[1] + ' ' + esc(g[2]) + '</button>'; }).join('') : '<span class="small">みつかりません</span>';
+        if (hit.length) setSlides(hit.filter(function (g) { return run[g[0]]; }));
         Array.prototype.forEach.call(box.querySelectorAll('.grs'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
       };
     });
