@@ -6,7 +6,7 @@
   'use strict';
   var A, kind = 'othello', lvl = 1, S = null, sel = null, hintMv = null, drag = null, busy = false, mode = 'solo', me = 0, R = null;
   var CSS = '#qz .bd{position:relative;width:100%;max-width:440px;margin:8px auto;aspect-ratio:1;display:grid;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid #6b4a1d;border-radius:6px;overflow:hidden}' +
-    '#qz .bd.o{grid-template-columns:repeat(8,1fr);background:#1f7a46}#qz .bd.s{grid-template-columns:repeat(9,1fr);background:#e8c27a}' +
+    '#qz .bd.o{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));background:#1f7a46}#qz .bd.s{grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));background:#e8c27a}#qz .bd>*{min-width:0;min-height:0;overflow:hidden}' +
     '#qz .bc{position:relative;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.45)}' +
     '#qz .bc.lm::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(255,235,59,.85)}#qz .bc.cap::after{content:"";position:absolute;inset:6%;border:3px solid rgba(230,60,40,.9);border-radius:6px}' +
     '#qz .bc.hn{background:rgba(255,80,160,.35)}#qz .bc.last{background:rgba(255,230,0,.30)}#qz .bc.sl{background:rgba(80,160,255,.38)}' +
