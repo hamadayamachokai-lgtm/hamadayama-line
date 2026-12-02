@@ -394,29 +394,13 @@
   function syncScoresThen(fn) { var xp = 0; try { xp = Math.max(0, st().xp | 0); } catch (e) { /* 無視 */ } if (!CALL) return fn(); CALL('game_sync', { xp: xp, block: bestOf('block'), puyo: bestOf('puyo') }).then(fn, fn); }
   function hub() {
     try { if (window.HmtMode) window.HmtMode.chatOff(); } catch (e) { /* 無視 */ }
-    if (!document.getElementById('gwallcss')) { var st = document.createElement('style'); st.id = 'gwallcss'; st.textContent =
-      '#qz .gsw{position:relative;margin:6px 0 14px;padding:0 30px;border-radius:30px;background:#2b2f3a;box-shadow:0 8px 18px rgba(30,35,60,.35),inset 0 0 0 2px #3b4050}' +
-      '#qz .gsw::before,#qz .gsw::after{content:"";position:absolute;top:10px;bottom:10px;width:24px;border-radius:20px}' +
-      '#qz .gsw::before{left:3px;background:linear-gradient(180deg,#4fc3f7,#1976d2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}' +
-      '#qz .gsw::after{right:3px;background:linear-gradient(180deg,#ff8a80,#d32f2f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}' +
-      '#qz .gsc{margin:10px 0;border-radius:12px;background:#f6f4ec;overflow:hidden;box-shadow:inset 0 0 0 3px #11131a,inset 0 3px 12px rgba(0,0,0,.25)}' +
-      '#qz .gtr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}#qz .gtr::-webkit-scrollbar{display:none}' +
-      '#qz .gsl{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:190px;padding:18px 10px;text-align:center;font-weight:800;font-size:20px;line-height:1.3;color:#2f2a22;touch-action:pan-x pan-y}' +
-      '#qz .gsl i{font-style:normal;font-size:64px;line-height:1}#qz .gsl .go{display:inline-block;padding:6px 18px;border-radius:99px;background:#16a34a;color:#fff;font-size:14px}' +
-      '#qz .gsl:focus-visible{outline:3px solid #6b4fd8;outline-offset:-3px}' +
-      '#qz .gdots{display:flex;justify-content:center;gap:6px;padding:0 0 8px}#qz .gdots b{width:7px;height:7px;border-radius:50%;background:#c9c4b4}#qz .gdots b.on{background:#16a34a;width:18px;border-radius:4px}' +
-      '#qz .gar{all:unset;cursor:pointer;position:absolute;top:50%;margin-top:-18px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);color:#2b2f3a;text-align:center;line-height:36px;font-size:16px;font-weight:800;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.3)}#qz .gar.l{left:6px}#qz .gar.r{right:6px}' +
-      '#qz .gwall{display:flex;flex-direction:column;gap:8px;padding:2px 0}#qz .gr{display:flex;flex-wrap:wrap;gap:8px}' +
-      '#qz .gcd{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid #d9d4c4;font-weight:700;font-size:13px;line-height:1.2;color:#2f2a22;touch-action:manipulation}' +
-      '#qz .gcd.cur{background:#e3f4e0;border-color:#86c98a}#qz .gcd:focus-visible{outline:3px solid #6b4fd8}' +
-      '@media (prefers-reduced-motion:reduce){#qz .gtr{scroll-behavior:auto}}'; document.head.appendChild(st); }
     var G = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gcards', '🃏', 'カードゲーム'], ['gbaba', '🃏', 'ババ抜き(カードゲーム)'], ['gsev', '7️⃣', '7並べ(カードゲーム)'], ['gpk', '♠', 'ポーカー(カードゲーム)'], ['gmem', '🎴', '神経衰弱(カードゲーム)'], ['gkar', '🎴', 'カルタ(カードゲーム)'], ['gsol', '🂡', 'ソリティア(カードゲーム)'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼(会話つき)'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gmake', '🍳', '作ってみよう']];
     var SUB = { gbaba: 1, gsev: 1, gpk: 1, gmem: 1, gkar: 1, gsol: 1 }, GC = G.filter(function (g) { return !SUB[g[0]]; });
     var run = { gox: ox, gatama2: openAtama, gcards: function () { openCards(); }, gbaba: function () { openCards('baba'); }, gsev: function () { openCards('sev'); }, gpk: function () { openCards('pk'); }, gmem: function () { openCards('mem'); }, gkar: function () { openCards('kar'); }, gsol: function () { openCards('sol'); }, gcube: openCube, ghun: openHundred, gtrip: openTrip, gdraw: openDraw, gmys: function () { location.hash = 'mystery'; }, gwhich: openWhich, goth: function () { openBoard('othello'); }, gshg: function () { openBoard('shogi'); }, gito: function () { openParty('ito'); }, gjin: openJinro, gpuyo: function () { openPuzzle('puyo'); }, gblk: function () { openPuzzle('block'); }, gmj: openMahjong, gmake: openMake };
     var ALIAS = { gox: 'まるばつ ox さんもく', gatama2: 'しりとり あたま おしり', gcards: 'とらんぷ ばば ぽーかー しちならべ しんけいすいじゃく かるた そりてぃあ', gbaba: 'とらんぷ ばばぬき じょーかー', gsev: 'とらんぷ ななならべ しちならべ', gpk: 'とらんぷ ぽーかー', gmem: 'とらんぷ しんけいすいじゃく めもりー', gkar: 'とらんぷ かるた', gsol: 'とらんぷ そりてぃあ ひとりとらんぷ', gcube: 'るーびっく きゅーぶ', ghun: '100万 くいず', gtrip: 'すごろく にほんいっしゅう', gdraw: 'おえかき お絵描き', gmys: 'れきし すいり', gwhich: 'どっち せいかい くいず', goth: 'おせろ りばーし', gshg: 'しょうぎ', gito: 'いと', gjin: 'じんろう おおかみ', gpuyo: 'ぷよぷよ ぽよぽよ ぱずる', gblk: 'ぶろっく ぱずる ぶろっくぶらすと', gmj: 'まーじゃん まあじゃん', gmake: 'つくってみよう りょうり おりょうり すらいむ しゃぼんだま たまご おむれつ みそしる ごはん かれー ぷりん くっきー けーき ぱん ぴざ らーめん れしぴ はかる' };
     var TAGS = [['all', 'すべて'], ['card', '🃏 カード'], ['board', '♟ ボード'], ['puzzle', '🧩 パズル'], ['quiz', '🔤 ことば・クイズ'], ['make', '🍳 つくる・かく'], ['party', '🗣 みんなで']];
     var TAGOF = { gox: 'board', gatama2: 'quiz', gcards: 'card', gbaba: 'card', gsev: 'card', gpk: 'card', gmem: 'card', gkar: 'card', gsol: 'card', gcube: 'puzzle', ghun: 'quiz', gtrip: 'board', gdraw: 'make', gmys: 'quiz', gwhich: 'quiz', goth: 'board', gshg: 'board', gito: 'party', gjin: 'party', gpuyo: 'puzzle', gblk: 'puzzle', gmj: 'board', gmake: 'make' };
-    var gtag = window.HMT_GTAG || 'all';
+    var gtag = 'all';
     function inTag(g) { return gtag === 'all' || TAGOF[g[0]] === gtag; }
     var RKEY = 'hmt_recent_games';
     function kana(x) { return String(x || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
@@ -424,40 +408,59 @@
     function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 3))); } catch (e) { /* 保存できなくても あそべる */ } run[k](); }
     function gName(k) { var g = G.filter(function (x) { return x[0] === k; })[0]; return g ? g[1] + ' ' + g[2] : k; }
     var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
-    var rec = getRecent(), chip = 'min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #cfc7b4;background:#fff;font-weight:700;font-size:13px;cursor:pointer', fillc = ';flex:1 1 auto;text-align:center';
-    var topHtml = '<div id="gtop" style="margin:4px 0 8px">' + (rec.length ? '<button type="button" id="gcont" style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0 0 8px;border:2px solid #a9cdf0;border-radius:14px;background:#d7eafb;color:#1c4a78;font-size:16px;font-weight:800;cursor:pointer">▶ 続きから: ' + esc(gName(rec[0])) + '</button><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="small">さいきん:</span>' + rec.map(function (k) { return '<button type="button" class="grc" data-k="' + k + '" style="' + chip + fillc + '">' + esc(gName(k)) + '</button>'; }).join('') + '</div>' : '') +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="small">あなたの名前: <b id="gnm">' + esc(gname0) + '</b></span><button type="button" id="gnedit" style="' + chip + '">名前を変える</button><button type="button" id="grank" style="' + chip + ';background:#fff3d6;border-color:#e6c06a">ランキング</button></div>' +
-      '<input id="gq" type="search" placeholder="🔍 ゲームを ことばで さがす(例: しょうぎ、ぷよ)" aria-label="ゲームをさがす" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid #d9d4c4;border-radius:12px;padding:4px 12px"><div id="gres" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>';
-    function tagBar() { return '<div id="gtags" role="group" aria-label="ゲームの種類" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px">' + TAGS.map(function (t) { var n = t[0] === 'all' ? G.length : G.filter(function (g) { return TAGOF[g[0]] === t[0]; }).length; return '<button type="button" class="gtg" data-tag="' + t[0] + '" aria-pressed="' + (gtag === t[0]) + '" style="' + chip + fillc + (gtag === t[0] ? ';background:#16a34a;border-color:#16a34a;color:#fff' : '') + '">' + t[1] + (t[0] === 'all' ? '' : ' (' + n + ')') + '</button>'; }).join('') + '</div>'; }
-    function listHtml() {
-      var GL = gtag === 'all' ? GC : G.filter(inTag), GA = G.filter(inTag);
-      return '<div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
-        '<div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' + GL.map(function (g) { return '<button type="button" class="gsl" id="' + g[0] + '" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + GL.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
-        '<label class="small" style="display:block;margin:0 2px 6px">よこにスライド、または ここから えらべます。<select id="gsel" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #d9d4c4;background:#fff;font-size:16px;font-weight:700"><option value="">ゲームを えらぶ</option>' + GA.map(function (g) { return '<option value="' + g[0] + '">' + g[2] + '</option>'; }).join('') + '</select></label>';
+    var rec = getRecent();
+    if (!document.getElementById('gcss2')) {
+      var st2 = document.createElement('style'); st2.id = 'gcss2'; st2.textContent =
+        '#qz .gsec{margin:16px 0 6px;font-size:15px;font-weight:900;color:#1b2438;padding-left:2px}' +
+        '#qz .gnm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border-radius:14px;background:#fff8e1;border:2px solid #f0d48a;font-size:15px;line-height:1.4}#qz .gnm b{font-size:18px;color:#7a4b00;word-break:break-all}' +
+        '#qz .gbt{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:4px 14px;border-radius:99px;border:2px solid #cfc7b4;background:#fff;font-weight:800;font-size:14px;text-align:center;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}#qz .gbt:focus-visible{outline:3px solid #6b4fd8}#qz .gbt.rk{background:#fff3d6;border-color:#e6c06a}#qz .gbt.ed{background:#eef2ff;border-color:#a9b8f0}' +
+        '#qz .gsrch{display:flex;align-items:center;gap:8px;border:2px solid #d9d4c4;border-radius:12px;background:#fff;padding:0 12px;min-height:48px}#qz .gsrch input{all:unset;flex:1;min-width:0;font-size:16px;min-height:44px}#qz .gresx{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}' +
+        '#qz .ghis{display:flex;flex-wrap:wrap;gap:8px}#qz .ghis .gbt{flex:1 1 auto;min-height:46px}#qz .ghis .gbt.last{background:#d7eafb;border-color:#a9cdf0;color:#1c4a78}' +
+        '#qz .gtags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#qz .gtags .gbt{flex:1 1 auto;min-height:38px;font-size:13px}#qz .gtags .gbt.on{background:#16a34a;border-color:#16a34a;color:#fff}' +
+        '#qz .glw{display:flex;flex-wrap:wrap;gap:8px}#qz .gli{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 calc(33.3% - 8px);min-width:96px;min-height:78px;padding:8px 4px;border-radius:14px;background:#fff;border:2px solid #d9d4c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-weight:800;font-size:13px;line-height:1.25;color:#2f2a22;touch-action:manipulation}#qz .gli i{font-style:normal;font-size:28px;line-height:1}#qz .gli:active{transform:scale(.96)}#qz .gli:focus-visible{outline:3px solid #6b4fd8}' +
+        '#qz .gsw{position:relative;margin:6px 0 4px;padding:0 30px;border-radius:30px;background:#2b2f3a;box-shadow:0 8px 18px rgba(30,35,60,.35),inset 0 0 0 2px #3b4050}' +
+        '#qz .gsw::before,#qz .gsw::after{content:"";position:absolute;top:10px;bottom:10px;width:24px;border-radius:20px}#qz .gsw::before{left:3px;background:linear-gradient(180deg,#4fc3f7,#1976d2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}#qz .gsw::after{right:3px;background:linear-gradient(180deg,#ff8a80,#d32f2f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}' +
+        '#qz .gsc{margin:10px 0;border-radius:12px;background:#f6f4ec;overflow:hidden;box-shadow:inset 0 0 0 3px #11131a,inset 0 3px 12px rgba(0,0,0,.25)}#qz .gtr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}#qz .gtr::-webkit-scrollbar{display:none}' +
+        '#qz .gsl{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;padding:16px 10px;text-align:center;font-weight:800;font-size:20px;line-height:1.3;color:#2f2a22;touch-action:pan-x pan-y}#qz .gsl i{font-style:normal;font-size:60px;line-height:1}#qz .gsl .go{display:inline-block;padding:6px 18px;border-radius:99px;background:#16a34a;color:#fff;font-size:14px}#qz .gsl:focus-visible{outline:3px solid #6b4fd8;outline-offset:-3px}' +
+        '#qz .gdots{display:flex;justify-content:center;gap:5px;padding:0 0 8px;flex-wrap:wrap}#qz .gdots b{width:7px;height:7px;border-radius:50%;background:#c9c4b4}#qz .gdots b.on{background:#16a34a;width:18px;border-radius:4px}' +
+        '#qz .gar{all:unset;cursor:pointer;position:absolute;top:50%;margin-top:-18px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);color:#2b2f3a;text-align:center;line-height:36px;font-size:16px;font-weight:800;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.3)}#qz .gar.l{left:6px}#qz .gar.r{right:6px}' +
+        '@media (prefers-reduced-motion:reduce){#qz .gtr{scroll-behavior:auto}}'; document.head.appendChild(st2);
     }
-    draw('<h2 class="hph">GAME</h2>' + topHtml + tagBar() + '<div id="glist">' + listHtml() + '</div>');
-    function bindList() {
-      var GL = gtag === 'all' ? GC : G.filter(inTag);
-      var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
-      function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(GL.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); var cid = GL[i][0]; var sl = document.getElementById('gsel'); if (sl) sl.value = cid; }
-      function to(i) { i = (i + GL.length) % GL.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
-      tr.addEventListener('scroll', function () { mark(); }, { passive: true });
-      $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
-      Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
-      $('#gsel').onchange = function () { var k = this.value; if (k && run[k]) launch(k); };
-      if (GL.length) $('#gsel').value = GL[0][0];
+    function sec(t) { return '<div class="gsec">▼ ' + t + '</div>'; }
+    function searchBox(n) { return sec('ゲーム名で検索') + '<label class="gsrch"><span aria-hidden="true">🔍</span><input id="gq' + n + '" class="gq" data-n="' + n + '" type="search" enterkeyhint="search" placeholder="例: しょうぎ、ぷよ、りょうり" aria-label="ゲーム名で検索" autocomplete="off"></label><div id="gres' + n + '" class="gresx" aria-live="polite"></div>'; }
+    function hisHtml() {
+      if (!rec.length) return '<p class="small" style="margin:0">まだ あそんだゲームは ありません。</p>';
+      return '<div class="ghis">' + rec.map(function (k, i) { return '<button type="button" class="gbt grc' + (i ? '' : ' last') + '"' + (i ? '' : ' id="gcont"') + ' data-k="' + k + '">' + (i ? '' : '前回: ') + esc(gName(k)) + '</button>'; }).join('') + '</div>';
     }
+    function tagBar() { return '<div class="gtags" id="gtags" role="group" aria-label="ゲームの種類">' + TAGS.map(function (t) { var n = t[0] === 'all' ? G.length : G.filter(function (g) { return TAGOF[g[0]] === t[0]; }).length; return '<button type="button" class="gbt gtg' + (gtag === t[0] ? ' on' : '') + '" data-tag="' + t[0] + '" aria-pressed="' + (gtag === t[0]) + '">' + t[1] + (t[0] === 'all' ? ' (' + n + ')' : ' (' + n + ')') + '</button>'; }).join('') + '</div>'; }
+    function listHtml() { return '<div class="glw">' + G.filter(inTag).map(function (g) { return '<button type="button" class="gli" id="' + g[0] + '" data-k="' + g[0] + '"><i>' + g[1] + '</i><span>' + esc(g[2]) + '</span></button>'; }).join('') + '</div>'; }
+    draw('<h2 class="hph">GAME</h2>' +
+      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です <button type="button" id="gnedit" class="gbt ed">変更</button><button type="button" id="grank" class="gbt rk">🏆 ランキング</button></div>' +
+      searchBox('') +
+      '<div class="gsw" style="margin-top:14px"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button><div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' +
+      GC.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + esc(g[2]) + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + GC.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
+      sec('履歴') + hisHtml() +
+      sec('ゲーム一覧') + tagBar() + '<div id="glist">' + listHtml() + '</div>' +
+      searchBox('2'));
+    var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
+    function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(GC.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); }
+    function to(i) { i = (i + GC.length) % GC.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
+    tr.addEventListener('scroll', mark, { passive: true });
+    $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
+    Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
+    function bindList() { Array.prototype.forEach.call(document.querySelectorAll('#qz .gli'), function (b) { b.onclick = function () { launch(b.dataset.k); }; }); }
     bindList();
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (b) { b.onclick = function () { gtag = window.HMT_GTAG = b.dataset.tag; $('#glist').innerHTML = listHtml(); bindList(); Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (x) { var on = x.dataset.tag === gtag; x.setAttribute('aria-pressed', on); x.style.background = on ? '#16a34a' : '#fff'; x.style.borderColor = on ? '#16a34a' : '#cfc7b4'; x.style.color = on ? '#fff' : ''; }); }; });
-    if ($('#gcont')) $('#gcont').onclick = function () { launch(rec[0]); };
-    $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; syncScores();
+    Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (b) { b.onclick = function () { gtag = b.dataset.tag; $('#glist').innerHTML = listHtml(); bindList(); Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (x) { var on = x.dataset.tag === gtag; x.setAttribute('aria-pressed', on); x.className = 'gbt gtg' + (on ? ' on' : ''); }); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#qz .grc'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
-    $('#gq').oninput = function () {
-      var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres'); if (!q) { box.innerHTML = ''; return; }
-      var hit = G.filter(function (g) { return kana(g[2] + ' ' + (ALIAS[g[0]] || '')).replace(/\s+/g, '').indexOf(q) >= 0; });
-      box.innerHTML = hit.length ? hit.map(function (g) { return '<button type="button" class="grs" data-k="' + g[0] + '" style="' + chip + fillc + ';background:#e3f4e0;border-color:#86c98a">' + g[1] + ' ' + esc(g[2]) + '</button>'; }).join('') : '<span class="small">みつかりません</span>';
-      Array.prototype.forEach.call(box.querySelectorAll('.grs'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
-    };
+    $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; syncScores();
+    Array.prototype.forEach.call(document.querySelectorAll('#qz .gq'), function (inp) {
+      inp.oninput = function () {
+        var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres' + this.dataset.n); if (!q) { box.innerHTML = ''; return; }
+        var hit = G.filter(function (g) { return kana(g[2] + ' ' + (ALIAS[g[0]] || '')).replace(/\s+/g, '').indexOf(q) >= 0; });
+        box.innerHTML = hit.length ? hit.map(function (g) { return '<button type="button" class="gbt grs" data-k="' + g[0] + '" style="background:#e3f4e0;border-color:#86c98a;flex:1 1 auto">' + g[1] + ' ' + esc(g[2]) + '</button>'; }).join('') : '<span class="small">みつかりません</span>';
+        Array.prototype.forEach.call(box.querySelectorAll('.grs'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
+      };
+    });
   }
 
   /* --- ○×ゲーム(ひとりプレイ / 2人以上プレイ。レベル1〜3 = 3×3・5×5・7×7、1手の時間つき) --- */
