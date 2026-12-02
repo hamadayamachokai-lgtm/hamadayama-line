@@ -1369,7 +1369,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2753,14 +2753,14 @@ var TOURS_ = {
   g_mj: { t: '麻雀の場所を、教えてもらう', home: 1, steps: GTOP_('#gmj', '麻雀') },
   gfind: { t: 'ゲームを探す方法を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#gq', say: '「ゲーム名で検索」の欄です。ゲームの名前(例: しょうぎ、ぷよ)を入れると、合うゲームが下に出ます。出たボタンを押すと、はじまります', next: 1 },
+    { sel: '#gq', say: '「ゲーム名で検索」の欄です。ゲームの名前(例: しょうぎ、ぷよ)を入れると、合うゲームが下に出て、下のスライドも、そのゲームに入れかわります。「あそぶ」か、出たボタンを押すと、はじまります', next: 1 },
     { sel: '#gtr', say: 'このゲーム機のような画面は、横にスライド(または左右の◀▶を押す)で、ゲームをめくれます。「あそぶ」を押すと、はじまります', next: 1 },
-    { skipif: function () { return !document.querySelector('#gcont'); }, sel: '#gcont', say: '「履歴」です。いちばん左の「前回」を押すと、前回あそんだゲームが、すぐ はじまります。となりは、その前にあそんだゲームです', next: 1 },
+    { skipif: function () { return !document.querySelector('#gcont'); }, sel: '#gcont', say: '「履歴」です。いちばん左の「前回」を押すと、前回あそんだゲームが、すぐ はじまります。となりは、その前にあそんだゲームです(履歴は2つまでです)', next: 1 },
     { sel: '#gtags', say: '「ゲーム一覧」の上のボタンで、ゲームの種類(カード・ボード・パズル など)を選べます。選ぶと、下の一覧がその種類だけになります', next: 1 },
     { sel: '#glist', say: '一覧から、遊びたいゲームを押すと、はじまります', any: 1 } ] },
   gname: { t: 'ゲームの名前を変える方法を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#gnedit', say: '「あなたのゲーム名は 〇〇 です」の横の、この「変更」を押します。ランキングに出る名前です' },
+    { sel: '#gnedit', say: '「あなたのゲーム名は 〇〇 です」の下の、ランキングの隣の「ゲーム名変更」を押します。ランキングに出る名前です' },
     { sel: '#gnin', say: '新しい名前を入れます(12文字まで)。空のままにすると「会員1」のように番号になります', next: 1 },
     { sel: '#gnok', say: '入れたら、この「この名前にする」を押します' } ] },
   gmake: { t: '「作ってみよう」の遊び方を、教えてもらう', home: 1, steps: [
@@ -5147,7 +5147,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=55'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=57'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
