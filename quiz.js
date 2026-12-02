@@ -464,9 +464,8 @@
       inp.oninput = function () {
         var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres' + this.dataset.n); if (!q) { box.innerHTML = ''; setSlides(GC); return; }
         var hit = G.filter(function (g) { return kana(g[2] + ' ' + (ALIAS[g[0]] || '')).replace(/\s+/g, '').indexOf(q) >= 0; });
-        box.innerHTML = hit.length ? hit.map(function (g) { return '<button type="button" class="gbt grs" data-k="' + g[0] + '" style="background:#e3f4e0;border-color:#86c98a;flex:1 1 auto">' + g[1] + ' ' + esc(g[2]) + '</button>'; }).join('') : '<span class="small">みつかりません</span>';
-        if (hit.length) setSlides(hit.filter(function (g) { return run[g[0]]; }));
-        Array.prototype.forEach.call(box.querySelectorAll('.grs'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
+        box.innerHTML = hit.length ? '' : '<span class="small">みつかりません</span>';
+        var hs = hit.filter(function (g) { return run[g[0]]; }); if (hs.length) setSlides(hs);
       };
     });
   }
