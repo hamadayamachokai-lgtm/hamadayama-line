@@ -666,7 +666,7 @@
   function openAtama() { loadGame('quiz-atama.js?v=6', 'HmtAtama', 'あたまおしり', function (M) { M.start(api()); }); }
   function openCards(k) { loadGame('quiz-cards.js?v=15', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
   function openWhich() { loadGame('quiz-which.js?v=1', 'HmtWhich', 'どっちが正解?', function (M) { M.start(api()); }); }
-  function openBoard(k) { loadGame('quiz-board.js?v=3', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
+  function openBoard(k) { loadGame('quiz-board.js?v=4', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
   function openMahjong() { loadGame('quiz-mahjong.js?v=4', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=6', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
   function openMake() { loadGame('quiz-make.js?v=3', 'HmtMake', '作ってみよう', function (M) { M.start(api()); }); }
