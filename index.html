@@ -1324,7 +1324,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-2 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2737,13 +2737,15 @@ var TOURS_ = {
     { sel: '#cnear', next: 1, say: '「現在地から検索」を押すと、いま居る場所から いちばん近い回覧元さんを検索できます' },
     { sel: '#clist .mrow', next: 1, say: '表示されている情報です。\n・赤丸は、商品券の対象という意味です\n・緑のタグは、その班に未納者がいると赤になります\n・「格納書類」は、その班の格納書類です' } ] },
   o_circchg: { t: '回覧元を変更する', home: 1, three: 1, compact: 1, fin: { say: '案内は以上になります', btn: 'ガイドを終わる', other: '別のガイドをする' }, steps: [
-    { sel: '.tile[data-k="o_circ"]', say: 'この「回覧元」を押します' },
-    { sel: '#cchips', need: 'button', say: 'まずは、この丁目を選択しましょう' },
-    { sel: '#cq', next: 1, say: 'つぎに、この検索窓から会員検索をするか、下へスクロールして対象の人を探しましょう。\n(スクロールして探すときは、そのまま「次へ」)' },
-    { sel: tourFollow_('#clist [data-chg]'), free: '#clist [data-chg]', dock: 'top', say: '下へスクロールして、対象の班の「回覧元変更」を押してください' },
-    { sel: tourFollow_('#chlist .chpick:not([disabled])'), free: '#chlist .chpick:not([disabled])', dock: 'top', say: '新しく回覧元になる方を、タップしてください' },
-    { sel: '#chaddr', next: 1, dock: 'top', say: '住所が違う、または空白のときは、ここに入れましょう。入れたら「次へ」' },
-    { sel: '#chgo', next: 1, noact: '#chgo', dock: 'top', say: '最後に、ここを押したら完了です。\n(練習では押せません)' } ] },
+    { sel: '.tile[data-k="o_circ"]', say: '回覧元を変更したいときは、まず、このホームの「回覧元」ボタンを押します' },
+    { sel: '#cchips', need: 'button', say: '【1】丁目をえらびます\n\nここに「1丁目」「2丁目」…と並んでいます。\n変更したい班がある丁目のボタンを、1つ押してください' },
+    { sel: '#cq', next: 1, say: '【2】会員のお名前を入れます\n\nこの白い枠に、回覧元を変更したい班の方のお名前を入れてください。\n(苗字だけでもOKです。入れ終わったら「次へ」)\n\n※お名前がわからないときは、入れずに「次へ」を押して、下へスクロールして探します' },
+    { sel: '#clist', next: 1, dock: 'top', say: '【3】この範囲に、探した方が出てきます\n\n1人ぶんが1枚のカードになっています。\nカードには、お名前・住所・今の回覧元などが書いてあります。\n(見つかったら「次へ」)' },
+    { sel: tourFollow_('#clist [data-chg]'), free: '#clist [data-chg]', dock: 'top', say: '【4】該当の方のカードを見つけてください\n\nそのカードの中に、オレンジ色の「回覧元変更」ボタンがあります。\n見つけましたか?\n見つけたら、そのボタンを押してください\n\n(見つからないときは、画面を下へスクロール。丁目がちがうときは、上へ戻って丁目を選びなおします)' },
+    { sel: tourFollow_('#chlist .chpick:not([disabled])'), free: '#chlist .chpick:not([disabled])', dock: 'top', say: '【5】新しい回覧元をえらびます\n\nその班の班員が、ずらっと出てきました。\n「今の回覧元」と書いてある方は、押せません。\n\n次に回覧元になる方を、1人タップしてください' },
+    { sel: '#chaddr', next: 1, dock: 'top', say: '【6】住所をたしかめます\n\n新しい回覧元の方の、登録ずみの住所が出ています。\n・合っている → そのまま「次へ」\n・ちがう / 空白 → この枠をタップして、正しい住所に直します。直したら「次へ」' },
+    { sel: '#chnote', next: 1, dock: 'top', say: '【7】連絡事項を書きます(なくてもOK)\n\n役員の間で伝えたいことがあれば、ここに書きます。\n例:「12月から交代します」「電話は〇〇に変わります」\n\n何もなければ、空のまま「次へ」' },
+    { sel: '#chgo', next: 1, noact: '#chgo', dock: 'top', say: '【8】最後に、登録して終わりです\n\n内容に問題なければ、この「この内容で変更する」ボタンを押します。\n押すと「変更しますか?」と確認が出るので、もう一度「変更する」を押すと、申請(登録)が終わります。\n\n(練習なので、今は押せません。本番では、ここを押してください)' } ] },
   headchg: { t: '回覧元を変更する場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="headchg"]', say: 'この「回覧元変更」を押します' }] },
   evreg: { t: 'イベント申込者の登録場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
