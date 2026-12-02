@@ -414,36 +414,50 @@
     var SUB = { gbaba: 1, gsev: 1, gpk: 1, gmem: 1, gkar: 1, gsol: 1 }, GC = G.filter(function (g) { return !SUB[g[0]]; });
     var run = { gox: ox, gatama2: openAtama, gcards: function () { openCards(); }, gbaba: function () { openCards('baba'); }, gsev: function () { openCards('sev'); }, gpk: function () { openCards('pk'); }, gmem: function () { openCards('mem'); }, gkar: function () { openCards('kar'); }, gsol: function () { openCards('sol'); }, gcube: openCube, ghun: openHundred, gtrip: openTrip, gdraw: openDraw, gmys: function () { location.hash = 'mystery'; }, gwhich: openWhich, goth: function () { openBoard('othello'); }, gshg: function () { openBoard('shogi'); }, gito: function () { openParty('ito'); }, gjin: openJinro, gpuyo: function () { openPuzzle('puyo'); }, gblk: function () { openPuzzle('block'); }, gmj: openMahjong, gmake: openMake };
     var ALIAS = { gox: 'まるばつ ox さんもく', gatama2: 'しりとり あたま おしり', gcards: 'とらんぷ ばば ぽーかー しちならべ しんけいすいじゃく かるた そりてぃあ', gbaba: 'とらんぷ ばばぬき じょーかー', gsev: 'とらんぷ ななならべ しちならべ', gpk: 'とらんぷ ぽーかー', gmem: 'とらんぷ しんけいすいじゃく めもりー', gkar: 'とらんぷ かるた', gsol: 'とらんぷ そりてぃあ ひとりとらんぷ', gcube: 'るーびっく きゅーぶ', ghun: '100万 くいず', gtrip: 'すごろく にほんいっしゅう', gdraw: 'おえかき お絵描き', gmys: 'れきし すいり', gwhich: 'どっち せいかい くいず', goth: 'おせろ りばーし', gshg: 'しょうぎ', gito: 'いと', gjin: 'じんろう おおかみ', gpuyo: 'ぷよぷよ ぽよぽよ ぱずる', gblk: 'ぶろっく ぱずる ぶろっくぶらすと', gmj: 'まーじゃん まあじゃん', gmake: 'つくってみよう りょうり おりょうり すらいむ しゃぼんだま たまご おむれつ みそしる ごはん かれー ぷりん くっきー けーき ぱん ぴざ らーめん れしぴ はかる' };
+    var TAGS = [['all', 'すべて'], ['card', '🃏 カード'], ['board', '♟ ボード'], ['puzzle', '🧩 パズル'], ['quiz', '🔤 ことば・クイズ'], ['make', '🍳 つくる・かく'], ['party', '🗣 みんなで']];
+    var TAGOF = { gox: 'board', gatama2: 'quiz', gcards: 'card', gbaba: 'card', gsev: 'card', gpk: 'card', gmem: 'card', gkar: 'card', gsol: 'card', gcube: 'puzzle', ghun: 'quiz', gtrip: 'board', gdraw: 'make', gmys: 'quiz', gwhich: 'quiz', goth: 'board', gshg: 'board', gito: 'party', gjin: 'party', gpuyo: 'puzzle', gblk: 'puzzle', gmj: 'board', gmake: 'make' };
+    var gtag = window.HMT_GTAG || 'all';
+    function inTag(g) { return gtag === 'all' || TAGOF[g[0]] === gtag; }
     var RKEY = 'hmt_recent_games';
     function kana(x) { return String(x || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
     function getRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (k) { return run[k]; }).slice(0, 3) : []; } catch (e) { return []; } }
     function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 3))); } catch (e) { /* 保存できなくても あそべる */ } run[k](); }
     function gName(k) { var g = G.filter(function (x) { return x[0] === k; })[0]; return g ? g[1] + ' ' + g[2] : k; }
     var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
-    var rec = getRecent(), chip = 'min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #cfc7b4;background:#fff;font-weight:700;font-size:13px;cursor:pointer';
-    var topHtml = '<div id="gtop" style="margin:4px 0 8px">' + (rec.length ? '<button type="button" id="gcont" style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0 0 8px;border:2px solid #a9cdf0;border-radius:14px;background:#d7eafb;color:#1c4a78;font-size:16px;font-weight:800;cursor:pointer">▶ 続きから: ' + esc(gName(rec[0])) + '</button><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="small">さいきん:</span>' + rec.map(function (k) { return '<button type="button" class="grc" data-k="' + k + '" style="' + chip + '">' + esc(gName(k)) + '</button>'; }).join('') + '</div>' : '') +
+    var rec = getRecent(), chip = 'min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #cfc7b4;background:#fff;font-weight:700;font-size:13px;cursor:pointer', fillc = ';flex:1 1 auto;text-align:center';
+    var topHtml = '<div id="gtop" style="margin:4px 0 8px">' + (rec.length ? '<button type="button" id="gcont" style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0 0 8px;border:2px solid #a9cdf0;border-radius:14px;background:#d7eafb;color:#1c4a78;font-size:16px;font-weight:800;cursor:pointer">▶ 続きから: ' + esc(gName(rec[0])) + '</button><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="small">さいきん:</span>' + rec.map(function (k) { return '<button type="button" class="grc" data-k="' + k + '" style="' + chip + fillc + '">' + esc(gName(k)) + '</button>'; }).join('') + '</div>' : '') +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="small">あなたの名前: <b id="gnm">' + esc(gname0) + '</b></span><button type="button" id="gnedit" style="' + chip + '">名前を変える</button><button type="button" id="grank" style="' + chip + ';background:#fff3d6;border-color:#e6c06a">ランキング</button></div>' +
       '<input id="gq" type="search" placeholder="🔍 ゲームを ことばで さがす(例: しょうぎ、ぷよ)" aria-label="ゲームをさがす" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid #d9d4c4;border-radius:12px;padding:4px 12px"><div id="gres" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>';
-    draw('<h2 class="hph">GAME</h2>' + topHtml + '<div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
-      '<div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' + GC.map(function (g) { return '<button type="button" class="gsl" id="' + g[0] + '" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + GC.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
-      '<label class="small" style="display:block;margin:0 2px 6px">よこにスライド、または ここから えらべます。<select id="gsel" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #d9d4c4;background:#fff;font-size:16px;font-weight:700"><option value="">ゲームを えらぶ</option>' + G.map(function (g) { return '<option value="' + g[0] + '">' + g[2] + '</option>'; }).join('') + '</select></label>');
-    var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
-    function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(GC.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); var cid = GC[i][0]; var sl = document.getElementById('gsel'); if (sl) sl.value = cid; }
-    function to(i) { i = (i + GC.length) % GC.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
-    tr.addEventListener('scroll', function () { mark(); }, { passive: true });
-    $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
-    $('#gsel').onchange = function () { var k = this.value; if (k && run[k]) launch(k); };
+    function tagBar() { return '<div id="gtags" role="group" aria-label="ゲームの種類" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px">' + TAGS.map(function (t) { var n = t[0] === 'all' ? G.length : G.filter(function (g) { return TAGOF[g[0]] === t[0]; }).length; return '<button type="button" class="gtg" data-tag="' + t[0] + '" aria-pressed="' + (gtag === t[0]) + '" style="' + chip + fillc + (gtag === t[0] ? ';background:#16a34a;border-color:#16a34a;color:#fff' : '') + '">' + t[1] + (t[0] === 'all' ? '' : ' (' + n + ')') + '</button>'; }).join('') + '</div>'; }
+    function listHtml() {
+      var GL = gtag === 'all' ? GC : G.filter(inTag), GA = G.filter(inTag);
+      return '<div class="gsw"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button>' +
+        '<div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' + GL.map(function (g) { return '<button type="button" class="gsl" id="' + g[0] + '" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + g[2] + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + GL.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
+        '<label class="small" style="display:block;margin:0 2px 6px">よこにスライド、または ここから えらべます。<select id="gsel" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #d9d4c4;background:#fff;font-size:16px;font-weight:700"><option value="">ゲームを えらぶ</option>' + GA.map(function (g) { return '<option value="' + g[0] + '">' + g[2] + '</option>'; }).join('') + '</select></label>';
+    }
+    draw('<h2 class="hph">GAME</h2>' + topHtml + tagBar() + '<div id="glist">' + listHtml() + '</div>');
+    function bindList() {
+      var GL = gtag === 'all' ? GC : G.filter(inTag);
+      var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
+      function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(GL.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); var cid = GL[i][0]; var sl = document.getElementById('gsel'); if (sl) sl.value = cid; }
+      function to(i) { i = (i + GL.length) % GL.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
+      tr.addEventListener('scroll', function () { mark(); }, { passive: true });
+      $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
+      Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
+      $('#gsel').onchange = function () { var k = this.value; if (k && run[k]) launch(k); };
+      if (GL.length) $('#gsel').value = GL[0][0];
+    }
+    bindList();
+    Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (b) { b.onclick = function () { gtag = window.HMT_GTAG = b.dataset.tag; $('#glist').innerHTML = listHtml(); bindList(); Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (x) { var on = x.dataset.tag === gtag; x.setAttribute('aria-pressed', on); x.style.background = on ? '#16a34a' : '#fff'; x.style.borderColor = on ? '#16a34a' : '#cfc7b4'; x.style.color = on ? '#fff' : ''; }); }; });
     if ($('#gcont')) $('#gcont').onclick = function () { launch(rec[0]); };
     $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; syncScores();
     Array.prototype.forEach.call(document.querySelectorAll('#qz .grc'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
     $('#gq').oninput = function () {
       var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres'); if (!q) { box.innerHTML = ''; return; }
       var hit = G.filter(function (g) { return kana(g[2] + ' ' + (ALIAS[g[0]] || '')).replace(/\s+/g, '').indexOf(q) >= 0; });
-      box.innerHTML = hit.length ? hit.map(function (g) { return '<button type="button" class="grs" data-k="' + g[0] + '" style="' + chip + ';background:#e3f4e0;border-color:#86c98a">' + g[1] + ' ' + esc(g[2]) + '</button>'; }).join('') : '<span class="small">みつかりません</span>';
+      box.innerHTML = hit.length ? hit.map(function (g) { return '<button type="button" class="grs" data-k="' + g[0] + '" style="' + chip + fillc + ';background:#e3f4e0;border-color:#86c98a">' + g[1] + ' ' + esc(g[2]) + '</button>'; }).join('') : '<span class="small">みつかりません</span>';
       Array.prototype.forEach.call(box.querySelectorAll('.grs'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
     };
-    $('#gsel').value = 'gox';
   }
 
   /* --- ○×ゲーム(ひとりプレイ / 2人以上プレイ。レベル1〜3 = 3×3・5×5・7×7、1手の時間つき) --- */
@@ -645,7 +659,7 @@
   function openBoard(k) { loadGame('quiz-board.js?v=3', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
   function openMahjong() { loadGame('quiz-mahjong.js?v=4', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=6', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
-  function openMake() { loadGame('quiz-make.js?v=2', 'HmtMake', '作ってみよう', function (M) { M.start(api()); }); }
+  function openMake() { loadGame('quiz-make.js?v=3', 'HmtMake', '作ってみよう', function (M) { M.start(api()); }); }
   function openJinro() { loadGame('quiz-jinro.js?v=2', 'HmtJinro', '人狼', function (M) { M.start(api()); }); }
   function openParty(k) { loadGame('quiz-party.js?v=4', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
