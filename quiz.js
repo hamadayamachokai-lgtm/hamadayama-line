@@ -117,7 +117,18 @@
     '@media (prefers-reduced-motion:reduce){#qz .qz-wig,#qz .qz-hit,#qz .qz-uoo{animation:none}}';
 
   /* ===== 画面の切り替え ===== */
-  function draw(html) { stopTimer(); root.removeAttribute('data-rm'); root.className = BIGTEXT[st().level] ? 'big' : ''; root.innerHTML = html; try { root.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  var CURG = null, RUNF = null;   // いま遊んでいるゲーム(右上の「リセット」で、そのゲームを最初からやりなおす)
+  function resetBtn() {
+    if (!CURG || !RUNF) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'grst'; b.textContent = 'リセット'; b.setAttribute('aria-label', 'このゲームを最初からやりなおす');
+    b.style.cssText = 'position:absolute;right:4px;top:2px;z-index:6;font:800 12px/1 inherit;min-height:28px;padding:0 11px;border-radius:999px;border:1.5px solid #c9bfae;background:#fffdf8;color:#4a5d78;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit';
+    b.onclick = function () {
+      var go = function () { var f = RUNF; stopTimer(); if (f) f(); };
+      if (typeof window.cf === 'function') window.cf('このゲームを、最初からやりなおします。\nいまの途中の内容は消えます(オンラインの対戦は中断になります)。', go, 'リセットする'); else go();
+    };
+    root.style.position = 'relative'; root.insertBefore(b, root.firstChild);
+  }
+  function draw(html) { stopTimer(); root.removeAttribute('data-rm'); root.className = BIGTEXT[st().level] ? 'big' : ''; root.innerHTML = html; resetBtn(); try { root.scrollIntoView({ block: 'start' }); } catch (e) {} }
   function bind(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), function (b) { b.onclick = function () { fn(b); }; }); }
   function bottomNav(cur) {
     var items = [['home', 'ホーム'], ['dex', 'ずかん'], ['bsel', 'バトル'], ['set', 'せってい']];
@@ -166,6 +177,7 @@
     return '<div class="qbar" aria-label="けいけんち"><i style="width:' + pct + '%"></i></div><div class="qm">' + (nx ? K('次の姿まで あと ', 'つぎの すがたまで あと ') + (nx.min - s.xp) : K('完成! これからも一緒に', 'かんせい! これからも いっしょに')) + '</div>';
   }
   function home() {
+    CURG = null; RUNF = null;
     var s = st(); if (s.level == null) return setup();
     var t = ensureToday(), stage = stageOf(s.xp), nm = s.name || (stage === 0 ? 'たまご' : 'あいぼう');
     var left = t.done ? 0 : 3 - t.ans.length;
@@ -393,6 +405,7 @@
   }
   function syncScoresThen(fn) { var xp = 0; try { xp = Math.max(0, st().xp | 0); } catch (e) { /* 無視 */ } if (!CALL) return fn(); CALL('game_sync', { xp: xp, block: bestOf('block'), puyo: bestOf('puyo') }).then(fn, fn); }
   function hub() {
+    CURG = null; RUNF = null;
     try { if (window.HmtMode) window.HmtMode.chatOff(); } catch (e) { /* 無視 */ }
     var G = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gcards', '🃏', 'カードゲーム'], ['gbaba', '🃏', 'ババ抜き(カードゲーム)'], ['gsev', '7️⃣', '7並べ(カードゲーム)'], ['gpk', '♠', 'ポーカー(カードゲーム)'], ['gmem', '🎴', '神経衰弱(カードゲーム)'], ['gkar', '🎴', 'カルタ(カードゲーム)'], ['gsol', '🂡', 'ソリティア(カードゲーム)'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼(会話つき)'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gmake', '🍳', '作ってみよう']];
     var SUB = { gbaba: 1, gsev: 1, gpk: 1, gmem: 1, gkar: 1, gsol: 1 }, GC = G.filter(function (g) { return !SUB[g[0]]; });
@@ -405,7 +418,7 @@
     var RKEY = 'hmt_recent_games';
     function kana(x) { return String(x || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
     function getRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (k) { return run[k]; }).slice(0, 2) : []; } catch (e) { return []; } }
-    function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 2))); } catch (e) { /* 保存できなくても あそべる */ } run[k](); }
+    function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 2))); } catch (e) { /* 保存できなくても あそべる */ } CURG = k; RUNF = run[k]; run[k](); }
     function gName(k) { var g = G.filter(function (x) { return x[0] === k; })[0]; return g ? g[1] + ' ' + g[2] : k; }
     var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
     var rec = getRecent();
@@ -699,6 +712,11 @@
     }
     load();
   }
-  window.HmtQuiz = { mount: mount, _store: Store };
+  /** 設定の「ゲームの成績をリセット」から呼ばれる(ポイント・連勝・ベスト・勝敗・パズルの最高点を 0 に。名前・カード・育てたキャラは そのまま) */
+  function resetScores() {
+    var s = Store.load(); s.xp = 0; s.streak = 0; s.best = 0; s.played = 0; s.lastDone = ''; s.battles = { win: 0, lose: 0 }; Store.save();
+    try { localStorage.removeItem('hmt_puzzle_v1'); } catch (e) { /* 無視 */ }
+  }
+  window.HmtQuiz = { mount: mount, _store: Store, resetScores: resetScores };
   if (typeof module !== 'undefined') module.exports = window.HmtQuiz;
 })();
