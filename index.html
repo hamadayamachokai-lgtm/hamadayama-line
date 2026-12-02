@@ -470,6 +470,25 @@ button.mi{cursor:pointer;min-height:32px}
 .rbw .rbb{position:absolute;left:44%;top:56%;width:96px;opacity:0;animation:rbbi 2.4s ease-in-out 1.2s forwards}
 @keyframes rbbi{0%{opacity:0;translate:-40px 20px}25%{opacity:1}100%{opacity:1;translate:14px -6px}}
 @media (prefers-reduced-motion:reduce){.rbw .rbs path{animation:none;stroke-dashoffset:0}}
+
+/* 長押しメニュー: 雨雲くんが、ボタンを持ってきて雲に置く */
+.blm2{position:fixed;inset:0;z-index:9000}.blm2 .bgx{position:absolute;inset:0;background:rgba(30,40,60,.18)}
+.blm2 .rcf{position:absolute;pointer-events:none;animation:rcfly 1.15s cubic-bezier(.3,.7,.3,1) both;transition:top .55s cubic-bezier(.5,0,.3,1.4),transform .55s}
+.blm2 .rcf svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 4px rgba(40,60,90,.3));animation:rcsw 1.2s ease-in-out infinite alternate}
+.blm2 .rcf.sit{transform:scale(1.04,.9);transform-origin:50% 100%}
+@keyframes rcfly{0%{opacity:0;transform:translate(var(--fx,-130px),var(--fy,-90px)) rotate(-14deg) scale(.6)}35%{opacity:1;transform:translate(calc(var(--fx,-130px)*.35),calc(var(--fy,-90px)*.1 - 16px)) rotate(8deg) scale(1)}62%{transform:translate(calc(var(--fx,-130px)*-.08),-10px) rotate(-6deg)}82%{transform:translate(0,5px) rotate(3deg)}100%{opacity:1;transform:translate(0,0) rotate(0)}}
+.blm2 .rcc{position:absolute;display:flex;flex-wrap:wrap;gap:0 4px;justify-content:center;align-content:center;pointer-events:none}
+.blm2 .rcc .blt{pointer-events:auto;animation:rcdrop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.95s + var(--i,0)*.16s)}
+@keyframes rcdrop{0%{opacity:0;transform:translateY(-84px) scale(.5) rotate(-12deg)}100%{opacity:1;transform:none}}
+.blm2 .rcc.out .blt{animation:rcgo .25s forwards}@keyframes rcgo{to{opacity:0;transform:translateY(10px) scale(.7)}}
+.blm2 .rcsay{position:absolute;max-width:min(78vw,260px);padding:9px 14px;border-radius:16px;background:#fff;border:2.5px solid #5f7fa6;color:#1d2f4a;font-weight:900;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 3px 8px rgba(30,50,80,.25);animation:rcpop .45s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
+.blm2 .rcsay::after{content:"";position:absolute;left:50%;bottom:-11px;width:16px;height:16px;margin-left:-8px;background:#fff;border-right:2.5px solid #5f7fa6;border-bottom:2.5px solid #5f7fa6;transform:rotate(45deg)}
+@keyframes rcpop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
+.blm2 .rcc .blt{min-width:0;height:44px;padding:0 5px;font-size:17px;font-weight:900;color:#1d2f4a;-webkit-text-stroke:5px #fff;paint-order:stroke fill;text-shadow:0 2px 6px rgba(30,50,80,.45)}.blm2 .rcc .blt span{position:relative}.blm2 .rcc .blt:active{transform:scale(.9)}.blm2 .rcc .blt.yes{color:#d32f2f}.blm2 .rcc .blt.no{color:#4a5d78}.blm2 .rcc .blt.inf{font-size:14px}
+.bln.blwet>*{filter:brightness(.78) saturate(.5);transition:filter .6s}
+.rpb{position:relative}.rpb .rcsit{position:absolute;right:16px;top:-40px;width:84px;pointer-events:none;animation:rcsitin .55s cubic-bezier(.3,1.5,.5,1) both}.rpb .rcsit svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px 3px rgba(40,60,90,.3))}
+@keyframes rcsitin{0%{opacity:0;transform:translateY(-50px) scale(.5)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.blm2 .rcf,.blm2 .rcc .blt{animation:none}}
 .blov{position:fixed;inset:0;z-index:8000;background:rgba(30,40,60,.5);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;justify-content:center;padding:22px 12px 30px;overflow:auto;box-sizing:border-box}
 .blbig{position:relative;width:100%;max-width:440px;margin:auto;padding:84px 62px 76px;min-height:300px;animation:blinf .6s cubic-bezier(.2,1.5,.4,1);transform-origin:50% 60%;box-sizing:border-box}
 .blbig .cl{filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}.blbig .blc{position:relative}
@@ -1393,7 +1412,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-2 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -5501,7 +5520,7 @@ function blStamps_(p, d) {
   return '<div class="bsts" aria-label="スタンプ"><button type="button" class="bsb" data-sb aria-label="スタンプを押す">' + STAMP_ICO_ + '</button>' + h + '</div>';
 }
 /** 雲の長押し・スタンプ用の、小さい雲風タグ。外をタップで閉じる */
-function blMenuClose_() { var a = document.querySelectorAll('.blm,.blm-bg'); Array.prototype.forEach.call(a, function (x) { x.remove(); }); }
+function blMenuClose_() { var m2 = document.querySelectorAll('.blm2'); Array.prototype.forEach.call(m2, function (x) { if (x._end) x._end(); else x.remove(); }); var a = document.querySelectorAll('.blm,.blm-bg'); Array.prototype.forEach.call(a, function (x) { x.remove(); }); }
 function blMenu_(el, tags) {
   blMenuClose_();
   var r = el.getBoundingClientRect(), y = r.bottom + 90 < window.innerHeight ? r.bottom - 4 : Math.max(60, r.top - 84);
@@ -5535,11 +5554,41 @@ function blStampBtn_(el, p, d) {
 function blLongMenu_(el, p, d, redraw) {
   var hid = p.status !== '公開', can = p.mine || d.staff, c = (p.react && p.react.counts) || {};
   var st = (d.items || []).filter(function (x) { return c[x.k] > 0; }).map(function (x) { return x.e + c[x.k]; }).join(' ');
-  var tags = [{ h: '返信', fn: function () { blGlass(p, d, redraw, el, { reply: true }); } }];
-  if (can) tags.push({ h: '削除', fn: function () { cf('削除します。よろしいですか?', function () { api('board_action', { id: p.id, op: 'delete' }).then(function () { toast('削除しました'); blVanish(el, redraw); }).catch(function (e) { toast(e.message); }); }); } });
-  if (d.staff) tags.push({ h: hid ? '再表示' : '非表示', fn: function () { api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); redraw(); }).catch(function (e) { toast(e.message); }); } });
+  blMenuClose_();
+  var r = el.getBoundingClientRect(), cw = Math.round(Math.min(150, Math.max(104, r.width * .62))), ch = Math.round(cw * 96 / 140);
+  var top = Math.max(64, r.top - ch * .62), left = Math.min(window.innerWidth - cw - 6, Math.max(6, r.left + r.width / 2 - cw / 2));
+  var L = document.createElement('div'); L.className = 'blm2'; L.setAttribute('role', 'menu');
+  var ap = el.style.animationPlayState; el.style.animationPlayState = 'paused';
+  L.innerHTML = '<div class="bgx"></div><div class="rcf" style="left:' + left + 'px;top:' + top + 'px;width:' + cw + 'px;--fx:' + (Math.random() < .5 ? -150 : 150) + 'px;--fy:-' + Math.round(top + 40) + 'px">' + BLV_RCS() + '</div><div class="rcc" style="left:' + r.left + 'px;top:' + (r.top + r.height * .56) + 'px;width:' + r.width + 'px;height:' + (r.height * .42) + 'px"></div>';
+  document.body.appendChild(L);
+  var cc = L.querySelector('.rcc'), rc = L.querySelector('.rcf');
+  function end() { el.classList.remove('blwet'); el.style.animationPlayState = ap || ''; if (L.parentNode) L.remove(); }
+  L._end = end; L.querySelector('.bgx').onclick = function (e) { e.stopPropagation(); end(); };
+  function chips(list, ani) {
+    cc.classList.remove('out'); cc.innerHTML = '';
+    list.forEach(function (t, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'blt' + (t.cls ? ' ' + t.cls : ''); b.style.setProperty('--i', ani === false ? -5 : i); if (!t.fn) b.disabled = true;
+      b.innerHTML = '<span>' + t.h + '</span>'; if (t.fn) b.onclick = function (e) { e.stopPropagation(); t.fn(); }; cc.appendChild(b);
+    });
+  }
+  function say(t) { var o = L.querySelector('.rcsay'); if (o) o.remove(); var q = document.createElement('div'); q.className = 'rcsay'; q.textContent = t; L.appendChild(q); var w = q.offsetWidth; q.style.left = Math.min(window.innerWidth - w - 6, Math.max(6, left + cw / 2 - w / 2)) + 'px'; q.style.top = Math.max(6, top - q.offsetHeight - 14) + 'px'; }
+  var tags = [{ h: '返信', fn: function () {   // 返信: 雨雲くんが 雲にくっつく → 返信の入力へ
+    cc.classList.add('out'); rc.style.top = (r.top - ch * .3) + 'px'; rc.classList.add('sit');
+    setTimeout(function () { end(); blGlass(p, d, redraw, el, { reply: true }); }, 650);
+  } }];
+  if (can) tags.push({ h: '削除', fn: function () {   // 削除: 雲がぬれて、雨雲くんが「ほんとに消していい?」
+    el.classList.add('blwet'); cc.classList.add('out');
+    setTimeout(function () {
+      say('ほんとに 消していい?');
+      chips([{ h: 'はい', cls: 'yes', fn: function () {
+        var id = p.id; end();
+        api('board_action', { id: id, op: 'delete' }).then(function () { toast('削除しました'); blVanish(el, redraw, 'rain'); }).catch(function (e) { toast(e.message); });
+      } }, { h: 'やめる', cls: 'no', fn: end }], false);
+    }, 260);
+  } });
+  if (d.staff) tags.push({ h: hid ? '再表示' : '非表示', fn: function () { end(); api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); redraw(); }).catch(function (e) { toast(e.message); }); } });
   if (st) tags.push({ h: st, cls: 'inf' });
-  blMenu_(el, tags);
+  chips(tags);
 }
 function bdBalloon(p, i, d) {
   var txt = bodyText(p.body), long = txt.length > 30 || /\[\[写真:/.test(p.body || ''), exp = blExp(p, d);
@@ -5565,6 +5614,7 @@ function blGlass(p, d, redraw, cloudEl, opt) {
     var ph = [], busy = 0;
     w.innerHTML = '<div class="rpb"><i class="rpt"></i><textarea id="rpin" maxlength="500" rows="3" placeholder="返信を書く(名前は出ません)"></textarea><div class="rpv" id="rpv"></div><div class="rpr"><button type="button" class="bsm" id="rppk">📷 写真</button><input type="file" id="rpfi" accept="image/*" hidden><span style="flex:1"></span><button type="button" class="bsm" id="rpx">やめる</button><button type="button" class="bsm go" id="rpgo">送る</button></div></div>';
     var ta = w.querySelector('#rpin'), draw = function () { w.querySelector('#rpv').innerHTML = ph.map(function (x) { return '<img src="' + x.src + '" alt="写真">'; }).join('') + (busy ? '<span class="muted">送信中…</span>' : ''); };
+    w.querySelector('.rpb').insertAdjacentHTML('afterbegin', '<div class="rcsit" aria-hidden="true">' + BLV_RCS() + '</div>');
     ta.focus(); w.scrollIntoView({ block: 'end' });
     w.querySelector('#rpx').onclick = function () { w.innerHTML = ''; };
     w.querySelector('#rppk').onclick = function () { if (ph.length + busy >= 3) return toast('写真は3枚までです'); w.querySelector('#rpfi').click(); };
@@ -5595,13 +5645,15 @@ var BLV_MS = { rain: 3600, burst: 2300, fly: 2300, melt: 2300, roll: 2500, raiji
 var BLV_FACE = function (c1, c2, mouth) { return '<svg viewBox="0 0 46 46" width="46" height="46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="2"/><circle cx="10" cy="27" r="5" fill="#f8b4c4" opacity=".8"/><circle cx="36" cy="27" r="5" fill="#f8b4c4" opacity=".8"/><path d="M12 18q4-4 8 0M26 18q4-4 8 0" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/><ellipse cx="23" cy="31" rx="4" ry="5" fill="' + mouth + '"/></svg>'; };
 var BLV_RJ = '<svg viewBox="0 0 46 54" width="46" height="54" aria-hidden="true"><circle cx="9" cy="35" r="7" fill="#e53935" stroke="#fff" stroke-width="1.5"/><polygon points="13,10 16,0 20,10" fill="#ffe27a"/><polygon points="26,10 30,0 33,10" fill="#ffe27a"/><circle cx="23" cy="21" r="14" fill="#6ec1e4"/><path d="M10 14q13-14 26 0" fill="#222"/><circle cx="18" cy="21" r="3.2" fill="#fff"/><circle cx="28" cy="21" r="3.2" fill="#fff"/><circle cx="18" cy="21" r="1.5" fill="#222"/><circle cx="28" cy="21" r="1.5" fill="#222"/><ellipse class="mo" cx="23" cy="29" rx="5" ry="2.5" fill="#b71c1c"/><rect x="14" y="34" width="18" height="12" rx="3" fill="#ffd24a"/><path d="M17 34v8M23 34v9M29 34v8" stroke="#222" stroke-width="2"/><rect class="lg1" x="15" y="45" width="5" height="8" rx="2" fill="#6ec1e4"/><rect class="lg2" x="26" y="45" width="5" height="8" rx="2" fill="#6ec1e4"/></svg>';
 var BLV_RC = '<svg viewBox="0 0 140 96" aria-hidden="true"><defs><linearGradient id="rcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f8"/><stop offset=".55" stop-color="#b4c8de"/><stop offset="1" stop-color="#7f9bbd"/></linearGradient></defs><g fill="url(#rcg)" stroke="#5f7fa6" stroke-width="2"><circle cx="40" cy="58" r="26"/><circle cx="70" cy="42" r="32"/><circle cx="102" cy="58" r="26"/><rect x="40" y="52" width="62" height="32" rx="16"/></g><g fill="url(#rcg)"><circle cx="40" cy="58" r="25"/><circle cx="70" cy="42" r="31"/><circle cx="102" cy="58" r="25"/><rect x="41" y="53" width="60" height="30" rx="15"/></g><ellipse cx="56" cy="30" rx="18" ry="9" fill="#fff" opacity=".55"/><circle cx="54" cy="58" r="6.5" fill="#2b3a67"/><circle cx="87" cy="58" r="6.5" fill="#2b3a67"/><circle cx="56" cy="55.5" r="2.2" fill="#fff"/><circle cx="89" cy="55.5" r="2.2" fill="#fff"/><circle cx="44" cy="68" r="6" fill="#f4a6b8" opacity=".75"/><circle cx="97" cy="68" r="6" fill="#f4a6b8" opacity=".75"/><path d="M63 68 q7 7 14 0" fill="none" stroke="#2b3a67" stroke-width="2.4" stroke-linecap="round"/></svg>';
+var BLV_RCN = 0;
+function BLV_RCS() { var n = ++BLV_RCN; return BLV_RC.split('rcg').join('rcg' + n); }
 function blVanish(el, after, force) {
   var kinds = ['swirl', 'poof', 'bounce', 'rain', 'rain', 'rain', 'burst', 'fly', 'melt', 'roll', 'raijin', 'kita', 'kitaminami'], k = force || kinds[Math.floor(Math.random() * kinds.length)], h = '', ms = BLV_MS[k] || 2700;
   if (k === 'raijin') h = '<div class="rj">' + BLV_RJ + '</div>';
   if (k === 'kita') { h = '<div class="kz">' + BLV_FACE('#d6e8fa', '#6f9fd0', '#7a9fc9') + '</div>'; for (var w = 0; w < 5; w++) h += '<i class="wl" style="top:' + (18 + w * 14) + '%;animation-delay:' + (w * .12).toFixed(2) + 's"></i>'; }
   if (k === 'kitaminami') { h = '<div class="kz">' + BLV_FACE('#d6e8fa', '#6f9fd0', '#7a9fc9') + '</div><div class="ms">' + BLV_FACE('#ffe0b2', '#f08a3c', '#e57373') + '</div>'; for (var w2 = 0; w2 < 4; w2++) h += '<i class="wl" style="top:' + (24 + w2 * 16) + '%;animation-delay:' + (w2 * .15).toFixed(2) + 's"></i><i class="wl wr" style="top:' + (30 + w2 * 16) + '%;animation-delay:' + (w2 * .15 + .5).toFixed(2) + 's"></i>'; }
   if (k === 'poof') { h = ''; for (var i = 0; i < 7; i++) { var a = (i / 7) * 6.283; h += '<i class="pfp" style="--x:' + Math.round(Math.cos(a) * 70) + 'px;--y:' + Math.round(Math.sin(a) * 50) + 'px"></i>'; } }
-  if (k === 'rain') { h = '<div class="rcl">' + BLV_RC + '</div><i class="rpud"></i>'; for (var j = 0; j < 9; j++) h += '<i class="rt" style="left:' + (22 + j * 7) + '%;animation-delay:' + (0.5 + (j % 3) * 0.23 + Math.random() * .25).toFixed(2) + 's"></i>'; }
+  if (k === 'rain') { h = '<div class="rcl">' + BLV_RCS() + '</div><i class="rpud"></i>'; for (var j = 0; j < 9; j++) h += '<i class="rt" style="left:' + (22 + j * 7) + '%;animation-delay:' + (0.5 + (j % 3) * 0.23 + Math.random() * .25).toFixed(2) + 's"></i>'; }
   if (h) el.insertAdjacentHTML('beforeend', h);
   el.classList.add(k === 'swirl' ? 'swirl' : 'v-' + k);
   setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); if (after) after(); }, ms);
