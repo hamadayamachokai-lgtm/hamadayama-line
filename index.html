@@ -282,7 +282,9 @@ button.mi{cursor:pointer;min-height:32px}
 .cbar .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.cbar .cbh{font-size:10.5px;color:var(--sub);padding:6px 6px 0}
 .cmain{flex:1 1 auto;min-width:0}
 .chm{display:block}.ctop{display:flex;gap:8px;margin:0 0 8px}.ctb{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;cursor:pointer;min-height:44px}.ctb.new{background:#06c755;border-color:#06c755;color:#fff}.ctb[aria-pressed=true]{background:#d4efce}
-.cchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.cchips button{all:unset;box-sizing:border-box;flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;cursor:pointer;min-height:36px}.cchips button[aria-pressed=true]{background:#e3f4e0;border-color:#86c98a;color:#14532d}.cchips button[hidden]{display:none}.cchips .cn{font-size:10px;background:#d92d20;color:#fff;border-radius:99px;padding:0 6px}.cchips .cn[hidden]{display:none}
+.cdir{display:flex;gap:0;margin:0 0 8px;border-radius:12px;overflow:hidden;border:2px solid #2f6b46}.cdir button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:9px 4px;font-weight:800;font-size:14px;cursor:pointer;background:#fff;color:#2f6b46;min-height:40px}.cdir button+button{border-left:2px solid #2f6b46}.cdir button[aria-pressed=true]{background:#2f6b46;color:#fff}
+.cgl{font-size:11.5px;font-weight:800;color:var(--sub);margin:4px 2px 2px}.cgr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.cchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}nav#cbar.cchips{display:block;overflow:visible}.cchips button{all:unset;box-sizing:border-box;flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;cursor:pointer;min-height:36px}.cchips button[aria-pressed=true]{background:#e3f4e0;border-color:#86c98a;color:#14532d}.cchips button[hidden]{display:none}.cchips .cn{font-size:10px;background:#d92d20;color:#fff;border-radius:99px;padding:0 6px}.cchips .cn[hidden]{display:none}
 .mls{font-size:12px;font-weight:700;color:var(--sub);margin:12px 4px 5px;letter-spacing:.04em}.mls span{background:#e5e7eb;border-radius:99px;padding:0 7px;margin-left:4px;color:#4b5563}
 .ml.mln{display:flex;align-items:center;gap:11px;padding:10px 12px;text-align:left}.lav{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#e8efe6;display:flex;align-items:center;justify-content:center;font-size:22px}.lav .dt{position:absolute;right:-1px;top:-1px;width:12px;height:12px;border-radius:50%;background:#d92d20;border:2px solid #fff}
 .lav .av{width:44px;height:44px;font-size:24px;border-radius:50%}.lav .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.lbd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.lt1,.lt2{display:flex;align-items:center;gap:6px;min-width:0}.lnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.ml.un .lnm{color:#111}.ldt{flex:0 0 auto;padding-right:0;font-size:11px;color:var(--sub)}.lsb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--sub)}.lt2 .stt{flex:0 0 auto}.ml.done .lnm{color:var(--sub)}
@@ -405,10 +407,11 @@ button.mi{cursor:pointer;min-height:32px}
 .glass{position:fixed;inset:0;z-index:8100;overflow:auto;padding:0 20px 80px;box-sizing:border-box;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 0/260px 260px,
   radial-gradient(ellipse at 25% 8%,rgba(255,226,240,.95),transparent 38%),radial-gradient(ellipse at 85% 6%,rgba(190,225,255,.95),transparent 40%),radial-gradient(ellipse at 55% 38%,rgba(120,140,100,.75),transparent 34%),radial-gradient(ellipse at 20% 55%,rgba(235,240,245,.9),transparent 38%),radial-gradient(ellipse at 70% 80%,rgba(225,232,236,.85),transparent 40%),linear-gradient(180deg,#d9e3ea 0%,#b9c4c8 45%,#6f8586 85%,#4d6666 100%);background-blend-mode:soft-light,normal,normal,normal,normal,normal,normal}
-.bln{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bln .bsb{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:rgba(255,255,255,.9);border:1.5px solid #111;font-size:12px;line-height:1;-webkit-tap-highlight-color:transparent}
+.bln{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bln .bsb{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px dashed #b9ada0;color:#4a5d78;-webkit-tap-highlight-color:transparent}.bln .bsb svg{width:19px;height:19px}.bln .bsb:active{transform:scale(.92)}
 .blm-bg{position:fixed;left:0;right:0;top:0;bottom:0;z-index:8999}.blm{position:fixed;left:8px;right:8px;z-index:9000;display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;animation:rnin .15s both}
-.blt{all:unset;cursor:pointer;position:relative;min-width:56px;height:40px;padding:0 16px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#222;-webkit-tap-highlight-color:transparent}.blt .cl{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.blt span{position:relative;white-space:nowrap}.blt.st{min-width:46px;padding:0 10px;font-size:20px}.blt.inf{color:#555;font-weight:700;cursor:default}
-.bln .bsts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:2px;font-size:15px;line-height:1.2}.bln .bst i{font-style:normal;font-size:10px;font-weight:700;color:#4b5563;margin-left:1px}.bln .bst.me{filter:drop-shadow(0 0 3px #f59e0b)}.gload{padding:6px 0 0}.gload b{display:block;margin-top:8px;font-size:15px;color:#0c1b3a;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtrk{position:relative;height:16px;border-radius:9px;background:rgba(255,255,255,.55);border:2px solid #0c1b3a;overflow:visible;margin:10px 18px 0 2px}.gtrk i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:7px;background:#ffd23f;transform-origin:left;animation:gtfill 2.4s ease-in-out infinite}.gtrk span{position:absolute;top:-12px;left:0;font-size:26px;line-height:1;animation:gtchick 2.4s ease-in-out infinite}@keyframes gtfill{0%{transform:scaleX(.04)}85%,100%{transform:scaleX(1)}}@keyframes gtchick{0%{left:0}85%,100%{left:calc(100% - 4px)}}.gtm{display:flex;align-items:center;gap:12px;margin-top:10px;opacity:0;animation:gphin .8s ease-out forwards}.gtm b{font-size:calc(var(--gl,22px) * .72);color:#0c1b3a;font-weight:700;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtm svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.blt{all:unset;cursor:pointer;position:relative;min-width:56px;height:40px;padding:0 16px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#222;-webkit-tap-highlight-color:transparent}.blt .cl{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.blt span{position:relative;white-space:nowrap}.blt.st{min-width:46px;padding:0 10px;font-size:20px}.blt{--bc:#ffdfe9}.blt.inf{min-width:0;height:auto;padding:2px 8px;color:#333;font-size:20px;font-weight:800;cursor:default;background:none;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.bln .bsts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:2px;font-size:15px;line-height:1.2}.bln .bst i{font-style:normal;font-size:10px;font-weight:700;color:#4b5563;margin-left:1px}.bln .bst.me{filter:drop-shadow(0 0 3px #f59e0b)}.ckov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:99000;background:rgba(255,248,225,.88);display:flex;align-items:center;justify-content:center;animation:rnin .2s both}.ckc{background:#fff;border:3px solid #0c1b3a;border-radius:20px;padding:20px 22px 16px;width:min(82vw,320px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}.ckc .gtrk{margin:22px 22px 0 2px}.ckc b{display:block;margin-top:14px;font-size:16px;color:#0c1b3a}
+.gload{padding:6px 0 0}.gload b{display:block;margin-top:8px;font-size:15px;color:#0c1b3a;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtrk{position:relative;height:16px;border-radius:9px;background:rgba(255,255,255,.55);border:2px solid #0c1b3a;overflow:visible;margin:10px 18px 0 2px}.gtrk i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:7px;background:#ffd23f;transform-origin:left;animation:gtfill 2.4s ease-in-out infinite}.gtrk span{position:absolute;top:-12px;left:0;font-size:26px;line-height:1;animation:gtchick 2.4s ease-in-out infinite}@keyframes gtfill{0%{transform:scaleX(.04)}85%,100%{transform:scaleX(1)}}@keyframes gtchick{0%{left:0}85%,100%{left:calc(100% - 4px)}}.gtm{display:flex;align-items:center;gap:12px;margin-top:10px;opacity:0;animation:gphin .8s ease-out forwards}.gtm b{font-size:calc(var(--gl,22px) * .72);color:#0c1b3a;font-weight:700;text-shadow:0 0 3px rgba(255,255,255,.8)}.gtm svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .glass::before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.6'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") 0 0/260px 260px;mix-blend-mode:soft-light;opacity:.38}
 .glass .gtop{position:sticky;top:0;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;padding:14px 0 10px;z-index:2}.gph{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;opacity:0;animation:gphin .8s ease-out forwards}.gph img{max-width:46vw;max-height:30vh;border-radius:8px;border:3px solid rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.3)}@keyframes gphin{to{opacity:1}}.gsm{margin:6px 0 14px;padding:10px;border-radius:16px;background:rgba(255,255,255,.82)}.rpv{display:flex;gap:6px;flex-wrap:wrap}.rpv img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .glass .gtx{padding-top:30px;position:relative;font-family:'Yomogi','Zen Kurenaido','Hiragino Maru Gothic ProN',cursive,sans-serif}
@@ -1365,7 +1368,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-9 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2434,13 +2437,17 @@ function fmtMd(t) { t = String(t || ''); return t.length >= 16 ? (+t.slice(5, 7)
 function setBadge(n) { if (!S.me) return; S.me.badges = Object.assign({}, S.me.badges, { mail: n, evn: Math.min(+(S.me.badges && S.me.badges.evn) || 0, n) }); try { glMark_('mail'); tbSeen_('mail', n); } catch (e) { /* 無視 */ } var h = (location.hash || '').replace('#', '').split('/')[0]; renderNav(h); }
 var MB = { filter: 'all' };
 /** チャット一覧のカテゴリ: [キー, 名前, 役員だけ?] */
-var MCATS_ = [['all', '全部', 0], ['unread', '未読', 0], ['apply', '申請返信', 0], ['mama', 'ママ転送済', 1], ['closed', 'クローズ', 1], ['hold', '保留', 1], ['replied', '返信済', 1], ['help', '助け合い', 0], ['sup', 'サポーター募集', 0]];
+var MCATS_ = [['all', '全部', 0], ['unread', '未読', 0], ['apply', '申請済', 0], ['mama', 'ママ転送済', 1], ['need', '返信要', 0], ['closed', 'クローズ', 1], ['hold', '保留', 1], ['replied', '返信済', 1], ['help', '助け合い', 0], ['sup', 'サポーター募集', 0]];
+/** チャット一覧の見かた: 上の[全体][受信][送信] と、下の3段(カテゴリ / ステータス別 / 募集別) */
+var MGROUPS_ = [['カテゴリ', ['all', 'unread', 'apply', 'mama']], ['ステータス別', ['need', 'closed', 'hold', 'replied']], ['募集別', ['help', 'sup']]];
+function mailDirOk_(m) { var D = MB.dir || 'all'; return D === 'all' || (D === 'out' ? !!m.mine : !m.mine); }
 /** 申請への自動返信(件名が【受付】で始まる、町会からのお知らせ)は「申請返信」にまとめる */
 function mailIsApply_(m) { return mailCat(m.subject) === '受付' && !m.watch && m.kind !== '助け合い'; }
 function mailPass_(m, F) {
   if (F === 'all') return true;
   if (F === 'unread') return !!m.unread;
   if (F === 'apply') return mailIsApply_(m);
+  if (F === 'need') return m.need === '要' && !m.watch && m.kind !== '助け合い';
   if (F === 'mama') return !!m.mama;
   if (F === 'closed') return m.status === 'クローズ' || m.status === '対応済み' || m.status === 'キャンセル';
   if (F === 'hold') return m.status === '保留';
@@ -2472,7 +2479,7 @@ function mailView() {
       var pins = pinsGet();
       var hid = []; cbarCnt(d);
       var F = MB.filter; if (!MCATS_.some(function (c) { return c[0] === F; })) F = 'all';
-      function pass(m) { return mailPass_(m, F); }
+      function pass(m) { return mailPass_(m, F) && mailDirOk_(m); }
       /* 1対1のやりとりは、相手ごとに1つのアイコンにまとめる(いちばん新しいものが代表。以前の分は、開くと上にさかのぼって見られる) */
       function grp(a) {
         var seen = {}, out = [];
@@ -2563,7 +2570,7 @@ function mailView() {
     function cbarCnt(dd) {
       /* 数字のバッジは「未読」だけ。ほかの分類は、名前のあとに「（3）」と件数を書く */
       Array.prototype.forEach.call(document.querySelectorAll('#cbar [data-f]'), function (b) {
-        var f = b.dataset.f, e = b.querySelector('.cn'), lb = b.querySelector('.cl'), ls = dd.mails.filter(function (m) { return !m.watch && mailPass_(m, f); }), n = ls.length;
+        var f = b.dataset.f, e = b.querySelector('.cn'), lb = b.querySelector('.cl'), ls = dd.mails.filter(function (m) { return !m.watch && mailPass_(m, f) && mailDirOk_(m); }), n = ls.length;
         if (lb) { if (!lb.dataset.lb) lb.dataset.lb = lb.textContent; lb.textContent = lb.dataset.lb + (f !== 'all' && f !== 'unread' && n ? '（' + n + '）' : ''); }
         if (e) { var nu = f === 'unread' ? ls.filter(function (m) { return m.unread; }).length : 0; e.textContent = nu || ''; e.className = 'cn' + (nu ? ' rd' : ''); e.hidden = !nu; }
       });
@@ -2574,11 +2581,16 @@ function mailView() {
       if (MB.filter === 'helpchat') MB.filter = 'help'; if (MB.filter === 'watch' || !MCATS_.some(function (k) { return k[0] === MB.filter && (staff || !k[2]); })) MB.filter = 'all';
       var fb = function (f, ic, lb, aria) { return '<button type="button" data-f="' + f + '" aria-pressed="' + (MB.filter === f ? 'true' : 'false') + '" title="' + (aria || lb) + '" aria-label="' + (aria || lb) + '">' + (ic ? '<span class="ci">' + ic + '</span>' : '') + '<span class="cl">' + lb + '</span><span class="cn" hidden></span></button>'; };
       var top = '<div class="ctop"><button type="button" class="ctb new" id="mnew"><span class="ci">📩</span>新規作成</button><button type="button" class="ctb" data-p="ai" aria-pressed="' + (pane === 'ai') + '"><span class="ci">💬</span>操作質問</button></div>';
-      var chips = pane === 'inbox' ? '<nav class="cchips" id="cbar" aria-label="カテゴリ">' + MCATS_.filter(function (k) { return staff || !k[2]; }).map(function (k) { return fb(k[0], '', k[1]); }).join('') + '</nav>' : '<nav id="cbar" hidden></nav>';
+      var dirs = [['all', '全体'], ['in', '受信'], ['out', '送信']], dt = '<div class="cdir" role="group" aria-label="全体・受信・送信">' + dirs.map(function (x) { return '<button type="button" data-dir="' + x[0] + '" aria-pressed="' + ((MB.dir || 'all') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      var chips = pane === 'inbox' ? dt + '<nav class="cchips" id="cbar" aria-label="分類">' + MGROUPS_.map(function (g) {
+        var ks = MCATS_.filter(function (k) { return g[1].indexOf(k[0]) >= 0 && (staff || !k[2]); }); if (!ks.length) return '';
+        return '<div class="cgl">▼' + g[0] + '</div><div class="cgr">' + ks.map(function (k) { return fb(k[0], '', k[1], k[0] === 'apply' ? '申請返信' : ''); }).join('') + '</div>';
+      }).join('') + '</nav>' : '<nav id="cbar" hidden></nav>';
       var hb2 = '';
       var main = pane === 'ai' ? '<div class="ctop"><button type="button" class="ctb" data-p="inbox">一覧にもどる</button></div>' + aiPaneHtml() : head + '<div id="mlist"></div><p class="small" style="margin:8px 4px">掲載は' + d.days + '日間です。過ぎたチャットは自動で消えます。LINEへの通知は届かないので、このアプリを開いたときに赤い印でお知らせします。</p>';
       sub('チャット', '<div class="chm' + (pane === 'ai' ? ' aim' : '') + '">' + (pane === 'ai' ? '' : top + chips) + '<div class="cmain" id="cmain">' + main + '</div></div>');
-      Array.prototype.forEach.call(document.querySelectorAll('.chm [data-p], .chm [data-f], #mnew'), function (b) { b.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.chm [data-p], .chm [data-f], .chm [data-dir], #mnew'), function (b) { b.onclick = function () {
+        if (b.dataset.dir) { MB.dir = b.dataset.dir; MB.pane = 'inbox'; render(d); return; }
         if (b.id === 'mnew') { MT.type = '全員'; MT.cat = ''; MT.imp = ''; go('mailnew'); return; }
         if (b.dataset.p) { MB.pane = b.dataset.p; if (b.dataset.p === 'inbox') MB.filter = 'all'; } if (b.dataset.f) { MB.pane = 'inbox'; MB.filter = b.dataset.f; }
         render(d);
@@ -3218,12 +3230,15 @@ var AIF_ = [
   { i: '🔰', t: 'はじめての方', q: ['登録したけど何からやったらいいかわからない', 'ガイドのON・OFFのやり方'] },
   { i: '🪪', t: '会員証', q: ['会員証を見たい', '会員証が出てこない', '会員証を家族に見せたい'] },
   { i: '📌', t: '掲示板・口コミ', q: ['掲示板を見たい', '口コミ・ご意見を出したい', '掲示板に書き込みたい', '写真を載せたい'] },
-  { i: '💬', t: 'チャット', q: ['役員にメッセージを送りたい', 'チャットで写真を送りたい', '送ったチャットを消したい', '返信が来たか知りたい'] },
+  { i: '💬', t: 'チャット', q: ['役員にメッセージを送りたい', 'チャットの一覧の見かた', 'チャットの受信と送信を分けて見たい', '申請の返事(受け付けました)はどこで見られますか', 'チャットで写真を送りたい', '送ったチャットを消したい', '返信が来たか知りたい'] },
+  { i: '☁️', t: 'つぶやき', q: ['つぶやきとは', 'つぶやきの雲にスタンプを押したい', 'つぶやきの雲を長押しすると何ができますか', 'つぶやきを言葉で探したい'] },
   { i: '📅', t: 'イベント', q: ['町会の予定を見たい', 'イベントに申し込みたい', '申し込みを取り消したい'] },
   { i: '🤝', t: '助け合い', q: ['助けてほしいときは', '助けに行きたいときは', '助け合いの流れを知りたい'] },
   { i: '🙋', t: 'サポーター', q: ['サポーター募集を見たい', 'お手伝いに申し込みたい', '申し込みを質問したい'] },
   { i: '🌤', t: '天気・杉並', q: ['天気を見たい', '杉並区のお知らせを見たい'] },
-  { i: '🎮', t: 'GAME', q: ['GAMEの遊び方', 'ババ抜きのやり方', '7並べのやり方', 'ポーカーのやり方', '神経衰弱のやり方', 'カルタのやり方', 'ソリティアのやり方', '○×ゲームのやり方', 'あたまおしりのやり方', 'ルービックキューブのやり方', 'スゴロクのやり方', '100万円ゲームのやり方', '歴史推理のやり方'] },
+  { i: '🃏', t: 'GAME(トランプ・盤)', q: ['GAMEの遊び方', 'ババ抜きのやり方', '7並べのやり方', 'ポーカーのやり方', '神経衰弱のやり方', 'カルタのやり方', 'ソリティアのやり方', '○×ゲームのやり方', 'オセロ・将棋のやり方', '麻雀のやり方'] },
+  { i: '🎮', t: 'GAME(ことば・パズル)', q: ['あたまおしりのやり方', 'ito(イト)のやり方', 'ぽよぽよ・ブロックのやり方', '人狼のやり方', 'どっちが正解?のやり方', 'おえかきを完成させろのやり方', 'ルービックキューブのやり方', 'スゴロクのやり方', '100万円ゲームのやり方', '歴史推理のやり方'] },
+  { i: '🍳', t: '作ってみよう', q: ['作ってみようのやり方'] },
   { i: '🍙', t: 'イベント(祭礼・演芸会)', q: ['祭礼の申し込みのやり方', '自動申込とは何ですか', '演芸会について', '当日の受け取りかた'] },
   { i: '📖', t: 'メニューの説明', q: ['ホームのボタンの意味', 'サポーター募集とは', 'つぶやきとは', '説明書はどこですか'] }
 ];
@@ -3361,7 +3376,7 @@ function drawMail(m) {
   if (m.react) reactBind('mail', m.id, m.react);
   reactBindAll('mail_reply', m.replies, m.react, '.rxbox[data-rk=mail_reply]');
   Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (st) { st.onclick = function () { if (st.dataset.st === m.status) return; Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (x) { x.disabled = true; }); api(m.watch ? 'mail_wstatus' : 'mail_status', { id: m.id, status: st.dataset.st }).then(function (x) { m.status = x.status; m.handler = x.handler; m.handledAt = x.handledAt; delete MEM.mail_list; var y = window.scrollY; drawMail(m); window.scrollTo(0, y); toast(stl(x.status) + 'にしました'); }).catch(function (e) { Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (x) { x.disabled = false; }); toast(e.message); }); }; });
-  if (m.canReply !== false) bdComposerBind(function (t, ph) { return api('mail_reply', { id: m.id, body: t, photos: ph }).then(function () { toast('返信しました'); mailDetailView(m.id); }); });
+  if (m.canReply !== false) bdComposerBind(function (t, ph) { return chickWrap_('返信を おくっています…', api('mail_reply', { id: m.id, body: t, photos: ph })).then(function () { toast('返信しました'); mailDetailView(m.id); }); });
   var qs = $('#qrs'), qi = $('#bin');
   if (qs && qi) {
     var qrShow = function () { qs.hidden = !(document.activeElement === qi && !qi.value); };
@@ -3494,7 +3509,7 @@ function mailWriteView() {
       if (MT.type === '班' || MT.type === 'イベント') req.targetValue = MT.val;
       if (MT.type === '個人') req.targetIds = Object.keys(MT.picks);
     } else if (MT.type === '個人') { req.targetType = '個人'; req.targetRefs = Object.keys(MT.refs); }
-    var sendIt = function () { return api('mail_send', req).then(function () { toast('送信しました'); MT.cat = ''; MT.imp = ''; MT.ready = false; MB.pane = 'inbox'; go('mail'); }); };
+    var sendIt = function () { return chickWrap_('チャットを おくっています…', api('mail_send', req)).then(function () { toast('送信しました'); MT.cat = ''; MT.imp = ''; MT.ready = false; MB.pane = 'inbox'; go('mail'); }); };
     if (staff && MT.type === '全員') return new Promise(function (res, rej) { cf('全員に送ります。よろしいですか?', function () { sendIt().then(res, rej); }); setTimeout(function () { var d = document.getElementById('dlgn'); if (d) { var o = d.onclick; d.onclick = function () { o(); rej(new Error('送信をやめました')); }; } }, 0); });
     return sendIt();
   });
@@ -5384,6 +5399,14 @@ function bdComposerBind(sendFn) {
     btn.disabled = true; sendFn(t, BC.photos.map(function (p) { return p.id; })).then(function () { ta.value = ''; grow(); BC.photos = []; bdPhotosDraw(); mark(); btn.disabled = false; }).catch(function (e) { btn.disabled = false; toast(e.message); });
   };
 }
+/** 送信まで時間がかかるとき: ひよこのゲージを出す(最低0.8秒。成功しても失敗しても、終わったら消える) */
+function chickWrap_(msg, p) {
+  var el = document.createElement('div'); el.className = 'ckov'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = '<div class="ckc"><div class="gtrk"><i></i><span>🐤</span></div><b>' + esc(msg) + '</b></div>'; document.body.appendChild(el);
+  var t0 = Date.now(), rm = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+  var wait = function (f) { return function (v) { var w = Math.max(0, 800 - (Date.now() - t0)); return new Promise(function (ok) { setTimeout(ok, w); }).then(function () { rm(); return f(v); }); }; };
+  return p.then(wait(function (v) { return v; }), wait(function (e) { throw e; }));
+}
 function bdToBottom() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }
 /** 消えるまでを、ストップウォッチで見せる。白い扇が「あとこれぐらい」(1日で消える) */
 function blTimer_(p, d, delay) {
@@ -5415,10 +5438,11 @@ function bdSearch_(q, anim) {
   var x = $('#bsx'); if (x) x.hidden = !ws.length;
 }
 /** 雲に、押されたスタンプを出す(絵文字+数) */
+var STAMP_ICO_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="12" r="8.5"/><path d="M8 14c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8M8.5 9.8h.01M13.5 9.8h.01M19 3v5M16.5 5.5h5"/></svg>';
 function blStamps_(p, d) {
   var c = (p.react && p.react.counts) || {}, h = (d.items || []).filter(function (x) { return c[x.k] > 0; }).map(function (x) { return '<span class="bst' + (p.react.mine === x.k ? ' me' : '') + '">' + esc(x.e) + (c[x.k] > 1 ? '<i>' + c[x.k] + '</i>' : '') + '</span>'; }).join('');
   if (!p.react) return h ? '<div class="bsts" aria-label="押されたスタンプ">' + h + '</div>' : '';
-  return '<div class="bsts" aria-label="スタンプ"><button type="button" class="bsb" data-sb aria-label="スタンプを押す">☺＋</button>' + h + '</div>';
+  return '<div class="bsts" aria-label="スタンプ"><button type="button" class="bsb" data-sb aria-label="スタンプを押す">' + STAMP_ICO_ + '</button>' + h + '</div>';
 }
 /** 雲の長押し・スタンプ用の、小さい雲風タグ。外をタップで閉じる */
 function blMenuClose_() { var a = document.querySelectorAll('.blm,.blm-bg'); Array.prototype.forEach.call(a, function (x) { x.remove(); }); }
@@ -5429,7 +5453,7 @@ function blMenu_(el, tags) {
   var m = document.createElement('div'); m.className = 'blm'; m.setAttribute('role', 'menu'); m.style.top = y + 'px';
   tags.forEach(function (t) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'blt' + (t.cls ? ' ' + t.cls : ''); if (!t.fn) b.disabled = true;
-    b.innerHTML = CLOUD + '<span>' + t.h + '</span>';
+    b.innerHTML = (t.cls === 'inf' ? '' : CLOUD) + '<span>' + t.h + '</span>';
     if (t.fn) b.onclick = function (e) { e.stopPropagation(); blMenuClose_(); t.fn(); };
     m.appendChild(b);
   });
@@ -5458,7 +5482,7 @@ function blLongMenu_(el, p, d, redraw) {
   var tags = [{ h: '返信', fn: function () { blGlass(p, d, redraw, el, { reply: true }); } }];
   if (can) tags.push({ h: '削除', fn: function () { cf('削除します。よろしいですか?', function () { api('board_action', { id: p.id, op: 'delete' }).then(function () { toast('削除しました'); blVanish(el, redraw); }).catch(function (e) { toast(e.message); }); }); } });
   if (d.staff) tags.push({ h: hid ? '再表示' : '非表示', fn: function () { api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); redraw(); }).catch(function (e) { toast(e.message); }); } });
-  tags.push({ h: st ? 'スタンプ ' + st : 'スタンプはまだありません', cls: 'inf' });
+  if (st) tags.push({ h: st, cls: 'inf' });
   blMenu_(el, tags);
 }
 function bdBalloon(p, i, d) {
