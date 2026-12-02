@@ -333,7 +333,7 @@ button.mi{cursor:pointer;min-height:32px}
 .gdo{font-size:14px;line-height:1.6;margin:4px 0 8px}.gdd{margin:0 0 12px}.gdd summary{cursor:pointer;font-weight:800;font-size:16px;padding:10px 0}.gdd .gdw{margin:0 0 8px}.gdh{font-size:15px;font-weight:800;margin:8px 0 8px;padding-top:8px;border-top:1.5px dashed #ecd35a}
 .gdt{font-size:21px;font-weight:800;margin:0 0 4px}.gdh0{font-size:15px;font-weight:800;margin:14px 0 6px;padding-top:10px;border-top:1.5px dashed #ecd35a}.gdh1{font-size:14px;font-weight:800;margin:0 0 6px;opacity:.8}.gdc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.gdw.s{width:auto;flex:1 1 auto;min-width:calc(33% - 8px);padding:9px 10px;min-height:44px;font-size:15px;text-align:center;display:flex;align-items:center;justify-content:center}.gdw.s.ai{flex-basis:100%;background:#dff0ff;border-color:#6aaee8}.gdw.s.rd{flex-basis:100%;background:#ffe3e3;border-color:#e88a8a}.gdin{all:unset;box-sizing:border-box;width:100%;padding:11px 12px;border:2px solid #e0b400;border-radius:12px;background:#fff;font-size:17px;color:#2a2400;min-height:46px}#gdres{margin:8px 0 0}#gdres .gdw{margin:0 0 6px;font-size:15px}.gdd .gdc{margin-top:2px}.aiimgs{margin:-4px 0 10px 44px}.aiimgs figure{margin:0 0 10px}.aiimgs img{display:block;width:100%;max-width:300px;border:1.5px solid var(--line);border-radius:14px}.aiimgs figcaption{font-size:12px;opacity:.7;margin-top:4px}
 .aiact button.go.tr{background:#fff7d6;border-color:#e0a800;color:#5a4100;font-size:15px}.aiact button.ask{background:#fff;border-color:#c0392b;color:#c0392b;font-size:15px}
-.tourhole{position:fixed;z-index:99990;pointer-events:none;border:4px solid #ffd43b;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.62);transition:all .25s}.tourhole.act{border-color:#ff1f1f;animation:tourred 1s ease-in-out infinite}@keyframes tourred{0%,100%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 6px 2px rgba(255,31,31,.7)}50%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 22px 8px rgba(255,31,31,1)}}.tourb.act{border-color:#ff1f1f}.tourb .tact{margin-top:8px;padding:6px 8px;border-radius:10px;background:#ffecec;border:2px solid #ff1f1f;color:#c40000;font-weight:900;font-size:.88em;line-height:1.4}
+.tourhole{position:fixed;z-index:99990;pointer-events:none;border:4px solid #ffd43b;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.62);transition:all .25s}.tourhole.act{border-color:#ff1f1f;animation:tourred 1s ease-in-out infinite}@keyframes tourred{0%,100%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 6px 2px rgba(255,31,31,.7)}50%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 22px 8px rgba(255,31,31,1)}}.tourb.act{border-color:#ff1f1f}.tourb .tnx{margin-top:8px;padding:6px 8px;border-radius:10px;background:#eef3ff;border:2px solid #3b6fe0;color:#1d3fa0;font-weight:800;font-size:.85em;line-height:1.4}.tourb .tact{margin-top:8px;padding:6px 8px;border-radius:10px;background:#ffecec;border:2px solid #ff1f1f;color:#c40000;font-weight:900;font-size:.88em;line-height:1.4}
 .tourb{position:fixed;z-index:99991;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#1a1a1a;border:3px solid #ffd43b;border-radius:16px;padding:14px 14px 12px;font-size:20px;font-weight:800;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .tourb .th{font-size:34px;line-height:1;display:inline-block;animation:tourbn .7s infinite alternate}.tourb .tn{font-size:13px;opacity:.6;font-weight:600;margin-bottom:4px}
 .tourb .tb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tourb button{all:unset;cursor:pointer;box-sizing:border-box;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;background:#06c755;color:#fff;min-height:44px}.tourb button.q{background:#eee;color:#444}
@@ -1324,7 +1324,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-5 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -3025,7 +3025,8 @@ function tourAct_(st) {
   if (TR.fin) return 'tap';
   var T = TOURS_[TR.name]; if (!st || !T || T.auto || st.ask || st.expand) return '';
   var el = TR.el, tg = el && el.tagName;
-  if (tg === 'SELECT') return 'sel';
+  var sy0 = typeof st.say === 'function' ? st.say() : st.say;
+  if (tg === 'SELECT' || st.pick || (el && el.querySelector && el.querySelector('select,input[type=radio],input[type=checkbox]')) || (st.next && /選択して|選択しま|えらんで|選んで|選びま/.test(sy0 || ''))) return 'sel';
   if (tg === 'INPUT' || tg === 'TEXTAREA' || st.input) return 'in';
   if (st.noact) return 'no';
   return st.next ? '' : 'tap';
@@ -3033,7 +3034,7 @@ function tourAct_(st) {
 function tourActHtml_(st, sy) {
   if (/赤/.test(sy || '')) return '';
   var a = tourAct_(st);
-  return a === 'tap' ? '<div class="tact">👆 赤く光っているところを、タップしてください</div>' : a === 'no' ? '<div class="tact">👆 赤く光っているボタンを、本番では押します<br>(練習では押せません)</div>' : a === 'in' ? '<div class="tact">✏️ 赤く光っている枠に、入力してください' + (st.next ? '<br>(入れたら「次へ」)' : '') + '</div>' : a === 'sel' ? '<div class="tact">👆 赤く光っている欄をタップして、えらんでください' + (st.next ? '<br>(えらんだら「次へ」)' : '') + '</div>' : '';
+  return a === 'tap' ? '<div class="tact">👆 赤く光っているところを、タップしてください</div>' : a === 'no' ? '<div class="tact">👆 赤く光っているボタンを、本番では押します<br>(練習では押せません)</div>' : a === 'in' ? '<div class="tact">✏️ 赤く光っている枠に、入力してください' + (st.next ? '<br>(入れたら「次へ」)' : '') + '</div>' : a === 'sel' ? '<div class="tact">👆 赤く光っているところから、えらんでください' + (st.next ? '<br>(えらんだら「次へ」)' : '') + '</div>' : (st.next && !a && !TR.fin ? '<div class="tnx">👉 ここは触らなくてOK。<br>下の「' + (TOURS_[TR.name].three ? '次へ' : 'つぎへ') + '」だけ押してください</div>' : '');
 }
 function tourRender(st) {
   var n = TOURS_[TR.name].steps.length, sy = typeof st.say === 'function' ? st.say() : st.say; TR.sayc = sy; TR.box.classList.toggle('sm', !!TOURS_[TR.name].compact); TR.box.classList.toggle('act', !!tourAct_(st));
