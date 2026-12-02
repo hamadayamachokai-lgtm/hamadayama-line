@@ -333,7 +333,7 @@ button.mi{cursor:pointer;min-height:32px}
 .gdo{font-size:14px;line-height:1.6;margin:4px 0 8px}.gdd{margin:0 0 12px}.gdd summary{cursor:pointer;font-weight:800;font-size:16px;padding:10px 0}.gdd .gdw{margin:0 0 8px}.gdh{font-size:15px;font-weight:800;margin:8px 0 8px;padding-top:8px;border-top:1.5px dashed #ecd35a}
 .gdt{font-size:21px;font-weight:800;margin:0 0 4px}.gdh0{font-size:15px;font-weight:800;margin:14px 0 6px;padding-top:10px;border-top:1.5px dashed #ecd35a}.gdh1{font-size:14px;font-weight:800;margin:0 0 6px;opacity:.8}.gdc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.gdw.s{width:auto;flex:1 1 auto;min-width:calc(33% - 8px);padding:9px 10px;min-height:44px;font-size:15px;text-align:center;display:flex;align-items:center;justify-content:center}.gdw.s.ai{flex-basis:100%;background:#dff0ff;border-color:#6aaee8}.gdw.s.rd{flex-basis:100%;background:#ffe3e3;border-color:#e88a8a}.gdin{all:unset;box-sizing:border-box;width:100%;padding:11px 12px;border:2px solid #e0b400;border-radius:12px;background:#fff;font-size:17px;color:#2a2400;min-height:46px}#gdres{margin:8px 0 0}#gdres .gdw{margin:0 0 6px;font-size:15px}.gdd .gdc{margin-top:2px}.aiimgs{margin:-4px 0 10px 44px}.aiimgs figure{margin:0 0 10px}.aiimgs img{display:block;width:100%;max-width:300px;border:1.5px solid var(--line);border-radius:14px}.aiimgs figcaption{font-size:12px;opacity:.7;margin-top:4px}
 .aiact button.go.tr{background:#fff7d6;border-color:#e0a800;color:#5a4100;font-size:15px}.aiact button.ask{background:#fff;border-color:#c0392b;color:#c0392b;font-size:15px}
-.tourhole{position:fixed;z-index:99990;pointer-events:none;border:4px solid #ffd43b;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.62);transition:all .25s}
+.tourhole{position:fixed;z-index:99990;pointer-events:none;border:4px solid #ffd43b;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.62);transition:all .25s}.tourhole.act{border-color:#ff1f1f;animation:tourred 1s ease-in-out infinite}@keyframes tourred{0%,100%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 6px 2px rgba(255,31,31,.7)}50%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 22px 8px rgba(255,31,31,1)}}.tourb.act{border-color:#ff1f1f}.tourb .tact{margin-top:8px;padding:6px 8px;border-radius:10px;background:#ffecec;border:2px solid #ff1f1f;color:#c40000;font-weight:900;font-size:.88em;line-height:1.4}
 .tourb{position:fixed;z-index:99991;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#1a1a1a;border:3px solid #ffd43b;border-radius:16px;padding:14px 14px 12px;font-size:20px;font-weight:800;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .tourb .th{font-size:34px;line-height:1;display:inline-block;animation:tourbn .7s infinite alternate}.tourb .tn{font-size:13px;opacity:.6;font-weight:600;margin-bottom:4px}
 .tourb .tb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tourb button{all:unset;cursor:pointer;box-sizing:border-box;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;background:#06c755;color:#fff;min-height:44px}.tourb button.q{background:#eee;color:#444}
@@ -1324,7 +1324,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261202-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2663,7 +2663,7 @@ var TOURS_ = {
     { sel: '.pcdraw', say: 'まずは、相手のカードを選びましょう。裏向きのカードを 1まい 押して、引きます', wait: '相手の番です。あなたの番まで、少し待ちましょう' },
     { sel: '.pcw', say: '引いたカードは、この下のあなたの手札に入ります。同じ数字が2まいそろうと、自動で捨てられます。ジョーカーを最後まで持った人の負けですよ🤭 あとは、画面の案内どおりに続けましょう', next: 1, wait: '少し待ちましょう' } ]) },
   g_sev: { t: '7並べのはじめ方を、教えてもらう', home: 1, steps: GSTART_('sev', '7並べ').concat([
-    { sel: '.pcw .pc[data-p]', say: 'あなたの番です。光っているカードを押すと、上の表に出せます', wait: '相手の番です。あなたの番まで、少し待ちましょう' },
+    { sel: '.pcw .pc[data-p]', say: 'あなたの番です。赤く光っているカードを押すと、上の表に出せます', wait: '相手の番です。あなたの番まで、少し待ちましょう' },
     { sel: '.pcb', say: '出したカードは、この表の、同じマークの列に入ります。7のとなり(6か8)から、つなげていきます。出せるカードがないときは「パスする」を押します', next: 1, wait: '少し待ちましょう' } ]) },
   g_pk: { t: 'ポーカーのはじめ方を、教えてもらう', home: 1, steps: GSTART_('pk', 'ポーカー').concat([
     { sel: '.pcw .pc[data-x]', say: 'いらないカードがあれば、そのカードを押して選びます。(選ばなくてもよいです)', next: 1, wait: '少し待ちましょう' },
@@ -2745,7 +2745,7 @@ var TOURS_ = {
     { sel: tourFollow_('#chlist .chpick:not([disabled])'), free: '#chlist .chpick:not([disabled])', dock: 'top', say: '【5】新しい回覧元をえらびます\n\nその班の班員が、ずらっと出てきました。\n「今の回覧元」と書いてある方は、押せません。\n\n次に回覧元になる方を、1人タップしてください' },
     { sel: '#chaddr', next: 1, dock: 'top', say: '【6】住所をたしかめます\n\n新しい回覧元の方の、登録ずみの住所が出ています。\n・合っている → そのまま「次へ」\n・ちがう / 空白 → この枠をタップして、正しい住所に直します。直したら「次へ」' },
     { sel: '#chnote', next: 1, dock: 'top', say: '【7】連絡事項を書きます(なくてもOK)\n\n役員の間で伝えたいことがあれば、ここに書きます。\n例:「12月から交代します」「電話は〇〇に変わります」\n\n何もなければ、空のまま「次へ」' },
-    { sel: '#chgo', next: 1, noact: '#chgo', dock: 'top', say: '【8】最後に、登録して終わりです\n\n内容に問題なければ、この「この内容で変更する」ボタンを押します。\n押すと「変更しますか?」と確認が出るので、もう一度「変更する」を押すと、申請(登録)が終わります。\n\n(練習なので、今は押せません。本番では、ここを押してください)' } ] },
+    { sel: '#chgo', next: 1, noact: '#chgo', dock: 'top', say: '【8】最後に、登録して終わりです\n\n内容に問題なければ、この「この内容で変更する」ボタンを押します。\n押すと「変更しますか?」と確認が出るので、もう一度「変更する」を押すと、申請(登録)が終わります。' } ] },
   headchg: { t: '回覧元を変更する場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="headchg"]', say: 'この「回覧元変更」を押します' }] },
   evreg: { t: 'イベント申込者の登録場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
@@ -2801,7 +2801,7 @@ var TOURS_ = {
     { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押します' },
     { sel: '#bsq', say: 'この🔍の欄に、探したい言葉(例: 映画)を入れます。合う雲が、下からもくもくと出てきます。\n「自分」「わたし」「僕」などで自分の投稿、「3丁目」でその丁目の方の投稿が出ます', next: 1 } ] },
   scut: { t: 'ショートカット(上のボタン)を、登録・削除してみる', home: 1, nocount: 0, fin: { say: 'このガイドを終了します。\n好きなショートカットを設定してみてください', btn: 'ガイドを終了する', other: '別のガイドをする' }, steps: [
-    { sel: function () { var k = ['weather', 'dashboard', 'card', 'suginami', 'blog', 'board'], i, e; for (i = 0; i < k.length; i++) { e = document.querySelector('.tile[data-k="' + k[i] + '"]'); if (tourVisible(e)) return e; } return document.querySelector('.tile[data-k]'); }, say: 'ショートカットは、ホーム以外の画面の上に出ます。\nまず、この光っているボタンを押して、画面を開いてください' },
+    { sel: function () { var k = ['weather', 'dashboard', 'card', 'suginami', 'blog', 'board'], i, e; for (i = 0; i < k.length; i++) { e = document.querySelector('.tile[data-k="' + k[i] + '"]'); if (tourVisible(e)) return e; } return document.querySelector('.tile[data-k]'); }, say: 'ショートカットは、ホーム以外の画面の上に出ます。\nまず、この赤く光っているボタンを押して、画面を開いてください' },
     { skipif: function () { return !!document.querySelector('#hnav .pl.add'); }, sel: '#hnav .pe', say: '3つの場所が、すでに使われています。\nまず「✏️」を押してください(入れかえモードになります)', pick: function () { S.navEdit = false; } },
     { sel: function () { return document.querySelector('#hnav .pl.add') || [].slice.call(document.querySelectorAll('#hnav .pl')).pop(); }, say: 'ショートカットを登録してみましょう。\nまずはこの「＋」ボタンを押してください', pick: function (t) { var b = t.closest ? t.closest('.pl') : null; TR.sci = b ? b.getAttribute('data-i') : '1'; } },
     { sel: '.npk .npg.cat', need: '.np', say: 'このカテゴリから、好きなものを選んでください' },
@@ -3020,9 +3020,24 @@ function tourTick() {
   } else if (typeof st.say === 'function' && st.say() !== TR.sayc) tourRender(st);   // 選びなおしたとき、説明も かわる
   tourPos();
 }
+/** 「自分で操作するところ」の判定: 'tap'=赤く光ったところを押す / 'in'=赤い枠に入力・選択 / ''=説明だけ(黄色) */
+function tourAct_(st) {
+  if (TR.fin) return 'tap';
+  var T = TOURS_[TR.name]; if (!st || !T || T.auto || st.ask || st.expand) return '';
+  var el = TR.el, tg = el && el.tagName;
+  if (tg === 'SELECT') return 'sel';
+  if (tg === 'INPUT' || tg === 'TEXTAREA' || st.input) return 'in';
+  if (st.noact) return 'no';
+  return st.next ? '' : 'tap';
+}
+function tourActHtml_(st, sy) {
+  if (/赤/.test(sy || '')) return '';
+  var a = tourAct_(st);
+  return a === 'tap' ? '<div class="tact">👆 赤く光っているところを、タップしてください</div>' : a === 'no' ? '<div class="tact">👆 赤く光っているボタンを、本番では押します<br>(練習では押せません)</div>' : a === 'in' ? '<div class="tact">✏️ 赤く光っている枠に、入力してください' + (st.next ? '<br>(入れたら「次へ」)' : '') + '</div>' : a === 'sel' ? '<div class="tact">👆 赤く光っている欄をタップして、えらんでください' + (st.next ? '<br>(えらんだら「次へ」)' : '') + '</div>' : '';
+}
 function tourRender(st) {
-  var n = TOURS_[TR.name].steps.length, sy = typeof st.say === 'function' ? st.say() : st.say; TR.sayc = sy; TR.box.classList.toggle('sm', !!TOURS_[TR.name].compact);
-  TR.box.innerHTML = (TOURS_[TR.name].nocount ? '' : '<div class="tn">' + (TR.i + 1) + ' / ' + n + '</div>') + esc(sy).replace(/\n/g, '<br>') + '<div class="tb">' + (st.next && tourCanPrev_() ? '<button type="button" class="q" data-tb="1">前へ</button>' : '') + (st.next ? '<button type="button" data-tn="1">' + (TOURS_[TR.name].three ? '次へ' : 'つぎへ') + '</button>' : '') + '<button type="button" class="q" data-tq="1">' + (TOURS_[TR.name].three ? 'ガイドを終わる' : 'やめる') + '</button>' + (TOURS_[TR.name].three ? '<button type="button" data-to="1">別のガイドをする</button>' : '') + '</div>';
+  var n = TOURS_[TR.name].steps.length, sy = typeof st.say === 'function' ? st.say() : st.say; TR.sayc = sy; TR.box.classList.toggle('sm', !!TOURS_[TR.name].compact); TR.box.classList.toggle('act', !!tourAct_(st));
+  TR.box.innerHTML = (TOURS_[TR.name].nocount ? '' : '<div class="tn">' + (TR.i + 1) + ' / ' + n + '</div>') + esc(sy).replace(/\n/g, '<br>') + tourActHtml_(st, sy) + '<div class="tb">' + (st.next && tourCanPrev_() ? '<button type="button" class="q" data-tb="1">前へ</button>' : '') + (st.next ? '<button type="button" data-tn="1">' + (TOURS_[TR.name].three ? '次へ' : 'つぎへ') + '</button>' : '') + '<button type="button" class="q" data-tq="1">' + (TOURS_[TR.name].three ? 'ガイドを終わる' : 'やめる') + '</button>' + (TOURS_[TR.name].three ? '<button type="button" data-to="1">別のガイドをする</button>' : '') + '</div>';
   var TT = TOURS_[TR.name];
   if (TT.auto) {   // 自動で進む説明: 「ストップ」で止まる/「つづける」で再開/「倍速」で速さを変える
     clearTimeout(TR.at); if (!TR.spd) TR.spd = 1;
@@ -3046,7 +3061,7 @@ function tourPos() {
   if (!tourVisible(TR.el)) return;
   var r = TR.el.getBoundingClientRect(), p = 6, h = TR.hole, b = TR.box;
   h.style.display = 'block'; h.style.left = (r.left - p) + 'px'; h.style.top = (r.top - p) + 'px'; h.style.width = (r.width + p * 2) + 'px'; h.style.height = (r.height + p * 2) + 'px';
-  var stp = tourStep(), gap = 10;
+  var stp = tourStep(), gap = 10, act = tourAct_(stp); h.classList.toggle('act', !!act); b.classList.toggle('act', !!act);
   b.style.maxHeight = ''; b.style.overflow = '';
   var bh = b.offsetHeight, bw = b.offsetWidth, vh = window.innerHeight, above = r.top - p - 8, below = vh - (r.bottom + p) - 8, top;
   // 光っている場所と、説明の枠が、かさならないように置く(上→下→せまいほうの順にさがす)
@@ -3133,12 +3148,12 @@ function tourEnd(mode) {
   try { var nd = document.getElementById('navdemo'); if (nd) nd.remove(); } catch (e) { /* 無視 */ }
   TR.fin = true; TR.ws = false; TR.hold = false; TR.el = null;
   if (mode === 'no') {
-    TR.box.innerHTML = 'ガイドを終わります。<br><br>戻るときは、光っている「ホーム」からお戻りください!<br><br>またガイドでお待ちしてます。<div class="tb"><button type="button" class="q" data-tx="1">ガイドを終わる</button></div>';
+    TR.box.innerHTML = 'ガイドを終わります。<br><br>戻るときは、赤く光っている「ホーム」からお戻りください!<br><br>またガイドでお待ちしてます。<div class="tb"><button type="button" class="q" data-tx="1">ガイドを終わる</button></div>';
     TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourStop(true); };
     return;
   }
   var CF = (TOURS_[TR.name] || {}).fin || (TR.g && GFIN_[TR.g.key]) || null;   // 「どうでしたか?」のような、ガイドごとの終わりの文
-  TR.box.innerHTML = (CF ? esc(CF.say).replace(/\n/g, '<br>') + '<br><br><span style="font-size:17px;font-weight:700">戻るときには、光っている「ホーム」を押してください</span>' : 'このガイドは完了です!<br>できました😊<br><br>あとは画面の指示に従ってください<br><span style="font-size:14px">(まだ画面が読み込めていないときは、少しお待ちください)</span><br><br><span style="font-size:17px;font-weight:700">戻るときには、光っている「ホーム」を押してください</span>') + '<div class="tb"><button type="button" class="q" data-tx="1">' + (CF ? esc(CF.btn) : 'ガイドを終わる') + '</button><button type="button" data-to="1">' + (CF && CF.other ? esc(CF.other) : '他も見てみる') + '</button></div>';
+  TR.box.innerHTML = (CF ? esc(CF.say).replace(/\n/g, '<br>') + '<br><br><span style="font-size:17px;font-weight:700">戻るときには、赤く光っている「ホーム」を押してください</span>' : 'このガイドは完了です!<br>できました😊<br><br>あとは画面の指示に従ってください<br><span style="font-size:14px">(まだ画面が読み込めていないときは、少しお待ちください)</span><br><br><span style="font-size:17px;font-weight:700">戻るときには、赤く光っている「ホーム」を押してください</span>') + '<div class="tb"><button type="button" class="q" data-tx="1">' + (CF ? esc(CF.btn) : 'ガイドを終わる') + '</button><button type="button" data-to="1">' + (CF && CF.other ? esc(CF.other) : '他も見てみる') + '</button></div>';
   TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourStop(true); };
   TR.box.querySelector('[data-to]').onclick = function (ev) { ev.stopPropagation(); tourOther_(); };
 }
