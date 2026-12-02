@@ -80,8 +80,8 @@
     { n: 'レベル1', t: 'ざいりょうを えらぼう', meas: 0 },
     { n: 'レベル2', t: 'ひとりぶんを はかろう', meas: 1, tol: 0.2, card: 1 },
     { n: 'レベル3', t: 'むずかしい りょうり', meas: 1, tol: 0.15, extra: 4, later: 1 },
-    { n: 'レベル4', t: 'しっかり つくろう', meas: 1, tol: 0.12, extra: 5, later: 1 },
-    { n: 'レベル5', t: 'めいじんに なろう', meas: 1, tol: 0.1, extra: 5, later: 1, nolittle: 1 }
+    { n: 'レベル4', t: 'しっかり つくろう', meas: 1, tol: 0.12, extra: 5, later: 1, ta: 1.8 },
+    { n: 'レベル5', t: 'めいじんに なろう', meas: 1, tol: 0.1, extra: 5, later: 1, nolittle: 1, ta: 1.6 }
   ];
   function lvRecs(l) { return R.filter(function (r) { return r.lv === l; }); }
 
@@ -128,7 +128,7 @@
     '#qz .mk-fire{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:30px;letter-spacing:6px;animation:mkfl .5s ease-in-out infinite alternate;pointer-events:none}@keyframes mkfl{0%{transform:scale(1)}100%{transform:scale(1.15,1.25)}}' +
     '#qz .mk-oven{position:absolute;left:0;right:0;top:0;bottom:0;background:radial-gradient(circle at 50% 70%,rgba(255,140,40,.45),rgba(255,140,40,0) 70%);animation:mkov 1s ease-in-out infinite alternate;pointer-events:none}@keyframes mkov{0%{opacity:.5}100%{opacity:1}}' +
     '#qz .mk-bub{position:absolute;bottom:45%;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.35);opacity:0;animation:mkbu 1.6s ease-out infinite;pointer-events:none}@keyframes mkbu{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-110px) scale(1.4);opacity:0}}' +
-    '#qz .mk-bar{height:14px;border-radius:99px;background:#e6e0d0;overflow:hidden;margin:6px 0 8px}#qz .mk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .25s}' +
+    '#qz .mk-wall{position:absolute;left:8px;top:6px;z-index:2;pointer-events:none}#qz .mk-wall2{display:flex;justify-content:center;margin:0 0 6px}#qz .mk-clk{display:flex;flex-direction:column;align-items:center;line-height:1}#qz .mk-clk b{font-size:11px;color:#6b4a2b;margin-top:1px;background:rgba(255,255,255,.85);border-radius:8px;padding:1px 6px}#qz .mk-clk.warn b{color:#fff;background:#dc2626}#qz .mk-clk.warn svg{animation:mkwarn .5s ease-in-out infinite alternate}@keyframes mkwarn{0%{transform:rotate(-6deg)}100%{transform:rotate(6deg)}}#qz .mk-bar{height:14px;border-radius:99px;background:#e6e0d0;overflow:hidden;margin:6px 0 8px}#qz .mk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .25s}' +
     '#qz .mk-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}#qz .mk-sh{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:6px 2px;border-radius:12px;background:#fff;border:2px solid #d9d4c4;font-weight:700;font-size:.78em;line-height:1.2;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#qz .mk-sh i{font-style:normal;font-size:28px;line-height:1}#qz .mk-sh:active{transform:scale(.94)}#qz .mk-sh.got{opacity:.35;border-style:dashed}#qz .mk-sh.no{animation:mkno .4s;border-color:#d33;background:#fdeaea}@keyframes mkno{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}#qz .mk-sh.hint{animation:mkhint .6s ease-in-out 4;border-color:#f59e0b;background:#fff3cd}@keyframes mkhint{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}#qz .mk-sh:focus-visible{outline:3px solid #6a4bd6}' +
     '#qz .mk-need{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}#qz .mk-need span{min-width:38px;height:38px;border-radius:10px;border:2px dashed #cfc7b4;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#b5ad98}#qz .mk-need span.ok{border:2px solid #22a559;background:#eefaee;color:#222}' +
     '#qz .mk-card{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#fff;border:2px solid #cfe3f5;font-size:.9em;line-height:1.7}#qz .mk-card b{color:#1d4ed8}#qz .mk-card s{color:#999}' +
@@ -164,7 +164,7 @@
     cs.items.forEach(function (o) { o.nw = false; });
     var a = act0 ? ACT[act0] : null, fx = a ? ' on a-' + a[1] : '', bub = '';
     if (a && (a[1] === 'boil' || a[1] === 'blow' || a[1] === 'fry')) for (var i = 0; i < 5; i++) bub += '<i class="mk-bub" style="left:' + (30 + i * 10) + '%;animation-delay:' + (i * 0.3).toFixed(1) + 's"></i>';
-    return '<div class="mk-box' + fx + '" id="mkbox">' + contSvg(G) + its + (a ? '<span class="mk-tool">' + a[0] + '</span>' : '') +
+    return '<div class="mk-box' + fx + '" id="mkbox">' + contSvg(G) + (G.limit ? '<div class="mk-wall">' + clockHtml() + '</div>' : '') + its + (a ? '<span class="mk-tool">' + a[0] + '</span>' : '') +
       (cs.fire ? '<div class="mk-fire">🔥🔥🔥</div>' : '') + (a && a[1] === 'bake' ? '<div class="mk-oven"></div>' : '') + bub + '</div>';
   }
 
@@ -190,7 +190,7 @@
     var cnt = Math.ceil(mx), w = 52;   // 計量スプーン(1杯ぶんずつ)
     s = '<svg viewBox="0 0 ' + (cnt * w + 8) + ' 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="計量スプーン">';
     for (i = 0; i < cnt; i++) {
-      var f = Math.max(0, Math.min(1, v - i)), bx = 4 + i * w + w / 2, bh = 38, top = 60, fy = top + bh - bh * f;
+      var f = Math.max(0, Math.min(1, v - i)), bx = 4 + i * w + w / 2, bh = 38, top = 60, fy = top + bh + 6 - (bh + 6) * f;
       s += '<defs><clipPath id="mks' + i + '"><path d="M' + (bx - 22) + ' ' + top + ' H' + (bx + 22) + ' Q' + (bx + 22) + ' ' + (top + bh + 6) + ' ' + bx + ' ' + (top + bh + 6) + ' Q' + (bx - 22) + ' ' + (top + bh + 6) + ' ' + (bx - 22) + ' ' + top + ' Z"/></clipPath></defs><rect x="' + (bx - 4) + '" y="' + (top + bh) + '" width="8" height="46" rx="4" fill="#9aa4b0" stroke="#555" stroke-width="2"/>' +
         '<g clip-path="url(#mks' + i + ')"><rect x="' + (bx - 24) + '" y="' + fy.toFixed(1) + '" width="48" height="60" fill="' + col + '"/></g><path d="M' + (bx - 22) + ' ' + top + ' H' + (bx + 22) + ' Q' + (bx + 22) + ' ' + (top + bh + 6) + ' ' + bx + ' ' + (top + bh + 6) + ' Q' + (bx - 22) + ' ' + (top + bh + 6) + ' ' + (bx - 22) + ' ' + top + ' Z" fill="none" stroke="#555" stroke-width="3"/>' +
         '<line x1="' + (bx - 26) + '" y1="' + top + '" x2="' + (bx + 26) + '" y2="' + top + '" stroke="#d11" stroke-width="2" stroke-dasharray="3 3"/>' + (i === 0 ? '<text x="' + bx + '" y="46" font-size="11" font-weight="800" text-anchor="middle" fill="#d11" font-family="sans-serif">すりきり1</text>' : '');
@@ -208,16 +208,50 @@
     return '<div class="mk-fin"><div class="em">' + r.fin + '</div><svg viewBox="0 0 240 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="120" cy="18" rx="100" ry="14" fill="#fff" stroke="#9aa" stroke-width="3"/></svg></div>';
   }
 
+  /* ===== タイムアタック(レベル4〜): 制限時間と、壁の時計 ===== */
+  function limitOf(r, lv) {
+    if (!lv.ta) return 0; var t = 0;
+    r.steps.forEach(function (s) {
+      t += 1.7;
+      if (s.t === 'in') s.items.forEach(function (it) { t += (it.u === '個' ? it.a * 1.2 : it.u === '少々' ? 1.2 : 7); });
+      else t += s.k === 'wait' ? 2.4 : s.n * 0.7;
+    });
+    return Math.max(60, Math.round(t * lv.ta / 5) * 5);
+  }
+  function clockHtml() {
+    var left = Math.max(0, G.limit - (Date.now() - G.t0) / 1000), f = left / G.limit, a = f * 2 * Math.PI, ticks = '', i;
+    for (i = 0; i < 12; i++) { var t = i * Math.PI / 6; ticks += '<line x1="' + (32 + 22 * Math.sin(t)).toFixed(1) + '" y1="' + (32 - 22 * Math.cos(t)).toFixed(1) + '" x2="' + (32 + 26 * Math.sin(t)).toFixed(1) + '" y2="' + (32 - 26 * Math.cos(t)).toFixed(1) + '" stroke="#6b4a2b" stroke-width="' + (i % 3 ? 1.2 : 2.4) + '"/>'; }
+    var pie = f >= 0.999 ? '<circle cx="32" cy="32" r="21" fill="#fca5a5"/>' : f <= 0 ? '' : '<path d="M32 32 L32 11 A21 21 0 ' + (a > Math.PI ? 1 : 0) + ' 1 ' + (32 + 21 * Math.sin(a)).toFixed(2) + ' ' + (32 - 21 * Math.cos(a)).toFixed(2) + ' Z" fill="#fca5a5"/>';
+    var hx = 32 + 19 * Math.sin(a), hy = 32 - 19 * Math.cos(a);
+    return '<div class="mk-clk' + (left <= 10 ? ' warn' : '') + '" role="timer" aria-label="のこり' + Math.ceil(left) + 'びょう"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#6b4a2b" stroke-width="4"/>' + pie + ticks + '<line x1="32" y1="32" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="#d11" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#d11"/></svg><b>のこり ' + Math.ceil(left) + '秒</b></div>';
+  }
+  function stopTick() { if (G && G.tick) { clearInterval(G.tick); G.tick = null; } }
+  function startTick() {
+    stopTick();
+    G.tick = setInterval(function () {
+      if (!G || !G.limit) return stopTick();
+      var left = G.limit - (Date.now() - G.t0) / 1000;
+      Array.prototype.forEach.call(root().querySelectorAll('.mk-clk'), function (e) { e.outerHTML = clockHtml(); });
+      if (left <= 0) timeUp();
+    }, 250);
+  }
+  function timeUp() {
+    stopTick(); clearT(); var r = G.rec;
+    root().innerHTML = '<div class="qc">' + head('⏰ じかんぎれ!', 0, 'メニュー') + '<div style="text-align:center;font-size:72px;line-height:1.2;margin:8px 0">😵</div><div class="mk-say" style="text-align:center">' + esc(r.n.replace(/\(一人分\)/, '')) + 'は せいげん時間 ' + G.limit + '秒に まにあいませんでした…<br>手順に なれると はやく なります。もういちど ちょうせん!</div>' +
+      '<button class="qb pri" id="mkag">もういちど ちょうせん</button><button class="qb sm" id="mkmn">メニューへ</button></div>';
+    $('#mkback').onclick = menu; $('#mkmn').onclick = menu; $('#mkag').onclick = function () { play(r); };
+  }
+
   /* ===== 画面: メニュー ===== */
   function head(title, backFn, backLabel) {
     return '<div class="mk-top"><h2>' + title + '</h2><button class="qb sm" id="mkback" style="width:auto;min-height:44px;margin:0;padding:6px 14px">' + (backLabel || 'もどる') + '</button></div>';
   }
   function menu() {
-    clearT(); G = null; var d = load().done;
+    clearT(); stopTick(); G = null; var d = load().done;
     var h = '<div class="qc">' + head('🍳 作ってみよう') + '<p class="qm" style="margin:0 0 10px">テーマに あわせて、たなの ざいりょうから えらんで いれて 完成させよう。レベルの ぜんぶを つくると、つぎの レベルが ひらきます。</p>' +
       [1, 2, 3, 4, 5].map(function (l) {
         var ok = unlocked(l), rs = lvRecs(l), dn = doneCount(l);
-        return '<div class="mk-lv' + (ok ? '' : ' lock') + '"><h3>' + (ok ? '' : '🔒 ') + LV[l].n + ' <small>' + LV[l].t + ' (' + dn + '/' + rs.length + ')</small></h3>' +
+        return '<div class="mk-lv' + (ok ? '' : ' lock') + '"><h3>' + (ok ? '' : '🔒 ') + LV[l].n + ' <small>' + LV[l].t + (LV[l].ta ? ' ⏱タイムアタック' : '') + ' (' + dn + '/' + rs.length + ')</small></h3>' +
           (ok ? '<div class="mk-grid">' + rs.map(function (r) { var x = d[r.id]; return '<button type="button" class="mk-rc' + (x ? ' dn' : '') + '" data-r="' + r.id + '"><i>' + r.e + '</i><span>' + esc(r.n) + (x ? '<small>' + stars(x.s) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' : '<p class="qm" style="margin:0">レベル' + (l - 1) + ' の ぜんぶを つくると ひらきます。</p>') + '</div>';
       }).join('') + '</div>';
     root().innerHTML = h; try { root().scrollIntoView({ block: 'start' }); } catch (e) { /* 無視 */ }
@@ -227,23 +261,24 @@
 
   /* ===== 画面: テーマの はじまり ===== */
   function intro(r) {
-    clearT(); var lv = LV[r.lv], n = r.steps.reduce(function (a, s) { return a + (s.t === 'in' ? s.items.length : 0); }, 0);
+    clearT(); stopTick(); var lv = LV[r.lv], n = r.steps.reduce(function (a, s) { return a + (s.t === 'in' ? s.items.length : 0); }, 0);
     var card = lv.card ? '<div class="mk-card"><b>一人分の材料と分量</b><br>' + r.steps.filter(function (s) { return s.t === 'in'; }).map(function (s) { return s.items.map(function (it) { return I[it.k][0] + I[it.k][1] + ' ' + fmt(it); }).join(' / '); }).join('<br>') + '</div>' : '';
     root().innerHTML = '<div class="qc">' + head(LV[r.lv].n + ' ・ ' + esc(r.n), 0, 'メニュー') + '<div style="text-align:center;font-size:72px;line-height:1.1;margin:6px 0">' + r.e + '</div>' +
       '<div class="mk-say">テーマ: ' + esc(r.n.replace(/\(一人分\)/, '')) + 'を つくろう!<br>' + (lv.meas ? 'ざいりょうを えらんで、<b>ちょうどいい りょう</b>を はかって いれよう。' : 'たなの ざいりょうから、<b>ひつような ものだけ</b> えらんで いれよう。(ざいりょうは ぜんぶで ' + n + 'つ)') + '</div>' + card +
-      '<button class="qb pri" id="mkgo">つくりはじめる</button></div>';
+      (lv.ta ? '<div class="mk-card" style="border-color:#f4b4b4">⏱ <b>タイムアタック!</b> <b>' + limitOf(r, lv) + '秒</b>いないに 完成させよう。壁の時計に 気をつけて!</div>' : '') + '<button class="qb pri" id="mkgo">' + (lv.ta ? 'スタート!' : 'つくりはじめる') + '</button></div>';
     $('#mkback').onclick = menu; $('#mkgo').onclick = function () { play(r); };
   }
 
   /* ===== ゲーム本体 ===== */
   function play(r) {
-    G = { rec: r, lv: LV[r.lv], si: 0, cs: { fill: 0, col: '#ffffff', items: [], fire: false }, mist: 0, hint: 0, pts: 0, max: 0, got: {} };
+    G = { rec: r, lv: LV[r.lv], limit: limitOf(r, LV[r.lv]), t0: Date.now(), si: 0, cs: { fill: 0, col: '#ffffff', items: [], fire: false }, mist: 0, hint: 0, pts: 0, max: 0, got: {} };
+    if (G.limit) startTick();
     step();
   }
   function dots() { return '<div class="mk-dots">' + G.rec.steps.map(function (s, i) { return '<b class="' + (i < G.si ? 'dn' : i === G.si ? 'on' : '') + '"></b>'; }).join('') + '</div>'; }
   function frame(say, mid, body) {
     clearT();
-    root().innerHTML = '<div class="qc">' + head(G.rec.e + ' ' + esc(G.rec.n), 0, 'やめる') + dots() + '<div class="mk-say">' + say + '</div>' + mid + body + '</div>';
+    root().innerHTML = '<div class="qc">' + head(G.rec.e + ' ' + esc(G.rec.n), 0, 'やめる') + dots() + (G.limit && !mid ? '<div class="mk-wall2">' + clockHtml() + '</div>' : '') + '<div class="mk-say">' + say + '</div>' + mid + body + '</div>';
     $('#mkback').onclick = menu;
   }
   function step() {
@@ -305,7 +340,7 @@
 
   /* --- 分量をはかる(入れる / ストップ) --- */
   function measure(s, need, it) {
-    var tool = toolOf(it.u), mx = maxOf(tool, it.a), v = 0, run = false, col = I[it.k][2], em = I[it.k][0], tol = G.lv.tol, tg = it.a, TN = { cup: '計量カップ', scale: 'はかり', spoon: '計量スプーン(' + it.u + ')' };
+    var tool = toolOf(it.u), mx = maxOf(tool, it.a), v = 0, run = false, col = I[it.k][2], em = I[it.k][0], tol = G.lv.tol, tg = it.a, TN = { cup: '計量カップ', scale: 'はかり', spoon: '計量スプーン・' + it.u };
     var rate = tool === 'cup' ? mx / 3.2 : tool === 'scale' ? mx / 4 : 0.6, unit = it.u === 'ml' ? 'ml' : it.u === 'g' ? 'g' : '杯';
     var small = tool === 'spoon' ? 0.05 : mx / 40;
     function show(stopped) {
@@ -356,15 +391,15 @@
 
   /* ===== 完成 ===== */
   function finish() {
-    clearT(); var r = G.rec, d = load().done, first = !d[r.id], ratio = G.max ? G.pts / G.max : 1, mist = G.mist;
+    clearT(); var used = G.limit ? Math.round((Date.now() - G.t0) / 1000) : 0; stopTick(); var r = G.rec, d = load().done, first = !d[r.id], ratio = G.max ? G.pts / G.max : 1, mist = G.mist;
     var star = (ratio >= 0.8 && mist <= 2) ? 3 : (ratio >= 0.5 && mist <= 5) ? 2 : 1;
     var prev = d[r.id] || { s: 0, n: 0 }, wasOpen = {}; [2, 3, 4, 5].forEach(function (l) { wasOpen[l] = unlocked(l); });
-    d[r.id] = { s: Math.max(prev.s, star), n: prev.n + 1 }; save();
+    d[r.id] = { s: Math.max(prev.s, star), n: prev.n + 1, bt: G.limit ? (prev.bt ? Math.min(prev.bt, used) : used) : prev.bt }; save();
     if (first) { try { A.addXp(2 + r.lv); } catch (e) { /* 無視 */ } }
     var nl = [2, 3, 4, 5].filter(function (l) { return !wasOpen[l] && unlocked(l); })[0];
     var nxt = R.filter(function (x) { return x.lv === r.lv && !d[x.id]; })[0];
     root().innerHTML = '<div class="qc">' + head('🎉 できあがり!', 0, 'メニュー') + finHtml(r) + '<div style="text-align:center;font-size:1.3em;font-weight:900">' + esc(r.n.replace(/\(一人分\)/, '')) + ' かんせい!</div><div class="mk-star" style="text-align:center;margin:4px 0">' + stars(star) + '</div>' +
-      '<p class="qm" style="text-align:center">' + (G.lv.meas ? 'はかりの せいかく: ' + Math.round(ratio * 100) + '点' : 'まちがい: ' + mist + 'かい') + (first ? ' ・ はじめての かんせい!' : '') + '</p>' +
+      '<p class="qm" style="text-align:center">' + (G.lv.meas ? 'はかりの せいかく: ' + Math.round(ratio * 100) + '点' : 'まちがい: ' + mist + 'かい') + (first ? ' ・ はじめての かんせい!' : '') + '</p>' + (G.limit ? '<p class="qm" style="text-align:center">⏱ <b>' + used + '秒</b> / せいげん ' + G.limit + '秒' + (used <= G.limit * 0.6 ? ' ・ ⚡ スピードたっせい!' : '') + (d[r.id].bt ? ' ・ ベスト ' + d[r.id].bt + '秒' : '') + '</p>' : '') +
       (nl ? '<div class="mk-unlock">🔓 レベル' + nl + ' が ひらきました!<br><small>' + LV[nl].t + '</small></div>' : '') +
       (nxt ? '<button class="qb pri" id="mknx">つぎは ' + nxt.e + ' ' + esc(nxt.n) + '</button>' : '') + (nl ? '<button class="qb pri" id="mknl">レベル' + nl + 'へ すすむ</button>' : '') +
       '<button class="qb" id="mkag">もういちど つくる</button><button class="qb sm" id="mkmn">メニューへ</button></div>';
