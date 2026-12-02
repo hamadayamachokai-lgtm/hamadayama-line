@@ -2753,7 +2753,7 @@ var TOURS_ = {
   g_mj: { t: '麻雀の場所を、教えてもらう', home: 1, steps: GTOP_('#gmj', '麻雀') },
   gfind: { t: 'ゲームを探す方法を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#gq', say: '「ゲーム名で検索」の欄です。ゲームの名前(例: しょうぎ、ぷよ)を入れると、合うゲームが下に出て、下のスライドも、そのゲームに入れかわります。「あそぶ」か、出たボタンを押すと、はじまります', next: 1 },
+    { sel: '#gq', say: '「ゲーム名で検索」の欄です。ゲームの名前(例: しょうぎ、ぷよ)を入れると、下のスライドが、合うゲームに入れかわります。「あそぶ」を押すと、はじまります', next: 1 },
     { sel: '#gtr', say: 'このゲーム機のような画面は、横にスライド(または左右の◀▶を押す)で、ゲームをめくれます。「あそぶ」を押すと、はじまります', next: 1 },
     { skipif: function () { return !document.querySelector('#gcont'); }, sel: '#gcont', say: '「履歴」です。いちばん左の「前回」を押すと、前回あそんだゲームが、すぐ はじまります。となりは、その前にあそんだゲームです(履歴は2つまでです)', next: 1 },
     { sel: '#gtags', say: '「ゲーム一覧」の上のボタンで、ゲームの種類(カード・ボード・パズル など)を選べます。選ぶと、下の一覧がその種類だけになります', next: 1 },
@@ -5147,7 +5147,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=57'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=58'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
