@@ -365,6 +365,7 @@ button.mi{cursor:pointer;min-height:32px}
 .rncl.up{animation:rncu 1.8s 1.6s both ease-out}@keyframes rncu{0%{transform:translateX(-50%) translateY(45vh) scale(.3);opacity:0}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
 .rncl.drop{animation:rncd 1.2s 1.8s both cubic-bezier(.3,1.5,.6,1)}@keyframes rncd{0%{transform:translateX(-50%) translateY(-60vh);opacity:0}100%{transform:translateX(-50%) translateY(0);opacity:1}}
 .rncl.slide{animation:rncs 1.6s 1.4s both ease-out}@keyframes rncs{0%{transform:translateX(-170%);opacity:0}100%{transform:translateX(-50%);opacity:1}}
+.rnov.rns.out{animation:rnout .5s forwards}.rnov.rns .rncl.st{animation:none;opacity:0;z-index:5}.rnov.rns .rnclb{animation:none}.rnov.rns .rnt{animation:none;opacity:1}.sc-a{position:absolute;pointer-events:none;will-change:transform,opacity}.sc-a svg{display:block;width:100%;height:100%;overflow:visible}.sc-f{position:absolute;inset:0;opacity:0;z-index:4;pointer-events:none}
 .rncl.up .rnt,.rncl.slide .rnt{animation-delay:3.1s}
 .rpa{position:absolute;left:var(--x);top:var(--y);font-size:var(--fs,28px);line-height:1;opacity:1;pointer-events:none;filter:hue-rotate(var(--h,0deg));animation:var(--an) var(--t,1.6s) var(--d,0s) var(--it,1) both ease-in-out}
 @keyframes rpfly{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.3);opacity:0}}
@@ -1454,7 +1455,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-7 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -5411,77 +5412,140 @@ function bdPhotosDraw() {
   el.innerHTML = BC.photos.map(function (p, i) { return '<span class="bpv"><img alt="えらんだ写真" src="' + p.src + '"><button type="button" data-rmp="' + i + '" aria-label="写真をはずす">×</button></span>'; }).join('') + (BC.busy ? '<span class="bpv ld">送信中…</span>' : '');
   Array.prototype.forEach.call(el.querySelectorAll('[data-rmp]'), function (b) { b.onclick = function () { BC.photos.splice(+b.dataset.rmp, 1); bdPhotosDraw(); }; });
 }
-/** つぶやきの投稿に時間がかかるあいだの待ちアニメ(20パターン)。毎回ちがうものを出し、ひと巡りするまで同じものは出さない。
- *  bdRain_(text) で開始、戻り値 end() で最低3.5秒見せてから消す / kill() で即消す。force=0..19 でパターン指定(確認用) */
-var RAINP_ = (function () {
-  function A(ch, x, y, an, o) {
-    o = o || {};
-    return '<i class="rpa" style="--x:' + x + '%;--y:' + y + '%;--an:' + an + (o.t ? ';--t:' + o.t + 's' : '') + (o.d ? ';--d:' + o.d + 's' : '') + (o.it ? ';--it:' + o.it : '') + (o.fs ? ';--fs:' + o.fs + 'px' : '') + (o.h ? ';--h:' + o.h + 'deg' : '') + (o.tx != null ? ';--tx:' + o.tx : '') + (o.ty != null ? ';--ty:' + o.ty : '') + '">' + ch + '</i>';
-  }
-  function fly(ch, x, y, d, o) { o = o || {}; o.d = d; o.tx = (50 - x) + 'vw'; o.ty = 'calc(' + (15 - y) + 'vh + 110px)'; o.t = o.t || 1.6; o.it = o.it || 2; return A(ch, x, y, 'rpfly', o); }
-  function up(ch, x, y, d, ty, o) { o = o || {}; o.d = d; o.ty = ty; o.t = o.t || 1.8; o.it = o.it || 2; return A(ch, x, y, 'rpup', o); }
-  function st(x, y, d, s) { return '<i class="rpst" style="--x:' + x + '%;--y:' + y + '%;--d:' + d + 's;--s:' + (s || 34) + 'px;--tx:' + (((x * 7) % 5) - 2) * 6 + 'px;--ty:-36vh"></i>'; }
-  function bub(x, y, d, s) { return '<i class="rpbub" style="--x:' + x + '%;--y:' + y + '%;--d:' + d + 's;--s:' + s + 'px;--tx:' + (50 - x) + 'vw;--ty:calc(' + (15 - y) + 'vh + 110px);--an:rpfly"></i>'; }
-  function burst(x, y, d, c) { var r = '', i, a; for (i = 0; i < 12; i++) { a = i * Math.PI / 6; r += '<i class="rpbd" style="--x:' + x + '%;--y:' + y + '%;--d:' + d + 's;--c:' + c + ';--tx:' + Math.round(Math.cos(a) * 46) + 'px;--ty:' + Math.round(Math.sin(a) * 46) + 'px"></i>'; } return r; }
-  function rep(n, f) { var r = '', i; for (i = 0; i < n; i++) r += f(i); return r; }
-  var RBW = (function () {
-    var cols = ['#e5483f', '#f0983b', '#f7e64f', '#86c24a', '#58b6ea', '#7b86c9', '#a76db3'], arcs = '', i, cx = 300, cy = 360;
-    for (i = 0; i < cols.length; i++) { var r = 300 - i * 15; arcs += '<path pathLength="1" d="M ' + (cx - r) + ' ' + cy + ' A ' + r + ' ' + r + ' 0 0 1 ' + (cx + r) + ' ' + cy + '" stroke="' + cols[i] + '" stroke-width="16.5" style="animation-delay:' + (0.3 + i * 0.07).toFixed(2) + 's"/>'; }
-    function cloud(w, x, y, d, t) { return '<svg class="rbc" viewBox="0 0 120 60" style="--w:' + w + 'px;left:' + x + '%;top:' + y + '%;--d:' + d + 's;--t:' + t + 's"><g fill="#d6dde3" transform="translate(5,7)"><circle cx="32" cy="38" r="20"/><circle cx="58" cy="28" r="26"/><circle cx="86" cy="38" r="18"/><rect x="28" y="38" width="64" height="20" rx="10"/></g><g fill="#fff"><circle cx="32" cy="38" r="20"/><circle cx="58" cy="28" r="26"/><circle cx="86" cy="38" r="18"/><rect x="28" y="38" width="64" height="20" rx="10"/></g></svg>'; }
-    var bird = '<svg class="rbb" viewBox="0 0 120 50" aria-hidden="true"><path d="M2 34 Q40 36 70 44 Q94 50 100 40 Q104 30 94 30 Q86 32 92 42" fill="none" stroke="#2a4ea0" stroke-width="2"/><path d="M92 14 l8 -4 l10 6 l-4 2 l5 6 l-9 -1 l-6 5 l-1 -7 l-6 -3z" fill="#1f3f95"/></svg>';
-    return '<div class="rbw"><svg class="rbs" viewBox="0 0 600 380" aria-hidden="true">' + arcs + '</svg>' + cloud(120, 4, 6, 0.4, 13) + cloud(96, 66, 30, 0.9, 16) + cloud(104, 0, 56, 1.3, 15) + cloud(70, 36, 72, 1.7, 12) + bird + '</div>';
-  })();
-  var G = {
-    sky: 'linear-gradient(#5f84ab,#9dbbd9 55%,#d9e7f3)', rb: 'linear-gradient(#8fcbec,#bfe0f1 50%,#f4fafc)', night: 'linear-gradient(#141a3c,#2c3a78 60%,#5b6bb0)', pink: 'linear-gradient(#f7a8c8,#fcd0e0 60%,#fff0f5)',
-    mint: 'linear-gradient(#5cc7c0,#a5e6df 60%,#e3f9f6)', warm: 'linear-gradient(#f6a95a,#fbd49a 60%,#fff1d8)', green: 'linear-gradient(#7fc47f,#b9e3b0 60%,#eef9e4)',
-    purple: 'linear-gradient(#5b3a9e,#9a73d6 60%,#d9c4f3)', grey: 'linear-gradient(#6b7580,#a2aab3 60%,#d6dbe0)', dawn: 'linear-gradient(#ff8a5b,#ffc46b 55%,#fff0b8)', ice: 'linear-gradient(#6aa3d6,#b8dcf5 60%,#eef8ff)'
-  };
-  return [
-    { bg: G.sky, caps: ['雨が 降って…', '水が 蒸発して…', '雲が できました!'], v: '' /* 既存の蒸発 */ },
-    { bg: G.night, cl: 'pop', caps: ['雷様の 子どもたちが 来たよ', 'ドーン ドーン…', 'ドーン! 雲が できました!'], v: rep(5, function (i) { return A('👶', 8 + i * 12, 70, 'rpmarch', { t: 2.2, d: i * 0.15, fs: 30 }); }) + A('🥁', 74, 66, 'rpbeat', { t: .5, it: 'infinite', d: 1.8, fs: 52 }) + A('⚡', 80, 52, 'rpbob', { t: .6, it: 'infinite', d: 2, fs: 30 }) + '<i class="rpri" style="--d:2.2s"></i><i class="rpfl" style="--d:2.2s"></i>' },
-    { bg: G.pink, caps: ['くるくる 回して…', 'ふわふわ 集まって…', '綿あめの 雲が できました!'], v: rep(9, function (i) { return fly(i % 2 ? '✨' : '🍬', 10 + i * 10, 72 - (i % 3) * 8, i * 0.2, { fs: 24 }); }) + A('🍥', 44, 78, 'rpspin', { t: 1.2, it: 'infinite', fs: 44 }) },
-    { bg: G.sky, cl: 'drop', caps: ['風船が 飛んでいくよ', 'ふわ〜 ふわ〜…', '雲が ぽんっと できました!'], v: rep(8, function (i) { return up('🎈', 8 + i * 11, 88, i * 0.18, '-85vh', { h: i * 47, fs: 34, t: 2.4 }); }) },
-    { bg: G.night, caps: ['ひつじが 1匹…', '2匹…3匹…', 'ふわふわの 雲が できました!'], v: rep(5, function (i) { return A('🐑', 10 + i * 15, 74, 'rpmarch', { t: 2.4, d: i * 0.3, fs: 32 }); }) + A('🌙', 78, 8, 'rpbob', { t: 2.4, it: 'infinite', fs: 40 }) + A('⭐', 18, 10, 'rpbob', { t: 1.4, it: 'infinite', fs: 22 }) },
-    { bg: G.mint, cl: 'pop', caps: ['あわあわ あわあわ…', 'ぷくぷく 集まって…', 'ぽんっ! 雲が できました!'], v: rep(12, function (i) { return bub(8 + i * 7.5, 78 + (i % 3) * 5, i * 0.16, 20 + (i % 4) * 8); }) },
-    { bg: G.warm, caps: ['いいお湯だな〜', 'ほかほか 湯気が のぼって…', '雲が できました!'], v: A('🛁', 36, 74, 'rpsway', { t: 2.4, it: 'infinite', fs: 64 }) + A('🦆', 50, 68, 'rpbob', { t: 1, it: 'infinite', fs: 30 }) + rep(7, function (i) { return st(26 + i * 7, 66, i * 0.3, 30); }) + A('♨️', 74, 76, 'rpbob', { t: 1.6, it: 'infinite', fs: 30 }) },
-    { bg: G.night, caps: ['お星さまが 降ってきた', 'きらきら 集まって…', '雲が できました!'], v: rep(12, function (i) { return fly(i % 3 ? '⭐' : '✨', 6 + i * 8, -4 - (i % 3) * 8, i * 0.15, { fs: 22 + (i % 3) * 6, t: 1.9 }); }) },
-    { bg: G.rb, cls: 'rb', cl: 'pop', caps: ['空が はれてきた', '虹が かかって…', '雲が できました!'], v: RBW },
-    { bg: G.warm, caps: ['ポンポン はじけて…', 'ポップコーン できた!', '雲が できました!'], v: rep(14, function (i) { return A('🍿', 6 + i * 6.5, 86, 'rpup', { t: 1.2 + (i % 3) * .2, d: (i * .17) % 2, it: 3, fs: 22 + (i % 3) * 8, ty: '-' + (30 + (i % 4) * 9) + 'vh', tx: ((i % 2 ? 1 : -1) * 6) + 'vw' }); }) + A('🍿', 40, 76, 'rpbeat', { t: .4, it: 'infinite', fs: 60 }) },
-    { bg: G.purple, cl: 'pop', caps: ['ちちんぷいぷい…', 'えいっ!', '魔法で 雲が できました!'], v: A('🪄', 58, 54, 'rpwave', { t: .7, it: 'infinite', fs: 54 }) + rep(10, function (i) { return fly('✨', 14 + i * 8, 80 - (i % 3) * 12, i * .2, { fs: 22 }); }) },
-    { bg: G.green, caps: ['たんぽぽの わたげが…', 'ふ〜っ と 飛んで…', '雲が できました!'], v: A('🌼', 44, 80, 'rpsway', { t: 2, it: 'infinite', fs: 54 }) + rep(10, function (i) { return st(40 + (i % 4) * 4, 72, i * .25, 22); }) },
-    { bg: G.sky, caps: ['鳥さんが 集まって…', 'ぱたぱた…', '雲が できました!'], v: rep(7, function (i) { return fly('🐦', i % 2 ? 100 : -8, 10 + i * 9, i * .22, { fs: 28, t: 1.9 }); }) },
-    { bg: G.grey, caps: ['雲の 工場 稼働中!', 'ガシャン ガシャン…', '雲が できました!'], v: A('🏭', 36, 74, 'rpbeat', { t: 1.2, it: 'infinite', fs: 70 }) + A('⚙️', 12, 80, 'rpspin', { t: 1.6, it: 'infinite', fs: 38 }) + A('⚙️', 76, 82, 'rpspin', { t: 1.1, it: 'infinite', fs: 30 }) + rep(6, function (i) { return st(36 + i * 3, 72, i * .4, 28); }) },
-    { bg: G.pink, cl: 'up', caps: ['くるくる 巻いて…', 'おいしそう…', 'ソフトクリームの 雲 できました!'], v: A('🍦', 40, 70, 'rpsway', { t: 1.8, it: 'infinite', fs: 72 }) },
-    { bg: G.ice, cl: 'slide', caps: ['ぴゅ〜〜〜', 'びゅんびゅん 吹いて…', '雲が 飛んできました!'], v: rep(8, function (i) { return A(i % 2 ? '🍃' : '💨', -10, 14 + i * 9, 'rpup', { t: 1.2, d: i * .2, it: 3, fs: 28, tx: '115vw', ty: (i % 2 ? '-' : '') + '6vh' }); }) },
-    { bg: G.purple, cl: 'up', caps: ['ワン・ツー・スリー…', 'ちゃんちゃら〜', 'ジャーン! 雲が でました!'], v: A('🎩', 42, 78, 'rpbob', { t: 1.2, it: 'infinite', fs: 64 }) + rep(6, function (i) { return up('✨', 34 + i * 6, 74, i * .3, '-30vh', { fs: 22 }); }) },
-    { bg: G.night, cl: 'pop', caps: ['夜空に どーん', 'ひゅ〜 ぱぁっ!', '雲が できました!'], v: rep(5, function (i) { var cc = ['#ffd54f', '#ff6b9d', '#6bd5ff', '#9dff7a', '#ffa64d'][i], x = 16 + i * 17, y = 16 + (i % 2) * 24; return burst(x, y, i * .4, cc) + burst(x, y, i * .4 + .9, cc); }) + rep(6, function (i) { return up('✨', 10 + i * 15, 90, i * .35, '-55vh', { fs: 18 }); }) },
-    { bg: G.dawn, caps: ['朝日が のぼって…', 'おはよう!', '雲が できました!'], v: A('☀️', 36, 56, 'rpsun', { t: 2.4, fs: 96 }) + A('🐓', 70, 80, 'rpbob', { t: .8, it: 'infinite', fs: 36 }) },
-    { bg: G.ice, caps: ['雪が ちらちら…', 'ゆきだるま できた!', '雲が できました!'], v: rep(14, function (i) { return A('❄️', 4 + i * 7, -6, 'rpup', { t: 2.2 + (i % 3) * .3, d: (i * .21) % 2.2, it: 3, fs: 18 + (i % 3) * 6, ty: '95vh', tx: ((i % 2 ? 1 : -1) * 5) + 'vw' }); }) + A('⛄', 44, 78, 'rppst', { t: 1, d: 1, fs: 54 }) }
-  ];
+/** つぶやき投稿中の待ちアニメ: 雲くん・雲子ちゃん・雲男くん・くもじい・雲佳ちゃん・雲美ちゃんの、文字なしの小さなお話(9つ)。
+ *  最後は、必ず つぶやきの雲が できあがる。bdRain_(text, force) で開始。戻り値 end() で、できあがるまで見せてから消す / kill() で即消す */
+var STORY_ = (function () {
+  function mk(S, html, x, y, w, h, extra) { var e = document.createElement('div'); e.className = 'sc-a'; e.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;margin:' + (-h / 2) + 'px 0 0 ' + (-w / 2) + 'px;' + (extra || ''); e.innerHTML = html; S.root.appendChild(e); return e; }
+  function ch(S, kind, x, y, w) { return mk(S, KUMO_AV(kind), x, y, w, w * 44 / 60); }
+  function heart(S, x, y, s, c) { return mk(S, '<svg viewBox="0 0 24 22" width="100%" height="100%"><path d="M12 21C2 13 1 7 5 4 8 2 11 4 12 7 13 4 16 2 19 4 23 7 22 13 12 21Z" fill="' + (c || '#ff5f86') + '"/></svg>', x, y, s, s * 22 / 24); }
+  function drop(S, x, y, s) { return mk(S, '<svg viewBox="0 0 12 16" width="100%" height="100%"><path d="M6 1C6 1 1 8 1 11a5 5 0 0 0 10 0C11 8 6 1 6 1Z" fill="#8fc0ee" stroke="#4f86bf" stroke-width="1"/></svg>', x, y, s, s * 16 / 12); }
+  function puff(S, x, y, s, c) { return mk(S, '<svg viewBox="0 0 40 28" width="100%" height="100%"><g fill="' + (c || '#fff') + '" stroke="#b9c9dc" stroke-width="1.2"><circle cx="12" cy="17" r="9"/><circle cx="22" cy="12" r="11"/><circle cx="31" cy="18" r="8"/></g><g fill="' + (c || '#fff') + '"><circle cx="12" cy="17" r="8.4"/><circle cx="22" cy="12" r="10.4"/><circle cx="31" cy="18" r="7.4"/><rect x="12" y="16" width="19" height="9"/></g></svg>', x, y, s, s * 28 / 40); }
+  function star(S, x, y, s, c) { return mk(S, '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 1l3 7.5 8 .6-6.1 5.1 1.9 7.8L12 17.8 5.2 22l1.9-7.8L1 9.1l8-.6z" fill="' + (c || '#ffd84a') + '" stroke="#e0a800" stroke-width="1"/></svg>', x, y, s, s); }
+  function bolt(S, x, y, w, h) { return mk(S, '<svg viewBox="0 0 30 60" width="100%" height="100%"><path d="M18 0L2 34h12L8 60 28 24H16z" fill="#ffe03a" stroke="#f2a900" stroke-width="2" stroke-linejoin="round"/></svg>', x, y, w, h); }
+  function A(e, kf, dur, delay, o) { return e.animate(kf, Object.assign({ duration: dur, delay: delay || 0, fill: (kf[0] && kf[0].opacity === 0) ? 'both' : 'forwards', easing: 'ease-in-out' }, o || {})); }
+  function tr(x, y, s, r) { return 'translate(' + (x || 0) + 'px,' + (y || 0) + 'px) scale(' + (s == null ? 1 : s) + ') rotate(' + (r || 0) + 'deg)'; }
+  function pop(e, d, dur) { A(e, [{ opacity: 0, transform: tr(0, 0, .2) }, { opacity: 1, transform: tr(0, 0, 1.2), offset: .6 }, { opacity: 1, transform: tr(0, 0, 1) }], dur || 400, d, { easing: 'ease-out' }); }
+  function vanish(e, d, to) { A(e, [{ opacity: 1, transform: to ? tr(to[0], to[1], 1) : tr(0, 0, 1) }, { opacity: 0, transform: to ? tr(to[0], to[1], .1) : tr(0, 0, .1) }], 500, d, { easing: 'ease-in' }); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function hop(e, x0, x1, d, n, dur, h) { var kf = [], i; for (i = 0; i <= n * 2; i++) kf.push({ transform: tr(x0 + (x1 - x0) * i / (n * 2), i % 2 ? -(h || 16) : 0), offset: i / (n * 2) }); A(e, kf, dur, d, { easing: 'linear' }); }
+  function steam(S, from, d, n) { var i; for (i = 0; i < n; i++) { var p = puff(S, from[0] + rnd(-40, 40), from[1], rnd(26, 40)), cx = S.C.x + rnd(-30, 30), cy = S.C.y + rnd(-20, 20); A(p, [{ opacity: 0, transform: tr(0, 0, .4) }, { opacity: .85, transform: tr((cx - from[0]) * .3 + rnd(-30, 30), (cy - from[1]) * .35, .8), offset: .4 }, { opacity: 0, transform: tr(cx - from[0], cy - from[1], .6) }], 1100, d + i * 140, { easing: 'ease-out' }); } }
+  function merge(es, d, dur) { es.forEach(function (e, i) { var r = e.getBoundingClientRect(); A(e, [{ opacity: 1, transform: tr(0, 0, 1) }, { opacity: 0, transform: tr(innerWidth / 2 - (r.left + r.width / 2), 0, .1, 360) }], dur || 500, d + i * 40, { easing: 'ease-in' }); }); }
+
+  var SC = [];
+  // 0: 雲くんが雲子ちゃんにフラれて泣き、雨になって、蒸気がのぼって雲になる
+  SC.push({ bg: 'linear-gradient(#8fa9c6,#d3e1ef)', F: 3700, run: function (S) {
+    var W = S.W, y = S.C.y + 100, g = y + 38, kx = W * .38, kun = ch(S, 'kun', -70, y, 76), ko = ch(S, 'ko', W * .8, y, 76);
+    pop(ko, 100); hop(kun, 0, kx + 70, 100, 3, 1300, 18);
+    var hl = heart(S, kx, y - 62, 38), hr = heart(S, kx, y - 62, 38);
+    hl.style.clipPath = 'inset(0 50% 0 0)'; hr.style.clipPath = 'inset(0 0 0 50%)';
+    [hl, hr].forEach(function (h) { A(h, [{ opacity: 0, transform: tr(0, 10, .1) }, { opacity: 1, transform: tr(0, -8, 1.15), offset: .4 }, { opacity: 1, transform: tr(0, 0, 1) }], 600, 1400); });
+    A(ko, [{ transform: tr(0, 0) }, { transform: tr(-8, 0, 1, -14), offset: .15 }, { transform: tr(8, 0, 1, 14), offset: .3 }, { transform: tr(-8, 0, 1, -14), offset: .45 }, { transform: tr(0, 0, 1, 0), offset: .6 }, { transform: tr(W * .3, 0, .6, 0), opacity: 0 }], 1500, 2000);
+    A(hl, [{ opacity: 1, transform: tr(0, 0, 1) }, { opacity: 1, transform: tr(-26, 70, 1, -40) }], 800, 2300, { easing: 'ease-in' }); A(hr, [{ opacity: 1, transform: tr(0, 0, 1) }, { opacity: 1, transform: tr(26, 70, 1, 40) }], 800, 2300, { easing: 'ease-in' });
+    A(hl, [{ opacity: 1 }, { opacity: 0 }], 300, 3000, { composite: 'replace' }); 
+    A(kun, [{ transform: tr(kx + 70, 0, 1, 0) }, { transform: tr(kx + 70, 6, 1, 0), offset: .3 }, { transform: tr(kx + 70, 10, 1, 4) }], 700, 2500);
+    var i; for (i = 0; i < 12; i++) { var d1 = drop(S, kx + (i % 2 ? 11 : -11), y + 4, 11); A(d1, [{ opacity: 0, transform: tr(0, 0) }, { opacity: 1, transform: tr(0, 6), offset: .15 }, { opacity: 0, transform: tr((i % 2 ? 14 : -14), 52) }], 760, 2500 + i * 170, { easing: 'ease-in' }); }
+    for (i = 0; i < 14; i++) { var d2 = drop(S, kx + rnd(-34, 34), y + 20, 12); A(d2, [{ opacity: 0, transform: tr(0, 0) }, { opacity: .95, transform: tr(0, 10), offset: .15 }, { opacity: 0, transform: tr(0, g - y - 10) }], 620, 2900 + i * 90 + rnd(0, 120), { easing: 'ease-in' }); }
+    var pud = mk(S, '', kx, g + 6, 150, 20, 'border-radius:50%;background:radial-gradient(#9cc7ec,#7fb2e0 70%,rgba(127,178,224,0))'); A(pud, [{ opacity: 0, transform: 'scaleX(.1)' }, { opacity: 1, transform: 'scaleX(1)' }], 700, 3000);
+    steam(S, [kx, g], 3250, 6); vanish(kun, 3300); A(pud, [{ opacity: 1 }, { opacity: 0 }], 500, 3400, { composite: 'replace' });
+  } });
+  // 1: 雲子ちゃんと雲男くんが両思い。ハートが降りそそぎ、ふたりが溶け合って雲に
+  SC.push({ bg: 'linear-gradient(#fde7f0,#fff6fa)', F: 3600, run: function (S) {
+    var W = S.W, y = S.C.y + 95, ko = ch(S, 'ko', -60, y, 76), ot = ch(S, 'otoko', W + 60, y, 76), m = W / 2, i;
+    hop(ko, 0, m + 60 - 44, 100, 3, 1300, 16); hop(ot, 0, -(W - m) - 60 + 44, 100, 3, 1300, 16);
+    A(ko, [{ transform: tr(m + 16, 0) }, { transform: tr(m + 28, -4, 1.05, 10) }, { transform: tr(m + 16, 0, 1, 0) }], 600, 1400); A(ot, [{ transform: tr(-(W - m) - 16, 0) }, { transform: tr(-(W - m) - 28, -4, 1.05, -10) }, { transform: tr(-(W - m) - 16, 0, 1, 0) }], 600, 1400);
+    for (i = 0; i < 3; i++) { var h = heart(S, m + (i - 1) * 24, y - 56, 24 + i % 2 * 8); A(h, [{ opacity: 0, transform: tr(0, 20, .1) }, { opacity: 1, transform: tr(0, -10 - i * 6, 1), offset: .5 }, { opacity: 0, transform: tr(0, -70 - i * 10, 1.1) }], 1300, 1700 + i * 200, { easing: 'ease-out' }); }
+    for (i = 0; i < 26; i++) { var hh = heart(S, rnd(10, W - 10), -20, rnd(14, 30), ['#ff5f86', '#ff9ab8', '#ffb3c8', '#ff7a9c'][i % 4]), sw = rnd(-24, 24); A(hh, [{ opacity: 0, transform: tr(0, 0, .6, -10) }, { opacity: 1, transform: tr(sw, S.H * .3, 1, 10), offset: .3 }, { opacity: .9, transform: tr(-sw, S.H * .7, 1, -10), offset: .8 }, { opacity: 0, transform: tr(sw, S.H * .95, 1, 10) }], rnd(1500, 2300), 1900 + i * 70, { easing: 'ease-in' }); }
+    A(ko, [{ transform: tr(m + 16, 0, 1, 0) }, { transform: tr(m + 16, -30, 1, 180), offset: .5 }, { transform: tr(m + 16, 0, 1, 360) }], 800, 2300); A(ot, [{ transform: tr(-(W - m) - 16, 0, 1, 0) }, { transform: tr(-(W - m) - 16, -30, 1, -180), offset: .5 }, { transform: tr(-(W - m) - 16, 0, 1, -360) }], 800, 2300);
+    var hs = heart(S, S.C.x, S.C.y, 80); A(hs, [{ opacity: 0, transform: tr(0, 0, .1) }, { opacity: .9, transform: tr(0, 0, 1.2), offset: .7 }, { opacity: 0, transform: tr(0, 0, 1.8) }], 800, 2900);
+    A(ko, [{ opacity: 1 }, { opacity: 0 }], 300, 3150, { composite: 'replace' }); A(ot, [{ opacity: 1 }, { opacity: 0 }], 300, 3150, { composite: 'replace' });
+  } });
+  // 2: 全員がトルネードになって、まんなかで雲になる
+  SC.push({ bg: 'linear-gradient(#a9b8c8,#dfe7ef)', F: 3500, run: function (S) {
+    var kinds = ['kun', 'ko', 'otoko', 'jii', 'ka', 'bi'], cx = S.C.x, cy = S.C.y + 20, i, es = [];
+    kinds.forEach(function (k, n) { var e = ch(S, k, cx, cy, 64), a0 = n / 6 * 6.283, kf = [], st = 40, s2; for (s2 = 0; s2 <= st; s2++) { var u = s2 / st, r = 150 * (1 - u * .85) + 10, a = a0 + u * 16, yy = u * -30; kf.push({ opacity: u < .04 ? 0 : 1, transform: tr(Math.cos(a) * r, Math.sin(a) * r * .45 + yy, 1 - u * .3, u * 900), offset: u }); } A(e, kf, 2800, 300 + n * 40, { easing: 'cubic-bezier(.4,0,.8,.6)' }); es.push(e); });
+    for (i = 0; i < 5; i++) { var ring = mk(S, '', cx, cy + i * 8, 120 + i * 60, 40 + i * 16, 'border:3px solid rgba(255,255,255,.75);border-radius:50%;border-bottom-color:transparent;border-left-color:transparent'); A(ring, [{ opacity: 0, transform: 'rotate(0deg) scale(.4)' }, { opacity: .9, transform: 'rotate(720deg) scale(1)', offset: .5 }, { opacity: 0, transform: 'rotate(1500deg) scale(.5)' }], 2800, 400 + i * 120, { easing: 'ease-in' }); }
+    for (i = 0; i < 10; i++) { var pf = puff(S, cx + rnd(-20, 20), cy, rnd(18, 30)); A(pf, [{ opacity: 0, transform: tr(0, 0, .2) }, { opacity: 1, transform: tr(rnd(-90, 90), rnd(-70, 20), 1), offset: .4 }, { opacity: 0, transform: tr(0, 0, .3, 360) }], 1400, 1900 + i * 80); }
+    S.flash(3200, '#fff');
+  } });
+  // 3: くもじいをみんなでびっくりさせて、はねて、ぽんと雲に
+  SC.push({ bg: 'linear-gradient(#e6f3dc,#f7fbf1)', F: 3600, run: function (S) {
+    var W = S.W, y = S.C.y + 95, jii = ch(S, 'jii', -70, y, 80), bi = ch(S, 'bi', W * .12, y + 70, 64), ka = ch(S, 'ka', W * .88, y + 70, 64), cx = W / 2, i;
+    hop(jii, 0, cx + 70, 100, 4, 1800, 8); A(bi, [{ opacity: 0, transform: tr(0, 40, .6) }, { opacity: 0, transform: tr(0, 40, .6), offset: .5 }, { opacity: 1, transform: tr(0, 0, 1) }], 1000, 600); A(ka, [{ opacity: 0, transform: tr(0, 40, .6) }, { opacity: 0, transform: tr(0, 40, .6), offset: .5 }, { opacity: 1, transform: tr(0, 0, 1) }], 1000, 600);
+    A(bi, [{ transform: tr(0, 0) }, { transform: tr(cx - W * .12 - 70, -50, 1.1, 0), offset: .5 }, { transform: tr(cx - W * .12 - 70, -50, 1.1, 0) }], 700, 1700, { composite: 'replace' }); A(ka, [{ transform: tr(0, 0) }, { transform: tr(cx - W * .88 + 70, -50, 1.1, 0) }], 700, 1700, { composite: 'replace' });
+    for (i = 0; i < 8; i++) { var a = i / 8 * 6.283, st = star(S, cx, y - 20, 18); A(st, [{ opacity: 0, transform: tr(0, 0, .2) }, { opacity: 1, transform: tr(Math.cos(a) * 70, Math.sin(a) * 60, 1, 90), offset: .4 }, { opacity: 0, transform: tr(Math.cos(a) * 110, Math.sin(a) * 90, .6, 200) }], 900, 2200 + i * 20, { easing: 'ease-out' }); }
+    A(jii, [{ transform: tr(cx + 70, 0, 1, 0) }, { transform: tr(cx + 70, -110, 1.1, 360), offset: .45 }, { transform: tr(cx + 70, 0, 1, 720), offset: .8 }, { transform: tr(cx + 70, 0, 1, 720) }], 1200, 2200);
+    [bi, ka, jii].forEach(function (e, n) { A(e, [{ opacity: 1 }, { opacity: 0 }], 300, 3300 + n * 40, { composite: 'replace' }); });
+    for (i = 0; i < 9; i++) { var pf = puff(S, cx + rnd(-60, 60), y + rnd(-20, 20), rnd(22, 36)); A(pf, [{ opacity: 0, transform: tr(0, 0, .3) }, { opacity: 1, transform: tr(rnd(-20, 20), -30, 1), offset: .4 }, { opacity: 0, transform: tr(S.C.x - cx, S.C.y - y, .5) }], 900, 3000 + i * 60); }
+  } });
+  // 4: ドミノだおし。さいごの子がぴょんととんで雲に
+  SC.push({ bg: 'linear-gradient(#fff3d9,#fffaf0)', F: 3500, run: function (S) {
+    var W = S.W, y = S.C.y + 120, kinds = ['kun', 'ko', 'otoko', 'jii', 'ka', 'bi'], gap = Math.min(64, (W - 40) / 6), x0 = W / 2 - gap * 2.5, es = [];
+    kinds.forEach(function (k, n) { var e = mk(S, KUMO_AV(k), x0 + n * gap, y, gap * .9, gap * .9 * 44 / 60); e.style.transformOrigin = '100% 100%'; es.push(e); A(e, [{ opacity: 0, transform: tr(0, -60, 1) }, { opacity: 1, transform: tr(0, 6, 1), offset: .7 }, { opacity: 1, transform: tr(0, 0, 1) }], 500, 100 + n * 130, { easing: 'ease-out' });
+      A(e, [{ transform: tr(0, 0, 1, 0) }, { transform: tr(2, 0, 1, 14), offset: .3 }, { transform: tr(6, 4, 1, 88) }], 420, 1200 + n * 260, { easing: 'ease-in', composite: 'replace' }); });
+    es.forEach(function (e, n) { A(e, [{ transform: tr(6, 4, 1, 88) }, { transform: tr(6, -60, 1, 0), offset: .5 }, { transform: tr(6, 0, 1, 0) }], 600, 2900 + (5 - n) * 90, { easing: 'ease-out', composite: 'replace' }); });
+    var i; for (i = 0; i < 7; i++) { var st = star(S, x0 + gap * 5, y - 10, 16); A(st, [{ opacity: 0, transform: tr(0, 0, .3) }, { opacity: 1, transform: tr(rnd(-40, 40), -60 - rnd(0, 40), 1, 90), offset: .4 }, { opacity: 0, transform: tr(rnd(-60, 60), -120, .5, 220) }], 900, 2700 + i * 40); }
+    es.forEach(function (e, n) { A(e, [{ opacity: 1 }, { opacity: 0, transform: tr(0, -30, .2) }], 400, 3350 + n * 30, { composite: 'replace' }); });
+  } });
+  // 5: 雲男くんと雲美ちゃんが、ふーっと息をふきこんで、雲をふくらませる
+  SC.push({ bg: 'linear-gradient(#d9ecfb,#f4faff)', F: 3600, run: function (S) {
+    var W = S.W, y = S.C.y + 30, ot = ch(S, 'otoko', -60, y, 76), bi = ch(S, 'bi', W + 60, y, 76), m = W / 2, i;
+    A(ot, [{ transform: tr(0, 0) }, { transform: tr(m - 118 + 60, -16) , offset: .6 }, { transform: tr(m - 118 + 60, 0) }], 900, 100); A(bi, [{ transform: tr(0, 0) }, { transform: tr(-(W - m) + 118 - 60, -16), offset: .6 }, { transform: tr(-(W - m) + 118 - 60, 0) }], 900, 100);
+    var bl = puff(S, S.C.x, S.C.y, 60); A(bl, [{ opacity: 0, transform: tr(0, 0, .1) }, { opacity: 1, transform: tr(0, 0, .6), offset: .15 }, { opacity: 1, transform: tr(0, 0, 1.0), offset: .5 }, { opacity: 1, transform: tr(0, 0, 1.5), offset: .85 }, { opacity: 1, transform: tr(0, 0, 1.55) }], 2500, 900, { easing: 'linear' });
+    for (i = 0; i < 4; i++) { A(ot, [{ transform: tr(m - 58, 0, 1, 0) }, { transform: tr(m - 58, 0, 1.16, 0), offset: .4 }, { transform: tr(m - 58, 0, 1, 0) }], 520, 1000 + i * 520, { composite: 'replace' }); A(bi, [{ transform: tr(-(W - m) + 58, 0, 1, 0) }, { transform: tr(-(W - m) + 58, 0, 1.16, 0), offset: .4 }, { transform: tr(-(W - m) + 58, 0, 1, 0) }], 520, 1000 + i * 520, { composite: 'replace' }); }
+    for (i = 0; i < 14; i++) { var side = i % 2 ? 1 : -1, p = puff(S, m + side * 110, y, 14); A(p, [{ opacity: 0, transform: tr(0, 0, .4) }, { opacity: .9, transform: tr(-side * 40, -6, .8), offset: .3 }, { opacity: 0, transform: tr(-side * 90, rnd(-14, 6), 1) }], 700, 1100 + i * 150, { easing: 'ease-out' }); }
+    A(bl, [{ opacity: 1 }, { opacity: 0 }], 250, 3350, { composite: 'replace' }); A(ot, [{ opacity: 1 }, { opacity: 0 }], 300, 3500, { composite: 'replace' }); A(bi, [{ opacity: 1 }, { opacity: 0 }], 300, 3500, { composite: 'replace' });
+  } });
+  // 6: くもじいがカミナリ! 雲くんにピカッ→びりびり→はじけて雲に
+  SC.push({ bg: 'linear-gradient(#8e9bb0,#c9d1de)', F: 3500, run: function (S) {
+    var W = S.W, y = S.C.y + 110, jii = ch(S, 'jii', W * .78, S.C.y - 70, 80), kun = ch(S, 'kun', W * .36, y, 76), i;
+    pop(kun, 100); pop(jii, 300);
+    A(jii, [{ transform: tr(0, 0) }, { transform: tr(-6, 0, 1, -6), offset: .1 }, { transform: tr(6, 0, 1, 6), offset: .2 }, { transform: tr(-6, 0, 1, -6), offset: .3 }, { transform: tr(0, 0), offset: .4 }, { transform: tr(0, 0) }], 1400, 1000, { composite: 'replace' });
+    var b = bolt(S, W * .36 + 24, y - 90, 60, 150); A(b, [{ opacity: 0, transform: tr(0, 0) }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .5 }, { opacity: 0 }], 520, 2300, { easing: 'linear' }); S.flash(2330, '#fff');
+    A(kun, [{ transform: tr(0, 0, 1, 0) }, { transform: tr(-8, 0, 1.1, -10), offset: .1 }, { transform: tr(8, 0, 1.1, 10), offset: .2 }, { transform: tr(-8, 0, 1.1, -10), offset: .3 }, { transform: tr(8, 0, 1.1, 10), offset: .4 }, { transform: tr(0, 0, 1, 0), offset: .6 }, { transform: tr(0, -50, 1.3, 360) }], 1100, 2350, { composite: 'replace', easing: 'linear' });
+    for (i = 0; i < 10; i++) { var a = i / 10 * 6.283, st = star(S, W * .36, y, 16); A(st, [{ opacity: 0, transform: tr(0, 0, .3) }, { opacity: 1, transform: tr(Math.cos(a) * 60, Math.sin(a) * 50, 1, 90), offset: .3 }, { opacity: 0, transform: tr(Math.cos(a) * 100 + (S.C.x - W * .36) * .4, Math.sin(a) * 80 + (S.C.y - y) * .4, .5, 220) }], 900, 2400 + i * 15, { easing: 'ease-out' }); }
+    A(kun, [{ opacity: 1 }, { opacity: 0 }], 300, 3300, { composite: 'replace' }); A(jii, [{ opacity: 1 }, { opacity: 0 }], 300, 3300, { composite: 'replace' });
+    steam(S, [W * .36, y], 3000, 5);
+  } });
+  // 7: ボールの雲をトス。トスするたびに、どんどん大きくなる
+  SC.push({ bg: 'linear-gradient(#ffe8d2,#fff7ef)', F: 3600, run: function (S) {
+    var W = S.W, y = S.C.y + 110, xs = [W * .16, W * .5, W * .84], a = ch(S, 'ka', xs[0], y, 68), b = ch(S, 'bi', xs[1], y, 68), c = ch(S, 'otoko', xs[2], y, 68), ball = puff(S, xs[0], y - 40, 52), seq = [[0, 1, .5], [1, 2, .8], [2, 1, 1.1], [1, 0, 1.3]], t = 500, i;
+    [a, b, c].forEach(function (e, n) { pop(e, 100 + n * 120); });
+    A(ball, [{ opacity: 0, transform: tr(0, 0, .1) }, { opacity: 1, transform: tr(0, 0, 1) }], 400, 400);
+    var x = xs[0], sc = 1; seq.forEach(function (s2, n) { var from = xs[s2[0]], to = xs[s2[1]]; A(ball, [{ transform: tr(from - xs[0], 0, sc) }, { transform: tr((from + to) / 2 - xs[0], -130, (sc + s2[2]) / 2 + .15, 180), offset: .5 }, { transform: tr(to - xs[0], 0, s2[2], 360) }], 800, t, { composite: 'replace', easing: 'linear' }); sc = s2[2]; var rc = [a, b, c][s2[1]]; A(rc, [{ transform: tr(0, 0, 1) }, { transform: tr(0, 10, 1.1, 0), offset: .5 }, { transform: tr(0, 0, 1) }], 400, t + 700, { composite: 'replace' }); t += 800; });
+    var last = xs[0]; A(ball, [{ transform: tr(last - xs[0], 0, 1.3, 0) }, { transform: tr(S.C.x - xs[0], S.C.y - (y - 40), 1.4, 360) }], 500, 3700 - 500, { composite: 'replace' });
+    A(ball, [{ opacity: 1 }, { opacity: 0 }], 250, 3450, { composite: 'replace' }); [a, b, c].forEach(function (e, n) { A(e, [{ opacity: 1 }, { opacity: 0 }], 300, 3500, { composite: 'replace' }); });
+  } });
+  // 8: みんなでダンス。星がまわって、ひとつの雲に
+  SC.push({ bg: 'linear-gradient(#2d2f5c,#6a5aa8)', F: 3600, run: function (S) {
+    var W = S.W, y = S.C.y + 100, kinds = ['kun', 'ko', 'otoko', 'jii', 'ka', 'bi'], gap = Math.min(62, (W - 30) / 6), x0 = W / 2 - gap * 2.5, i, es = [];
+    kinds.forEach(function (k, n) { var e = ch(S, k, x0 + n * gap, y, gap * .92); es.push(e); pop(e, 100 + n * 100); var kf = [], j; for (j = 0; j <= 8; j++) kf.push({ transform: tr(0, (j + n) % 2 ? -22 : 0, 1, (j + n) % 2 ? 8 : -8), offset: j / 8 }); A(e, kf, 2000, 900, { easing: 'ease-in-out', composite: 'replace' }); });
+    for (i = 0; i < 18; i++) { var s2 = star(S, rnd(10, W - 10), rnd(20, S.C.y + 160), rnd(10, 22), ['#ffd84a', '#fff', '#ffb3d9', '#9fe3ff'][i % 4]); A(s2, [{ opacity: 0, transform: tr(0, 0, .2, 0) }, { opacity: 1, transform: tr(0, 0, 1, 90), offset: .5 }, { opacity: 0, transform: tr(0, 0, .2, 180) }], 1100, 300 + i * 120, { easing: 'ease-in-out' }); }
+    es.forEach(function (e, n) { A(e, [{ opacity: 1, transform: tr(0, 0, 1, 0) }, { opacity: 1, transform: tr((S.C.x - (x0 + n * gap)) * .5, -40, 1.1, 180), offset: .5 }, { opacity: 0, transform: tr(S.C.x - (x0 + n * gap), S.C.y - y, .2, 540) }], 800, 2850 + n * 30, { easing: 'ease-in', composite: 'replace' }); });
+    S.flash(3350, '#fff6c8');
+  } });
+  return SC;
 })();
 function bdRain_(text, force) {
-  var n = RAINP_.length, k = (force != null && force >= 0 && force < n) ? force : -1;
+  var n = STORY_.length, k = (force != null && force >= 0 && force < n) ? force : -1;
   if (k < 0) {
-    var bag = []; try { bag = JSON.parse(localStorage.getItem('rn_bag') || '[]'); } catch (e) { bag = []; }
+    var bag = []; try { bag = JSON.parse(localStorage.getItem('rn_bag2') || '[]'); } catch (e) { bag = []; }
     bag = (Array.isArray(bag) ? bag : []).filter(function (x) { return x >= 0 && x < n; });
     if (!bag.length) { for (var j = 0; j < n; j++) bag.push(j); for (var m = n - 1; m > 0; m--) { var r = Math.floor(Math.random() * (m + 1)), tmp = bag[m]; bag[m] = bag[r]; bag[r] = tmp; } }
-    k = bag.pop(); try { localStorage.setItem('rn_bag', JSON.stringify(bag)); } catch (e) { }
+    k = bag.pop(); try { localStorage.setItem('rn_bag2', JSON.stringify(bag)); } catch (e) { }
   }
-  var P = RAINP_[k], el = document.createElement('div'); el.className = 'rnov'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.style.background = P.bg; if (P.cls) el.classList.add(P.cls);
-  var h = '<div class="rncl ' + (P.cl || '') + '"><div class="rnclb">' + CLOUD + '<span class="rnt">' + esc(String(text || '').replace(/\s+/g, ' ').slice(0, 24)) + '</span></div></div>', i;
-  if (k === 0) {
-    h += '<div class="rnpd"><b></b><b></b></div>';
-    for (i = 0; i < 7; i++) h += '<i class="rnd" style="--x:' + (14 + i * 12) + '%;--d:' + (i * 0.17).toFixed(2) + 's"></i>';
-    for (i = 0; i < 9; i++) h += '<i class="rnv" style="--x:' + (24 + i * 6.5) + '%;--s:' + (26 + (i % 3) * 12) + 'px;--d:' + (0.9 + i * 0.22).toFixed(2) + 's;--sw:' + (i % 2 ? 18 : -18) + 'px"></i>';
-  } else h += P.v;
-  el.innerHTML = h + '<p class="rncap">' + P.caps[0] + '</p>';
+  var P = STORY_[k], el = document.createElement('div'); el.className = 'rnov rns'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'つぶやきを送っています'); el.style.background = P.bg;
+  el.innerHTML = '<div class="rncl st"><div class="rnclb">' + CLOUD + '<span class="rnt">' + esc(String(text || '').replace(/\s+/g, ' ').slice(0, 24)) + '</span></div></div>';
   document.body.appendChild(el);
-  var cap = el.querySelector('.rncap'), t0 = Date.now(), T = [setTimeout(function () { cap.textContent = P.caps[1]; }, 1100), setTimeout(function () { cap.textContent = P.caps[2]; }, 2600)];
+  var W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, cw = Math.min(W * .78, 300), cl = el.querySelector('.rncl'), anims = [], t0 = Date.now();
+  var S = { root: el, W: W, H: H, C: { x: W / 2, y: H * .15 + cw * .74 / 2 },
+    flash: function (d, c) { var f = document.createElement('div'); f.className = 'sc-f'; f.style.background = c || '#fff'; el.appendChild(f); f.animate([{ opacity: 0 }, { opacity: .85, offset: .2 }, { opacity: 0 }], { duration: 420, delay: d, fill: 'both' }); } };
+  try { P.run(S); } catch (e) { }
+  try { cl.animate([{ opacity: 0, transform: 'translateX(-50%) scale(.1)' }, { opacity: 1, transform: 'translateX(-50%) scale(1.14)', offset: .6 }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }], { duration: 700, delay: P.F - 100, fill: 'both', easing: 'ease-out' }); } catch (e) { cl.style.opacity = 1; }
   var gone = false;
-  function rm() { if (gone) return; gone = true; T.forEach(clearTimeout); if (el.parentNode) el.parentNode.removeChild(el); }
+  function rm() { if (gone) return; gone = true; if (el.parentNode) el.parentNode.removeChild(el); }
   return {
     pat: k,
-    end: function () { var w = Math.max(0, 3500 - (Date.now() - t0)); return new Promise(function (ok) { setTimeout(function () { el.classList.add('out'); setTimeout(function () { rm(); ok(); }, 500); }, w); }); },
+    end: function () { var w = Math.max(0, P.F + 1000 - (Date.now() - t0)); return new Promise(function (ok) { setTimeout(function () { el.classList.add('out'); setTimeout(function () { rm(); ok(); }, 500); }, w); }); },
     kill: rm
   };
 }
@@ -5797,7 +5861,7 @@ function boardView() {
       $('#bsx').onclick = function () { bq.value = ''; bdSearch_('', false); };
       if (BSQ_) bdSearch_(BSQ_, false);
       bdComposerBind(function (t, ph) {
-        var okList = false, rn = bdRain_(t);   // 投稿に時間がかかるので、雨水が蒸発して雲ができるアニメを見せる
+        var okList = false, rn = bdRain_(t);   
         return api('board_post', { body: t, photos: ph, sex: '', age: '', cat: '' }).then(function () {   // 雲の一覧を、アニメのうしろで先に読みこみ、アニメが終わるときには もう画面に雲が出ているようにする
           return api('board_list').then(function (d2) { okList = true; MEM.board_list = d2; if (location.hash === '#board') { var tb = $('#bin'); if (tb) { tb.value = ''; tb.style.height = 'auto'; } BC.photos = []; paint(d2, false); } }, function () { /* 読めなければ、アニメのあとで読みなおす */ });
         }).then(function () { return rn.end(); }).then(function () { if (!okList) load(false); }, function (e) { rn.kill(); throw e; });
