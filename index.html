@@ -1456,7 +1456,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-12 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2865,7 +2865,8 @@ var TOURS_ = {
     { skipif: function () { return !document.querySelector('.bln'); }, sel: '.bln', next: 1, noact: '.bln', noactMsg: '説明中は押せません。「次へ」を押してください', say: '雲を長押し(約0.5秒)すると、うすいピンクの小さな雲で「返信」(自分の雲は「削除」も)が出ます' },
     { skipif: function () { return !document.querySelector('.bln'); }, sel: '.bln', say: '雲を、ふつうにタップしてみましょう(全文と返信が読めます)' },
     { skipif: function () { return !document.querySelector('#glass'); }, sel: '#glass .gtx', next: 1, say: '白い画面になって、この投稿と返信が、チャットの ふきだしで、ぜんぶ出てきます。雲くんと雲子ちゃんが、交互にしゃべるように並びます。\n開いた直後は、雲子ちゃんが雲くんを追いかけるゲージが動いて「読み込み中」です。少し待ってください' },
-    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gsm', next: 1, say: '雲の中に、スタンプが並んでいます。好きなものを押すと、スタンプが付きます。もう一度押すと、はずれます' },
+    { skipif: function () { return !document.querySelector('#gst'); }, sel: '#gst', say: '「リアクション」を押してみましょう。ここを押してください' },
+    { skipif: function () { return !document.querySelector('#gsm:not([hidden])'); }, sel: '#gsm', next: 1, say: 'スタンプが並びます。好きなものを押すと、スタンプが付きます。もう一度押すと、はずれます' },
     { skipif: function () { return !document.querySelector('#glass'); }, sel: '#grp', next: 1, noact: '#grp', noactMsg: '説明中は押せません。「次へ」を押してください', say: '「返信」を押すと、返事が書けます。返信には写真も付けられます' },
     { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gcl', say: '見終わったら「閉じる」を押すと、雲の一覧にもどります' },
     { sel: '#bsq', next: 1, say: 'この🔍の欄に、探したい言葉(例: 映画)を入れると、合う雲だけが出てきます。\n「自分」「わたし」と入れると自分の投稿、「3丁目」と入れるとその丁目の方の投稿が出ます' } ] },
@@ -5738,13 +5739,13 @@ function blGlass(p, d, redraw, cloudEl, opt) {
   var old = document.getElementById('glass'); if (old) old.remove();
   var g = document.createElement('div'); g.id = 'glass'; g.className = 'glass'; g.setAttribute('data-id', p.id); g.style.setProperty('--gl', ({ s: '18px', m: '22px', l: '28px' })[tpGet_('gsz', 'm')] || '22px');
   var hid = p.status !== '公開', can = p.mine || d.staff;
-  g.innerHTML = '<div class="gtop"><button type="button" class="bsm" id="grp">返信</button>' + (can ? '<button type="button" class="bsm" id="gdl">削除</button>' : '') + (d.staff ? '<button type="button" class="bsm" id="ghd">' + (hid ? '再表示' : '非表示') + '</button>' : '') + '<button type="button" class="bsm" id="gcl">閉じる</button></div>' +
+  g.innerHTML = '<div class="gtop">' + (p.react && d.items && d.items.length ? '<button type="button" class="bsm" id="gst">リアクション</button>' : '') + '<button type="button" class="bsm" id="grp">返信</button>' + (can ? '<button type="button" class="bsm" id="gdl">削除</button>' : '') + (d.staff ? '<button type="button" class="bsm" id="ghd">' + (hid ? '再表示' : '非表示') + '</button>' : '') + '<button type="button" class="bsm" id="gcl">閉じる</button></div>' +
     '<div class="gsc" id="gsm" hidden></div><div class="gtx"><div class="gload" role="status" aria-label="読み込み中"><div class="gtrk"><i></i>' + kumoChase_() + '</div><b>読み込み中…</b></div></div><div id="grw"></div>';
   document.body.appendChild(g);
   var close = function () { g.remove(); };
   g.querySelector('#gcl').onclick = close;
   var stp = function () {   // スタンプ: 雲の中に、ならべて選べる
-    var box = g.querySelector('#gsm'); if (!p.react || !d.items || !d.items.length) return; box.hidden = false;
+    var box = g.querySelector('#gsm'); if (!p.react || !d.items || !d.items.length) return;
     var draw = function () {
       var c = p.react.counts || {};
       box.innerHTML = '<div class="gsi">' + d.items.map(function (it) { return '<button type="button" class="gsb' + (p.react.mine === it.k ? ' on' : '') + '" data-k="' + esc(it.k) + '" aria-pressed="' + (p.react.mine === it.k) + '" aria-label="スタンプ ' + esc(it.e) + '"><span>' + esc(it.e) + '</span>' + (c[it.k] > 0 ? '<i>' + c[it.k] + '</i>' : '') + '</button>'; }).join('') + '</div>';
@@ -5753,6 +5754,7 @@ function blGlass(p, d, redraw, cloudEl, opt) {
       });
     };
     draw();
+    var tb = g.querySelector('#gst'); if (tb) tb.onclick = function () { box.hidden = !box.hidden; tb.classList.toggle('on', !box.hidden); };
   };
   stp();
   var openReply = function () {   // 返信: 吹き出し風の入力(写真つき)
@@ -5783,10 +5785,10 @@ function blGlass(p, d, redraw, cloudEl, opt) {
   var hb = g.querySelector('#ghd'); if (hb) hb.onclick = function () { api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); close(); redraw(); }).catch(function (e) { toast(e.message); }); };
   api('board_get', { id: p.id }).then(function (r) {
     var lines = [{ me: p.mine, t: bodyText(p.body), ph: blPhotos_(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body), ph: blPhotos_(c.body) }; }));
-    var left = blLeft(blExp(p, d) - Date.now());
+    var left = blLeft(blExp(p, d) - Date.now()), nm = 0;
     g.querySelector('.gtx').innerHTML = '<div class="ctm">⏳ この投稿は、' + esc(left.replace(/^あと/, 'あと ')) + '</div>' + lines.map(function (x, i) {
       var who = x.me ? 'kun' : kumoPick(), tx = x.t === '(写真)' ? '' : x.t, dl = (i * 0.9).toFixed(1);
-      return '<div class="cm ' + (x.me ? 'r' : 'l') + ' k-' + who + '" style="animation-delay:' + dl + 's"><div class="cav">' + KUMO_AV(who) + '</div><div class="cb"><div class="cn">' + KUMO_CAST[who].n + (x.me ? '<em>自分</em>' : '') + '</div>' + (tx ? '<div class="cbb">' + esc(tx) + '</div>' : '') +
+      return '<div class="cm ' + (x.me ? 'r' : 'l') + ' k-' + who + '" style="animation-delay:' + dl + 's"><div class="cav">' + KUMO_AV(who) + '</div><div class="cb"><div class="cn">' + (x.me ? '<em>自分</em>' : '会員' + (++nm)) + '</div>' + (tx ? '<div class="cbb">' + esc(tx) + '</div>' : '') +
         (x.ph.length ? '<div class="gph">' + x.ph.map(function (id) { return '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img loading="lazy" alt="写真" src="' + phUrl(id, 500) + '"></a>'; }).join('') + '</div>' : '') + '</div></div>';
     }).join('');
   }).catch(function (e) { g.querySelector('.gtx').innerHTML = '<p class="gl" style="clip-path:none;animation:none">' + esc(e.message || '読めませんでした') + '</p>'; });
