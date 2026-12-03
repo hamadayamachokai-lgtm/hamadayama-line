@@ -1456,7 +1456,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-17 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -5040,7 +5040,7 @@ function eventView() {
       var mine = ev.apps.filter(function (a) { return a.mine; })[0], other = ev.apps.filter(function (a) { return !a.mine; })[0];
       h += '<div style="height:12px"></div>' + (ev.open && !ev.apps.length ? '<button class="btn" data-ap="' + esc(ev.name) + '">申し込む</button>' : '') +
         (ev.open && ev.apps.length ? '<button class="btn" type="button" disabled aria-disabled="true" style="opacity:.4;filter:grayscale(1);cursor:not-allowed">申し込む(申込済みのため押せません)</button>' : '') +
-        (ev.apps.length ? '<p class="small" style="margin:8px 0 8px">' + (other && other.auto ? '「' + esc(other.channel) + '」が、自動で入っています(受取は QRで)。' : other ? 'ご家族の方が、すでに「' + esc(other.channel === 'グーグルフォーム' ? 'フォーム' : other.channel === '紙申込書' ? '紙の申込書' : other.channel) + '」で申込済みです。' : '') + '申込は、1会員(ご家族を含む)につき1件です。<b>数量を変えたいときは、チャットで役員へお送りください。</b></p><button class="sbtn" data-mailnew="1">チャットで役員へ送る</button>' : '') + '</div>';
+        (ev.apps.length ? '<p class="small" style="margin:8px 0 8px">' + (other && other.auto ? '「' + esc(other.channel) + '」が、自動で入っています(受取は QRで)。' : other ? 'ご家族の方が、すでに「' + esc(other.channel === 'グーグルフォーム' ? 'フォーム' : other.channel === '紙申込書' ? '紙の申込書' : other.channel) + '」で申込済みです。' : '') + '申込は、1会員(ご家族を含む)につき1件です。' + (mine && mine.editable ? '<b>人数を増やすときは、上の「直す」から追加できます(お名前と、祭礼は生年月日が必要です)。</b></p>' : '<b>数量を変えたいときは、チャットで役員へお送りください。</b></p><button class="sbtn" data-mailnew="1">チャットで役員へ送る</button>') : '') + '</div>';
     });
     sub('イベント', h);
     Array.prototype.forEach.call(document.querySelectorAll('[data-ap]'), function (b) { b.onclick = function () { EV.edit = null; EV.back = null; go('evapply/' + b.dataset.ap); }; });
@@ -5088,7 +5088,7 @@ function evRegView(name) {
       var i = ++nrow;
       return '<div class="card nr" data-r="' + i + '" style="margin:10px 0;padding:12px;background:var(--bg2,#f6f8fb)"><div class="field"><label class="l" for="rn' + i + '">' + (fest ? 'お子様氏名' : '氏名') + '</label><input class="inp rn" id="rn' + i + '" maxlength="30"></div>' +
         (fest ? '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">お子様生年月日</span><div class="inrow" style="gap:6px"><select class="inp ry" aria-label="年">' + opts(Y - 12, Y, true) + '</select><select class="inp rm" aria-label="月">' + opts(1, 12) + '</select><select class="inp rd" aria-label="日">' + opts(1, 31) + '</select></div><div class="hint rg" style="margin-top:4px"></div></div>' : '') +
-        (canApply && !app ? '<label class="opt"><input type="checkbox" class="rap" checked><span>' + (fest ? '今年度の申込に入れる' : '今年度のお土産引換の申込に入れる') + '</span></label>' : '') + '</div>';
+        (canApply ? '<label class="opt"><input type="checkbox" class="rap" checked><span>' + (app ? '今の申込に追加する' : fest ? '今年度の申込に入れる' : '今年度のお土産引換の申込に入れる') + '</span></label>' : '') + '</div>';
     }
     var h = '<div class="card">' + (ev.note ? '<div class="notice-box">' + linkify(ev.note) + '</div>' : '');
     if (fest && !s.guardian) h += '<div class="notice-box">最初の登録のときだけ、保護者の方のお名前とメールアドレスをおたずねします(次回からは不要です)。</div><div class="field"><label class="l" for="gn">保護者のお名前<span class="req">必須</span></label><input class="inp" id="gn" maxlength="40"></div><div class="field"><label class="l" for="gm">保護者のメールアドレス<span class="req">必須</span></label><input class="inp" id="gm" type="email" inputmode="email" maxlength="120"></div>';
@@ -5098,7 +5098,7 @@ function evRegView(name) {
     h += '<div id="exl">' + (pl.length ? pl.map(function (p) {
       var bad = fest && !/^(小[1-6]|年長|年中|年少|未就学|幼稚園|保育園)/.test(p.grade || ''), chk = app ? !!inApp[p.name] : !bad;
       return '<div class="inrow" style="align-items:center;margin:8px 0 0"><div style="flex:1;min-width:0">' + esc(p.name) + (fest ? gradeTag(p.grade) : '') + '</div>' +
-        (canApply && !bad ? '<label class="opt" style="margin:0"><input type="checkbox" class="exap" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '"' + (chk ? ' checked' : '') + (app && !inApp[p.name] ? ' disabled' : '') + '><span>申込</span></label>' : (app && inApp[p.name] ? '<span class="tg ok">申込済み</span>' : '')) +
+        (canApply && !bad ? '<label class="opt" style="margin:0"><input type="checkbox" class="exap" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '"' + (chk ? ' checked' : '') + '><span>' + (app && !inApp[p.name] ? '追加' : '申込') + '</span></label>' : (app && inApp[p.name] ? '<span class="tg ok">申込済み</span>' : '')) +
         '<button class="sbtn" data-pe="' + esc(p.id) + '">編集</button><button class="sbtn" data-pd="' + esc(p.id) + '" data-n="' + esc(p.name) + '" style="color:var(--bad);border-color:var(--bad)">削除</button></div>';
     }).join('') : '<p class="muted" style="margin:6px 0 0">まだ登録がありません。</p>') + '</div>' +
       '<div id="nrows">' + newRow() + '</div><button class="sbtn" id="addrow" type="button">＋ ' + (fest ? '次のお子様を追加' : '追加する') + '</button>';
@@ -5205,14 +5205,14 @@ function evApplyView(name) {
       '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">' + (fest ? 'お菓子を受け取るお子様' : '参加する方') + '<span class="req">必須</span></span>' +
       (pl.length ? pl.map(function (p) {
         var bad = fest && !/^(小[1-6]|年長|年中|年少|未就学|幼稚園|保育園)/.test(p.grade || '');
-        return '<label class="opt" style="margin-bottom:8px;' + (bad ? 'opacity:.55' : '') + '"><input type="checkbox" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '"' + (chosen[p.name] ? ' checked' : '') + (bad || (cur && !chosen[p.name]) ? ' disabled' : '') + '><span>' + esc(p.name) + gradeTag(p.grade) + (bad ? ' <span class="muted">小学生以下のみ</span>' : '') + '</span></label>';
+        return '<label class="opt" style="margin-bottom:8px;' + (bad ? 'opacity:.55' : '') + '"><input type="checkbox" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '"' + (chosen[p.name] ? ' checked' : '') + (bad ? ' disabled' : '') + '><span>' + esc(p.name) + gradeTag(p.grade) + (bad ? ' <span class="muted">小学生以下のみ</span>' : '') + '</span></label>';
       }).join('') : '<p class="muted">先に「' + name + '対象者」を登録してください。</p>') +
       '<button class="sbtn" id="addp" type="button">＋ ' + name + '対象者を登録する</button></div>';
     h += '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">申込個数</span><div id="acn" style="font-size:20px;font-weight:700">0個</div><p class="hint">選んだ人数が、自動で入ります。</p></div>' +
       (fest && !cur ? '<div class="field"><div style="margin:0 0 8px;padding:10px;background:#fff7e0;border:1px solid #f0d890;border-radius:10px;font-size:.92em;line-height:1.6"><b>毎年 自動申込の ルール</b><br>毎年9月1日に リマインドを お送りします(チャットに 届きます)。9月10日までに チャットの 既読が ない場合は、申込を 停止します。<br>これに 賛同の上、ご希望の方は、下の ボタンから 自動申込を ご利用ください。</div><label class="opt"><input type="checkbox" id="aut"><span><b>来年からも、小学校を卒業するまで 毎年 自動で申し込む</b><br><span class="muted">町会費が 9/1 時点で 未納の年は 止まり、納入されると 自動で 再開します。(あとから やめられます)</span></span></label></div>' : '') +
       '<div class="field"><label class="l" for="an">連絡事項(任意)</label><input class="inp" id="an" maxlength="200" value="' + esc(cur ? cur.note : '') + '"></div>' +
       (fest && s.guardian ? '<p class="small" style="margin:0 0 8px">保護者: ' + esc(s.guardian.name) + '(' + esc(s.guardian.email) + ')</p>' : '') +
-      '<button class="btn" id="asv">' + (cur ? '修正して保存' : '申し込む') + '</button><p class="small" style="margin:8px 0 0">申込は1会員につき1件です。申込のあとで人数を増やしたいときは、役員へご連絡ください。</p></div>';
+      '<button class="btn" id="asv">' + (cur ? '修正して保存' : '申し込む') + '</button><p class="small" style="margin:8px 0 0">申込は1会員につき1件です。人数を増やしたいときは、上の「対象者を登録する」で名前(祭礼は生年月日も)を登録して、チェックを入れて保存してください。</p></div>';
     sub(name + (cur ? 'の申込を直す' : 'に申し込む'), h, 'event');
     $('#addp').onclick = function () { go('evreg/' + name); };
     function recount() { $('#acn').textContent = document.querySelectorAll('[data-id]:checked').length + '個'; }
