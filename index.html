@@ -365,7 +365,7 @@ button.mi{cursor:pointer;min-height:32px}
 .rncl.up{animation:rncu 1.8s 1.6s both ease-out}@keyframes rncu{0%{transform:translateX(-50%) translateY(45vh) scale(.3);opacity:0}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
 .rncl.drop{animation:rncd 1.2s 1.8s both cubic-bezier(.3,1.5,.6,1)}@keyframes rncd{0%{transform:translateX(-50%) translateY(-60vh);opacity:0}100%{transform:translateX(-50%) translateY(0);opacity:1}}
 .rncl.slide{animation:rncs 1.6s 1.4s both ease-out}@keyframes rncs{0%{transform:translateX(-170%);opacity:0}100%{transform:translateX(-50%);opacity:1}}
-.rnov.rns.out{animation:rnout .5s forwards}.rnov.rns .rncl.st{animation:none;opacity:0;z-index:5}.rnov.rns .rnclb{animation:none}.rnov.rns .rnt{animation:none;opacity:1}.sc-a{position:absolute;pointer-events:none;will-change:transform,opacity}.sc-a svg{display:block;width:100%;height:100%;overflow:visible}.sc-f{position:absolute;inset:0;opacity:0;z-index:4;pointer-events:none}
+.rnov.rns.out{animation:rnout .5s forwards}.rnov.rns .rncl.st{animation:none;opacity:0;z-index:5}.rnov.rns .rnclb{animation:none}.rnov.rns .rnt{animation:none;opacity:1}.crov{position:fixed;inset:0;z-index:99000;background:rgba(255,248,225,.92);overflow:hidden}.sc-a{position:absolute;pointer-events:none;will-change:transform,opacity}.sc-a svg{display:block;width:100%;height:100%;overflow:visible}.sc-f{position:absolute;inset:0;opacity:0;z-index:4;pointer-events:none}
 .rncl.up .rnt,.rncl.slide .rnt{animation-delay:3.1s}
 .rpa{position:absolute;left:var(--x);top:var(--y);font-size:var(--fs,28px);line-height:1;opacity:1;pointer-events:none;filter:hue-rotate(var(--h,0deg));animation:var(--an) var(--t,1.6s) var(--d,0s) var(--it,1) both ease-in-out}
 @keyframes rpfly{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.3);opacity:0}}
@@ -1456,7 +1456,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -5581,6 +5581,107 @@ function bdComposerBind(sendFn) {
 }
 /** 雲くんを雲子ちゃんが追いかける(ゲージなし) */
 function kumoChase_(jii) { return '<span class="kc">' + KUMO_AV('kun') + '</span><span class="kc b">' + KUMO_AV('ko') + '</span>' + (jii ? '<span class="kc c">' + KUMO_AV('jii') + '</span>' : ''); }
+/** 返信を送っているあいだの追いかけっこ(枠も文字もなし)。いくつかの小さなお話を、返信がチャットに出るまで、くり返す。
+ *  var c = replyChase_(); ... c.stop() で、すぐ消える */
+var ONI_SVG = '<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M16 12 l-4 -9 l9 5z M44 12 l4 -9 l-9 5z" fill="#fff6d6" stroke="#d9a441" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="30" cy="26" rx="23" ry="17" fill="#f7a6a0" stroke="#d9605c" stroke-width="2"/><path d="M19 22 q3 -3 6 0 M35 22 q3 -3 6 0" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="30" r="3.6" fill="#ff8f8f" opacity=".7"/><circle cx="46" cy="30" r="3.6" fill="#ff8f8f" opacity=".7"/><path d="M24 32 q6 6 12 0" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/><path d="M26 33 l2 4 l2 -3 M31 33 l2 4 l2 -3" fill="#fff" stroke="#fff" stroke-width="1"/></svg>';
+var LETTER_SVG = '<svg viewBox="0 0 30 22" aria-hidden="true"><rect x="1.5" y="2" width="27" height="18" rx="3" fill="#fff" stroke="#e0679a" stroke-width="2"/><path d="M2 4l13 9 13 -9" fill="none" stroke="#e0679a" stroke-width="2" stroke-linejoin="round"/><path d="M15 17c-3 -2 -4 -3 -3 -4.4 1 -1 2.2 -.4 3 .6 .8 -1 2 -1.6 3 -.6 1 1.4 0 2.4 -3 4.4z" fill="#ff5f86"/></svg>';
+var CHASE_ = (function () {
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function tr(x, y, s, r) { return 'translate(' + (x || 0) + 'px,' + (y || 0) + 'px) scale(' + (s == null ? 1 : s) + ') rotate(' + (r || 0) + 'deg)'; }
+  function mk(S, html, w, h, y) { var e = document.createElement('div'); e.className = 'sc-a'; e.style.cssText = 'left:0;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;margin:' + (-h / 2) + 'px 0 0 ' + (-w / 2) + 'px;opacity:0'; e.innerHTML = html; S.root.appendChild(e); return e; }
+  function ch(S, kind, y, w) { return mk(S, KUMO_AV(kind), w, w * 44 / 60, y); }
+  function A(e, kf, dur, delay, o) { return e.animate(kf, Object.assign({ duration: dur, delay: delay || 0, fill: 'forwards', easing: 'ease-in-out' }, o || {})); }
+  function show(e, d, x, y) { A(e, [{ opacity: 1, transform: tr(x, y || 0) }, { opacity: 1, transform: tr(x, y || 0) }], 1, d, { fill: 'forwards' }); }
+  /** xa→xb へ、ぴょんぴょん走る(n回はねる) */
+  function run(e, xa, xb, d, dur, n, h, y0) {
+    var kf = [], i, m = n * 2; for (i = 0; i <= m; i++) kf.push({ opacity: 1, transform: tr(xa + (xb - xa) * i / m, (y0 || 0) - (i % 2 ? h : 0), 1, (i % 2 ? (xb > xa ? 6 : -6) : 0)), offset: i / m });
+    A(e, kf, dur, d, { easing: 'linear', fill: 'forwards' });
+  }
+  function star(S, x, y, d, c) { var e = mk(S, '<svg viewBox="0 0 24 24"><path d="M12 1l3 7.5 8 .6-6.1 5.1 1.9 7.8L12 17.8 5.2 22l1.9-7.8L1 9.1l8-.6z" fill="' + (c || '#ffd84a') + '" stroke="#e0a800" stroke-width="1"/></svg>', 14, 14, 0), a = rnd(0, 6.283); A(e, [{ opacity: 0, transform: tr(x, y, .3) }, { opacity: 1, transform: tr(x + Math.cos(a) * 26, y + Math.sin(a) * 22 - 8, 1, 90), offset: .4 }, { opacity: 0, transform: tr(x + Math.cos(a) * 44, y + Math.sin(a) * 36 - 12, .5, 220) }], 800, d, { fill: 'forwards', easing: 'ease-out' }); }
+  function heart(S, x, y, d) { var e = mk(S, '<svg viewBox="0 0 24 22"><path d="M12 21C2 13 1 7 5 4 8 2 11 4 12 7 13 4 16 2 19 4 23 7 22 13 12 21Z" fill="#ff5f86"/></svg>', 18, 16, 0); A(e, [{ opacity: 0, transform: tr(x, y, .2) }, { opacity: 1, transform: tr(x, y - 14, 1.2), offset: .4 }, { opacity: 0, transform: tr(x, y - 44, 1) }], 900, d, { fill: 'forwards', easing: 'ease-out' }); }
+  function bounce(e, x, y, d, n, h) { var kf = [], i; for (i = 0; i <= n * 2; i++) kf.push({ opacity: 1, transform: tr(x, y - (i % 2 ? h : 0), i % 2 ? 1.08 : .94, 0), offset: i / (n * 2) }); A(e, kf, n * 380, d, { fill: 'forwards', easing: 'ease-in-out' }); }
+  function stay(e, x, y, d) { show(e, d, x, y); }
+  var SC = [];
+  // 1: くもじいが、雲くん・雲子ちゃんを追う。行って、もどる
+  SC.push({ D: 4000, run: function (S) {
+    var W = S.W, y = S.y, kun = ch(S, 'kun', y, 34), ko = ch(S, 'ko', y, 34), jii = ch(S, 'jii', y, 44);
+    run(kun, -40, W + 40, 0, 1900, 7, 12); run(ko, -40, W + 40, 380, 1900, 7, 12); run(jii, -50, W + 50, 780, 1900, 6, 8);
+    run(jii, W + 50, -50, 2300, 1700, 6, 8, 40); run(ko, W + 40, -40, 2650, 1700, 6, 12, 40); run(kun, W + 40, -40, 3000, 1700, 6, 12, 40);
+  } });
+  // 2: 小鬼に追われて、雲くんが捕まる。じたばたして、にげる
+  SC.push({ D: 4000, run: function (S) {
+    var W = S.W, y = S.y, kun = ch(S, 'kun', y, 34), oni = mk(S, ONI_SVG, 38, 28, y), cx = W * .68, i;
+    run(kun, -30, cx, 0, 1500, 5, 12); run(oni, -80, cx - 36, 0, 1500, 5, 10);
+    A(kun, [{ opacity: 1, transform: tr(cx, 0, 1, 0) }, { opacity: 1, transform: tr(cx - 5, 0, 1.12, -12), offset: .2 }, { opacity: 1, transform: tr(cx + 5, 0, .86, 12), offset: .4 }, { opacity: 1, transform: tr(cx - 5, 0, 1.12, -12), offset: .6 }, { opacity: 1, transform: tr(cx + 5, 0, .86, 12), offset: .8 }, { opacity: 1, transform: tr(cx, 0, 1, 0) }], 1000, 1500, { fill: 'forwards', easing: 'linear' });
+    A(oni, [{ opacity: 1, transform: tr(cx - 36, 0, 1, 0) }, { opacity: 1, transform: tr(cx - 36, -10, 1.1, 0), offset: .5 }, { opacity: 1, transform: tr(cx - 36, 0, 1, 0) }], 1000, 1500, { fill: 'forwards', easing: 'ease-out' });
+    for (i = 0; i < 4; i++) star(S, cx, y - 12, 1700 + i * 170);
+    A(kun, [{ opacity: 1, transform: tr(cx, 0, 1, 0) }, { opacity: 1, transform: tr(cx + 40, -46, 1.15, 360), offset: .5 }, { opacity: 1, transform: tr(S.W + 40, 0, 1, 360) }], 1100, 2600, { fill: 'forwards' });
+    A(oni, [{ opacity: 1, transform: tr(cx - 36, 0, 1, 0) }, { opacity: 1, transform: tr(cx - 36, 0, 1, 720), offset: .5 }, { opacity: 1, transform: tr(S.W + 60, 0, 1, 720) }], 1300, 2600, { fill: 'forwards', easing: 'ease-in' });
+  } });
+  // 3: 雲美ちゃんが雲男くんに追いついて、ラブレターを わたす。雲男くんは、はねてよろこぶ
+  SC.push({ D: 4200, run: function (S) {
+    var W = S.W, y = S.y, ot = ch(S, 'otoko', y, 34), bi = ch(S, 'bi', y, 34), ox = W * .64, bx = ox - 46;
+    run(ot, -30, ox, 0, 1400, 5, 12); run(bi, -90, bx, 0, 1400, 6, 12);
+    var lt = mk(S, LETTER_SVG, 22, 16, y);
+    A(lt, [{ opacity: 0, transform: tr(bx + 4, -4, .4, 0) }, { opacity: 1, transform: tr(bx + 6, -4, 1, 0), offset: .15 }, { opacity: 1, transform: tr((bx + ox) / 2, -34, 1.1, -10), offset: .6 }, { opacity: 1, transform: tr(ox - 4, -8, 1, 0) }], 800, 1500, { fill: 'forwards', easing: 'ease-in-out' });
+    A(lt, [{ opacity: 1 }, { opacity: 0 }], 300, 2400, { fill: 'forwards' });
+    bounce(ot, ox, 0, 2300, 4, 20); bounce(bi, bx, 0, 2500, 3, 14); heart(S, ox, y - 18, 2300); heart(S, ox + 14, y - 22, 2550); heart(S, bx, y - 18, 2700);
+    run(ot, ox, W + 40, 3800, 1000, 3, 12); run(bi, bx, W + 40, 3900, 1000, 3, 12);
+  } });
+  // 4: 雲くんだけ落とし穴に落ちる。雲子ちゃんとくもじいは、ジャンプでこえる
+  SC.push({ D: 4000, run: function (S) {
+    var W = S.W, y = S.y, px = W * .5, kun = ch(S, 'kun', y, 34), ko = ch(S, 'ko', y, 34), jii = ch(S, 'jii', y, 44), pit = mk(S, '', 54, 12, y + 18), i;
+    pit.style.background = 'radial-gradient(#3a2a1a,#6b4a2b 70%,rgba(107,74,43,0))'; pit.style.borderRadius = '50%';
+    A(pit, [{ opacity: 0, transform: 'translateX(' + px + 'px) scale(.2)' }, { opacity: 1, transform: 'translateX(' + px + 'px) scale(1)' }], 400, 100, { fill: 'forwards' });
+    run(kun, -30, px, 0, 1400, 5, 12);
+    A(kun, [{ opacity: 1, transform: tr(px, 0, 1, 0) }, { opacity: 1, transform: tr(px, 6, .9, 90), offset: .4 }, { opacity: 0, transform: tr(px, 22, .1, 360) }], 600, 1400, { fill: 'forwards', easing: 'ease-in' });
+    var jump = function (e, d, w2) { A(e, [{ opacity: 1, transform: tr(px - 70, 0, 1, 0) }, { opacity: 1, transform: tr(px, -44, 1.1, 0), offset: .5 }, { opacity: 1, transform: tr(px + 70, 0, 1, 0) }], 700, d, { fill: 'forwards', easing: 'ease-out' }); };
+    run(ko, -30, px - 70, 500, 1200, 4, 12); jump(ko, 1700); run(ko, px + 70, W + 40, 2400, 1000, 3, 12);
+    run(jii, -40, px - 70, 900, 1200, 4, 8); jump(jii, 2100); run(jii, px + 70, W + 50, 2800, 1000, 3, 8);
+    A(kun, [{ opacity: 0, transform: tr(px, 22, .1, 0) }, { opacity: 1, transform: tr(px, -56, 1.2, 360), offset: .5 }, { opacity: 1, transform: tr(px, 0, 1, 720) }], 800, 2600, { fill: 'forwards', easing: 'ease-out' });
+    for (i = 0; i < 4; i++) star(S, px, y - 6, 2700 + i * 100);
+    run(kun, px, W + 40, 3400, 700, 2, 12);
+  } });
+  // 5: みんなで、はねながら追いかけっこ(5にん)
+  SC.push({ D: 4000, run: function (S) {
+    var W = S.W, y = S.y, ks = [['kun', 34], ['ko', 34], ['ka', 34], ['otoko', 34], ['jii', 44]];
+    ks.forEach(function (k, n) { var e = ch(S, k[0], y, k[1]); run(e, -40, W + 40, n * 330, 2100, 8, 18, (n % 2 ? 22 : -22)); run(e, W + 40, -40, 2500 + n * 200, 1700, 8, 18, (n % 2 ? -22 : 22)); });
+  } });
+  // 6: くもじいに追われた小鬼が、雲子ちゃんにラブレター。くもじいに捕まる
+  SC.push({ D: 4400, run: function (S) {
+    var W = S.W, y = S.y, ko = ch(S, 'ko', y, 34), oni = mk(S, ONI_SVG, 38, 28, y), jii = ch(S, 'jii', y, 44), kx = W * .66, ox = kx - 46, i;
+    stay(ko, kx, 0, 0); A(ko, [{ opacity: 0, transform: tr(kx, 0, .3) }, { opacity: 1, transform: tr(kx, 0, 1) }], 400, 0, { fill: 'forwards' });
+    run(oni, -40, ox, 200, 1300, 5, 12); run(jii, -90, ox - 50, 200, 1400, 6, 8);
+    var lt = mk(S, LETTER_SVG, 22, 16, y);
+    A(lt, [{ opacity: 0, transform: tr(ox + 2, -4, .4) }, { opacity: 1, transform: tr(ox + 6, -4, 1), offset: .15 }, { opacity: 1, transform: tr((ox + kx) / 2, -34, 1.1, -10), offset: .6 }, { opacity: 1, transform: tr(kx - 4, -8, 1) }], 800, 1650, { fill: 'forwards' }); A(lt, [{ opacity: 1 }, { opacity: 0 }], 300, 2500, { fill: 'forwards' });
+    bounce(ko, kx, 0, 2400, 4, 20); heart(S, kx, y - 18, 2400); heart(S, kx + 12, y - 22, 2650);
+    A(jii, [{ opacity: 1, transform: tr(ox - 50, 0, 1, 0) }, { opacity: 1, transform: tr(ox - 20, -10, 1.1, 0), offset: .5 }, { opacity: 1, transform: tr(ox - 4, 0, 1, 0) }], 700, 2000, { fill: 'forwards' });
+    A(oni, [{ opacity: 1, transform: tr(ox, 0, 1, 0) }, { opacity: 1, transform: tr(ox, 0, .8, -10), offset: .3 }, { opacity: 1, transform: tr(ox, 0, 1.1, 10), offset: .6 }, { opacity: 1, transform: tr(ox, 0, .85, -10), offset: .8 }, { opacity: 1, transform: tr(ox, 0, 1, 0) }], 900, 2700, { fill: 'forwards', easing: 'linear' });
+    for (i = 0; i < 3; i++) star(S, ox, y - 10, 2900 + i * 120);
+    run(oni, ox, W + 50, 3600, 800, 3, 12); run(jii, ox - 4, W + 60, 3700, 800, 3, 8); run(ko, kx, W + 40, 3850, 600, 2, 12);
+  } });
+  var lastK = -1;
+  return function () {
+    var el = document.createElement('div'); el.className = 'crov'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', '返信を送っています');
+    document.body.appendChild(el);
+    var S = { root: el, W: el.clientWidth || innerWidth, H: el.clientHeight || innerHeight }; S.y = S.H * .42;
+    var stopped = false, timer = 0, t0 = Date.now();
+    function clear() { Array.prototype.slice.call(el.querySelectorAll('.sc-a')).forEach(function (x) { x.remove(); }); }
+    function next() {
+      if (stopped) return; clear();
+      var k; do { k = Math.floor(Math.random() * SC.length); } while (k === lastK && SC.length > 1); lastK = k;
+      try { SC[k].run(S); } catch (e) { }
+      timer = setTimeout(next, SC[k].D);
+    }
+    next();
+    return { stop: function () {
+      if (stopped) return; stopped = true; clearTimeout(timer);
+      var w = Math.max(0, 900 - (Date.now() - t0));
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, w);
+    } };
+  };
+})();
+function replyChase_() { return CHASE_(); }
 /** 送信まで時間がかかるとき: 雲くんと雲子ちゃんの追いかけっこゲージを出す(最低0.8秒。成功しても失敗しても、終わったら消える) */
 function chickWrap_(msg, p, jii) {
   var el = document.createElement('div'); el.className = 'ckov'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
@@ -5773,7 +5874,7 @@ function blGlass(p, d, redraw, cloudEl, opt) {
     };
     w.querySelector('#rpgo').onclick = function () {
       var t = ta.value.trim(); if (busy) return toast('写真を送っています。少しお待ちください'); if (!t && !ph.length) return toast('返信を書くか、写真をつけてください');
-      var go = this; go.disabled = true; chickWrap_('返信を おくっています…', api('board_comment', { id: p.id, body: t, photos: ph.map(function (x) { return x.id; }) }), true).then(function () { toast('返信しました'); w.innerHTML = ''; p.comments = (p.comments || 0) + 1; load(); redraw(); }).catch(function (e) { go.disabled = false; toast(e.message); });
+      var go = this, cr = replyChase_(); go.disabled = true; api('board_comment', { id: p.id, body: t, photos: ph.map(function (x) { return x.id; }) }).then(function () { w.innerHTML = ''; p.comments = (p.comments || 0) + 1; return load(true); }).then(function () { cr.stop(); toast('返信しました'); redraw(); }).catch(function (e) { cr.stop(); go.disabled = false; toast(e.message); });
     };
   };
   g.querySelector('#grp').onclick = openReply;
@@ -5783,11 +5884,11 @@ function blGlass(p, d, redraw, cloudEl, opt) {
   };
   var dl = g.querySelector('#gdl'); if (dl) dl.onclick = function () { cf('削除します。よろしいですか?', function () { api('board_action', { id: p.id, op: 'delete' }).then(function () { toast('削除しました'); gone(); }).catch(function (e) { toast(e.message); }); }); };
   var hb = g.querySelector('#ghd'); if (hb) hb.onclick = function () { api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); close(); redraw(); }).catch(function (e) { toast(e.message); }); };
-  var load = function () { return api('board_get', { id: p.id }).then(function (r) {
+  var load = function (quick) { return api('board_get', { id: p.id }).then(function (r) {
     var lines = [{ me: p.mine, t: bodyText(p.body), ph: blPhotos_(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body), ph: blPhotos_(c.body) }; }));
     var left = blLeft(blExp(p, d) - Date.now()), nm = 0;
     g.querySelector('.gtx').innerHTML = '<div class="ctm">⏳ この投稿は、' + esc(left.replace(/^あと/, 'あと ')) + '</div>' + lines.map(function (x, i) {
-      var who = x.me ? 'kun' : kumoPick(), tx = x.t === '(写真)' ? '' : x.t, dl = (i * 0.9).toFixed(1);
+      var who = x.me ? 'kun' : kumoPick(), tx = x.t === '(写真)' ? '' : x.t, dl = quick ? '0' : (i * 0.9).toFixed(1);
       return '<div class="cm ' + (x.me ? 'r' : 'l') + ' k-' + who + '" style="animation-delay:' + dl + 's"><div class="cav">' + KUMO_AV(who) + '</div><div class="cb"><div class="cn">' + (x.me ? '<em>自分</em>' : '会員' + (++nm)) + '</div>' + (tx ? '<div class="cbb">' + esc(tx) + '</div>' : '') +
         (x.ph.length ? '<div class="gph">' + x.ph.map(function (id) { return '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img loading="lazy" alt="写真" src="' + phUrl(id, 500) + '"></a>'; }).join('') + '</div>' : '') + '</div></div>';
     }).join('') + '<div style="text-align:center;margin:26px 0 34px"><button type="button" class="bsm" id="gtp">TOPへ戻る</button></div>';
