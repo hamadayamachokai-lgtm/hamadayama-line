@@ -759,6 +759,22 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function linkify(s) { return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
 var toastT;
 var DLGQ = null;
+/** 毎年 自動申込: はじめての方への、大きな注意書き(2つの「確認しました」にチェックが要る) */
+var AUTO_NOTE_ = ['確認のメールを毎年9月1日頃に送付します。送付をもって、予約確定とします。キャンセルされる方は、イベント開始1週間前までに、メール内の「申込キャンセル」ボタン、またはLINEより手続きをしてください。', '昨年と情報が違う方(お子様が増えた など)は、このLINEから、編集にて追加してください。'];
+function autoNoticeHtml_(pre) {
+  return '<div style="border:3px solid #c0392b;border-radius:14px;background:#fff5f3;padding:12px 14px;margin:0 0 10px"><div style="font-size:1.15em;font-weight:900;color:#c0392b;margin:0 0 8px">【毎年 自動申込】 かならず お読みください</div>' +
+    AUTO_NOTE_.map(function (t, i) { return '<div style="margin:0 0 10px;line-height:1.7"><b>〇</b>' + esc(t) + '<label class="opt" style="margin:6px 0 0"><input type="checkbox" class="' + pre + '"><span><b>確認しました</b></span></label></div>'; }).join('') + '</div>';
+}
+function autoNoticeDlg_(yes) {
+  var old = document.getElementById('dlgx'); if (old) old.remove();
+  var w = document.createElement('div'); w.id = 'dlgx'; w.className = 'dlgx';
+  w.innerHTML = '<div class="dlgb" style="max-height:88vh;overflow:auto">' + autoNoticeHtml_('anc') + '<div class="dlgbt"><button type="button" class="ghost" id="dlgn">やめる</button><button type="button" id="dlgy" disabled style="opacity:.45">自動申込にする</button></div></div>';
+  document.body.appendChild(w);
+  var cs = w.querySelectorAll('.anc'), chk = function () { var ok = Array.prototype.every.call(cs, function (c) { return c.checked; }); var b = document.getElementById('dlgy'); b.disabled = !ok; b.style.opacity = ok ? 1 : .45; };
+  Array.prototype.forEach.call(cs, function (c) { c.onchange = chk; });
+  document.getElementById('dlgn').onclick = function () { w.remove(); };
+  document.getElementById('dlgy').onclick = function () { if (document.getElementById('dlgy').disabled) return; w.remove(); yes(); };
+}
 function dlg(msg, yes, ok, no) {
   var old = document.getElementById('dlgx'); if (old) old.remove();
   var w = document.createElement('div'); w.id = 'dlgx'; w.className = 'dlgx';
@@ -1456,7 +1472,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261203-17 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-2 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2210,11 +2226,12 @@ function scanView() {
     '<p class="muted" id="shint" style="margin:0 4px 12px"></p>' +
     (can ? '<button class="btn" id="sgo">' + svg('o_checkin').replace('<svg', '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"') + 'QRを読み取る(LINE)</button><div style="height:8px"></div>' : '') +
     '<button class="btn ' + (can ? 'ghost' : '') + '" id="sgo2">📷 カメラで読み取る(この画面)</button><div id="shost" style="margin-top:8px"></div><p class="small" style="margin:6px 4px 0">QRスキャナーをお持ちなら、下の入力欄に読み取るだけでも受付できます。</p>' +
-    '<div class="card" style="margin-top:14px"><h2>会員コードを入力</h2><div class="inrow"><input id="scode" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="例: K7M2Q9XT" aria-label="会員コード"><button class="sbtn fill" id="sok">確認</button></div></div><div id="sres"></div>' +
+    '<button class="btn ghost" id="sgl" style="margin-top:10px">📋 読込済み一覧(受取の修正)</button>' + '<div class="card" style="margin-top:14px"><h2>会員コードを入力</h2><div class="inrow"><input id="scode" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="例: K7M2Q9XT" aria-label="会員コード"><button class="sbtn fill" id="sok">確認</button></div></div><div id="sres"></div>' +
     '', 'o_scan');
   function hint() { $('#shint').textContent = MODE_HINT[SC.mode]; }
   hint();
   Array.prototype.forEach.call(document.querySelectorAll('#smode button'), function (b) { b.onclick = function () { SC.mode = b.dataset.m; Array.prototype.forEach.call(document.querySelectorAll('#smode button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); hint(); $('#sres').innerHTML = ''; }; });
+  $('#sgl').onclick = function () { go('o_recvlist'); };
   $('#sok').onclick = function () { var v = $('#scode').value; if (!v.trim()) return toast('会員コードを入力してください'); doScan(v); };
   $('#sgo2').onclick = function () { camScan({ host: $('#shost'), keep: true, onCode: function (c) { doScan(c); } }); };
   if (can) $('#sgo').onclick = function () {
@@ -2270,8 +2287,41 @@ function findDraw(d) {
 /* ---------- QR(ボタン1つから、受付・スキャン・検索を選ぶ) ---------- */
 function qrHubView() {
   var btn = function (k, t, d) { return '<button class="btn" data-k="' + k + '" style="text-align:left;margin-bottom:12px"><div style="font-size:19px">' + t + '</div><div style="font-size:13px;font-weight:400;opacity:.85;margin-top:2px">' + d + '</div></button>'; };
-  sub('QR', btn('o_desk', '① 受付', '大きな画面。受付待ちの方を、順番に「受け取りました」で進めます') + btn('o_scanrun', '② スキャン', '会員証・フォームのQRを読む(祭礼・演芸会・防災)。祭礼・演芸会は、読んだ順に受付待ちへ') + btn('o_search', '③ 検索', '会員氏名・住所・メールアドレス・申込者名などの一部で探して、受付待ちへ'), 'officer');
+  sub('QR', btn('o_desk', '① 受付', '大きな画面。受付待ちの方を、順番に「受け取りました」で進めます') + btn('o_scanrun', '② スキャン', '会員証・フォームのQRを読む(祭礼・演芸会・防災)。祭礼・演芸会は、読んだ順に受付待ちへ') + btn('o_search', '③ 検索', '会員氏名・住所・メールアドレス・申込者名などの一部で探して、受付待ちへ') + btn('o_recvlist', '④ 読込済み一覧', '受け取り済みの方を新しい順に並べます。間違えたときは「受取を取り消す」で直せます'), 'officer');
   Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { go(b.dataset.k); }; });
+}
+/* ---------- 読込済み一覧(受取の修正) ---------- */
+var RL = { ev: '', q: '' };
+function recvListView() {
+  sub('読込済み一覧', '<div class="seg" id="rlev">' + [['', 'すべて'], ['祭礼', '祭礼'], ['演芸会', '演芸会']].map(function (x) { return '<button data-e="' + x[0] + '" aria-pressed="' + (RL.ev === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<p class="muted" style="margin:0 4px 8px">受け取り済み(QR読込・検索・受付画面)の方を、新しい順に並べています。間違えたときは「受取を取り消す」を押すと、未受取に戻ります。</p>' +
+    '<div class="inrow" style="margin:0 0 10px"><input id="rlq" placeholder="名前で絞り込み" aria-label="絞り込み" value="' + esc(RL.q) + '"><button class="sbtn" id="rlre">更新</button></div><div id="rlbox"><div class="card"><div class="skel" style="height:120px"></div></div></div>', 'o_recvlist');
+  var data = null;
+  function draw() {
+    var box = $('#rlbox'); if (!box || !data) return;
+    var q = RL.q.normalize('NFKC').toLowerCase().split(/[\s　]+/).filter(Boolean);
+    var L = data.items.filter(function (it) { var h = (it.name + ' ' + it.member + ' ' + it.people.join(' ')).normalize('NFKC').toLowerCase(); return q.every(function (t) { return h.indexOf(t) >= 0; }); });
+    var u = 0; L.forEach(function (it) { u += it.units; });
+    box.innerHTML = '<p class="small" style="margin:0 4px 8px"><b>' + L.length + '件・' + u + '個</b>' + (q.length ? '(全' + data.total + '件中)' : '') + (data.total > data.items.length ? ' ※新しい' + data.items.length + '件まで表示' : '') + '</p>' +
+      (L.length ? L.map(function (it) {
+        return '<div class="card" style="margin:0 0 8px"><div class="mrow first"><div><div class="nm"><span class="tg">' + esc(it.event) + '</span> ' + esc(it.name) + ' 様 ・ ' + it.units + '個</div>' +
+          '<div class="ad">' + esc(fmtMd(it.at)) + ' ・ ' + esc(it.how || '') + ' ・ ' + esc(it.channel || '') + '</div>' + (it.people.length ? '<div class="ad">' + esc(it.people.join('、')) + '</div>' : '') + '</div>' +
+          '<div class="acts"><button class="sbtn" data-u="' + esc(it.id) + '" data-n="' + esc(it.name) + '">受取を取り消す</button></div></div></div>';
+      }).join('') : '<div class="card"><p class="muted" style="margin:0">受け取り済みの方は、いません。</p></div>');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-u]'), function (b) {
+      b.onclick = function () {
+        askChoice((b.dataset.n || 'この方') + ' 様の受取を取り消します', ['取り消す'], '未受取に戻ります。間違えて読み込んだときに使います。').then(function (v) {
+          if (!v) return; b.disabled = true;
+          api('o_receive', { id: b.dataset.u, received: false, how: '' }).then(function () { toast('取り消しました(未受取に戻しました)'); load(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+        });
+      };
+    });
+  }
+  function load() { api('o_recv_list', { event: RL.ev }).then(function (d) { data = d; draw(); }).catch(function (e) { $('#rlbox').innerHTML = '<div class="card scanres warn"><b>読み込めませんでした</b><p>' + esc(e.message) + '</p></div>'; }); }
+  Array.prototype.forEach.call(document.querySelectorAll('#rlev button'), function (b) { b.onclick = function () { RL.ev = b.dataset.e; Array.prototype.forEach.call(document.querySelectorAll('#rlev button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); load(); }; });
+  $('#rlq').oninput = function () { RL.q = this.value; draw(); };
+  $('#rlre').onclick = load;
+  load();
 }
 function searchView() {
   sub('QR 検索', '<div class="card"><p class="muted" style="margin:0 0 8px">会員氏名・住所・メールアドレス・申込者名・お子様名・会員番号などの一部で探せます(空白で区切ると、すべてを含む方を探します)。祭礼・演芸会の今年度の申込が対象です。</p><div class="inrow"><input id="fq" autocomplete="off" placeholder="例: 田中 浜田山1" aria-label="検索"><button class="sbtn fill" id="fok">探す</button></div></div><div id="fres"></div>', 'o_scan');
@@ -5019,7 +5069,7 @@ function eventView() {
       if (ev.apps.length) h += '<p class="small" style="margin:10px 0 0">' + (ev.apps.some(function (a) { return a.channel === '紙申込書'; }) ? '紙でお申し込みの方は、引換券で受け取れます。' : '') + '当日は、<b>会員証のQR</b>を受付で見せてください(フォームのQRメールをお持ちの方はそれでも大丈夫です)。QRがわからないときは、お名前で受付できます。</p>';
       if (ev.apps.length) h += '<div style="margin-top:10px">' + ev.apps.map(function (a) {
         return '<div class="rp' + (a.mine ? ' me' : '') + '"><div class="who">' + esc(a.channel) + (a.auto ? '' : 'から申込') + ' ・ ' + esc(fmtMd(a.date)) + (a.received ? ' ・ 受取済み' : '') + '</div>' +
-          '<div class="tx">' + a.people.map(function (p) { return esc(p.name) + gradeTag(p.grade); }).join('、') + ' ／ ' + a.count + '個' + (a.note ? '<br><span class="muted">' + esc(a.note) + '</span>' : '') + '</div>' +
+          '<div class="tx">' + a.people.map(function (p) { return esc(p.name) + gradeTag(p.grade); }).join('、') + ' ／ ' + a.count + '個' + (a.note ? '<br><span class="muted">' + esc(a.note) + '</span>' : '') + '</div>' + (a.auto && a.channel === '自動申込' ? '<div class="small" style="margin-top:6px">' + (a.mail && a.mail.state === '送付済み' ? '✉ 確認メール: <b>送付済み</b>(' + esc(String(a.mail.at || '').slice(5, 16)) + ')→ 申込が確定しています' : a.mail && a.mail.state === '失敗' ? '✉ 確認メールが 送れていません(役員が確認します)' : '✉ 確認メール: まだです(毎年9月1日ごろ お送りします。送った時点で 申込が確定します)') + '</div>' : '') +
           (a.editable ? '<div class="inrow" style="margin-top:8px"><button class="sbtn" data-ed="' + esc(ev.name) + '|' + esc(a.id) + '">直す</button><button class="sbtn" data-cx="' + esc(a.id) + '" style="color:var(--bad);border-color:var(--bad)">取り消す</button></div>' :
             (a.channel !== 'LINE' && !a.auto ? '<div class="small">LINE以外の申込は、役員が直します。</div>' : '')) + '</div>';
       }).join('') + '</div>';
@@ -5028,9 +5078,9 @@ function eventView() {
       if (ev.name === '祭礼') {
         var au = pl.filter(function (p) { return p.auto; });
         h += '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>毎年 自動申込</b>' + (au.length ? au.map(function (p) {
-          return '<div class="inrow" style="align-items:center;margin:8px 0 0"><div style="flex:1;min-width:0">' + esc(p.name) + gradeTag(p.grade) + ' <span class="tg ok">自動申込</span>' + (p.autoPaused ? ' <span class="tg">今年は 停止中</span>' : '') + (s.feeUnpaid ? ' <span class="tg" style="color:#c0392b">未納で停止中</span>' : '') + '</div>' + (p.autoPaused ? '<button class="sbtn" data-aon="' + esc(p.id) + '" style="margin-right:6px">再開する</button>' : '') + '<button class="sbtn" data-aoff="' + esc(p.id) + '" style="color:var(--bad);border-color:var(--bad)">やめる</button></div>';
+          return '<div class="inrow" style="align-items:center;margin:8px 0 0"><div style="flex:1;min-width:0">' + esc(p.name) + gradeTag(p.grade) + ' <span class="tg ok">自動申込</span>' + (p.autoPaused ? ' <span class="tg">今年は 停止中</span>' : '') + (s.feeUnpaid ? ' <span class="tg" style="color:#c0392b">未納で停止中</span>' : '') + '</div>' + (p.autoPaused ? '<button class="sbtn" data-aon="' + esc(p.id) + '" data-re="1" style="margin-right:6px">再開する</button>' : '') + (p.autoPaused ? '' : '<button class="sbtn" data-apause="' + esc(p.id) + '" style="margin-right:6px">今年は停止</button>') + '<button class="sbtn" data-aoff="' + esc(p.id) + '" style="color:var(--bad);border-color:var(--bad)">やめる</button></div>';
         }).join('') : '<p class="muted" style="margin:6px 0 0">設定している お子様は いません。</p>') +
-          '<p class="small" style="margin:6px 0 0">小学校を 卒業するまで、毎年 自動で 申込されます。町会費が 9/1 時点で 未納の年は 止まり、納入されると 自動で 再開します。申し込むときに「毎年 自動申込」を 選べます。</p><p class="small" style="margin:6px 0 0">毎年9月1日に リマインドを お送りします(チャットに 届きます)。9月10日までに チャットの 既読が ない場合は、申込を 停止します。(停止しても、ここの「再開する」で もどせます)</p>' +
+          '<p class="small" style="margin:6px 0 0">小学校を 卒業するまで、毎年 自動で 申込されます。町会費が 9/1 時点で 未納の年は 止まり、納入されると 自動で 再開します。申し込むときに「毎年 自動申込」を 選べます。</p><p class="small" style="margin:6px 0 0">毎年9月1日ごろ、登録の メールアドレスに 確認メールを お送りします。送った 時点で 申込が 確定します。キャンセルは、イベント開始の1週間前までに、メールの「申込キャンセル」ボタンか、ここの「今年は停止」から できます。</p>' +
           (pl.filter(function (p) { return !p.auto && /^(小[1-6]|年長|年中|年少|未就学|幼稚園|保育園)/.test(p.grade || ''); }).map(function (p) { return '<button class="sbtn" style="margin:6px 6px 0 0" data-aon="' + esc(p.id) + '">＋ ' + esc(p.name) + 'さんを 自動申込にする</button>'; }).join('')) + '</div>';
       }
       if (ev.name === '祭礼' && s.guardian) h += '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>保護者</b><div class="muted" style="margin-top:4px">' + esc(s.guardian.name) + ' ・ ' + esc(s.guardian.email) + '</div><button class="sbtn" id="gedit" style="margin-top:6px">直す</button></div>';
@@ -5047,12 +5097,12 @@ function eventView() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { var x = b.dataset.ed.split('|'); EV.edit = x[1]; go('evapply/' + x[0]); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pe]'), function (b) { b.onclick = function () { var x = b.dataset.pe.split('|'); EV.pev = x[1]; go('evperson/' + x[0]); }; });
     var ge = $('#gedit'); if (ge) ge.onclick = function () { go('evguardian'); };
-    Array.prototype.forEach.call(document.querySelectorAll('[data-aon],[data-aoff]'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-aon],[data-aoff],[data-apause]'), function (b) {
       b.onclick = function () {
-        var on = !!b.dataset.aon, id = b.dataset.aon || b.dataset.aoff;
-        cf(on ? '毎年、小学校を卒業するまで 自動で申込します。よろしいですか?' : '自動申込を やめます(これまでの申込は そのままです)。よろしいですか?', function () {
-          b.disabled = true; api('ev_auto_set', { personIds: [id], on: on }).then(function () { toast(on ? '自動申込にしました' : 'やめました'); EV.state = null; eventView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
-        });
+        var on = !!b.dataset.aon, pause = !!b.dataset.apause, id = b.dataset.aon || b.dataset.aoff || b.dataset.apause;
+        var run = function () { b.disabled = true; api('ev_auto_set', { personIds: [id], on: on, pause: pause }).then(function () { toast(on ? '自動申込にしました' : pause ? '今年は停止しました' : 'やめました'); EV.state = null; eventView(); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
+        if (on && !b.dataset.re && !s.people.some(function (p) { return p.auto; })) return autoNoticeDlg_(run);   // はじめての自動申込: 大きな注意書き+確認のチェック
+        cf(on ? '毎年、小学校を卒業するまで 自動で申込します。よろしいですか?' : pause ? '今年(' + s.year + '年度)だけ、自動申込を 停止します(来年からは そのまま自動です)。よろしいですか?' : '自動申込を やめます(これまでの申込は そのままです)。よろしいですか?', run);
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-mailnew]'), function (b) { b.onclick = function () { go('mailnew'); }; });
@@ -5209,7 +5259,7 @@ function evApplyView(name) {
       }).join('') : '<p class="muted">先に「' + name + '対象者」を登録してください。</p>') +
       '<button class="sbtn" id="addp" type="button">＋ ' + name + '対象者を登録する</button></div>';
     h += '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">申込個数</span><div id="acn" style="font-size:20px;font-weight:700">0個</div><p class="hint">選んだ人数が、自動で入ります。</p></div>' +
-      (fest && !cur ? '<div class="field"><div style="margin:0 0 8px;padding:10px;background:#fff7e0;border:1px solid #f0d890;border-radius:10px;font-size:.92em;line-height:1.6"><b>毎年 自動申込の ルール</b><br>毎年9月1日に リマインドを お送りします(チャットに 届きます)。9月10日までに チャットの 既読が ない場合は、申込を 停止します。<br>これに 賛同の上、ご希望の方は、下の ボタンから 自動申込を ご利用ください。</div><label class="opt"><input type="checkbox" id="aut"><span><b>来年からも、小学校を卒業するまで 毎年 自動で申し込む</b><br><span class="muted">町会費が 9/1 時点で 未納の年は 止まり、納入されると 自動で 再開します。(あとから やめられます)</span></span></label></div>' : '') +
+      (fest && !cur ? '<div class="field">' + (s.people.some(function (p) { return p.auto; }) ? '' : '<div id="autonote">' + autoNoticeHtml_('anc') + '</div>') + '<label class="opt"><input type="checkbox" id="aut"><span><b>来年からも、小学校を卒業するまで 毎年 自動で申し込む</b><br><span class="muted">町会費が 9/1 時点で 未納の年は 止まり、納入されると 自動で 再開します。(あとから やめられます)</span></span></label></div>' : '') +
       '<div class="field"><label class="l" for="an">連絡事項(任意)</label><input class="inp" id="an" maxlength="200" value="' + esc(cur ? cur.note : '') + '"></div>' +
       (fest && s.guardian ? '<p class="small" style="margin:0 0 8px">保護者: ' + esc(s.guardian.name) + '(' + esc(s.guardian.email) + ')</p>' : '') +
       '<button class="btn" id="asv">' + (cur ? '修正して保存' : '申し込む') + '</button><p class="small" style="margin:8px 0 0">申込は1会員につき1件です。人数を増やしたいときは、上の「対象者を登録する」で名前(祭礼は生年月日も)を登録して、チェックを入れて保存してください。</p></div>';
@@ -5220,6 +5270,7 @@ function evApplyView(name) {
     $('#asv').onclick = function () {
       var ids = Array.prototype.map.call(document.querySelectorAll('[data-id]:checked'), function (c) { return c.dataset.id; });
       var b = $('#asv'); b.disabled = true;
+      if ($('#aut') && $('#aut').checked && $('#autonote') && !Array.prototype.every.call(document.querySelectorAll('#autonote .anc'), function (c) { return c.checked; })) { b.disabled = false; return toast('「毎年 自動申込」を使うときは、注意書きの「確認しました」に、2つともチェックを入れてください'); }
       api('ev_apply', { event: name, appId: cur ? cur.id : '', personIds: ids, note: $('#an').value, auto: !!($('#aut') && $('#aut').checked) })
         .then(function () { toast(cur ? '修正しました' : '申し込みました'); EV.edit = null; go('event'); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
@@ -7089,7 +7140,7 @@ function route() {
   var me = S.me; if (!me) return;
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
-  var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_chg|o_roster|o_scan|o_scanrun|o_search|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
+  var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
   if ((officerOnly && !isOfficer()) || (/^(a_img|a_disaster|a_docs|a_notice|a_mama|a_event|a_sched|a_approve|a_store|a_flyer|a_num|a_paper)$/.test(h) && !isAdmin())) h = '';
   renderNav(h);
   if (h && h !== 'home' && h !== 'o_chg') { if (S.lastH && S.lastH !== full && S.lastH.split('/')[0] !== h) { S.prevH = S.lastH; lsSet_('hmtPrev', S.prevH); } S.lastH = full; try { localStorage.setItem('hmtLast', full); } catch (e) { /* なくても動く */ } }   // 「前回画面」ボタン用(ホーム以外で、最後に開いていた画面)
@@ -7106,7 +7157,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ tset: tsetView, a_num: numView, a_paper: paperView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, card: cardView, dash: dashView, suginami: suginamiView, weather: weatherView, mail: mailView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_notice: noticeAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ tset: tsetView, a_num: numView, a_paper: paperView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, card: cardView, dash: dashView, suginami: suginamiView, weather: weatherView, mail: mailView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_notice: noticeAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
