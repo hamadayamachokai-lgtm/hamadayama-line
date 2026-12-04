@@ -304,7 +304,7 @@ button.mi{cursor:pointer;min-height:32px}
 @media (prefers-reduced-motion:reduce){.mt .mti.un .lav.mic{animation:none;box-shadow:0 0 0 4px rgba(239,68,68,.5)}}
 
 .mt .mlk2{position:absolute;right:4px;top:54px;width:22px;height:22px;border-radius:50%;background:#4b5563;color:#fff;font-size:11px;line-height:22px;text-align:center;border:2px solid #fff;pointer-events:none}
-.mt .mdm{all:unset;cursor:pointer;position:absolute;right:6px;top:0;width:18px;height:18px;border-radius:50%;background:rgba(75,85,99,.55);color:#fff;font-size:13px;font-weight:600;line-height:18px;text-align:center;z-index:2}.mt .mdm:active{background:#dc2626}
+.mt .mdm{all:unset;cursor:pointer;position:absolute;right:6px;top:0;width:18px;height:18px;border-radius:50%;background:rgba(75,85,99,.55);color:#fff;font-size:13px;font-weight:600;line-height:18px;text-align:center;z-index:2}.mt .mdm:active{background:#dc2626}.mt .mdm{display:none}.mt.mx .mdm{display:block}
 .mt .mtgs{display:flex;align-items:center;align-content:flex-start;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px;min-height:18px}
 .mt .mtg{font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:#e5e7eb;color:#4b5563;white-space:nowrap}
 .mt .mtg.nw{background:#d92d20;color:#fff}.mt .mtg.rq,.mt .mtg.rp{background:#2563eb;color:#fff}.mt .mtg.cl{background:#6b7280;color:#fff}.mt .mtg.ma{background:#fde68a;color:#7a4b00}
@@ -1474,7 +1474,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2351,7 +2351,8 @@ function feeScanDraw() {
       '<div id="fn_near" class="small" style="margin:8px 0"></div>' +
       '<label style="display:block;margin:8px 0;font-weight:700"><input type="checkbox" id="fn_p"' + (FS.nf.p ? ' checked' : '') + ' style="width:22px;height:22px;vertical-align:middle"> 町会費を回収した(外すと今年の未納)</label>' +
       '<button class="btn" id="fn_go">この方を新規加入に追加</button><p class="small" style="margin:6px 0 0">名簿への反映は、10分ほどかかります。</p>' :
-      '<div style="margin-top:6px"><button class="btn ghost" id="fn_open">＋ 新規加入者を追加する</button></div>') + '</div>', 'a_fee');
+      '<div style="margin-top:6px"><button class="btn ghost" id="fn_open">＋ 新規加入者を追加する</button></div>') + '</div>' +
+    '<div class="card" id="fs_todo"></div>', 'a_fee');
   var all = []; if (FS.d) FS.d.groups.forEach(function (g) { g.members.forEach(function (m) { all.push(m); }); });
   var byNo = {}; all.forEach(function (m) { byNo[m.no] = m; });
   $('#fs_dist').onchange = function () { FS.dist = this.value; if (FS.nf) FS.nf.near = null; feeScanDraw(); };
@@ -2376,7 +2377,7 @@ function feeScanDraw() {
       chain.then(function () {
         if (!doc) return '';
         return api('a_store_upload', { nos: nos.slice(0, 40), year: String(FS.year), name: '町会費スキャン_' + new Date().toISOString().slice(0, 10) + '.jpg', data: FS.img }).then(function (r) { return ' / 格納書類にしました(' + r.count + '人分)'; }).catch(function (e) { return ' / 格納に失敗: ' + e.message; });
-      }).then(function (extra) { FS.sel = {}; toast('納入済み ' + done + '人' + (extra || '')); res.textContent = '納入済み ' + done + '人' + (fail.length ? '。失敗: ' + fail.join('、') : '') + (extra || ''); if (!fail.length && !extra) { show(); } else { go.disabled = false; } });
+      }).then(function (extra) { FS.sel = {}; toast('納入済み ' + done + '人' + (extra || '')); res.textContent = '納入済み ' + done + '人' + (fail.length ? '。失敗: ' + fail.join('、') : '') + (extra || ''); todo(); if (!fail.length && !extra) { show(); } else { go.disabled = false; } });
     };
   };
   var srch = function () {
@@ -2398,6 +2399,18 @@ function feeScanDraw() {
       .then(function (r) { FS.busy = false; FS.sel = {}; FS.text = (r.data && r.data.text || '').trim(); st.textContent = FS.text ? '読み取りました。下の候補を確かめてください。' : '文字が読めませんでした。明るいところで、もう一度写してください。'; $('#fs_t').value = FS.text; show(); })
       .catch(function (e) { FS.busy = false; st.textContent = '読み取れませんでした: ' + (e && e.message || e) + '(文字を手で入れても、候補を出せます)'; });
   };
+  var todo = function () {
+    var box = $('#fs_todo'); if (!box) return;
+    var rows = []; FS.d.groups.forEach(function (g) { if (FS.dist && g.district !== FS.dist) return; g.members.forEach(function (m) { if (!m.paid) rows.push({ m: m, g: g }); }); });
+    var MAX = 60;
+    box.innerHTML = '<b>チェックがまだの方(' + esc(FS.year) + '年分・現金回収・' + esc(FS.dist || '全体') + ')</b> <span class="muted">' + rows.length + '人</span>' +
+      (rows.length ? rows.slice(0, MAX).map(function (x) { return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 2px;border-top:1px solid #e5e7eb"><span style="min-width:0"><b>' + esc(x.m.name) + '</b> <span class="muted">' + esc(x.g.district) + ' ' + esc(x.g.group) + '班</span><br><span class="ad">' + esc(x.m.address) + '</span></span><button type="button" class="sbtn" data-todo="' + esc(x.m.no) + '">納入済にする</button></div>'; }).join('') + (rows.length > MAX ? '<div class="small" style="margin-top:6px">ほか ' + (rows.length - MAX) + '人(チェックすると、つづきが出ます)</div>' : '') : '<p class="muted" style="margin:8px 0 0">チェックがまだの方は、いません。</p>');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-todo]'), function (b) { b.onclick = function () {
+      var m = byNo[b.dataset.todo]; if (!m || b.disabled) return; b.disabled = true;
+      api('o_setfee', { memberNo: m.no, paid: true, year: FS.year }).then(function () { m.paid = true; toast(m.name + ' さんを納入済にしました'); todo(); show(); srch(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    }; });
+  };
+  todo();
   srch();
   var op = $('#fn_open'); if (op) op.onclick = function () { FS.nj = true; if (!FS.nf.d && FS.dist) FS.nf.d = FS.dist; feeScanDraw(); };
   var nf = FS.nf, nearDraw = function () {
@@ -2920,8 +2933,8 @@ function mailView() {
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-open]'), function (b) {
         var tm = null, long = false, x = d.mails.filter(function (y) { return y.id === b.dataset.open; })[0];
         function clr() { if (tm) { clearTimeout(tm); tm = null; } }
-        if (staff && x && x.status) {   // 長押し: 内容・ロック・転送(ママ/個人)
-          b.addEventListener('pointerdown', function () { long = false; clr(); tm = setTimeout(function () { tm = null; long = true; mailMoreSheet(d, x.id, draw); }, 550); });
+        if (x) {   // 長押し: ×を出す(役員は 内容・ロック・転送 も)
+          b.addEventListener('pointerdown', function () { long = false; clr(); tm = setTimeout(function () { tm = null; long = true; var row = b.parentNode; if (row && row.querySelector('.mdm')) row.classList.add('mx'); if (staff && x.status) mailMoreSheet(d, x.id, draw); else if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} } }, 550); });
           ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(function (ev) { b.addEventListener(ev, function (e) { if (ev === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return; clr(); }); });
           b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         }
@@ -3004,8 +3017,7 @@ function mailIcon_(nm, id) {
 function mBadge_(m) {
   if (m.watch) return '';
   if (m.unread) { var u = m.un || 1; return '<span class="mun2" aria-label="未読' + u + '件">' + (u > 99 ? '99+' : u) + '</span>'; }
-  var t = m.tot || 0; if (!t) return '';
-  return '<span class="mun2 ' + (m.blue ? 'bl' : 'gy') + '" aria-label="' + (m.blue ? '返信がまだです ' : '読みました ') + t + '件">' + (t > 99 ? '99+' : t) + '</span>';
+  return '';   /* 数字は未読のときだけ */
 }
 function mailMoreSheet(d, id, redraw) {
   var x = d.mails.filter(function (m) { return m.id === id; })[0]; if (!x) return;
