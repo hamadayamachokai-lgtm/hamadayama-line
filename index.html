@@ -1473,7 +1473,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -3578,6 +3578,30 @@ function tourEvBtn(name, kind) {
   var row = e.parentNode; return row ? row.querySelector('[data-' + kind + ']') : null;
 }
 var TR = { on: false, name: '', i: 0, t: 0, wait: 0, fin: false, ws: false, hole: null, box: null, el: null };
+/* ---- ホームのボタンの長押し: 何のボタンかを見て、「ガイドしますか?」→「はい」で、ガイドがはじまる ---- */
+(function () {
+  var tm = 0, sx = 0, sy = 0, lastLP = 0;
+  function clr() { if (tm) { clearTimeout(tm); tm = 0; } }
+  function sheet(k) {
+    var T = (typeof TOURS_ !== 'undefined') ? TOURS_[k] : null, nm = LABEL[k] || NAV_SHORT[k] || k, ds = (typeof ALLDESC_ !== 'undefined' && ALLDESC_[k]) || '';
+    var el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="box"><h3 style="margin:0 0 6px">' + esc(nm) + '</h3>' + (ds ? '<p style="margin:0 0 10px;white-space:pre-wrap;line-height:1.6">' + esc(ds) + '</p>' : '<p class="muted" style="margin:0 0 10px">このボタンの説明は、まだありません。</p>') +
+      (T ? '<p style="margin:0 0 8px;font-weight:800">ガイドしますか?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn" data-y="1">はい</button><button type="button" class="btn ghost" data-n="1">いいえ</button></div>' : '<button type="button" class="btn ghost" data-n="1">とじる</button>') + '</div>';
+    document.body.appendChild(el);
+    var close = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+    el.onclick = function (e) { if (e.target === el) close(); };
+    var n = el.querySelector('[data-n]'); if (n) n.onclick = close;
+    var y = el.querySelector('[data-y]'); if (y) y.onclick = function () { close(); var h0 = location.hash || '#'; if (h0 === '#' || h0 === '#home') tourStart(k); else { go('home'); setTimeout(function () { tourStart(k); }, 600); } };
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest && e.target.closest('.tile[data-k]'); if (!t) return;
+    sx = e.clientX; sy = e.clientY; clr(); tm = setTimeout(function () { tm = 0; lastLP = Date.now(); try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) { /* 無視 */ } sheet(t.dataset.k); }, 600);
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, clr, true); });
+  document.addEventListener('pointermove', function (e) { if (tm && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) clr(); }, true);
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.tile[data-k]')) e.preventDefault(); }, true);
+  document.addEventListener('click', function (e) { if (Date.now() - lastLP < 800 && e.target.closest && e.target.closest('.tile[data-k]')) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
+})();
 function tourStart(name) {
   var T = TOURS_[name]; if (!T) return; tourStop(true);
   window.HMT_TUT = 1;   // ガイドのあいだは、カルタのロボットが札を取らない(説明を読んでいる間に終わらないように)
