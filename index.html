@@ -1474,7 +1474,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-9 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2311,7 +2311,7 @@ function feeHubView() {
   sub('町会費', btn('a_feescan', '① スキャン読み込み', 'カメラで、集金メモ・名簿の文字を読んで、会員の候補を出し、納入済みにします') + btn('o_unpaid', '② 未納一覧', '未納の方の一覧です。名前・住所で探して、「納入済にする」も押せます') + btn('a_feepdf', '③ 未納PDFを送る', '未納者一覧(QR付きPDF)を、メール・ママ・公式LINEチャットへ送ります'), 'officer');
   Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { U.only = b.dataset.k === 'o_unpaid'; go(b.dataset.k); }; });
 }
-var FS = { d: null, text: '', busy: false, img: null, sel: {}, nj: false, njl: [], q: '', nf: { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 } };
+var FS = { d: null, text: '', busy: false, img: null, sel: {}, nj: false, njl: [], q: '', dist: '', year: '', nf: { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 } };
 function loadTess_() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   return new Promise(function (ok, ng) { var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = function () { window.Tesseract ? ok(window.Tesseract) : ng(new Error('文字読み取りの部品を読めませんでした')); }; sc.onerror = function () { ng(new Error('文字読み取りの部品を読めませんでした(通信を確かめてください)')); }; document.head.appendChild(sc); });
@@ -2321,7 +2321,7 @@ function feeNorm_(x) { return String(x == null ? '' : x).normalize('NFKC').repla
 function feeCands_(text) {
   var t = feeNorm_(text), out = [];
   if (!t) return out;
-  FS.d.groups.forEach(function (g) { g.members.forEach(function (m) {
+  FS.d.groups.forEach(function (g) { if (FS.dist && g.district !== FS.dist) return; g.members.forEach(function (m) {
     var sc = 0, nm = String(m.name || '').normalize('NFKC').trim(), whole = feeNorm_(nm);
     if (whole.length >= 2 && t.indexOf(whole) >= 0) sc += 10;
     else nm.split(/[\s　]+/).forEach(function (p) { p = feeNorm_(p); if (p.length >= 2 && t.indexOf(p) >= 0) sc += 4; else if (p.length === 1 && /[一-龠]/.test(p) && t.indexOf(p) >= 0) sc += 0.3; });
@@ -2334,11 +2334,11 @@ function feeCands_(text) {
 }
 function feeScanView() {
   sub('スキャン読み込み', '<div class="skel" style="height:200px"></div>', 'a_fee');
-  api('o_unpaid').then(function (d) { FS.d = d; FS.text = ''; FS.img = null; FS.sel = {}; FS.nj = false; FS.njl = []; FS.q = ''; FS.nf = { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 }; feeScanDraw(); }).catch(function (e) { offErr('スキャン読み込み', e, 'a_fee'); });
+  api('o_unpaid', { all: true, year: FS.year || undefined }).then(function (d) { FS.d = d; if (!FS.year) FS.year = String(d.year); FS.text = ''; FS.img = null; FS.sel = {}; FS.nj = false; FS.njl = []; FS.q = ''; FS.nf = { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 }; feeScanDraw(); }).catch(function (e) { offErr('スキャン読み込み', e, 'a_fee'); });
 }
 function feeScanDraw() {
   var DS = ['1丁目', '2丁目', '3丁目', '4丁目', '永福町'];
-  sub('スキャン読み込み', '<div class="card"><p class="muted" style="margin:0 0 8px">集金メモ・封筒・名簿を、カメラで写すと、文字を読んで会員の候補を出します。<b>1枚に何人いてもOK</b>です。該当する方に✓を入れて、まとめて「納入済」にできます。</p>' +
+  sub('スキャン読み込み', '<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><label style="flex:1 1 140px;font-weight:700">丁目(範囲)<select id="fs_dist" class="inp" style="width:100%;box-sizing:border-box"><option value="">全体(すべての丁目)</option>' + DS.map(function (x) { return '<option' + (FS.dist === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label><label style="flex:1 1 120px;font-weight:700">回収年<input id="fs_year" class="inp" type="number" inputmode="numeric" min="2000" max="2100" value="' + esc(FS.year) + '" style="width:100%;box-sizing:border-box"></label></div><p class="muted" style="margin:0 0 8px">集金メモ・封筒・名簿を、カメラで写すと、文字を読んで会員の候補を出します。<b>1枚に何人いてもOK</b>です。該当する方に✓を入れて、まとめて「納入済」にできます。</p>' +
     '<label class="btn" style="display:block;text-align:center;cursor:pointer">📷 カメラで読み取る<input type="file" id="fs_f" accept="image/*" capture="environment" style="display:none"></label>' +
     '<div class="small" id="fs_st" style="margin:8px 0 0">' + (FS.img ? '写真を取り込みました(格納書類にできます)。' : '') + '</div></div>' +
     '<div class="card"><label class="l" for="fs_t">読み取った文字(まちがいは、ここで直せます。直すと候補も変わります)</label><textarea id="fs_t" rows="4" class="inp" style="width:100%;box-sizing:border-box" placeholder="例: 浜田 一郎  3-4-6">' + esc(FS.text) + '</textarea></div><div id="fs_r"></div>' +
@@ -2354,33 +2354,35 @@ function feeScanDraw() {
       '<div style="margin-top:6px"><button class="btn ghost" id="fn_open">＋ 新規加入者を追加する</button></div>') + '</div>', 'a_fee');
   var all = []; if (FS.d) FS.d.groups.forEach(function (g) { g.members.forEach(function (m) { all.push(m); }); });
   var byNo = {}; all.forEach(function (m) { byNo[m.no] = m; });
+  $('#fs_dist').onchange = function () { FS.dist = this.value; if (FS.nf) FS.nf.near = null; feeScanDraw(); };
+  $('#fs_year').onchange = function () { var y = this.value.trim(); if (!/^\d{4}$/.test(y)) { toast('年は4けたで入れてください'); this.value = FS.year; return; } if (y === FS.year) return; FS.year = y; FS.sel = {}; var t = FS.text; api('o_unpaid', { all: true, year: y }).then(function (d) { FS.d = d; feeScanDraw(); }).catch(function (e) { toast(e.message); }); };
   var show = function () {
     var r = feeCands_(FS.text), box = $('#fs_r'); r.forEach(function (x) { if (!(x.m.no in FS.sel) && x.sc >= 6) FS.sel[x.m.no] = true; });
     var have = {}; r.forEach(function (x) { have[x.m.no] = 1; });
     FS.d.groups.forEach(function (g) { g.members.forEach(function (m) { if (FS.sel[m.no] && !have[m.no]) { r.push({ m: m, g: g, sc: 0 }); have[m.no] = 1; } }); });
     if (!FS.text.trim() && !r.length) { box.innerHTML = ''; return; }
     var n = Object.keys(FS.sel).filter(function (k) { return FS.sel[k] && byNo[k]; }).length;
-    box.innerHTML = r.length ? '<h2 style="margin:10px 4px 4px">候補(' + FS.d.year + '年度 現金回収の方)</h2>' + r.map(function (x) { var m = x.m;
+    box.innerHTML = r.length ? '<h2 style="margin:10px 4px 4px">候補(' + esc(FS.year) + '年分 現金回収の方)</h2>' + r.map(function (x) { var m = x.m;
       return '<label class="card" style="display:flex;gap:10px;align-items:flex-start;margin:6px 0"><input type="checkbox" data-no="' + esc(m.no) + '"' + (FS.sel[m.no] ? ' checked' : '') + ' style="width:24px;height:24px;margin-top:4px"><span><b>' + (m.paid ? '✓済 ' : '') + esc(m.name) + '</b> <span class="muted">' + esc(x.g.district) + ' ' + esc(x.g.group) + '班</span><br><span class="ad">' + esc(m.address) + '</span></span></label>'; }).join('') +
       '<div class="card"><label style="display:block;font-size:16px"><input type="checkbox" id="fs_doc"' + (FS.img ? (FS.noDoc ? '' : ' checked') : ' disabled') + ' style="width:22px;height:22px;vertical-align:middle"> 📎 スキャンした写真を、✓の方の格納書類にする</label>' + (FS.img ? '' : '<div class="small">(カメラで写したときだけ使えます)</div>') +
-      '<button class="btn" id="fs_go" style="margin-top:10px"' + (n ? '' : ' disabled') + '>✓の ' + n + '人を、納入済にする</button><div class="small" id="fs_res" style="margin-top:6px"></div></div>' : '<div class="card"><p>候補が見つかりません。文字を直すか、新規加入として追加してください。</p></div>';
+      '<button class="btn" id="fs_go" style="margin-top:10px"' + (n ? '' : ' disabled') + '>✓の ' + n + '人を、' + esc(FS.year) + '年分 納入済にする</button><div class="small" id="fs_res" style="margin-top:6px"></div></div>' : '<div class="card"><p>候補が見つかりません。文字を直すか、新規加入として追加してください。</p></div>';
     Array.prototype.forEach.call(box.querySelectorAll('input[data-no]'), function (c) { c.onchange = function () { FS.sel[c.dataset.no] = c.checked; show(); srch(); }; });
     var dc = $('#fs_doc'); if (dc) dc.onchange = function () { FS.noDoc = !dc.checked; };
     var go = $('#fs_go'); if (go) go.onclick = function () {
       var nos = Object.keys(FS.sel).filter(function (k) { return FS.sel[k] && byNo[k]; }), doc = $('#fs_doc') && $('#fs_doc').checked && FS.img, res = $('#fs_res');
       if (!nos.length) return; go.disabled = true; res.textContent = '記録しています…';
       var done = 0, fail = [], chain = Promise.resolve();
-      nos.forEach(function (no) { var m = byNo[no]; if (m.paid) return; chain = chain.then(function () { return api('o_setfee', { memberNo: no, paid: true }).then(function () { m.paid = true; done++; }).catch(function (e) { fail.push(m.name + '(' + e.message + ')'); }); }); });
+      nos.forEach(function (no) { var m = byNo[no]; if (m.paid) return; chain = chain.then(function () { return api('o_setfee', { memberNo: no, paid: true, year: FS.year }).then(function () { m.paid = true; done++; }).catch(function (e) { fail.push(m.name + '(' + e.message + ')'); }); }); });
       chain.then(function () {
         if (!doc) return '';
-        return api('a_store_upload', { nos: nos.slice(0, 40), year: String(FS.d.year), name: '町会費スキャン_' + new Date().toISOString().slice(0, 10) + '.jpg', data: FS.img }).then(function (r) { return ' / 格納書類にしました(' + r.count + '人分)'; }).catch(function (e) { return ' / 格納に失敗: ' + e.message; });
+        return api('a_store_upload', { nos: nos.slice(0, 40), year: String(FS.year), name: '町会費スキャン_' + new Date().toISOString().slice(0, 10) + '.jpg', data: FS.img }).then(function (r) { return ' / 格納書類にしました(' + r.count + '人分)'; }).catch(function (e) { return ' / 格納に失敗: ' + e.message; });
       }).then(function (extra) { FS.sel = {}; toast('納入済み ' + done + '人' + (extra || '')); res.textContent = '納入済み ' + done + '人' + (fail.length ? '。失敗: ' + fail.join('、') : '') + (extra || ''); if (!fail.length && !extra) { show(); } else { go.disabled = false; } });
     };
   };
   var srch = function () {
     var q = feeNorm_(FS.q || ''), box = $('#fs_qr'); if (!box) return;
     if (!q) { box.innerHTML = ''; return; }
-    var gs = [], hitNo = {}; FS.d.groups.forEach(function (g, gi) { var any = false; g.members.forEach(function (m) { if (feeNorm_(m.name + m.address + m.no).indexOf(q) >= 0) { hitNo[m.no] = 1; any = true; } }); if (any && gs.length < 5) gs.push(gi); });
+    var gs = [], hitNo = {}; FS.d.groups.forEach(function (g, gi) { if (FS.dist && g.district !== FS.dist) return; var any = false; g.members.forEach(function (m) { if (feeNorm_(m.name + m.address + m.no).indexOf(q) >= 0) { hitNo[m.no] = 1; any = true; } }); if (any && gs.length < 5) gs.push(gi); });
     box.innerHTML = gs.length ? gs.map(function (gi) { var g = FS.d.groups[gi], all = g.members.length && g.members.every(function (m) { return FS.sel[m.no]; });
       return '<div class="card" style="margin:8px 0"><div class="gh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>' + esc(g.district) + ' ' + esc(g.group) + '班</b><button type="button" class="sbtn" data-gall="' + gi + '">' + (all ? '全員のチェックを外す' : 'この班を全員✓') + '</button></div>' + (g.head ? '<div class="muted" style="margin:2px 0 4px">回覧元: ' + esc(g.head) + '</div>' : '') +
         g.members.map(function (m) { return '<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 4px;' + (hitNo[m.no] ? 'background:#fff8e1;border-radius:8px' : '') + '"><input type="checkbox" data-sno="' + esc(m.no) + '"' + (FS.sel[m.no] ? ' checked' : '') + ' style="width:24px;height:24px;margin-top:2px"><span><b>' + (m.paid ? '✓済 ' : '') + esc(m.name) + '</b><br><span class="ad">' + esc(m.address) + '</span></span></label>'; }).join('') + '</div>'; }).join('') : '<p class="muted">見つかりません</p>';
@@ -2397,7 +2399,7 @@ function feeScanDraw() {
       .catch(function (e) { FS.busy = false; st.textContent = '読み取れませんでした: ' + (e && e.message || e) + '(文字を手で入れても、候補を出せます)'; });
   };
   srch();
-  var op = $('#fn_open'); if (op) op.onclick = function () { FS.nj = true; feeScanDraw(); };
+  var op = $('#fn_open'); if (op) op.onclick = function () { FS.nj = true; if (!FS.nf.d && FS.dist) FS.nf.d = FS.dist; feeScanDraw(); };
   var nf = FS.nf, nearDraw = function () {
     var box = $('#fn_near'); if (!box) return;
     if (nf.mode === 'A') { var c0 = nf.near && nf.near.cands && nf.near.cands[0]; box.innerHTML = '単独班として登録します。' + (c0 ? '住所が近い ' + esc(c0.group) + '班(回覧元 ' + esc(c0.name) + ' 様)の次に、新しい1名の班として入ります。' : ''); return; }
@@ -2424,7 +2426,7 @@ function feeScanDraw() {
     if (!n || !d || !a) return toast('お名前・丁目・住所を入れてください');
     if (nf.mode === 'B' && !c) return toast('入る班を選んでください');
     ng.disabled = true;
-    api('o_join_add', { name: n, district: d, address: a, mode: nf.mode, group: nf.mode === 'B' ? c.group : '', paid: p }).then(function (r) { FS.njl.push(n + (nf.mode === 'B' ? '・' + c.group + '班' : '・単独班') + (p ? '(回収済)' : '(未納)')); FS.nj = false; FS.nf = { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 }; var t = FS.text; feeScanDraw(); $('#fs_t').value = t; toast('新規加入を受け付けました'); })
+    api('o_join_add', { name: n, district: d, address: a, mode: nf.mode, group: nf.mode === 'B' ? c.group : '', paid: p, year: FS.year }).then(function (r) { FS.njl.push(n + (nf.mode === 'B' ? '・' + c.group + '班' : '・単独班') + (p ? '(回収済)' : '(未納)')); FS.nj = false; FS.nf = { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 }; var t = FS.text; feeScanDraw(); $('#fs_t').value = t; toast('新規加入を受け付けました'); })
       .catch(function (e) { ng.disabled = false; toast(e.message); });
   };
   show();
