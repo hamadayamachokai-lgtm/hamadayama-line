@@ -1473,7 +1473,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -2338,11 +2338,33 @@ function joinView() {
     JN.busy = true; $('#jn_go').disabled = true;
     api('o_join_add', { name: name, district: d, address: a, mode: JN.mode, group: JN.mode === 'B' ? c.group : '' }).then(function (r) {
       JN.busy = false; JN.name = ''; JN.addr = ''; JN.near = null; JN.sel = 0;
-      $('#view').innerHTML = '<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:52px">🎉</div><h2 style="margin:6px 0">ご加入ありがとうございます</h2><p style="font-size:18px;margin:6px 0"><b>' + esc(name) + '</b> 様</p><p>' + (r.note ? esc(r.note) : '申込を受け付けました。会員名簿への登録は、管理システムで自動で行います(数分以内)。') + '</p><p class="muted">この端末は、役員の方にお返しください。</p><button class="btn" id="jn_next">次の方の入力へ</button></div>';
+      $('#view').innerHTML = '<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:52px">🎉</div><h2 style="margin:6px 0">ご加入ありがとうございます</h2><p style="font-size:18px;margin:6px 0"><b>' + esc(name) + '</b> 様</p><p>' + (r.note ? esc(r.note) : '申込を受け付けました。会員名簿への登録は、管理システムで自動で行います(数分以内)。') + '</p>' +
+        '<p style="margin:14px 0 6px;font-weight:700">続けて、お菓子・演芸会の申込もできます</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="jn_a1" style="width:auto;padding:12px 18px">祭礼に申し込む</button><button class="btn" id="jn_a2" style="width:auto;padding:12px 18px">演芸会に申し込む</button></div><div id="jn_af" style="text-align:left;margin-top:12px"></div>' +
+        '<p class="muted">この端末は、役員の方にお返しください。</p><button class="btn ghost" id="jn_next">次の方の入力へ</button></div>';
       $('#jn_next').onclick = function () { joinView(); };
+      $('#jn_a1').onclick = function () { applyForm(r.id, name, '祭礼'); };
+      $('#jn_a2').onclick = function () { applyForm(r.id, name, '演芸会'); };
     }).catch(function (e) { JN.busy = false; var g = $('#jn_go'); if (g) g.disabled = false; toast(e.message); });
   }
   near();
+}
+/** 加入のあとの、祭礼・演芸会の申込フォーム(流入経路は「当日」。管理システムが会員登録のあとで申込にします) */
+function applyForm(id, name, ev) {
+  var fes = ev === '祭礼', rows = '';
+  for (var i = 1; i <= 3; i++) rows += '<div class="inrow" style="margin:4px 0"><input class="ja_n" placeholder="' + (fes ? 'お子様' : '申込者') + i + 'のお名前" aria-label="お名前' + i + '">' + (fes ? '<input class="ja_g" placeholder="学年(例: 小3)または生年月日(例: 2018-05-03)" aria-label="学年' + i + '">' : '') + '</div>';
+  $('#jn_af').innerHTML = '<div class="card" style="margin:0"><h2 style="margin:0 0 6px">' + ev + 'の申込</h2>' +
+    (fes ? '<label style="display:block;margin:0 0 8px;font-weight:700">保護者のお名前<input id="ja_gd" value="' + esc(name) + '" style="width:100%;box-sizing:border-box"></label><label style="display:block;margin:0 0 8px;font-weight:700">保護者のメールアドレス<input id="ja_em" type="email" inputmode="email" autocomplete="off" style="width:100%;box-sizing:border-box"></label>' : '') +
+    rows + '<label style="display:block;margin:8px 0;font-weight:700">申込個数(空欄=人数)<input id="ja_u" inputmode="numeric" maxlength="2" style="width:6em"></label><button class="btn" id="ja_go">この内容で申し込む</button></div>';
+  $('#jn_af').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  $('#ja_go').onclick = function () {
+    var ns = document.querySelectorAll('.ja_n'), gs = document.querySelectorAll('.ja_g'), people = [];
+    Array.prototype.forEach.call(ns, function (n, i) { if (n.value.trim()) people.push({ name: n.value.trim(), grade: gs[i] ? gs[i].value.trim() : '' }); });
+    var req = { id: id, event: ev, people: people, units: ($('#ja_u').value || '').trim() };
+    if (fes) { req.guardian = $('#ja_gd').value.trim(); req.email = $('#ja_em').value.trim(); }
+    $('#ja_go').disabled = true;
+    api('o_join_apply', req).then(function () { $('#jn_af').innerHTML = '<div class="card" style="margin:0"><b>' + ev + 'の申込を受け付けました。</b><br>会員登録のあと、自動で申込になります(数分以内)。</div>'; toast(ev + 'の申込を受け付けました'); })
+      .catch(function (e) { $('#ja_go').disabled = false; toast(e.message); });
+  };
 }
 /* ---------- 読込済み一覧(受取の修正) ---------- */
 var RL = { ev: '', q: '' };
