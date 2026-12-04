@@ -1473,7 +1473,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-17 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1802,14 +1802,21 @@ function sqStep() {
   if (q('#sq_again')) q('#sq_again').onclick = function () { P.i = -1; sqStep(); };
   if (q('#sq_list')) q('#sq_list').onclick = function () { sqView(); };
   if (q('#sq_start')) q('#sq_start').onclick = function () {
-    var sec = d.steps[P.i].s || 10, left = sec, a = $('#sq_a');
-    a.innerHTML = '<div class="sqcnt" id="sq_cnt">' + left + '</div>';
-    SQ.tm = setInterval(function () {
-      var c = $('#sq_cnt'); if (!c) { sqStop_(); return; }
-      left--; if (left > 0) { c.textContent = left; return; }
-      sqStop_(); try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* 無視 */ }
+    var sec = d.steps[P.i].s || 10, left = sec, a = $('#sq_a'), paused = false;
+    var done = function () {
+      sqStop_(); try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (e) { /* 無視 */ }
       a.innerHTML = '<div class="sqlead" style="font-size:20px">できましたか?</div><div class="sqbtns"><button class="btn" id="sq_ok" type="button">できた!</button><button class="btn ghost" id="sq_re" type="button">もういちど</button><button class="btn ghost" id="sq_sk" type="button">むずかしい(つぎへ)</button></div>';
       $('#sq_ok').onclick = function () { P.i++; sqStep(); }; $('#sq_sk').onclick = function () { P.i++; sqStep(); }; $('#sq_re').onclick = function () { sqStep(); };
+    };
+    a.innerHTML = '<div class="sqcnt" id="sq_cnt">' + left + '</div><div style="height:10px;border-radius:6px;background:#e3eefc;overflow:hidden;margin:0 0 10px"><div id="sq_bar" style="height:100%;width:100%;background:#1e88e5;transition:width 1s linear"></div></div><button class="btn ghost" id="sq_pz" type="button">一時停止</button>';
+    var bar = function () { var b = $('#sq_bar'); if (b) b.style.width = (left / sec * 100) + '%'; };
+    setTimeout(function () { left = sec; bar(); }, 30);
+    $('#sq_pz').onclick = function () { paused = !paused; this.textContent = paused ? 'つづける' : '一時停止'; };
+    SQ.tm = setInterval(function () {
+      var c = $('#sq_cnt'); if (!c) { sqStop_(); return; }
+      if (paused) return;
+      left--; if (left <= 0) { var b0 = $('#sq_bar'); if (b0) b0.style.width = '0%'; done(); return; }
+      c.textContent = left; if (left <= 3) { c.style.color = '#e53935'; try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* 無視 */ } } bar();
     }, 1000);
   };
 }
