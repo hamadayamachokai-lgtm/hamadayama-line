@@ -341,7 +341,7 @@ button.mi{cursor:pointer;min-height:32px}
 .tourb .tb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tourb button{all:unset;cursor:pointer;box-sizing:border-box;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;background:#06c755;color:#fff;min-height:44px}.tourb button.q{background:#eee;color:#444}
 .tsr{display:flex;gap:8px;margin:0 0 12px}.tsr input{flex:1;min-width:0;font-size:16px;padding:10px 12px;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;background:#fff}
 .tourb.sm{font-size:15px;line-height:1.45;padding:9px 11px;border-radius:14px;width:min(300px,calc(100vw - 24px))}.tourb.sm .tb{margin-top:7px;gap:6px}.tourb.sm button{padding:6px 11px;min-height:36px;font-size:14px;border-radius:10px}.tourb.sm .tn{font-size:12px;margin-bottom:2px}
-.tourb.shake{animation:tourshk .35s}@keyframes tourbn{from{transform:translateY(0)}to{transform:translateY(7px)}}@keyframes tourshk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tourb.big{width:min(360px,calc(100vw - 24px));font-size:19px;line-height:1.65;max-height:80vh;overflow:auto}.tourb.shake{animation:tourshk .35s}@keyframes tourbn{from{transform:translateY(0)}to{transform:translateY(7px)}}@keyframes tourshk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .aiact{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px 44px}.aiact button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:700;border:1.5px solid var(--navy);color:var(--navy);background:#fff}.aiact button.go{background:var(--navy);color:#fff}
 .aifq{display:flex;flex-direction:column;gap:6px;margin:0 0 12px 44px}.aifq button{all:unset;cursor:pointer;padding:9px 12px;border-radius:12px;font-size:14.5px;background:#fff;border:1px solid var(--line);color:var(--ink,#222)}
 .rdel{all:unset;cursor:pointer;color:var(--bad);font-weight:700;margin-left:6px}.aibd{margin:10px 0}.aibt{color:var(--sub);font-weight:800;font-size:15px;margin:0 2px 10px}.afg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1478,7 +1478,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261205-1 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261205-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -3347,7 +3347,7 @@ var TOURS_ = {
     { sel: '.ctb[data-p="ai"]', say: 'この「操作質問」を押すと、使い方を聞けます' } ] },
   event: { t: 'イベントの申し込み場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: '[data-ap]', say: '申し込みたいイベントの、この「申し込む」を押します' } ] },
+    { sel: '.card[data-evc]', next: 1, say: 'イベントごとの欄(祭礼・演芸会など)が並びます。それぞれに、申込の状況と、対象者の登録、「申し込む」ボタンがあります。\n\n「申し込む」は、受付期間のときだけ出ます。期間外のときは、対象者の登録だけ先にできます。\n\n祭礼・演芸会の くわしい手順は、ホームのガイドから「祭礼」「演芸会」を選んでください' } ] },
   g_baba: { t: 'ババ抜きのはじめ方を、教えてもらう', home: 1, steps: GSTART_('baba', 'ババ抜き').concat([
     { sel: '.pcdraw', say: 'まずは、相手のカードを選びましょう。裏向きのカードを 1まい 押して、引きます', wait: '相手の番です。あなたの番まで、少し待ちましょう' },
     { sel: '.pcw', say: '引いたカードは、この下のあなたの手札に入ります。同じ数字が2まいそろうと、自動で捨てられます。ジョーカーを最後まで持った人の負けですよ🤭 あとは、画面の案内どおりに続けましょう', next: 1, wait: '少し待ちましょう' } ]) },
@@ -3464,18 +3464,10 @@ var TOURS_ = {
   cardedit: { t: '会員証の内容を直す場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="card"]', say: 'この「会員証」を押します' },
     { sel: '#cedit', say: '「編集」を押すと、登録の内容を直せます' } ] },
-  evfest: { t: '祭礼の申し込み場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: '[data-ap="祭礼"]', say: '「祭礼」の欄の、この「申し込む」を押します(はじめての方は、すぐ上の「祭礼対象者登録」で、お子さんを先に登録します)' } ] },
-  evfestx: { t: '祭礼を取り消す場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: function () { return tourEvBtn('祭礼', 'cx'); }, say: '「祭礼」の欄の、この「取り消す」を押します。受け取りがすんだものは、取り消せません' } ] },
-  evengei: { t: '演芸会の申し込み場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: '[data-ap="演芸会"]', say: '「演芸会」の欄の、この「申し込む」を押します(受付が始まる前は出ません。70歳以上の方が対象です)' } ] },
-  evgeix: { t: '演芸会を取り消す場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: function () { return tourEvBtn('演芸会', 'cx'); }, say: '「演芸会」の欄の、この「取り消す」を押します' } ] },
+  evfest: { t: '祭礼の申し込みを、くわしく教えてもらう', home: 1, steps: [] },
+  evfestx: { t: '祭礼を取り消す場所を、教えてもらう', home: 1, steps: [] },
+  evengei: { t: '演芸会の申し込みを、くわしく教えてもらう', home: 1, steps: [] },
+  evgeix: { t: '演芸会を取り消す場所を、教えてもらう', home: 1, steps: [] },
   evstat: { t: 'イベントの申し込み状況を見る場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します。申し込んだ内容と受け取りの状況が、この画面に出ます', next: 1 } ] },
   suplook: { t: 'サポーター募集を見る場所を、教えてもらう', home: 1, steps: [
@@ -3672,6 +3664,38 @@ var GFIN_ = { kar: { say: 'どうでしたか?\nこれでチュートリアル�
 TOURS_.g_kar.steps = TOURS_.g_kar.steps.slice(0, 5).concat(GTUT_.kar); TOURS_.g_kar.fin = GFIN_.kar;
 TOURS_.m_o_circ = TOURS_.o_circ;
 TOURS_.game = TOURS_.gplay;
+/** 祭礼・演芸会の、くわしいガイド。画面の状態(受付中/申込済み/期間外)で、説明が変わる */
+function evGuideSteps_(name) {
+  var fest = name === '祭礼', C = '[data-evc="' + name + '"]', st = function () { var c = document.querySelector(C); return c ? c.getAttribute('data-evs') : ''; };
+  var tgt = fest ? 'お子さん(年少〜小学6年生)' : '70歳以上の方';
+  var flow = fest
+    ? '①「' + name + '対象者登録」を押す\n②保護者の方(はじめだけ)と、お子さんのお名前・生年月日を入れる\n③申し込むお子さんに ✓ を入れて「保存して申し込む」\n④この欄に「申込済み」と出れば完了です'
+    : '①「' + name + '対象者登録」を押す\n②「70歳以上ですか?」に ✓ を入れ、お名前を入れる(対象の方を全員)\n③申し込む方に ✓ を入れて「保存して申し込む」\n④この欄に「申込済み」と出れば完了です';
+  return [
+    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
+    { sel: C, next: 1, say: 'ここが「' + name + '」の欄です。上から順に、\n・申込の状況(申込済みか、いつ・だれが・いくつ)\n' + (fest ? '・毎年 自動申込(小学校を卒業するまで、毎年自動で申込)\n・保護者\n' : '') + '・' + name + 'の対象者(' + tgt + ')と「' + name + '対象者登録」\n・「申し込む」ボタン(受付期間のときだけ出ます)\nが並んでいます' },
+    { sel: C + ' [data-pn]', next: 1, say: 'この「' + name + '対象者登録」で、対象の方を先に登録します。' + (fest ? '生年月日で登録すると、学年が毎年自動で変わります。登録だけなら、受付期間の前でもできます。' : '70歳以上の方が対象で、お土産引換のために、対象の方を全員登録します。登録だけなら、受付期間の前でもできます。') },
+    { skipif: function () { return st() !== 'closed'; }, dlg: function () { return { say: 'いまは「' + name + '」の受付期間外です。\n\n【受付期間のときは】\n' + flow + '\n\n当日は、会員証のQRを受付で見せてください。\n\n今は期間外なので、<対象者の登録>だけできます!\n登録しますか?'.replace(/[<>]/g, ''), btns: [['します', 'yes'], ['しません', 'no']] }; }, act: function (v) { if (v === 'yes') { TR.path = 'reg'; tourNext(); } else tourEnd(); } },
+    { skipif: function () { var o = st() === 'open'; if (o) TR.path = 'ap'; return !o; }, sel: C + ' [data-ap]', say: '受付中です!この「申し込む」を押します。' + (fest ? '(はじめての方は、先に「祭礼対象者登録」でお子さんを登録します)' : '') },
+    { skipif: function () { var a = st() === 'applied'; if (a) TR.path = 'done'; return !a; }, sel: C + ' .rp', next: 1, say: 'すでに申込済みです。ここに、申込した日・だれが・いくつ(' + (fest ? '個数は人数で自動' : 'お土産の数') + ')・受取済みかどうかが出ます。\n\n直したり取り消したりは、同じ欄の「直す」「取り消す」から(受け取りがすんだものは、取り消せません)。\n\n当日は、会員証のQRを受付で見せてください。' },
+    { skipif: function () { return TR.path !== 'reg'; }, sel: C + ' [data-pn]', say: 'この「' + name + '対象者登録」を押します' },
+    { skipif: function () { return TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: fest ? '#gn, .rn' : '#o70', next: 1, say: fest ? '【保護者】はじめての登録のときだけ、保護者の方のお名前とメールアドレスを入れます(次回からは不要です)。出ていないときは、この次へ進みます' : '【70歳以上】対象の方がいるときは、ここに ✓ を入れます' },
+    { skipif: function () { return TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: '.rn', next: 1, say: (fest ? 'お子さんのお名前を入れます。' : '対象の方のお名前を入れます。') + '2人目以降は、下の「＋ 追加」で増やせます' },
+    { skipif: function () { return !fest || TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: '.ry', next: 1, say: '生年月日を選びます(年・月・日)。選ぶと、学年が下に出ます。小学6年生までが対象です' },
+    { skipif: function () { return TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: '#rsv', say: function () { return TR.path === 'ap' ? '入れたら、この「保存して申し込む」を押します。申込が完了します' : '入れたら、この「保存する」を押します。登録だけが済みます(受付が始まったら、同じ画面から申し込めます)'; } }
+  ];
+}
+TOURS_.evfestx.steps = evCancelSteps_('祭礼'); TOURS_.evgeix.steps = evCancelSteps_('演芸会');
+TOURS_.evfest.steps = evGuideSteps_('祭礼'); TOURS_.evengei.steps = evGuideSteps_('演芸会');
+/** 祭礼・演芸会の「取り消す」ガイド。申込がない/取り消せない状態のときも、止まらずに説明する */
+function evCancelSteps_(name) {
+  var C = '[data-evc="' + name + '"]', has = function () { return !!tourEvBtn(name, 'cx'); }, stt = function () { var c = document.querySelector(C); return c ? c.getAttribute('data-evs') : ''; };
+  return [
+    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
+    { sel: C, skipif: function () { return false; }, dlg: function () { return { say: has() ? '「' + name + '」の申込を取り消す場所を、ご案内します。\n\n(取り消しは、申込のあとにできます。受け取りがすんだものは、取り消せません)' : stt() === 'applied' ? '「' + name + '」の申込は、いまは、ここから取り消せません。\n\n次のようなときです。\n・すでに受け取りがすんでいる\n・LINE以外(紙の申込書・フォーム)で申し込んだ(この場合は、役員が直します)\n\n取り消したいときは、役員にご連絡ください。' : '「' + name + '」には、まだ申込がありません。\n\n取り消せるのは、申し込んだあとです。申込があると、同じ欄に「取り消す」ボタンが出ます(押すと、確認が出ます)。\n\n今は、取り消すものがありません。', btns: has() ? [['つぎへ', 'go'], ['やめる', 'no']] : [['わかりました', 'no']] }; }, act: function (v) { if (v === 'go') tourNext(); else tourEnd('no'); } },
+    { skipif: function () { return !has(); }, sel: function () { return tourEvBtn(name, 'cx'); }, say: '「' + name + '」の欄の、この「取り消す」を押します。確認が出ます。\n\n人数や内容だけ変えたいときは、取り消さずに、となりの「直す」を使います。受け取りがすんだものは、取り消せません。' }
+  ];
+}
 function tourEvBtn(name, kind) {
   var e = document.querySelector('[data-ed^="' + name + '|"]'); if (!e) return null;
   var row = e.parentNode; return row ? row.querySelector('[data-' + kind + ']') : null;
@@ -3737,11 +3761,11 @@ function tourTick() {
   if (TR.fin) { var hb = document.querySelector('#bnav [data-h="home"]'); if (tourVisible(hb)) { var hr = hb.getBoundingClientRect(); if (hr.left < 0 || hr.right > window.innerWidth) { try { hb.parentNode.scrollLeft = 0; } catch (e) { /* 無視 */ } } TR.el = hb; tourPos(); } else { TR.hole.style.display = 'none'; TR.box.style.top = '30%'; TR.box.style.left = '12px'; } return; }
   if (TR.hold) return;
   var st = tourStep(); if (!st) return;
-  var e = typeof st.sel === 'function' ? st.sel() : document.querySelector(st.sel);
-  if (!tourVisible(e)) { TR.el = null; TR.wait += 150; TR.hole.style.display = 'none'; if (TR.wait > 1000 && !TR.ws) tourWaitUI(st.wait || '画面の読み込み中。少し待ちましょう');
-    if (TR.wait > 5000 && TR.ws && !TR.sk && TR.box) { TR.sk = 1; var sk = document.createElement('button'); sk.type = 'button'; sk.className = 'q'; sk.textContent = 'この説明をとばす'; sk.onclick = function (ev) { ev.stopPropagation(); TR.sk = 0; tourNext(); }; var tb = TR.box.querySelector('.tb'); if (tb) tb.insertBefore(sk, tb.firstChild); }   // 長く待っても出ないときは、とばして先へ進める
+  var e = st.sel ? (typeof st.sel === 'function' ? st.sel() : document.querySelector(st.sel)) : null;
+  if (st.dlg && (!st.sel || tourVisible(e))) { tourDlg_(st); return; }   // 大きな案内(場所の指定があるときは、その画面が出てから)
+  if (!tourVisible(e)) { TR.el = null; TR.wait += 150; TR.hole.style.display = 'none'; if (TR.force === TR.i) { if (!TR.fl) { TR.fl = 1; tourFloat_(st); } return; } if (TR.wait > 1000 && !TR.ws) tourWaitUI(st.wait || '画面の読み込み中。少し待ちましょう');
     return; }
-  TR.wait = 0; TR.ws = false; TR.sk = 0;
+  TR.wait = 0; TR.ws = false; TR.fl = 0;
   TR.wait = 0;
   if (TR.el !== e) {
     TR.el = e; var r0 = e.getBoundingClientRect();
@@ -3772,7 +3796,7 @@ function tourActHtml_(st, sy) {
   return a === 'tap' ? '<div class="tact">👆 赤く光っているところを、タップしてください</div>' : a === 'no' ? '<div class="tact">👆 赤く光っているボタンを、本番では押します<br>(練習では押せません)</div>' : a === 'in' ? '<div class="tact">✏️ 赤く光っている枠に、入力してください' + (st.next ? '<br>(入れたら「次へ」)' : '') + '</div>' : a === 'sel' ? '<div class="tact">👆 赤く光っているところから、えらんでください' + (st.next ? '<br>(えらんだら「次へ」)' : '') + '</div>' : (st.next && !a && !TR.fin ? '<div class="tnx">👉 ここは触らなくてOK。<br>下の「' + (TOURS_[TR.name].three ? '次へ' : 'つぎへ') + '」だけ押してください</div>' : '');
 }
 function tourRender(st) {
-  var n = TOURS_[TR.name].steps.length, sy = typeof st.say === 'function' ? st.say() : st.say; TR.sayc = sy; TR.box.classList.toggle('sm', !!TOURS_[TR.name].compact); TR.box.classList.toggle('act', !!tourAct_(st));
+  TR.box.classList.remove('big'); var n = TOURS_[TR.name].steps.length, sy = typeof st.say === 'function' ? st.say() : st.say; TR.sayc = sy; TR.box.classList.toggle('sm', !!TOURS_[TR.name].compact); TR.box.classList.toggle('act', !!tourAct_(st));
   TR.box.innerHTML = (TOURS_[TR.name].nocount ? '' : '<div class="tn">' + (TR.i + 1) + ' / ' + n + '</div>') + esc(sy).replace(/\n/g, '<br>') + tourActHtml_(st, sy) + '<div class="tb">' + (st.next && tourCanPrev_() ? '<button type="button" class="q" data-tb="1">前へ</button>' : '') + (st.next ? '<button type="button" data-tn="1">' + (TOURS_[TR.name].three ? '次へ' : 'つぎへ') + '</button>' : '') + '<button type="button" class="q" data-tq="1">' + (TOURS_[TR.name].three ? 'ガイドを終わる' : 'やめる') + '</button>' + (TOURS_[TR.name].three ? '<button type="button" data-to="1">別のガイドをする</button>' : '') + '</div>';
   var TT = TOURS_[TR.name];
   if (TT.auto) {   // 自動で進む説明: 「ストップ」で止まる/「つづける」で再開/「倍速」で速さを変える
@@ -3898,9 +3922,26 @@ function tourOther_() {   // 「別のガイドをする」「他も見てみる
   if ((location.hash || '#') === '#' || location.hash === '#home') homeView(); else go('home');
 }
 function tourWaitUI(txt) {
-  TR.hole.style.display = 'none'; TR.box.style.top = '30%'; TR.box.style.left = '12px'; TR.ws = true;
-  TR.box.innerHTML = esc(txt) + '<div class="tb"><button type="button" class="q" data-tq="1">やめる</button></div>';
+  TR.hole.style.display = 'none'; TR.box.style.top = '30%'; TR.box.style.left = '12px'; TR.ws = true; TR.box.classList.remove('big');
+  if (!txt || txt === '画面の読み込み中。少し待ちましょう') {   // ふつうの「待ち」: 画面が出たら、本人に教えてもらう
+    TR.box.innerHTML = '画面の読み込み中。<br>読み込みが終わって画面表示できたら教えてください<div class="tb"><button type="button" data-tw="ok">表示されました🙌</button><button type="button" class="q" data-tw="skip">説明スキップ</button><button type="button" class="q" data-tq="1">やめる</button></div>';
+    TR.box.querySelector('[data-tw="ok"]').onclick = function (ev) { ev.stopPropagation(); TR.force = TR.i; TR.fl = 0; TR.wait = 0; TR.ws = false; TR.el = null; tourTick(); };
+    TR.box.querySelector('[data-tw="skip"]').onclick = function (ev) { ev.stopPropagation(); TR.force = -1; tourNext(); };
+  } else TR.box.innerHTML = esc(txt) + '<div class="tb"><button type="button" class="q" data-tq="1">やめる</button></div>';
   TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourStop(false, 'ガイドをやめました'); };
+}
+/** 「表示されました」と言われたのに、光らせる場所が見つからないとき: 場所は光らせず、説明だけ大きく出す */
+function tourFloat_(st) {
+  var sy = typeof st.say === 'function' ? st.say() : st.say; TR.hole.style.display = 'none'; TR.box.style.top = '22%'; TR.box.style.left = '12px'; TR.ws = true;
+  TR.box.innerHTML = '<div class="tn">' + (TR.i + 1) + ' / ' + TOURS_[TR.name].steps.length + '</div>' + esc(sy || '').replace(/\n/g, '<br>') + '<div class="small" style="font-size:13px;font-weight:600;margin-top:6px;color:#666">(光らせる場所が見つからなかったので、説明だけ出しています)</div><div class="tb"><button type="button" data-tn="1">次へ</button><button type="button" class="q" data-tq="1">やめる</button></div>';
+  TR.box.querySelector('[data-tn]').onclick = function (ev) { ev.stopPropagation(); TR.force = -1; tourNext(); };
+  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourStop(false, 'ガイドをやめました'); };
+}
+/** 画面いっぱいの大きな案内(ボタンを選ぶ): st.dlg() が { say, btns:[[文字, 合図]] } を返し、押されたら st.act(合図) を呼ぶ */
+function tourDlg_(st) {
+  var a = st.dlg(); TR.hold = true; TR.ws = true; TR.el = null; TR.hole.style.display = 'none'; TR.box.style.top = '8%'; TR.box.style.left = '12px'; TR.box.classList.add('big');
+  TR.box.innerHTML = esc(a.say).replace(/\n/g, '<br>') + '<div class="tb">' + a.btns.map(function (b) { return '<button type="button" data-tdl="' + b[1] + '"' + (b[1] === 'no' ? ' class="q"' : '') + '>' + esc(b[0]) + '</button>'; }).join('') + '</div>';
+  Array.prototype.forEach.call(TR.box.querySelectorAll('[data-tdl]'), function (bt) { bt.onclick = function (ev) { ev.stopPropagation(); TR.hold = false; TR.ws = false; TR.box.classList.remove('big'); st.act(bt.getAttribute('data-tdl')); }; });
 }
 /* ---------- AIに聞く(使い方案内) ---------- */
 var AI = { msgs: [], faq: null, busy: false, last: '' };
@@ -5581,7 +5622,7 @@ function eventView() {
       (s.feeUnpaid ? '<div class="notice-box" style="border:2px solid #c0392b;background:#fdecea"><b style="color:#c0392b">町会費が 未納です</b><br>' + esc(s.feeYear) + '年度の町会費が 未納のため、祭礼の「自動申込」は 停止中です(納入されると 自動で 再開します)。当日 QRを 見せても「未納です」と 表示されます。</div>' : '');
     s.events.forEach(function (ev) {
       var chs = ev.apps.map(function (a) { return a.channel === '紙申込書' ? '紙の申込書' : a.channel === 'グーグルフォーム' ? 'フォーム' : a.channel; });
-      h += '<div class="card"><h2>' + esc(ev.name) + (ev.apps.length ? ' <span class="tg ok">申込済み(' + esc(chs.join('・')) + ')</span>' : '') + '</h2>' +
+      h += '<div class="card" data-evc="' + esc(ev.name) + '" data-evs="' + (ev.apps.length ? 'applied' : ev.open ? 'open' : 'closed') + '"><h2>' + esc(ev.name) + (ev.apps.length ? ' <span class="tg ok">申込済み(' + esc(chs.join('・')) + ')</span>' : '') + '</h2>' +
         evStateTag_(ev) + (ev.date ? '<span class="tg">イベント開始日 ' + esc(fmtDate(ev.date)) + '</span>' : '') + evRobot_(ev) +
         (ev.note ? '<div class="mbody" style="margin-top:8px">' + linkify(ev.note) + '</div>' : '');
       if (ev.apps.length) h += '<p class="small" style="margin:10px 0 0">' + (ev.apps.some(function (a) { return a.channel === '紙申込書'; }) ? '紙でお申し込みの方は、引換券で受け取れます。' : '') + '当日は、<b>会員証のQR</b>を受付で見せてください(フォームのQRメールをお持ちの方はそれでも大丈夫です)。QRがわからないときは、お名前で受付できます。</p>';
