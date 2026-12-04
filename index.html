@@ -77,7 +77,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .tile .tag{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;color:var(--sub);background:var(--mute-bg);padding:0 6px;border-radius:999px;line-height:1.7}
 .tile.officer svg{stroke:var(--red)}
 .inp::placeholder{color:#b8b8b8;opacity:1}
-.fyt{display:flex;gap:8px;margin:0 0 10px}.fyt button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid #cfd8dc;background:#fff;font-weight:700;font-size:15px}.fyt button.on{background:#1b7f5c;color:#fff;border-color:#1b7f5c}.fyc{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.12);margin:0 0 12px;overflow:hidden}.fyc img{display:block;width:100%;height:auto;cursor:zoom-in}.fyc .fb{padding:10px 12px}.fyc .fti{font-weight:800;font-size:17px;margin:0 0 6px}.fyc .fr{font-size:14px;margin:2px 0}.fyc .fr b{color:#555;margin-right:6px}.fyc .fn{font-size:14px;margin-top:6px;white-space:pre-wrap}.fyc.past{opacity:.85}.fzm{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:flex;align-items:center;justify-content:center;overflow:auto}.fzm img{max-width:100%;max-height:100%}
+.frx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}.frb{all:unset;cursor:pointer;box-sizing:border-box;padding:7px 11px;border-radius:999px;border:1px solid #cfd8dc;background:#fff;font-size:14px;font-weight:700;color:#455a64}.frb.on{background:#1e88e5;border-color:#1e88e5;color:#fff}.frb b{margin-left:2px}.fyt{display:flex;gap:8px;margin:0 0 10px}.fyt button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid #cfd8dc;background:#fff;font-weight:700;font-size:15px}.fyt button.on{background:#1b7f5c;color:#fff;border-color:#1b7f5c}.fyc{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.12);margin:0 0 12px;overflow:hidden}.fyc img{display:block;width:100%;height:auto;cursor:zoom-in}.fyc .fb{padding:10px 12px}.fyc .fti{font-weight:800;font-size:17px;margin:0 0 6px}.fyc .fr{font-size:14px;margin:2px 0}.fyc .fr b{color:#555;margin-right:6px}.fyc .fn{font-size:14px;margin-top:6px;white-space:pre-wrap}.fyc.past{opacity:.85}.fzm{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:flex;align-items:center;justify-content:center;overflow:auto}.fzm img{max-width:100%;max-height:100%}
 /* イベントチラシ: 町の掲示板(緑の枠・ガラス・画びょうで貼ったチラシ)。助け合いのコルクとは別の見た目 */
 .tbd{position:relative;background:linear-gradient(145deg,#3b6b47,#25492f);padding:34px 12px 14px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 0 0 2px #1a3523;margin:6px 0 14px}
 .tbd .tpl{position:absolute;top:-4px;left:50%;transform:translateX(-50%);background:#f6f1e1;color:#25492f;font-weight:900;letter-spacing:.2em;font-size:15px;padding:5px 22px;border-radius:0 0 10px 10px;border:2px solid #c9b66a;border-top:0;white-space:nowrap}
@@ -824,7 +824,6 @@ var IC = {
   a_admin: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
   a_image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
   a_disaster: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
-  a_notice: '<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M13.7 20a2 2 0 01-3.4 0"/>',
   a_mama: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
   a_event: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l3 3 5-5"/>',
   a_approve: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6M16 14l2 2 3-3"/>',
@@ -844,19 +843,18 @@ var IC = {
 function svg(k, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + IC[k] + '</svg>'; }
 var LABEL = {
   tv: 'テレビ番組表',
-  card: '会員証', dashboard: '掲示板・口コミ', mail: 'チャット', event: 'イベント', flyer: 'イベントチラシ', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
+  card: '会員証', mail: 'チャット', event: 'イベント', flyer: '見てね', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
-  a_admin: '管理システム', a_disaster: '災害モード', a_image: '画像アップ', a_notice: '掲示板更新', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
+  a_admin: '管理システム', a_disaster: '災害モード', a_image: '画像アップ', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
 var TAGS_ = {
   card: 'カイインショウ かいいんしょう 祭礼 演芸会 災害 会員証 引換券',
-  dashboard: 'ケイジバン けいじばん お知らせ 掲示板 口コミ クチコミ 投稿BOX 投稿ボックス お手紙 ご意見 町会から',
   mail: 'ちゃっと メール 連絡 通知 チャット',
   event: 'いべんと 申請 祭礼菓子配布 演芸会 菓子申込 お土産申込 申込 イベント',
   supporter: 'さぽーたー お手伝い HELP 募集 サポート サポーター',
-  flyer: 'ちらし 祭礼菓子配布 演芸会 ピラティス コンサート チラシ イベント通知 イベント',
+  flyer: 'みてね 見てね ちらし 祭礼菓子配布 演芸会 ピラティス コンサート チラシ イベントチラシ イベント通知 イベント 口コミ クチコミ 投稿BOX 投稿ボックス お手紙 ご意見 お知らせ 掲示板',
   help: '災害 水害 地震 助けて 助ける どうしたらいい お手伝い マッチング',
   suginami: '杉並区 気象庁 防災 注意 警報 情報',
   weather: '浜田山 天気 気象 ウェザーニュース',
@@ -920,8 +918,8 @@ function setView(html) { try { camStop(); } catch (e) {} document.body.classList
 /* ---------- 上のバー右側: 3つの場所(前回・よく使うボタン・好きなボタン)とホーム ---------- */
 function lsGet_(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet_(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* なくても動く */ } }
-var NAV_SHORT = { card: '会員証', dashboard: '掲示板・口コミ', mail: 'チャット', event: 'イベント', flyer: 'チラシ', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
-var NAV_COMMON = ['card', 'dashboard', 'mail', 'event', 'flyer', 'help', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
+var NAV_SHORT = { card: '会員証', mail: 'チャット', event: 'イベント', flyer: '見てね', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
+var NAV_COMMON = ['card', 'mail', 'event', 'flyer', 'help', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
 var NAV_OFFICER = ['o_supporter', 'o_sched', 'o_report', 'o_sokai', 'o_kanban', 'o_kuchi', 'o_summary', 'o_unpaid', 'o_circ', 'o_roster', 'o_join', 'o_checkin', 'o_mama'];
 function navShort_(k) { return NAV_SHORT[k] || LABEL[k] || k; }
 function navHas_(k) { return ((S.me && S.me.menu) || []).some(function (m) { return m.key === k && m.ready; }); }
@@ -1011,8 +1009,8 @@ function sub(title, body, backTo) {
 }
 function isOfficer() { return !!(S.me && S.me.menu && S.me.menu.some(function (m) { return m.section === 'officer'; })); }
 function isAdmin() { return !!(S.me && S.me.menu && S.me.menu.some(function (m) { return m.section === 'admin'; })); }
-var NAVLABEL = { dashboard: '掲示板・口コミ', suginami: '杉並', blog: 'ブログ', board: 'つぶやき', help: '助け合い' };
-var HASH = { card: 'card', dashboard: 'dash', suginami: 'suginami', weather: 'weather' };
+var NAVLABEL = { suginami: '杉並', blog: 'ブログ', board: 'つぶやき', help: '助け合い' };
+var HASH = { card: 'card', suginami: 'suginami', weather: 'weather' };
 function bdgCls(k) { var lv = S.me && S.me.badges && S.me.badges[k + '_lv']; return lv ? ' ' + lv : ''; }
 /** TOPのボタンの数字バッジ: そのボタンを開くと消える。あとで数が増えたら、また出る */
 function tbSeen_(k, v) { try { var o = JSON.parse(localStorage.getItem('hmd_tb_seen') || '{}'); if (v === undefined) return +o[k] || 0; o[k] = v; localStorage.setItem('hmd_tb_seen', JSON.stringify(o)); } catch (e) { return 0; } return 0; }
@@ -1228,7 +1226,6 @@ function heroNotes(me) {
   var mUn = mailUnseen_(), evU = mUn ? +b.evn || 0 : 0;
   if (evU > 0) n.push({ k: 'mail', t: 'イベントのお知らせ通知です。<br>チャットで確認してください。', l: 'チャット' });
   if (mUn - evU > 0) n.push({ k: 'mail', t: 'チャットに通知がきてます。<br>確認してください。', l: 'チャット' });
-  if (+b.dashboard > 0) n.push({ k: 'dashboard', t: '掲示板に新しいお知らせがあります。', l: '掲示板・口コミ' });
   if (+b.o_kuchi > 0) n.push({ k: 'o_kuchi', red: 1, t: '口コミが入りました(' + (+b.o_kuchi) + '件)。<br>「各種口コミ」で読めます。', l: '各種口コミ' });
   if (+b.helpTask > 0) n.push({ k: 'help', tab: 'task', t: '助け合いの「あなたへのタスク」が ' + (+b.helpTask) + '件 あります。<br>終わったら「完了」を押してください。', l: '助け合い' });
   var hnN = tbOf('help') - (+b.helpTask || 0);   // 見たら消える
@@ -1252,7 +1249,7 @@ function heroNotes(me) {
 var GD_ = { on: false, pick: null };
 try { GD_.on = localStorage.getItem('hmtGuide') === '1'; } catch (e) { /* 保存できなくても動く */ }
 var START_MSG_ = '登録ありがとうございます!\nまずは、ボタンを触ってみましょう!\n\n天気を見たり、\n町会ブログを見てもいいですね。\n\nわからなくなったら、一度LINEを終了して、\nもう一度入り直せば大丈夫ですよ。\nこわれたりすることはありません!\n\n慣れてきたら、\nゲームはどうでしょう。\nガイドONでやれば、きっと操作できます。\n一緒に楽しみましょう。\n\nさあ、どこから行きましょうか。';
-var REC_ = [['天気', 'weather', 'weather'], ['ブログ', 'blog', 'blog'], ['防災情報', 'bosai', 'suginami'], ['掲示板・口コミ', 'board', 'dashboard'], ['ゲーム', 'game', 'tips'], ['イベント申込者の登録', 'evreg', 'event']];
+var REC_ = [['天気', 'weather', 'weather'], ['ブログ', 'blog', 'blog'], ['防災情報', 'bosai', 'suginami'], ['ゲーム', 'game', 'tips'], ['イベント申込者の登録', 'evreg', 'event']];
 function recHtml(attr) {
   var has = {}; ((S.me && S.me.menu) || []).forEach(function (m) { has[m.key] = 1; });
   var b = REC_.filter(function (r) { return has[r[2]]; }).map(function (r) { return '<button type="button" class="gdw" ' + attr + '="' + r[1] + '">' + esc(r[0]) + '</button>'; }).join('');
@@ -1260,8 +1257,7 @@ function recHtml(attr) {
 }
 var GM_ = [   // 1段目: メニュー → 2段目: したいこと → ガイドスタート
   ['card', '会員証', [['見たい(QRコードを出す)', 'card'], ['編集したい', 'cardedit'], ['削除(LINE会員登録の解除)', 'carddel']]],
-  ['dashboard', '掲示板・口コミ', [['情報を見たい', 'board'], ['口コミ・ご意見を出したい', 'tweetbox']]],
-  ['flyer', 'イベントチラシ', [['チラシを見たい', 'flyer']]],
+  ['flyer', '見てね', [['チラシを見たい', 'flyer'], ['口コミ・ご意見を出したい', 'tweetbox']]],
   ['board', 'つぶやき', [['見たい', 'tweetlook'], ['投稿したい', 'tweetnew'], ['言葉で探したい(自分・3丁目)', 'tweetfind']]],
   ['mail', 'チャット', [['役員に連絡したい(新規作成)', 'chat'], ['使い方を質問したい(ロボット)', 'chatai']]],
   ['event', 'イベント', [['祭礼に申し込みたい', 'evfest'], ['祭礼をキャンセルしたい', 'evfestx'], ['演芸会に申し込みたい', 'evengei'], ['演芸会をキャンセルしたい', 'evgeix'], ['申し込み状況を見たい', 'evstat']]],
@@ -1280,7 +1276,7 @@ var GM_ = [   // 1段目: メニュー → 2段目: したいこと → ガイ�
   ['a_paper', '演芸会紙申込登録', [['紙の申込を登録したい', 'm_a_paper']]]
 ];
 var GOFF_ = [['o_sched', '役員の予定を見たい'], ['o_circ', '回覧元を見たい'], ['headchg', '回覧元を変更したい'], ['o_roster', '会員情報を見たい(会員検索)'], ['o_report', '事業報告・計画を記載したい'], ['o_mama', 'スナックママの部屋に行きたい'], ['o_supporter', 'サポーターの募集をしたい'], ['o_summary', '集計結果を見たい'], ['o_kanban', '捨て看板を依頼したい'], ['o_sokai', '総会資料を見たい'], ['o_kuchi', '各種口コミを見たい']];
-var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読み取りたい', o_desk: 'QR受付画面を開きたい', a_sched: '予定を登録したい', a_image: '画像をアップしたい', a_disaster: '災害モードを切りかえたい', a_notice: '掲示板を更新したい', a_mama: 'ママ管理を開きたい', a_approve: '登録申請を承認したい', a_store: '書類を格納したい', a_fee: '町会費の納入を記録したい', a_flyer: 'イベントチラシを登録したい', a_event: 'イベント登録を設定したい', a_admin: '管理システムを開きたい' };
+var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読み取りたい', o_desk: 'QR受付画面を開きたい', a_sched: '予定を登録したい', a_image: '画像をアップしたい', a_disaster: '災害モードを切りかえたい', a_mama: 'ママ管理を開きたい', a_approve: '登録申請を承認したい', a_store: '書類を格納したい', a_fee: '町会費の納入を記録したい', a_flyer: 'イベントチラシを登録したい', a_event: 'イベント登録を設定したい', a_admin: '管理システムを開きたい' };
 function gdMenuTour(k) {
   var id = 'm_' + k, lab = LABEL[k] || k;
   if (!TOURS_[id]) TOURS_[id] = { t: '', home: 1, steps: [{ sel: '.tile[data-k="' + k + '"]', say: 'この「' + lab + '」を押します' }] };
@@ -1326,10 +1322,9 @@ function gdSearchInit() {
 /* ---- 画面チュートリアル: ホームのボタンを、1つずつ 自動で説明する(「ストップ」で止められる) ---- */
 var ALLDESC_ = {
   card: 'あなたの会員証です。\nイベント時には引換券の代わりとなります',
-  dashboard: '町会からのお知らせ・掲示板・口コミです。\n町会の最新情報が見られます。イベントの口コミや町会へのご意見は、ここの青い吹き出し「投稿BOX」からお手紙で出せます',
   mail: '役員とのチャットです。\n連絡・相談や、使い方をロボットに質問できます',
   event: '祭礼・演芸会などの申し込みをするところです。\n申し込み・キャンセル・状況の確認ができます',
-  flyer: 'イベントのチラシを見るところです。\n新しいチラシがあると、ボタンが薄い赤になります',
+  flyer: 'イベントのチラシを見るところです。\n新しいチラシがあると、ボタンが薄い赤になります。チラシの下の「#楽しそう」などを押すと気持ちを伝えられます。口コミ・ご意見の投稿口も、ここにあります',
   help: '町会の助け合いの掲示です。\n手伝ってほしいこと・手伝えることを探したり、募集したりできます',
   suginami: '杉並区の防災情報です。\n災害に備えたいとき、避難情報を見たいときに',
   weather: '浜田山の天気です。\n今日や週間の天気が見られます',
@@ -1352,7 +1347,7 @@ var ALLDESC_ = {
   o_checkin: '会員証のQRを読み取って、受付や来場を記録するところです',
   o_desk: '大きな画面で受付を進める「QR受付画面」です',
   a_num: '会員数・イベントの人数などの数字を、まとめて見る・直す・追加するところです', a_paper: '紙の演芸会申込書を写真に撮って、申込を登録するところです',
-  a_admin: '管理システムを開きます', a_disaster: '災害モードを切りかえます', a_image: '画像をアップします(歴史推理など)', a_notice: '掲示板に載せるお知らせを更新します', a_mama: 'ママの利用者・通知を管理します', a_approve: 'LINE会員の登録申請を承認します', a_store: '書類を回覧元別・会員別に格納します', a_fee: '町会費の納入チェック・未納者の確認・未納PDFの送信をします', a_flyer: 'イベントチラシを登録します', a_event: 'イベント登録(イベント日・予約の受付)を設定します', a_sched: '予定を登録します'
+  a_admin: '管理システムを開きます', a_disaster: '災害モードを切りかえます', a_image: '画像をアップします(歴史推理など)', a_mama: 'ママの利用者・通知を管理します', a_approve: 'LINE会員の登録申請を承認します', a_store: '書類を回覧元別・会員別に格納します', a_fee: '町会費の納入チェック・未納者の確認・未納PDFの送信をします', a_flyer: 'イベントチラシを登録します', a_event: 'イベント登録(イベント日・予約の受付)を設定します', a_sched: '予定を登録します'
 };
 var ALLSPD_ = [0.5, 1, 1.5, 2, 3];
 /** 「詳しいガイドを見たい」: そのメニューの、くわしいガイドへ */
@@ -1388,7 +1383,7 @@ function gdPanel() {
     h += '<div class="gdq">「' + esc(M[1]) + '」で、したいことを選んでください</div><div class="gdg">' + M[2].map(function (w) { return wish(w[0], w[1]); }).join('') + '</div><button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button>';
   } else {
     var gm = {}; GM_.forEach(function (m) { gm[m[0]] = m; });
-    var ord = ['card', 'dashboard', 'flyer', 'board', 'mail', 'event', 'help', 'supporter', 'headchg', 'suginami', 'weather', 'blog', 'tips'];
+    var ord = ['card', 'flyer', 'board', 'mail', 'event', 'help', 'supporter', 'headchg', 'suginami', 'weather', 'blog', 'tips'];
     var chip = function (t, attr) { return '<button type="button" class="gdw s" ' + attr + '>' + esc(t) + '</button>'; };
     var pickChip = function (k) { return gm[k] && has[k] ? chip(gm[k][1], 'data-gpick="' + k + '"') : ''; };
     var menus = '<div class="gdc">' + chip('何からやればいいかわからない', 'data-gpick="__start"').replace('gdw s', 'gdw s ai') + chip('ガイドの終了方法', 'data-gtour="gdoff"').replace('gdw s', 'gdw s rd') + '</div><div class="gdc">' + ord.map(pickChip).join('') + '</div>';
@@ -1422,8 +1417,8 @@ function glowSig_(m) { if (!m) return null; var k = m.key;
 function kcGlow(m) {
   if (!m) return ''; var k = m.key;
   if (k === 'o_kuchi') return badgeOf('o_kuchi') > 0 ? ' glow' : '';
-  if (k === 'dashboard') return m.glow && kcSeen() !== m.glow ? ' glow' : '';
-  if (k === 'flyer' || k === 'a_approve') return m.hot ? ' glow' : '';
+  if (k === 'flyer') return (m.hot || (m.glow && kcSeen() !== m.glow)) ? ' glow' : '';
+  if (k === 'a_approve') return m.hot ? ' glow' : '';
   var g = glowSig_(m); if (!g) return ''; if (g.sig && glSeen(k) === g.sig) return '';
   return ' glow' + (g.c ? ' g' + g.c : '');
 }
@@ -1474,7 +1469,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261204-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
@@ -1528,7 +1523,7 @@ function openTile(k, noRe) {
   if (k === 'tv') { openExternal('https://thetv.jp/'); return; }   // ザテレビジョン(番組表・番組の紹介)。Yahoo!テレビは終了のため
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
-  go({ flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', dashboard: 'dash', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_disaster: 'a_disaster', a_notice: 'a_notice', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPO_ = '';
 function tpPanel_(k, st, list) {
@@ -1720,49 +1715,39 @@ function bosaiEditView(id) {
 }
 function errCard(e) { return '<div class="center"><div class="bigicon bad">' + svg('alert') + '</div><p>' + esc(e.message) + '</p></div>'; }
 
-/* ---------- ダッシュボード ---------- */
-function dashView() {
-  sub('掲示板・口コミ', '<div class="skel"></div><div class="skel"></div>');
-  api('dashboard').then(function (d) {
-    var kw = d.kuchi || {}; if (kw.sig) { kcSeen(kw.sig); (S.me.menu || []).forEach(function (m) { if (m.key === 'dashboard') m.glow = ''; }); }
-    var f = FEE[d.fee.state] || FEE.unlinked;
-    var h = (kw.events && kw.events.length ? '<div class="kcmsg">🎉 ' + kw.events.map(function (e) { return esc(e.name); }).join('・') + ' ありがとうございました<br>参加してくださった方は是非口コミお願いします</div>' : '') +
-      '<a href="#postbox" class="pbent" aria-label="投稿BOX 口コミ・ご意見をお手紙で出す"><span class="pes" style="right:12px;top:8px">✦</span><span class="pes" style="left:10px;bottom:46px;animation-delay:.6s">✦</span><span class="pe1">📮 イベントの感想・町会へのご意見を</span><span class="pe2">口コミ投稿を<br>お願いします</span><span class="pe3">★★★★★</span><span class="pe4">皆さまの声を、お手紙で お聞かせください</span><span class="pe5">✉️ 投稿BOXを開く</span></a>' +
-      '<div class="card"><h2>町会からのお知らせ</h2>' + (d.notices.length ? d.notices.map(function (n) {
-      return '<div class="ntc open"><div class="d">' + (n.isNew ? '<span class="tg imp" style="margin:0 6px 0 0">新着</span>' : '') + esc(n.date) + '</div><div class="ti">' + esc(n.title) + '</div><div class="bd">' + linkify(n.body) + '</div></div>';
-    }).join('') : '<p class="muted" style="margin:0">いまのところ、お知らせはありません。</p>') + '</div>' +
-      (d.sched && d.sched.length ? '<div class="card" id="dsch"><h2>役員の予定(3日以内)</h2>' + d.sched.map(function (e) { return schedCard(e, false); }).join('') + '<p class="muted" style="margin:8px 0 0">役員・管理者だけに表示されます。</p></div>' : '');
-    sub('掲示板・口コミ', h);
-    schedBind(document);
-    if (S.me.badges && S.me.badges.dashboard) { S.me.badges.dashboard = 0; renderNav('dash'); }
-  }).catch(function (e) { sub('掲示板・口コミ', errCard(e)); });
-}
-
 /* ---------- イベントチラシ ---------- */
 var FLY = { tab: 'now' };
+var PBENT = '<a href="#postbox" class="pbent" aria-label="投稿BOX 口コミ・ご意見をお手紙で出す"><span class="pes" style="right:12px;top:8px">✦</span><span class="pes" style="left:10px;bottom:46px;animation-delay:.6s">✦</span><span class="pe1">📮 イベントの感想・町会へのご意見を</span><span class="pe2">口コミ投稿を<br>お願いします</span><span class="pe3">★★★★★</span><span class="pe4">皆さまの声を、お手紙で お聞かせください</span><span class="pe5">✉️ 投稿BOXを開く</span></a>';
 function flyerView() {
-  sub('イベントチラシ', '<div class="skel"></div><div class="skel"></div>');
+  sub('見てね', '<div class="skel"></div><div class="skel"></div>');
   api('flyer_list').then(function (d) {
-    (S.me.menu || []).forEach(function (m) { if (m.key === 'flyer') m.hot = false; });
+    var kw = d.kuchi || {}; if (kw.sig) kcSeen(kw.sig);
+    (S.me.menu || []).forEach(function (m) { if (m.key === 'flyer') { m.hot = false; if (kw.sig) m.glow = ''; } });
+    var TAGS = d.tags || ['楽しそう', '興味ある', '知らなかった'];
     var card = function (f, past) {
       var rows = '';
       if (f.date) rows += '<div class="fr"><b>日時</b>' + esc(f.date) + (f.time ? ' ' + esc(f.time) : '') + '</div>';
       else if (f.time) rows += '<div class="fr"><b>日時</b>' + esc(f.time) + '</div>';
       if (f.place) rows += '<div class="fr"><b>場所</b>' + esc(f.place) + '</div>';
-      return '<div class="fyc' + (past ? ' past' : '') + '">' + (f.img ? '<img src="' + esc(f.img) + '" alt="チラシ" loading="lazy">' : '') + '<div class="fb"><div class="fti">' + (f.isNew ? '<span class="tg imp" style="margin:0 6px 0 0">NEW</span>' : '') + esc(f.title) + '</div>' + rows + (f.note ? '<div class="fn">' + linkify(f.note) + '</div>' : '') + '</div></div>';
+      return '<div class="fyc' + (past ? ' past' : '') + '">' + (f.img ? '<img src="' + esc(f.img) + '" alt="チラシ" loading="lazy">' : '') + '<div class="fb"><div class="fti">' + (f.isNew ? '<span class="tg imp" style="margin:0 6px 0 0">NEW</span>' : '') + esc(f.title) + '</div>' + rows + (f.note ? '<div class="fn">' + linkify(f.note) + '</div>' : '') +
+        '<div class="frx" data-fid="' + esc(f.id) + '">' + TAGS.map(function (t) { var x = (f.rx || {})[t] || { n: 0, mine: false }; return '<button type="button" class="frb' + (x.mine ? ' on' : '') + '" data-tag="' + esc(t) + '" aria-pressed="' + (x.mine ? 'true' : 'false') + '">#' + esc(t) + (x.n ? ' <b>' + x.n + '</b>' : '') + '</button>'; }).join('') + '</div></div></div>';
     };
     var draw = function () {
       var list = FLY.tab === 'past' ? d.past : d.now;
-      var h = '<div class="fyt"><button type="button" data-ft="now" class="' + (FLY.tab === 'now' ? 'on' : '') + '">最新情報(' + d.now.length + ')</button><button type="button" data-ft="past" class="' + (FLY.tab === 'past' ? 'on' : '') + '">過去投稿(' + d.past.length + ')</button></div>' +
+      var h = (kw.events && kw.events.length ? '<div class="kcmsg">🎉 ' + kw.events.map(function (e) { return esc(e.name); }).join('・') + ' ありがとうございました<br>参加してくださった方は是非口コミお願いします</div>' : '') + PBENT + '<div class="fyt"><button type="button" data-ft="now" class="' + (FLY.tab === 'now' ? 'on' : '') + '">最新情報(' + d.now.length + ')</button><button type="button" data-ft="past" class="' + (FLY.tab === 'past' ? 'on' : '') + '">過去投稿(' + d.past.length + ')</button></div>' +
         '<div class="tbd"><div class="tpl">浜田山町会 掲示板</div><div class="tin">' + (list.length ? list.map(function (f) { return card(f, FLY.tab === 'past'); }).join('') : '<div class="empty">' + (FLY.tab === 'past' ? '過去の投稿はありません。' : 'いまのところ、新しいチラシはありません。') + '</div>') + '</div></div>';
-      sub('イベントチラシ', h);
+      sub('見てね', h);
       Array.prototype.forEach.call(document.querySelectorAll('.fyt button'), function (b) { b.onclick = function () { FLY.tab = b.dataset.ft; draw(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('.frb'), function (b) { b.onclick = function () {
+        var fid = b.parentNode.dataset.fid, f = d.now.concat(d.past).filter(function (x) { return String(x.id) === fid; })[0]; if (!f || b.disabled) return; b.disabled = true;
+        api('flyer_react', { id: fid, tag: b.dataset.tag }).then(function (r) { f.rx = r.rx || {}; draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+      }; });
       Array.prototype.forEach.call(document.querySelectorAll('.fyc img'), function (im) {
         im.onclick = function () { var z = document.createElement('div'); z.className = 'fzm'; z.innerHTML = '<img src="' + im.src + '" alt="">'; z.onclick = function () { z.remove(); }; document.body.appendChild(z); };
       });
     };
     draw();
-  }).catch(function (e) { sub('イベントチラシ', errCard(e)); });
+  }).catch(function (e) { sub('見てね', errCard(e)); });
 }
 
 /* ---------- 杉並(防災) ---------- */
@@ -3275,7 +3260,7 @@ var TOURS_ = {
     { skipif: function () { return !document.querySelector('#gdl'); }, sel: '#gdl', next: 1, noact: '#gdl', noactMsg: '説明中は押せません。「次へ」を押してください', say: '削除の仕方: 自分の投稿には「削除」が出ます。押すと確認が出て、「はい」で消えます' },
     { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gcl', say: '「閉じる」を押すと、雲の一覧にもどります' } ] },
   tweetbox: { t: '投稿BOX(口コミ・ご意見)の出し方を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="dashboard"]', say: 'この「掲示板・口コミ」を押します' },
+    { sel: '.tile[data-k="flyer"]', say: 'この「見てね」を押します' },
     { sel: '.pbent', say: 'この青い吹き出し「口コミ投稿をお願いします」を押します(「投稿BOXを開く」ボタンです)。イベントの口コミや、町会へのご意見を、お手紙で出せます' },
     { sel: '.pbk', say: '最初に「イベントの口コミ」か「町会へのご意見」を選びます', next: 1 },
     { sel: '#pbevs', say: '「イベントの口コミ」のときは、どのイベントか(祭礼・演芸会・コンサート・ヒーローショー・ピラティス)を1つ選びます。ピラティスのときは、さらに「どの回に参加したか」も選びます', next: 1 },
@@ -3362,7 +3347,7 @@ var TOURS_ = {
     { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押します' },
     { sel: '#bsq', say: 'この🔍の欄に、探したい言葉(例: 映画)を入れます。合う雲が、下からもくもくと出てきます。\n「自分」「わたし」「僕」などで自分の投稿、「3丁目」でその丁目の方の投稿が出ます', next: 1 } ] },
   scut: { t: 'ショートカット(上のボタン)を、登録・削除してみる', home: 1, nocount: 0, fin: { say: 'このガイドを終了します。\n好きなショートカットを設定してみてください', btn: 'ガイドを終了する', other: '別のガイドをする' }, steps: [
-    { sel: function () { var k = ['weather', 'dashboard', 'card', 'suginami', 'blog', 'board'], i, e; for (i = 0; i < k.length; i++) { e = document.querySelector('.tile[data-k="' + k[i] + '"]'); if (tourVisible(e)) return e; } return document.querySelector('.tile[data-k]'); }, say: 'ショートカットは、ホーム以外の画面の上に出ます。\nまず、この赤く光っているボタンを押して、画面を開いてください' },
+    { sel: function () { var k = ['weather', 'flyer', 'card', 'suginami', 'blog', 'board'], i, e; for (i = 0; i < k.length; i++) { e = document.querySelector('.tile[data-k="' + k[i] + '"]'); if (tourVisible(e)) return e; } return document.querySelector('.tile[data-k]'); }, say: 'ショートカットは、ホーム以外の画面の上に出ます。\nまず、この赤く光っているボタンを押して、画面を開いてください' },
     { skipif: function () { return !!document.querySelector('#hnav .pl.add'); }, sel: '#hnav .pe', say: '3つの場所が、すでに使われています。\nまず「✏️」を押してください(入れかえモードになります)', pick: function () { S.navEdit = false; } },
     { sel: function () { return document.querySelector('#hnav .pl.add') || [].slice.call(document.querySelectorAll('#hnav .pl')).pop(); }, say: 'ショートカットを登録してみましょう。\nまずはこの「＋」ボタンを押してください', pick: function (t) { var b = t.closest ? t.closest('.pl') : null; TR.sci = b ? b.getAttribute('data-i') : '1'; } },
     { sel: '.npk .npg.cat', need: '.np', say: 'このカテゴリから、好きなものを選んでください' },
@@ -3374,10 +3359,8 @@ var TOURS_ = {
     { sel: '#gdbtn', say: 'この「ガイド ON」のボタンを押すと、ガイドが終わります。もう一度押すと、また始められます' } ] },
   card: { t: '会員証を開く場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="card"]', say: 'この「会員証」を押すと、QRコードが出ます' } ] },
-  board: { t: '町会のお知らせを見る場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="dashboard"]', say: 'この「掲示板・口コミ」を押すと、町会のお知らせが見られます。イベントのあと1週間は、このボタンが点滅します。口コミも、ここから出せます' } ] },
-  flyer: { t: 'イベントチラシを見る場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="flyer"]', say: 'この「イベントチラシ」を押すと、町会のイベントのチラシが見られます。新しいチラシがあるときは、ボタンがうすい赤になります。「最新情報」と「過去投稿」は上のボタンで切り替えます' } ] },
+  flyer: { t: '見てね(チラシ・口コミ)の場所を、教えてもらう', home: 1, steps: [
+    { sel: '.tile[data-k="flyer"]', say: 'この「見てね」を押すと、町会のイベントのチラシが見られます。口コミ・ご意見の投稿口も、ここにあります。新しいチラシがあるときは、ボタンがうすい赤になります。「最新情報」と「過去投稿」は上のボタンで切り替えます' } ] },
   help: { t: '助け合いを開く場所を、教えてもらう', home: 1, steps: [
     { sel: '.tile[data-k="help"]', say: 'この「助け合い」を押します(災害のときに使います)' } ] },
   weather: { t: '天気を見る場所を、教えてもらう', home: 1, steps: [
@@ -3734,7 +3717,7 @@ var AI = { msgs: [], faq: null, busy: false, last: '' };
 var AIF_ = [
   { i: '🔰', t: 'はじめての方', q: ['登録したけど何からやったらいいかわからない', 'ガイドのON・OFFのやり方'] },
   { i: '🪪', t: '会員証', q: ['会員証を見たい', '会員証が出てこない', '会員証を家族に見せたい'] },
-  { i: '📌', t: '掲示板・口コミ', q: ['掲示板を見たい', '口コミ・ご意見を出したい', '掲示板に書き込みたい', '写真を載せたい'] },
+  { i: '📌', t: '見てね(チラシ・口コミ)', q: ['チラシを見たい', '口コミ・ご意見を出したい'] },
   { i: '💬', t: 'チャット', q: ['役員にメッセージを送りたい', 'チャットの一覧の見かた', 'チャットの受信と送信を分けて見たい', '申請の返事(受け付けました)はどこで見られますか', 'チャットで写真を送りたい', '送ったチャットを消したい', '返信が来たか知りたい'] },
   { i: '☁️', t: 'つぶやき', q: ['つぶやきとは', 'つぶやきの雲にスタンプを押したい', 'つぶやきの雲を長押しすると何ができますか', 'つぶやきを言葉で探したい'] },
   { i: '📅', t: 'イベント', q: ['町会の予定を見たい', 'イベントに申し込みたい', '申し込みを取り消したい'] },
@@ -3747,7 +3730,7 @@ var AIF_ = [
   { i: '🍙', t: 'イベント(祭礼・演芸会)', q: ['祭礼の申し込みのやり方', '自動申込とは何ですか', '演芸会について', '当日の受け取りかた'] },
   { i: '📖', t: 'メニューの説明', q: ['ホームのボタンの意味', 'サポーター募集とは', 'つぶやきとは', '説明書はどこですか'] }
 ];
-var GOL_ = { card: '会員証', dashboard: '掲示板・口コミ', flyer: 'イベントチラシ', mail: 'チャット', event: 'イベント', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'GAME', supporter: 'サポーター募集', board: 'つぶやき', manual: '説明書' };
+var GOL_ = { card: '会員証', flyer: '見てね', mail: 'チャット', event: 'イベント', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'GAME', supporter: 'サポーター募集', board: 'つぶやき', manual: '説明書' };
 function aiPaneHtml() {
   return '<div id="aiL"></div><div class="bcomp aibar"><div class="aiin"><input class="inp" id="aiq" maxlength="200" placeholder="聞きたいことを書いてね" aria-label="聞きたいこと" autocomplete="off"><button type="button" class="bsend" id="aisend" aria-label="送る">↑</button></div></div>';
 }
@@ -7335,33 +7318,6 @@ function mamaAdminView() {
     $('#mmall').onclick = function () { MM.kind = $('#mmk').value; askChoice('使える人全員に、デモの通知を送ります', ['送る'], '通数を使います。').then(function (x) { if (x) done(api('a_mama_demo', { kind: MM.kind, uid: '' })); }); };
   }).catch(function (e) { offErr('ママ管理', e, 'officer'); });
 }
-var NA = { list: [] };
-function noticeAdminView() {
-  sub('掲示板更新', '<div class="skel" style="height:240px"></div>', 'officer');
-  api('a_notice_list').then(function (d) {
-    NA.today = d.today; NA.list = d.notices;
-    sub('掲示板更新', '<button class="btn" id="nnew">＋ 新しいお知らせ</button><div style="height:12px"></div>' + (d.notices.length ? d.notices.map(function (n) {
-      return '<button class="ml" data-id="' + esc(n.id) + '"><div class="sj">' + esc(n.title) + '</div><div class="mt">' + esc(n.from || '') + (n.to ? ' 〜 ' + esc(n.to) : ' 〜') + ' ・ ' + esc(n.audience) + '</div>' + (n.published ? '' : '<span class="tg warn">非公開</span>') + (n.to && n.to < d.today ? '<span class="tg">終了</span>' : '') + '</button>';
-    }).join('') : '<div class="card"><p class="muted" style="margin:0">お知らせはまだありません。</p></div>') + '<p class="small" style="margin:8px 4px">ここで作ったお知らせは、みんなのメニューの「掲示板」(町会からのお知らせ」に出ます(新しいものは赤バッジ)。</p>', 'officer');
-    $('#nnew').onclick = function () { noticeEditView(null); };
-    Array.prototype.forEach.call(document.querySelectorAll('.ml[data-id]'), function (b) { b.onclick = function () { noticeEditView(NA.list.filter(function (x) { return x.id === b.dataset.id; })[0]); }; });
-  }).catch(function (e) { offErr('掲示板更新', e, 'officer'); });
-}
-function noticeEditView(n) {
-  n = n || { id: '', title: '', body: '', audience: 'すべて', from: NA.today, to: '', published: true };
-  sub(n.id ? 'お知らせを直す' : '新しいお知らせ', '<div class="card"><div class="field"><label class="l" for="nt">タイトル<span class="req">必須</span></label><input class="inp" id="nt" maxlength="80" value="' + esc(n.title) + '"></div>' +
-    '<div class="field"><label class="l" for="nb">本文<span class="req">必須</span></label><textarea class="inp" id="nb" maxlength="3000" style="min-height:160px">' + esc(n.body) + '</textarea></div>' +
-    '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">見られる人</span><div class="chips" id="na">' + ['すべて', '役員以上'].map(function (a) { return '<button data-a="' + a + '" aria-pressed="' + (a === n.audience) + '">' + a + '</button>'; }).join('') + '</div></div>' +
-    '<div class="field"><label class="l" for="nf">公開開始(2026-10-26 の形)</label><input class="inp" id="nf" maxlength="10" value="' + esc(n.from) + '"></div>' +
-    '<div class="field"><label class="l" for="ne">公開終了(空なら、ずっと)</label><input class="inp" id="ne" maxlength="10" value="' + esc(n.to) + '"></div>' +
-    '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">公開</span><div class="chips" id="np">' + [['公開する', true], ['非公開(下書き)', false]].map(function (a) { return '<button data-p="' + a[1] + '" aria-pressed="' + (a[1] === n.published) + '">' + a[0] + '</button>'; }).join('') + '</div></div>' +
-    '<button class="btn" id="nsv">保存する</button>' + (n.id ? '<div style="height:10px"></div><button class="btn ghost" id="ndl">このお知らせを削除する</button>' : '') + '</div>', 'a_notice');
-  var aud = n.audience, pub = n.published;
-  function chips(id, set) { Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' button'), function (b) { b.onclick = function () { set(b); Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }; }); }
-  chips('na', function (b) { aud = b.dataset.a; }); chips('np', function (b) { pub = b.dataset.p === 'true'; });
-  $('#nsv').onclick = function () { var b = $('#nsv'); b.disabled = true; api('a_notice_save', { id: n.id, title: $('#nt').value, body: $('#nb').value, audience: aud, from: $('#nf').value, to: $('#ne').value, published: pub }).then(function () { toast('保存しました'); go('a_notice'); noticeAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
-  if (n.id) $('#ndl').onclick = function () { askChoice('このお知らせを削除します', ['削除する'], '元に戻せません。').then(function (v) { if (!v) return; api('a_notice_delete', { id: n.id }).then(function () { toast('削除しました'); go('a_notice'); noticeAdminView(); }).catch(function (e) { toast(e.message); }); }); };
-}
 
 
 /* ---------- 管理者メニュー: 承認申請 / 書類の格納 / イベントチラシ(管理システムと同じ機能) ---------- */
@@ -7491,7 +7447,7 @@ function route() {
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
-  if ((officerOnly && !isOfficer()) || (/^(a_img|a_disaster|a_docs|a_notice|a_mama|a_event|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper)$/.test(h) && !isAdmin())) h = '';
+  if ((officerOnly && !isOfficer()) || (/^(a_img|a_disaster|a_docs|a_mama|a_event|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper)$/.test(h) && !isAdmin())) h = '';
   renderNav(h);
   if (h && h !== 'home' && h !== 'o_chg') { if (S.lastH && S.lastH !== full && S.lastH.split('/')[0] !== h) { S.prevH = S.lastH; lsSet_('hmtPrev', S.prevH); } S.lastH = full; try { localStorage.setItem('hmtLast', full); } catch (e) { /* なくても動く */ } }   // 「前回画面」ボタン用(ホーム以外で、最後に開いていた画面)
   var seg = full.split('/')[1];
@@ -7507,7 +7463,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ tset: tsetView, a_fee: feeHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: dashView, suginami: suginamiView, weather: weatherView, mail: mailView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_notice: noticeAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ tset: tsetView, a_fee: feeHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
@@ -7554,7 +7510,6 @@ function startMe() {
     return bp;
   }).then(function (b) {
     if (!b || !S.me || S.me.state !== 'approved') return;
-    if (curHash() === 'dash') b.dashboard = 0;
     var before = JSON.stringify(S.me.badges || {}); S.me.badges = b; saveMe(S.me);
     if (JSON.stringify(b) === before) return;
     var h = curHash();
