@@ -1483,7 +1483,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261205-7 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261205-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1818,7 +1818,7 @@ function sqBye_() {
   $('#sq_top').onclick = function () { sqView(); };
 }
 function sqDraw() {
-  var d = SQ.d, hello = SQ.again ? '次は、どれにしますか?' : 'こんにちは!\n私のピラティスへようこそ。\n今日は一緒にゆっくりやってみましょう\nまずは1つやってみましょう\nさあ、どれにしますか?';
+  var d = SQ.d, hello = SQ.again ? '次は、どれにしますか?' : 'こんにちは!\nピラティス部屋へようこそ\n健康のため\n未来の自分のため\n少しだけやってみましょう\nさあ、どれにしますか?';
   sub('リス先生と運動', '<div class="card" style="margin:0 0 10px">' + sqSay_(hello) + '</div>' + sqNote_() +
     '<div class="card"><input id="sq_q" class="inp" type="search" autocomplete="off" placeholder="🔍 例: 肩こり / 腰" style="width:100%;box-sizing:border-box" value="' + esc(SQ.q) + '"></div><div id="sq_l"></div>' +
     (SQ.fin ? '<div style="height:10px"></div><button class="btn ghost" id="sq_quit" type="button">やめる</button>' : ''));
@@ -1837,7 +1837,7 @@ function sqPlay(id) {
   sqStop_(); sub('リス先生と運動', '<div class="skel"></div>', 'squirrel');
   api('sq_get', { id: id }).then(function (d) { SQ.play = { d: d, i: -1 }; sqStep(); }).catch(function (e) { sub('リス先生と運動', errCard(e), 'squirrel'); });
 }
-/** 動き1つぶんの「絵」または「動画」。動画のリンク(YouTube・Googleドライブ・mp4など)があれば、絵のかわりに動画を出す */
+/** 動き1つぶんの絵(1枚、または2枚以上のコマ送り)。吹き出しつき */
 function sqFont_() { try { if (!document.getElementById('sqfont')) { var lk = document.createElement('link'); lk.id = 'sqfont'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Yomogi&display=swap'; document.head.appendChild(lk); } } catch (e) { /* 無視 */ } }
 /** 吹き出し(コマごとに最大2つ。手書き風の字。大きさ s/m/l、位置 tl tc tr bl bc br) */
 function sqBubHtml_(bl) {
@@ -1845,16 +1845,9 @@ function sqBubHtml_(bl) {
     return '<div class="sqbb z' + esc(b.z || 'm') + ' p' + esc(b.p || 'tl') + '">' + esc(b.x).replace(/\n/g, '<br>') + '</div>';
   }).join('');
 }
-function sqYt_(id, on, snd) { return 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&enablejsapi=1' + (on ? '&autoplay=1&mute=' + (snd ? 0 : 1) : ''); }
 function sqMedia_(st) {
-  var v = String(st.v || '').trim(), m, bb = st.b || [];
+  var bb = st.b || [];
   sqFont_();
-  if (v) {
-    if ((m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{6,15})/.exec(v))) return '<div class="sqvid"><iframe id="sqv" data-yt="' + m[1] + '" data-snd="' + (st.snd === '1' ? 1 : 0) + '" src="' + sqYt_(m[1], false, 0) + '" title="動画" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
-    if ((m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([A-Za-z0-9_-]{10,})/.exec(v))) return '<div class="sqvid"><iframe src="https://drive.google.com/file/d/' + m[1] + '/preview" title="動画" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>';
-    if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(v)) return '<video class="sqvid" id="sqv" data-snd="' + (st.snd === '1' ? 1 : 0) + '" src="' + esc(v) + '" controls playsinline preload="metadata"' + (st.snd === '1' ? '' : ' muted') + '></video>';
-    return '<p style="margin:0 0 8px"><a class="btn ghost" href="' + esc(v) + '" target="_blank" rel="noopener">▶ 動画を見る</a></p>' + (st.img ? '<img class="sqimg" src="' + esc(st.img) + '" alt="">' : '');
-  }
   var im = (Array.isArray(st.imgs) && st.imgs.length ? st.imgs : [st.img || SQ_IMG]);
   if (im.length > 1) { /* コマ送り: 2枚以上を順番に切りかえる(タップで一時停止/再開) */
     return '<div class="sqfr" id="sqfr" data-n="' + im.length + '" data-ms="' + (Number(st.ms) || 1000) + '">' + im.map(function (u, k) { return '<div class="sqfi' + (k ? '' : ' on') + '"><img class="sqimg" src="' + esc(u) + '" alt="' + esc(st.t) + '">' + sqBubHtml_(bb[k]) + '</div>'; }).join('') + '<div class="sqdots">' + im.map(function (u, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') + '</div></div>';
@@ -1869,19 +1862,6 @@ function sqFrames_() {
   if (SQ.fm) clearInterval(SQ.fm);
   SQ.fm = setInterval(function () { if (!document.getElementById('sqfr')) { clearInterval(SQ.fm); SQ.fm = 0; return; } if (!paused) show((k + 1) % n); }, ms);
   b.addEventListener('click', function () { paused = !paused; b.classList.toggle('pz', paused); });
-}
-/** 動画: スタートで再生、おわり・一時停止で止める(カウントダウンは動画の長さと関係なく、設定の秒数ぶん進む) */
-function sqVideo_(act) {
-  var v = document.getElementById('sqv'); if (!v) return;
-  try {
-    if (v.tagName === 'VIDEO') {
-      if (act === 'start') { v.muted = v.dataset.snd !== '1'; v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () { /* 自動再生できないときは、動画をタップ */ }); }
-      else if (act === 'pause') v.pause(); else if (act === 'resume') { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } else if (act === 'stop') v.pause();
-    } else if (v.dataset.yt) {
-      if (act === 'start') v.src = sqYt_(v.dataset.yt, true, v.dataset.snd === '1');
-      else { var fn = act === 'resume' ? 'playVideo' : 'pauseVideo'; v.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); }
-    }
-  } catch (e) { /* 無視 */ }
 }
 function sqStep() {
   sqStop_(); var P = SQ.play, d = P.d, n = d.steps.length, h;
@@ -1903,16 +1883,15 @@ function sqStep() {
   if (q('#sq_quit')) q('#sq_quit').onclick = sqBye_;
   if (q('#sq_start')) q('#sq_start').onclick = function () {
     var sec = d.steps[P.i].s || 10, left = sec, a = $('#sq_a'), paused = false;
-    sqVideo_('start');
     var done = function () {
-      sqStop_(); sqVideo_('stop'); try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (e) { /* 無視 */ }
+      sqStop_(); try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (e) { /* 無視 */ }
       a.innerHTML = '<div class="sqlead" style="font-size:20px">できましたか?</div><div class="sqbtns"><button class="btn" id="sq_ok" type="button">できた!</button><button class="btn ghost" id="sq_re" type="button">もういちど</button><button class="btn ghost" id="sq_sk" type="button">むずかしい(つぎへ)</button></div>';
       $('#sq_ok').onclick = function () { P.i++; sqStep(); }; $('#sq_sk').onclick = function () { P.i++; sqStep(); }; $('#sq_re').onclick = function () { sqStep(); };
     };
     a.innerHTML = '<div class="sqcnt" id="sq_cnt">' + left + '</div><div style="height:10px;border-radius:6px;background:#e3eefc;overflow:hidden;margin:0 0 10px"><div id="sq_bar" style="height:100%;width:100%;background:#1e88e5;transition:width 1s linear"></div></div><button class="btn ghost" id="sq_pz" type="button">一時停止</button>';
     var bar = function () { var b = $('#sq_bar'); if (b) b.style.width = (left / sec * 100) + '%'; };
     setTimeout(function () { left = sec; bar(); }, 30);
-    $('#sq_pz').onclick = function () { paused = !paused; this.textContent = paused ? 'つづける' : '一時停止'; sqVideo_(paused ? 'pause' : 'resume'); };
+    $('#sq_pz').onclick = function () { paused = !paused; this.textContent = paused ? 'つづける' : '一時停止';  };
     SQ.tm = setInterval(function () {
       var c = $('#sq_cnt'); if (!c) { sqStop_(); return; }
       if (paused) return;
