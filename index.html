@@ -773,6 +773,9 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 @keyframes welnav{0%,100%{box-shadow:inset 0 0 0 2px rgba(var(--gc),.5),inset 0 0 6px 1px rgba(var(--gc),.3)}50%{box-shadow:inset 0 0 0 4px rgba(var(--gc),.95),inset 0 0 18px 5px rgba(var(--gc),.7)}}
 @media (prefers-reduced-motion:reduce){.bnav button.welhi{animation:none}.welhi{animation:none;box-shadow:0 0 0 4px rgba(var(--gc),.95),0 0 14px 5px rgba(var(--gc),.7)}}
 #wel .wt{font-size:12.5px;color:#6b7785;text-align:center;margin:6px 0 0}
+#wel.welov{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.62);pointer-events:auto;align-items:center;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
+#wel.welov .wb{margin:auto;font-size:17px;line-height:1.65;padding:18px 18px 14px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#wel .wnote{margin:8px 0 12px;padding:10px 12px 10px 28px;background:#fff8e1;border:1.5px solid #ecd35a;border-radius:12px;font-size:.92em;font-weight:700}#wel .wnote li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -1188,6 +1191,7 @@ function welSpot_() {
 var WEL_RAF_ = 0;
 function welSpotLoop_() { if (!document.getElementById('welsp')) { WEL_RAF_ = 0; return; } welSpot_(); WEL_RAF_ = requestAnimationFrame(welSpotLoop_); }
 function welClose_() {
+  try { gsStop_(); } catch (e) { /* 無視 */ }
   if (WEL_T_) { clearInterval(WEL_T_); WEL_T_ = 0; } if (WEL_ST_) { clearInterval(WEL_ST_); WEL_ST_ = 0; }
   var w = document.getElementById('wel'); if (w && w.parentNode) w.parentNode.removeChild(w);
   var spx = document.getElementById('welsp'); if (spx && spx.parentNode) spx.parentNode.removeChild(spx);
@@ -1198,20 +1202,15 @@ function welShow_() {
   if (!S.me || S.me.state !== 'approved' || document.getElementById('wel')) return;
   var v = ''; try { v = localStorage.getItem(welKey_()) || ''; } catch (e) { return; } if (v !== '1') return;
   try { localStorage.setItem(welKey_(), 'd'); } catch (e) { return; }
-  var w = document.createElement('div'); w.id = 'wel'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'はじめての方へ');
-  w.innerHTML = '<div class="wb"><h2>🤖 こんにちは</h2><p><b>登録ありがとうございます</b></p>' +
-    '<p>使い方のガイドが必要な方は、<br><span class="wchip ca" id="welc0">ガイドボタン</span> を押すとガイドモードになります</p>' +
-    '<p><span class="wchip cb" id="welc1">検索窓</span> からはワードを入力で該当ボタンを出します</p>' +
-    '<p>その他詳しい説明は帯ボタンの <span class="wchip cc" id="welc2">説明書</span> をお読みください</p>' +
-    '<p>不具合の際には<br>ホームまたは一旦終了してください</p><p>それではお楽しみください</p>' +
-    '<button type="button" class="btn" id="welx">閉じる</button><div class="wt" id="welt">30秒で自動で閉じます</div></div>';
-  var spd = document.createElement('div'); spd.id = 'welsp'; spd.style.opacity = '0'; document.body.appendChild(spd);
-  document.body.appendChild(w); if (!WEL_RAF_) WEL_RAF_ = requestAnimationFrame(welSpotLoop_);
-  var left = 30; WEL_T_ = setInterval(function () { left--; var e = document.getElementById('welt'); if (e) e.textContent = left > 0 ? 'あと ' + left + ' 秒で自動で閉じます' : ''; if (left <= 0) welClose_(); }, 1000);
-  WEL_I_ = 0; setTimeout(function () { welStep_(0); }, 300);
-  WEL_ST_ = setInterval(function () { WEL_I_ = (WEL_I_ + 1) % 3; welStep_(WEL_I_); }, 4000);
-  document.getElementById('welx').onclick = welClose_;
-  welTargets_().forEach(function (el) { if (el) el.addEventListener('click', welClose_, { once: true }); });
+  var w = document.createElement('div'); w.id = 'wel'; w.className = 'welov'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'はじめての方へ');
+  w.innerHTML = '<div class="wb"><h2>🤖 登録ありがとうございます</h2><p><b>浜田山町会公式アカウントです</b></p>' +
+    '<p>ここでは、皆様が町会に参加しやすくなるような申込関連や情報、ゲーム・天気などのコンテンツをご用意しています。<br><span style="font-size:.9em">(会員様本人はもちろん、そのご家族・お孫様など、LINEアカウントをお持ちの方なら、世代を問わず参加できます)</span></p>' +
+    '<ul class="wnote"><li>初回の各ボタンのアクセス時間は、とにかく遅いです(笑)。気長にお待ちください。</li><li>2回目以降は良くなりますが、管理者のアップデート後は遅くなります。ご了承ください。</li><li>無料での運用なので、プッシュ通知機能はありません。</li></ul>' +
+    (gsOk_() ? '<button type="button" class="btn ghost" id="welv" style="margin:0 0 8px">🔊 声で聞く</button>' : '') +
+    '<button type="button" class="btn" id="welx">了解しました</button></div>';
+  document.body.appendChild(w);
+  document.getElementById('welx').onclick = function () { gsStop_(); welClose_(); };
+  var wv = document.getElementById('welv'); if (wv) wv.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_('登録ありがとうございます。浜田山町会公式アカウントです。ここでは、皆様が町会に参加しやすくなるような、申込関連や情報、ゲーム、天気などのコンテンツを、ご用意しています。会員様ご本人はもちろん、そのご家族、お孫様など、LINEアカウントをお持ちの方なら、世代を問わず参加できます。初回の、各ボタンのアクセス時間は、とにかく遅いです。気長にお待ちください。2回目以降は良くなりますが、管理者のアップデート後は、遅くなります。ご了承ください。無料での運用なので、プッシュ通知機能は、ありません。'); };
 }
 window.addEventListener('hashchange', function () { if (document.getElementById('wel')) welClose_(); });
 function noneView() {
@@ -1418,6 +1417,7 @@ function gdAllStart_() {
 }
 function lastScr_() { var l = S.lastH || ''; if (!l) { try { l = localStorage.getItem('hmtLast') || ''; } catch (e) { l = ''; } } return /^[A-Za-z0-9_\-\/%]+$/.test(l) ? l : ''; }
 /** 「何をしたいか」を選ぶ画面は、背景をグレーにして、いま見ている場所の上に出す(画面の上のほうに出て、気づかない、をなくす) */
+var GVOICE_ = 'このアプリの使い方を、ご案内します。画面には、いろいろなボタンが並んでいます。見たいもの、したいことのボタンを、指で、ポンと1回、さわってください。強くおす必要は、ありません。わからなくなったら、画面の下の、ホームを、さわると、はじめの画面にもどれます。何もこわれませんので、安心して、さわってみてください。使い方が知りたいときは、ガイドを、オンにして、したいことを、えらんでください。赤く光るところを、さわれば、進みます。文字が小さいときは、ガイドの、文字ボタンで、大きくできます。それでは、お楽しみください。';
 function gdPanel() {
   var h = gdPanel0_();
   if (GD_.pick && h.indexOf('メニュー選びにもどる') >= 0) return '<div id="gdov" class="gdov" role="dialog" aria-modal="true"><div class="gdovb"><button type="button" class="gdw back" data-gpick="" style="margin:0 0 10px;font-weight:800">✖ とじる(メニュー選びにもどる)</button>' + h + '</div></div>';
@@ -1437,7 +1437,7 @@ function gdPanel0_() {
     var pickChip = function (k) { return gm[k] && has[k] ? chip(gm[k][1], 'data-gpick="' + k + '"') : ''; };
     var menus = '<div class="gdc">' + chip('何からやればいいかわからない', 'data-gpick="__start"').replace('gdw s', 'gdw s ai') + chip('ガイドの終了方法', 'data-gtour="gdoff"').replace('gdw s', 'gdw s rd') + '</div><div class="gdc">' + ord.map(pickChip).join('') + '</div>';
     var staff = isOfficer();
-    h += '<button type="button" id="gdbasic" class="gdw basic">📘 はじめての方へ: スマホの基本の操作</button><div class="gdt">🤖 私がガイドします</div><div class="gdo" style="margin:6px 0 6px">全体の説明は［画面ボタンの説明］から</div><div style="margin:0 0 8px"><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div><div class="gdo">下のボタンまたは検索窓からでもガイドします<br>さあ一緒にやってみましょう！</div>' +
+    h += (gsOk_() ? '<button type="button" id="gdvoice" class="gdw basic">🔊 声で案内を聞く(使い方のあらまし)</button>' : '') + '<button type="button" id="gdbasic" class="gdw basic">📘 はじめての方へ: スマホの基本の操作</button><div class="gdt">🤖 私がガイドします</div><div class="gdo" style="margin:6px 0 6px">全体の説明は［画面ボタンの説明］から</div><div style="margin:0 0 8px"><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div><div class="gdo">下のボタンまたは検索窓からでもガイドします<br>さあ一緒にやってみましょう！</div>' +
       '<div class="gdh0">よくガイドするタグ</div><div class="gdc">' + (isOfficer() ? ['o_roster', 'o_circ', 'o_sched'] : ['card', 'event', 'tips']).map(pickChip).join('') + '</div>' +
       '<div class="gdh0">テキストで検索</div><input id="gdq" class="gdin" type="search" maxlength="40" placeholder="🔍 ここに知りたいことを入力" autocomplete="off" aria-label="知りたいことを入力"><div class="gdo" style="margin:4px 0 0">例)会員証を編集・イベント申込 など</div><div id="gdres"></div>' +
       '<div class="gdh0">ボタンから検索</div>' +
@@ -1523,7 +1523,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-9 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1549,6 +1549,7 @@ function homeView() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-gtour]'), function (b) { b.onclick = function () { tourStart(b.dataset.gtour); }; });
   var ga = $('#gdall'); if (ga) ga.onclick = gdAllStart_;
   var gbs = $('#gdbasic'); if (gbs) gbs.onclick = basicSheet_;
+  var gvc = $('#gdvoice'); if (gvc) gvc.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_(GVOICE_); };
   gdSearchInit();
   Array.prototype.forEach.call(document.querySelectorAll('[data-gpick]'), function (b) { b.onclick = function () { GD_.pick = b.dataset.gpick || null; tourStop(true); homeView(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('.hqy'), function (bt) {
@@ -1579,7 +1580,7 @@ function openTile(k, noRe) {
   if (k === 'tv') { openExternal('https://thetv.jp/'); return; }   // ザテレビジョン(番組表・番組の紹介)。Yahoo!テレビは終了のため
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
-  go({ flyer: 'flyer', squirrel: 'squirrel', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ flyer: 'flyer', squirrel: 'squirrel', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPG_ = '';
 var TPO_ = '';
