@@ -347,6 +347,25 @@ button.mi{cursor:pointer;min-height:32px}
 .tsr{display:flex;gap:8px;margin:0 0 12px}.tsr input{flex:1;min-width:0;font-size:16px;padding:10px 12px;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;background:#fff}
 .tourb.sm{font-size:15px;line-height:1.45;padding:9px 11px;border-radius:14px;width:min(300px,calc(100vw - 24px))}.tourb.sm .tb{margin-top:7px;gap:6px}.tourb.sm button{padding:6px 11px;min-height:36px;font-size:14px;border-radius:10px}.tourb.sm .tn{font-size:12px;margin-bottom:2px}
 .tourb.big{width:min(360px,calc(100vw - 24px));font-size:19px;line-height:1.65;max-height:80vh;overflow:auto}.tourb.shake{animation:tourshk .35s}@keyframes tourbn{from{transform:translateY(0)}to{transform:translateY(7px)}}@keyframes tourshk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* ---- ガイド強化(高齢の方向け): 大きな文字・進みぐあいの棒・困ったとき・くわしく ---- */
+.tourhole{border-width:6px}
+.tourb .tn{font-size:15px;opacity:1;font-weight:800;color:#555;margin-bottom:2px}
+.tourb .tbar{height:9px;border-radius:99px;background:#e4e4e4;margin:2px 0 9px;overflow:hidden}.tourb .tbar i{display:block;height:100%;background:#06c755;border-radius:99px}
+.tourb .tenh{display:flex;gap:6px;margin-top:10px;padding-top:9px;border-top:2px dashed #ccc;flex-wrap:wrap}
+.tourb .tenh button{padding:8px 10px;min-height:46px;font-size:15px;background:#fff;color:#1a1a1a;border:2px solid #999;flex:1 1 auto;text-align:center}
+.tourb .tdet{margin-top:9px;padding:9px 11px;border-radius:10px;background:#f1f7ff;border:2px solid #3b6fe0;color:#12306e;font-size:.82em;font-weight:700;line-height:1.65}
+.tourb .tnudge{margin-top:9px;padding:9px 11px;border-radius:10px;background:#fff3cd;border:3px solid #e0a800;color:#4d3800;font-size:.88em;font-weight:900;line-height:1.6}
+.tourb .thp{display:flex;flex-direction:column;gap:8px;margin-top:10px}.tourb .thp button{width:100%;text-align:left;min-height:58px;font-size:18px;padding:12px 14px}.tourb .thp button.q{border:2px solid #bbb}
+body.gz1 .tourb{font-size:22px;line-height:1.6;width:min(370px,calc(100vw - 20px))}body.gz1 .tourb.sm{font-size:19px;line-height:1.6;padding:12px 13px;width:min(370px,calc(100vw - 20px))}
+body.gz1 .tourb button,body.gz1 .tourb.sm button{font-size:19px;min-height:54px;padding:12px 18px}body.gz1 .tourb .tenh button,body.gz1 .tourb.sm .tenh button{font-size:16px;min-height:50px;padding:8px 10px}
+body.gz2 .tourb{font-size:27px;line-height:1.6;width:min(430px,calc(100vw - 16px))}body.gz2 .tourb.sm{font-size:23px;line-height:1.6;padding:13px 14px;width:min(430px,calc(100vw - 16px))}
+body.gz2 .tourb button,body.gz2 .tourb.sm button{font-size:23px;min-height:64px;padding:14px 20px}body.gz2 .tourb .tenh button,body.gz2 .tourb.sm .tenh button{font-size:17px;min-height:50px;padding:6px 8px}
+body.gz1 .tourb .thp button,body.gz2 .tourb .thp button{font-size:20px;min-height:60px}body.gz2 .tourb .thp button{font-size:23px;min-height:68px}
+body.gz1 .gdw{font-size:19px;min-height:56px}body.gz1 .gdw.s{font-size:17px;min-height:52px}body.gz1 .gdo{font-size:16px}body.gz1 .gdq{font-size:21px}body.gz1 .gdh0{font-size:17px}body.gz1 .gdt{font-size:23px}
+body.gz2 .gdw{font-size:22px;min-height:64px}body.gz2 .gdw.s{font-size:20px;min-height:60px}body.gz2 .gdo{font-size:19px}body.gz2 .gdq{font-size:24px}body.gz2 .gdh0{font-size:20px}body.gz2 .gdt{font-size:26px}
+.gdw.basic{background:#e8f7ee;border-color:#06c755;margin:0 0 10px;font-weight:800}
+.bsc{background:#fff;border:2px solid #bde5cb;border-radius:14px;padding:12px 13px;margin:0 0 10px}.bsc b{display:block;font-size:20px;margin-bottom:4px}.bsc div{font-size:17px;line-height:1.7;font-weight:600}
+body.gz2 .bsc b{font-size:24px}body.gz2 .bsc div{font-size:21px}
 .aiact{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px 44px}.aiact button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:700;border:1.5px solid var(--navy);color:var(--navy);background:#fff}.aiact button.go{background:var(--navy);color:#fff}
 .aifq{display:flex;flex-direction:column;gap:6px;margin:0 0 12px 44px}.aifq button{all:unset;cursor:pointer;padding:9px 12px;border-radius:12px;font-size:14.5px;background:#fff;border:1px solid var(--line);color:var(--ink,#222)}
 .rdel{all:unset;cursor:pointer;color:var(--bad);font-weight:700;margin-left:6px}.aibd{margin:10px 0}.aibt{color:var(--sub);font-weight:800;font-size:15px;margin:0 2px 10px}.afg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1287,7 +1306,7 @@ var GOFF_ = [['o_sched', '役員の予定を見たい'], ['o_circ', '回覧元�
 var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読み取りたい', o_desk: 'QR受付画面を開きたい', a_sched: '予定を登録したい', a_image: '画像をアップしたい', a_disaster: '災害モードを切りかえたい', a_mama: 'ママ管理を開きたい', a_approve: '登録申請を承認したい', a_store: '書類を格納したい', a_fee: '町会費の納入を記録したい', a_flyer: 'イベントチラシを登録したい', a_event: 'イベント登録を設定したい', a_admin: '管理システムを開きたい' };
 function gdMenuTour(k) {
   var id = 'm_' + k, lab = LABEL[k] || k;
-  if (!TOURS_[id]) TOURS_[id] = { t: '', home: 1, steps: [{ sel: '.tile[data-k="' + k + '"]', say: 'この「' + lab + '」を押します' }] };
+  if (!TOURS_[id]) TOURS_[id] = { t: '', home: 1, steps: [{ sel: '.tile[data-k="' + k + '"]', say: 'この「' + lab + '」を押します', d: function () { var ds = (typeof ALLDESC_ !== 'undefined' && ALLDESC_[k]) || ''; return '【「' + lab + '」とは】\n' + (ds || 'ホームにあるボタンのひとつです。') + '\n\nホームの画面で、この名前のボタンを探して、さわってください。見つからないときは、画面を少し上下に動かしてみてください。'; } }] };
   return id;
 }
 var GDKW_ = { squirrel: 'リス先生 運動 ストレッチ 体操 肩こり 腰痛 歩行 バランス 体幹', flyer: 'イベントチラシ チラシ ちらし イベント 行事 お知らせ ポスター', card: '会員証 カード QR', cardedit: '会員証 編集 直す 変更 登録内容', carddel: '会員証 削除 解除 登録解除 やめる 退会', board: '掲示板 お知らせ', tweetlook: 'ツイート つぶやき 投稿 見る', tweetnew: 'ツイート つぶやき 投稿 書く つぶやき', chat: 'チャット 連絡 メッセージ 役員 新規', chatai: 'チャット ロボット 質問 使い方', evfest: 'イベント 祭礼 お祭り 申込 申し込み', evfestx: 'イベント 祭礼 キャンセル 取り消し 取消', evengei: 'イベント 演芸会 申込 申し込み', evgeix: 'イベント 演芸会 キャンセル 取り消し 取消', evstat: 'イベント 申し込み状況 申込状況 確認', helplook: '助け合い 見る 災害', helprec: '助け合い 募集 災害', suplook: 'サポーター 募集 見る', supdo: 'サポーター やってみたい 申込 申し込み ボランティア', headchg: '回覧元 変更 組長', bosai: '防災 杉並 災害', weather: '天気 予報 雨', blog: 'ブログ 町会', gplay: 'ゲーム 遊ぶ 遊びたい トランプ 神経衰弱 ババ抜き 7並べ ポーカー カルタ ソリティア', gdoff: 'ガイド 終了 やめる 終わる OFF オフ 消す', o_roster: '会員 検索 名簿 情報', o_circ: '回覧元 検索 見る', o_gift: '商品券 対象 回覧元', o_unpaid: '未納 会費 納入', o_sched: '役員 予定 スケジュール', o_kanban: '捨て看板 依頼 看板', o_report: '事業報告 事業計画 提出', o_supporter: 'サポーター 募集', m_o_sokai: '総会 資料 出席者 出席者数 委任状', o_summary: '集計 結果', o_mama: 'スナック ママ 部屋' };
@@ -1397,7 +1416,7 @@ function gdPanel() {
     var pickChip = function (k) { return gm[k] && has[k] ? chip(gm[k][1], 'data-gpick="' + k + '"') : ''; };
     var menus = '<div class="gdc">' + chip('何からやればいいかわからない', 'data-gpick="__start"').replace('gdw s', 'gdw s ai') + chip('ガイドの終了方法', 'data-gtour="gdoff"').replace('gdw s', 'gdw s rd') + '</div><div class="gdc">' + ord.map(pickChip).join('') + '</div>';
     var staff = isOfficer();
-    h += '<div class="gdt">🤖 私がガイドします</div><div class="gdo" style="margin:6px 0 6px">全体の説明は［画面ボタンの説明］から</div><div style="margin:0 0 8px"><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div><div class="gdo">下のボタンまたは検索窓からでもガイドします<br>さあ一緒にやってみましょう！</div>' +
+    h += '<button type="button" id="gdbasic" class="gdw basic">📘 はじめての方へ: スマホの基本の操作</button><div class="gdt">🤖 私がガイドします</div><div class="gdo" style="margin:6px 0 6px">全体の説明は［画面ボタンの説明］から</div><div style="margin:0 0 8px"><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div><div class="gdo">下のボタンまたは検索窓からでもガイドします<br>さあ一緒にやってみましょう！</div>' +
       '<div class="gdh0">よくガイドするタグ</div><div class="gdc">' + (isOfficer() ? ['o_roster', 'o_circ', 'o_sched'] : ['card', 'event', 'tips']).map(pickChip).join('') + '</div>' +
       '<div class="gdh0">テキストで検索</div><input id="gdq" class="gdin" type="search" maxlength="40" placeholder="🔍 ここに知りたいことを入力" autocomplete="off" aria-label="知りたいことを入力"><div class="gdo" style="margin:4px 0 0">例)会員証を編集・イベント申込 など</div><div id="gdres"></div>' +
       '<div class="gdh0">ボタンから検索</div>' +
@@ -1483,7 +1502,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-3 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1508,6 +1527,7 @@ function homeView() {
   var gb = $('#gdbtn'); if (gb) gb.onclick = function () { GD_.on = !GD_.on; GD_.pick = null; try { localStorage.setItem('hmtGuide', GD_.on ? '1' : '0'); } catch (e) { /* なくても動く */ } tourStop(true); homeView(); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-gtour]'), function (b) { b.onclick = function () { tourStart(b.dataset.gtour); }; });
   var ga = $('#gdall'); if (ga) ga.onclick = gdAllStart_;
+  var gbs = $('#gdbasic'); if (gbs) gbs.onclick = basicSheet_;
   gdSearchInit();
   Array.prototype.forEach.call(document.querySelectorAll('[data-gpick]'), function (b) { b.onclick = function () { GD_.pick = b.dataset.gpick || null; tourStop(true); homeView(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('.hqy'), function (bt) {
@@ -3784,6 +3804,7 @@ function tourStart(name) {
   if (T.home && (location.hash || '#') !== '#' && location.hash !== '#home') go('home');
 }
 function tourStop(quiet, msg) {
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ }
   window.HMT_TUT = 0; try { var nd = document.getElementById('navdemo'); if (nd) nd.remove(); } catch (e) { /* 無視 */ } try { clearTimeout(TR.at); } catch (e) { /* 無視 */ }
   try { if (window.HmtHundred) window.HmtHundred.hold = null; } catch (e) { /* 無視 */ }
   if (TR.t) clearInterval(TR.t);
@@ -3913,6 +3934,7 @@ function tourClick(ev) {
   if (st.next) return;   // 「つぎへ」の場面は、ほかも自由に触れる
   ev.preventDefault(); ev.stopPropagation();
   TR.box.classList.remove('shake'); void TR.box.offsetWidth; TR.box.classList.add('shake');
+  try { tourNudge_(tourNudgeMsg_(true)); } catch (e) { /* 無視 */ }
 }
 function tourCustom(say, btns) {
   TR.hold = true; TR.ws = true; TR.el = null; TR.hole.style.display = 'none'; TR.box.style.display = 'block'; TR.box.style.top = '26%'; TR.box.style.left = '12px';
@@ -3988,6 +4010,138 @@ function tourDlg_(st) {
   TR.box.innerHTML = esc(a.say).replace(/\n/g, '<br>') + '<div class="tb">' + a.btns.map(function (b) { return '<button type="button" data-tdl="' + b[1] + '"' + (b[1] === 'no' ? ' class="q"' : '') + '>' + esc(b[0]) + '</button>'; }).join('') + '</div>';
   Array.prototype.forEach.call(TR.box.querySelectorAll('[data-tdl]'), function (bt) { bt.onclick = function (ev) { ev.stopPropagation(); TR.hold = false; TR.ws = false; TR.box.classList.remove('big'); st.act(bt.getAttribute('data-tdl')); }; });
 }
+/* ---------- ガイド強化(100歳の方でも使えるように): 文字の大きさ・声で読む・くわしく・困ったとき・声かけ ---------- */
+var GS_ = { z: 1, v: 0 };   // z: 0=ふつう / 1=大 / 2=特大 (はじめは「大」)   v: 1=ガイドの説明を、自動で声に出して読む
+try { var gz0 = localStorage.getItem('hmtGz'); if (gz0 === '0' || gz0 === '1' || gz0 === '2') GS_.z = +gz0; GS_.v = localStorage.getItem('hmtGv') === '1' ? 1 : 0; } catch (e) { /* なくても動く */ }
+var GZN_ = ['ふつう', '大', '特大'];
+function gsSave_() { try { localStorage.setItem('hmtGz', String(GS_.z)); localStorage.setItem('hmtGv', String(GS_.v)); } catch (e) { /* なくても動く */ } }
+function gsApply_() { if (!document.body) return; document.body.classList.remove('gz0', 'gz1', 'gz2'); document.body.classList.add('gz' + GS_.z); }
+if (document.body) gsApply_(); else document.addEventListener('DOMContentLoaded', gsApply_);
+function gsStop_() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ } }
+function gsSpeak_(txt) {
+  try {
+    var ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) { toast('この端末では、声で読む機能が使えません'); return false; }
+    ss.cancel(); var u = new SpeechSynthesisUtterance(String(txt || '')); u.lang = 'ja-JP'; u.rate = 0.85; ss.speak(u); return true;
+  } catch (e) { return false; }
+}
+/** いま出ている説明の文だけを、読み上げ用に取り出す(ボタンや進みぐあいは除く) */
+function gsText_() {
+  if (!TR.box) return '';
+  var c = TR.box.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('.tb,.tenh,.tbar,.tn,button,.tnudge'), function (x) { x.parentNode && x.parentNode.removeChild(x); });
+  var d = document.createElement('div'); d.innerHTML = c.innerHTML.replace(/<br\s*\/?>/gi, '、'); return (d.textContent || '').replace(/\s+/g, ' ').replace(/👆|👉|✏️|💡/g, '').trim();
+}
+/** 「くわしく」の中身: その場面のくわしい説明(st.d)と、さわり方のやさしい説明 */
+function tourDetail_(st) {
+  var a = tourAct_(st), g;
+  if (a === 'tap') g = '【さわりかた】\n指の先で、光っているところを、ポンと1回だけさわります。\n強くおす必要も、長くさわり続ける必要もありません。\nさわっても動かないときは、もう一度、ゆっくりさわってください。';
+  else if (a === 'in') g = '【入力のしかた】\n光っている枠をさわると、文字を入れる画面が出ます。\n入れ終わったら、下の「次へ」をさわります。\n間違えても大丈夫です。消してやり直せます。';
+  else if (a === 'sel') g = '【えらびかた】\n光っているところをさわると、えらぶものが出ます。\nひとつえらんで、下の「次へ」をさわります。';
+  else g = '【すすめかた】\nここは、触らなくて大丈夫です。説明を読み終えたら、下の「つぎへ」をさわります。\n読み返したいときは「前へ」をさわります。急がなくて大丈夫です。';
+  return (st && st.d ? String(typeof st.d === 'function' ? st.d() : st.d) + '\n\n' : '') + g;
+}
+/** 説明の枠のいちばん下に、「声で読む / くわしく / 文字 / 困ったとき」のボタンを足す */
+function tourEnh_(mode) {
+  if (!TR.on || !TR.box) return;
+  gsApply_(); var b = TR.box, st = tourStep(), full = mode === 'full';
+  Array.prototype.forEach.call(b.querySelectorAll('.tenh,.tbar'), function (x) { x.parentNode.removeChild(x); });
+  var tn = b.querySelector('.tn');
+  if (tn) { var m = /(\d+)\s*\/\s*(\d+)/.exec(tn.textContent); if (m && +m[2] > 0) { tn.textContent = 'ステップ ' + m[1] + ' / ' + m[2]; var bar = document.createElement('div'); bar.className = 'tbar'; bar.innerHTML = '<i style="width:' + Math.min(100, Math.round(100 * m[1] / m[2])) + '%"></i>'; tn.parentNode.insertBefore(bar, tn.nextSibling); } }
+  var row = document.createElement('div'); row.className = 'tenh';
+  row.innerHTML = '<button type="button" data-te="say">🔊 声で読む</button>' + (full ? '<button type="button" data-te="det">📖 くわしく</button>' : '') + '<button type="button" data-te="sz">🔠 文字 ' + GZN_[GS_.z] + '</button>' + (full && TR.name !== 'gcur' ? '<button type="button" data-te="help">😟 困ったとき</button>' : '');
+  b.appendChild(row);
+  var on = function (k, f) { var e = row.querySelector('[data-te="' + k + '"]'); if (e) e.onclick = function (ev) { ev.stopPropagation(); f(e); }; };
+  on('say', function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } var dt = b.querySelector('.tdet'); gsSpeak_(gsText_() + (dt ? '。' + (dt.textContent || '') : '')); });
+  on('sz', function (e) { GS_.z = (GS_.z + 1) % 3; gsSave_(); gsApply_(); e.textContent = '🔠 文字 ' + GZN_[GS_.z]; tourPos(); });
+  on('det', function () { var o = b.querySelector('.tdet'); if (o) { o.parentNode.removeChild(o); tourPos(); return; } var d = document.createElement('div'); d.className = 'tdet'; d.innerHTML = esc(tourDetail_(tourStep())).replace(/\n/g, '<br>'); b.insertBefore(d, row); tourPos(); if (GS_.v) gsSpeak_((d.textContent || '').replace(/【|】/g, '')); });
+  on('help', tourHelp_);
+  TR.rAt = Date.now(); TR.nudged = 0;
+  if (GS_.v) gsSpeak_(gsText_()); else gsStop_();
+}
+/** やさしい声かけ(お知らせの黄色い枠)。操作がないとき・ちがう所をさわったときに出す */
+function tourNudge_(msg) {
+  if (!TR.on || !TR.box || TR.hold) return;
+  var n = TR.box.querySelector('.tnudge');
+  if (!n) { n = document.createElement('div'); n.className = 'tnudge'; var tb = TR.box.querySelector('.tb') || TR.box.querySelector('.tenh'); TR.box.insertBefore(n, tb || null); }
+  n.innerHTML = esc(msg).replace(/\n/g, '<br>'); tourPos();
+  if (GS_.v) gsSpeak_(msg.replace(/💡/g, ''));
+}
+function tourNudgeMsg_(miss) {
+  var st = tourStep(), a = tourAct_(st), core = a === 'tap' ? '光っているところを、指で1回、ポンとさわってください。' : a === 'in' ? '光っている枠をさわって、入力してください。\n入れたら「次へ」をさわります。' : a === 'sel' ? '光っているところから、えらんでください。\nえらんだら「次へ」をさわります。' : '説明を読み終えたら、下の「つぎへ」をさわってください。';
+  return miss ? 'そこではありません。\n' + core : '💡 おこまりですか?\n' + core + '\nゆっくりで、大丈夫です。';
+}
+setInterval(function () {   // 20秒、なにも操作がないとき、やさしく声をかける
+  try {
+    if (!TR.on || TR.hold || TR.fin || TR.ws || !TR.el || !TR.rAt || TR.nudged) return;
+    var T = TOURS_[TR.name]; if (!T || T.auto) return;
+    if (Date.now() - TR.rAt < 20000) return;
+    TR.nudged = 1; tourNudge_(tourNudgeMsg_(false));
+  } catch (e) { /* 無視 */ }
+}, 2000);
+/** 「困ったとき」: 大きなボタンで、やり直し・ホームにもどる・基本の操作などを選べる */
+function tourHelp_() {
+  if (!TR.on || TR.hold || !TR.box) return;
+  TR.hold = true; TR.help = 1; TR.el = null; TR.hole.style.display = 'none'; gsStop_();
+  var b = TR.box, close = function () { TR.hold = false; TR.help = 0; TR.nudged = 0; TR.el = null; TR.wait = 0; b.classList.remove('big'); };
+  b.classList.add('big'); b.style.top = '6%'; b.style.left = '12px';
+  b.innerHTML = '<div class="tn">困ったときは</div>下から、えらんでください。<br>急がなくて大丈夫です。<br>こわれることは、ありません。<div class="thp">' +
+    '<button type="button" data-th="again">🔁 この説明を、もう一度見る</button>' +
+    '<button type="button" data-th="restart">⏮ このガイドを、最初からやり直す</button>' +
+    '<button type="button" data-th="home">🏠 ホーム(はじめの画面)にもどる</button>' +
+    '<button type="button" data-th="voice">🔊 自動で声に出して読む: ' + (GS_.v ? '入(いま読む設定)' : '切') + '</button>' +
+    '<button type="button" data-th="basic">📘 スマホの基本の操作を見る</button>' +
+    '<button type="button" class="q" data-th="end">ガイドを終わる</button></div>';
+  var on = function (k, f) { var e = b.querySelector('[data-th="' + k + '"]'); if (e) e.onclick = function (ev) { ev.stopPropagation(); f(); }; };
+  on('again', close);
+  on('restart', function () { var nm = TR.name; tourStart(nm); });
+  on('home', function () { tourStop(true); go('home'); });
+  on('voice', function () { GS_.v = GS_.v ? 0 : 1; gsSave_(); if (GS_.v) gsSpeak_('声で読みます'); else gsStop_(); TR.hold = false; tourHelp_(); });
+  on('basic', function () { tourStop(true); basicSheet_(); });
+  on('end', function () { tourStop(false, 'ガイドをやめました'); });
+}
+/** 「スマホの基本の操作」: さわる・動かす・もどる・困ったとき を、やさしい言葉で */
+var BASIC_ = [
+  ['👆', 'タップ(さわる)', '画面のボタンを、指の先で、ポンと1回さわることです。\n強くおす必要はありません。\n長くさわり続けると、別の動きになることがあるので、さっと離してください。'],
+  ['☝️', 'スクロール(画面を動かす)', '指を画面にあてたまま、上や下へ、すーっと動かします。\n画面の下にある内容が見えてきます。\n動かしすぎても、こわれません。'],
+  ['🏠', 'ホームにもどる', '画面の下にある「ホーム」をさわると、はじめの画面にもどります。\nどこにいるか分からなくなったら、ここにもどれば大丈夫です。'],
+  ['◁', 'ひとつ前の画面にもどる', 'スマホの「もどる」ボタン(◁ など)でも、ひとつ前の画面にもどれます。'],
+  ['🔠', '文字が小さいとき', 'ガイドの説明の枠にある「🔠 文字」をさわると、「ふつう・大・特大」と大きさが変わります。\nスマホ本体の設定で、文字を大きくすることもできます。'],
+  ['🔊', '声で読んでほしいとき', 'ガイドの説明の枠にある「🔊 声で読む」をさわると、説明を声で読みます。\n音が出ないときは、スマホの音量を上げてください。\n(端末によっては、使えないことがあります)'],
+  ['🆘', 'わからなくなったとき', 'LINEをいったん終わらせて、もう一度開いてください。何もこわれません。\nガイドの途中なら、「😟 困ったとき」から、やり直せます。'],
+  ['💬', '人に聞きたいとき', 'ホームの「チャット」から、役員にメッセージを送れます。\nロボットに、使い方を質問することもできます。']
+];
+function basicSheet_() {
+  var old = document.getElementById('basicsh'); if (old) old.parentNode.removeChild(old);
+  gsApply_(); var el = document.createElement('div'); el.className = 'mdl'; el.id = 'basicsh'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.style.zIndex = '99995';
+  el.innerHTML = '<div class="box" style="max-height:88vh"><h3 style="margin:0 0 4px;font-size:22px">📘 スマホの基本の操作</h3><p style="margin:0 0 12px;font-size:16px;line-height:1.6;font-weight:600">はじめての方は、ここから読んでください。<br>どれも、ゆっくりで大丈夫です。</p>' +
+    BASIC_.map(function (c) { return '<div class="bsc"><b>' + c[0] + ' ' + esc(c[1]) + '</b><div>' + esc(c[2]).replace(/\n/g, '<br>') + '</div></div>'; }).join('') +
+    '<div style="display:grid;gap:8px;margin-top:6px"><button type="button" class="btn" data-b="say">🔊 声で読む</button><button type="button" class="btn" data-b="sz">🔠 文字の大きさ: ' + GZN_[GS_.z] + '</button><button type="button" class="btn" data-b="go">ガイドをはじめる(何からやる?)</button><button type="button" class="btn ghost" data-b="x">とじる</button></div></div>';
+  document.body.appendChild(el);
+  var close = function () { gsStop_(); if (el.parentNode) el.parentNode.removeChild(el); };
+  el.onclick = function (e) { if (e.target === el) close(); };
+  var on = function (k, f) { var e = el.querySelector('[data-b="' + k + '"]'); if (e) e.onclick = function () { f(e); }; };
+  on('x', close);
+  on('say', function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_(BASIC_.map(function (c) { return c[1] + '。' + c[2].replace(/\n/g, '') ; }).join('。')); });
+  on('sz', function (e) { GS_.z = (GS_.z + 1) % 3; gsSave_(); gsApply_(); e.textContent = '🔠 文字の大きさ: ' + GZN_[GS_.z]; });
+  on('go', function () { close(); tourStop(true); GD_.on = true; GD_.pick = '__start'; try { localStorage.setItem('hmtGuide', '1'); } catch (e) { /* なくても動く */ } if ((location.hash || '#') === '#' || location.hash === '#home') homeView(); else go('home'); });
+}
+/* もとの関数に、強化をかぶせる(説明の枠が作りなおされるたびに、ボタンを足す) */
+(function () {
+  var wrap = function (name, mode) { var f = window[name]; if (typeof f !== 'function') return; window[name] = function () { var r = f.apply(this, arguments); try { tourEnh_(mode); } catch (e) { /* 無視 */ } return r; }; };
+  wrap('tourRender', 'full'); wrap('tourEnd', 'lite'); wrap('tourAsk', 'lite'); wrap('tourWaitUI', 'lite'); wrap('tourFloat_', 'lite'); wrap('tourDlg_', 'lite'); wrap('tourCustom', 'lite');
+  var tk = window.tourTick;
+  window.tourTick = function () {
+    if (TR.help) return; var rv = tk.apply(this, arguments);
+    try {   // 文字が大きくて、説明の枠が光っている場所にかさなるときは、場所を画面の上のほうへ動かして、枠をその下に出す
+      if (TR.on && !TR.hold && !TR.fin && TR.el && TR.box && TR.adj !== TR.i && TR.hole && TR.hole.style.display === 'block' && tourVisible(TR.el)) {
+        var r = TR.el.getBoundingClientRect(), bh = TR.box.offsetHeight, vh = window.innerHeight, still = Math.abs(r.top - (TR.lt || -999)) < 2; TR.lt = r.top;
+        if (!still) return rv;   // 画面が動いている間は待つ(止まってから、いちど だけ判断する)
+        TR.adj = TR.i;
+        if (bh + 20 > r.top - 14 && bh + 20 > vh - r.bottom - 14 && r.height < vh - bh - 40) { TR.el.style.scrollMarginTop = '74px'; try { TR.el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { TR.el.scrollIntoView(); } }
+      }
+    } catch (e) { /* 無視 */ }
+    return rv;
+  };
+})();
 /* ---------- AIに聞く(使い方案内) ---------- */
 var AI = { msgs: [], faq: null, busy: false, last: '' };
 var AIF_ = [
