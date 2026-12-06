@@ -1483,7 +1483,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-1 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-2 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6767,6 +6767,7 @@ function numView() {
 /* ---------- 演芸会 紙申込登録(管理者): 紙の申込書の写真 → 印刷された回覧元名から班を判定 → 申込した方を選んで登録 ---------- */
 var PP = { cand: null, sel: null, done: 0, q: [], img: '' };
 function paperView() {
+  PP.live = false;
   function nextInQueue() { if (PP.q.length) { var f = PP.q.shift(); scan(f); return true; } return false; }
   function scan(f) {
     var st = $('#ppst'); if (st) st.textContent = '写真を読み取っています…(少し待ってください)' + (PP.q.length ? ' 残り' + PP.q.length + '枚' : '');
@@ -6774,12 +6775,25 @@ function paperView() {
     shrinkImage(f, 1600).then(function (data) { PP.img = data; return api('a_paper_ocr', { data: data }); }).then(function (r) { cands(r.cands, r.text); }).catch(function (e) { toast(e.message || '読み取れませんでした'); if (!nextInQueue()) top(''); });
   }
   function top(msg) {
-    PP.cand = null; PP.sel = null;
+    PP.cand = null; PP.sel = null; liveStop_();
     sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px">紙の申込書を、写真に撮ってください。<b>印刷されている回覧元の名前</b>から、どの班の申込かを判定します。回覧元が交代していても、班の方の名前から班を探します。<br><span class="small">写真は、まとめて何枚でも選べます(1枚ずつ、つづけて登録できます)。</span></p>' +
-      '<label class="btn" for="ppf" style="display:block;text-align:center;cursor:pointer">📷 申込書の写真を撮る・選ぶ</label><input type="file" id="ppf" accept="image/*" multiple hidden>' +
+      '<button type="button" class="btn" id="pplive" style="display:block;width:100%">🎥 カメラで連続スキャン(ピントが合ったら自動)</button><div id="pplivebox" style="margin-top:8px"></div>' +
+      '<label class="btn ghost" for="ppf" style="display:block;text-align:center;cursor:pointer;margin-top:8px">📷 写真を撮る・選ぶ(何枚でも)</label><input type="file" id="ppf" accept="image/*" multiple hidden>' +
       '<div id="ppst" class="small" style="margin-top:8px">' + (msg || (PP.done ? 'このあと、' + PP.done + '件 登録しました。つづけて、次の申込書をどうぞ。' : '')) + '</div></div>' +
       '<div class="card"><h2>写真がうまくいかないとき</h2><p class="muted" style="margin:0 0 6px">回覧元や班の方の名前を打って探せます</p><div style="display:flex;gap:8px"><input class="inp" id="ppq" maxlength="30" placeholder="名前(一部でOK)" style="flex:1"><button class="btn" id="ppqb" type="button" style="width:auto;padding:0 16px">探す</button></div></div>', 'officer');
     $('#ppf').onchange = function () { var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length) return; PP.q = fs; nextInQueue(); };
+    /* カメラで連続スキャン: 申込書を映す → ピントが合うと自動で読む → 班の候補 → 登録 → 自動でカメラにもどる */
+    function startLive() {
+      PP.live = true; var b = $('#pplive'); if (b) b.textContent = '⏹ スキャンを止める';
+      liveStart_($('#pplivebox'), function (text, frame) {
+        PP.img = frame || ''; liveStop_();
+        api('a_paper_match', { text: text }).then(function (r) { cands(r.cands, text); }).catch(function (e) { toast(e.message || '班を調べられませんでした'); top(''); });
+        return [];
+      });
+      var xb = document.querySelector('#pplivebox #lv_x'); if (xb) xb.addEventListener('click', function () { PP.live = false; var b2 = $('#pplive'); if (b2) b2.textContent = '🎥 カメラで連続スキャン(ピントが合ったら自動)'; });
+    }
+    $('#pplive').onclick = function () { if (LV.on) { liveStop_(); PP.live = false; $('#pplivebox').innerHTML = ''; this.textContent = '🎥 カメラで連続スキャン(ピントが合ったら自動)'; return; } startLive(); };
+    if (PP.live) startLive();
     $('#ppqb').onclick = function () { var q = $('#ppq').value.trim(); if (!q) return; PP.img = ''; api('a_paper_find', { q: q }).then(function (r) { cands(r.cands, ''); }).catch(function (e) { toast(e.message); }); };
   }
   var VIA = { head: '回覧元', prev: '前任の回覧元', member: '班員(回覧元は交代?)', han: '班の表記', names: '申込者の名前から' };
@@ -7737,6 +7751,7 @@ function faEdit(f) {
 function loadMe(fresh) { return api('me', fresh ? { fresh: 1 } : undefined).then(function (me) { S.me = me; return me; }); }
 function route() {
   var me = S.me; if (!me) return;
+  try { if (LV.on) liveStop_(); } catch (e) { /* 無視 */ }   // 画面を移ったら、カメラを止める
   if (document.querySelector('#app .tile')) S.homeY = window.scrollY;   // ホームを離れるとき、見ていた位置を覚える
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
