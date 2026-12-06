@@ -1502,7 +1502,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-4 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-5 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -3792,6 +3792,7 @@ var TR = { on: false, name: '', i: 0, t: 0, wait: 0, fin: false, ws: false, hole
 })();
 function tourStart(name) {
   var T = TOURS_[name]; if (!T) return; tourStop(true);
+  try { trk_('d', name === 'gcur' ? 'gtutorial' : name); } catch (e) { /* 記録できなくても、使うのには関係ない */ }
   window.HMT_TUT = 1;   // ガイドのあいだは、カルタのロボットが札を取らない(説明を読んでいる間に終わらないように)
   if (T.steps0) T.steps = T.steps0; else T.steps0 = T.steps;
   GD_.pick = null;   // ガイドから戻ったときは、メニュー選びの最初から出す
@@ -4017,11 +4018,13 @@ var GZN_ = ['ふつう', '大', '特大'];
 function gsSave_() { try { localStorage.setItem('hmtGz', String(GS_.z)); localStorage.setItem('hmtGv', String(GS_.v)); } catch (e) { /* なくても動く */ } }
 function gsApply_() { if (!document.body) return; document.body.classList.remove('gz0', 'gz1', 'gz2'); document.body.classList.add('gz' + GS_.z); }
 if (document.body) gsApply_(); else document.addEventListener('DOMContentLoaded', gsApply_);
+function gsOk_() { try { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance) && !GS_.nov; } catch (e) { return false; } }
+function gsHideVoice_() { GS_.nov = 1; try { Array.prototype.forEach.call(document.querySelectorAll('[data-te="say"],[data-th="voice"],[data-b="say"]'), function (x) { x.style.display = 'none'; }); } catch (e) { /* 無視 */ } }
 function gsStop_() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ } }
 function gsSpeak_(txt) {
   try {
-    var ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) { toast('この端末では、声で読む機能が使えません'); return false; }
-    ss.cancel(); var u = new SpeechSynthesisUtterance(String(txt || '')); u.lang = 'ja-JP'; u.rate = 0.85; ss.speak(u); return true;
+    var ss = window.speechSynthesis; if (!gsOk_()) { gsHideVoice_(); return false; }
+    ss.cancel(); var u = new SpeechSynthesisUtterance(String(txt || '')); u.lang = 'ja-JP'; u.rate = 0.85; u.onerror = function (ev) { if (ev && ev.error && ev.error !== 'canceled' && ev.error !== 'interrupted') gsHideVoice_(); }; ss.speak(u); return true;
   } catch (e) { return false; }
 }
 /** いま出ている説明の文だけを、読み上げ用に取り出す(ボタンや進みぐあいは除く) */
@@ -4047,7 +4050,7 @@ function tourEnh_(mode) {
   var tn = b.querySelector('.tn');
   if (tn) { var m = /(\d+)\s*\/\s*(\d+)/.exec(tn.textContent); if (m && +m[2] > 0) { tn.textContent = 'ステップ ' + m[1] + ' / ' + m[2]; var bar = document.createElement('div'); bar.className = 'tbar'; bar.innerHTML = '<i style="width:' + Math.min(100, Math.round(100 * m[1] / m[2])) + '%"></i>'; tn.parentNode.insertBefore(bar, tn.nextSibling); } }
   var row = document.createElement('div'); row.className = 'tenh';
-  row.innerHTML = '<button type="button" data-te="say">🔊 声で読む</button>' + (full ? '<button type="button" data-te="det">📖 くわしく</button>' : '') + '<button type="button" data-te="sz">🔠 文字 ' + GZN_[GS_.z] + '</button>' + (full && TR.name !== 'gcur' ? '<button type="button" data-te="help">😟 困ったとき</button>' : '');
+  row.innerHTML = (gsOk_() ? '<button type="button" data-te="say">🔊 声で読む</button>' : '') + (full ? '<button type="button" data-te="det">📖 くわしく</button>' : '') + '<button type="button" data-te="sz">🔠 文字 ' + GZN_[GS_.z] + '</button>' + (full && TR.name !== 'gcur' ? '<button type="button" data-te="help">😟 困ったとき</button>' : '');
   b.appendChild(row);
   var on = function (k, f) { var e = row.querySelector('[data-te="' + k + '"]'); if (e) e.onclick = function (ev) { ev.stopPropagation(); f(e); }; };
   on('say', function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } var dt = b.querySelector('.tdet'); gsSpeak_(gsText_() + (dt ? '。' + (dt.textContent || '') : '')); });
@@ -4087,7 +4090,7 @@ function tourHelp_() {
     '<button type="button" data-th="again">🔁 この説明を、もう一度見る</button>' +
     '<button type="button" data-th="restart">⏮ このガイドを、最初からやり直す</button>' +
     '<button type="button" data-th="home">🏠 ホーム(はじめの画面)にもどる</button>' +
-    '<button type="button" data-th="voice">🔊 自動で声に出して読む: ' + (GS_.v ? '入(いま読む設定)' : '切') + '</button>' +
+    (gsOk_() ? '<button type="button" data-th="voice">🔊 自動で声に出して読む: ' + (GS_.v ? '入(いま読む設定)' : '切') + '</button>' : '') +
     '<button type="button" data-th="basic">📘 スマホの基本の操作を見る</button>' +
     '<button type="button" class="q" data-th="end">ガイドを終わる</button></div>';
   var on = function (k, f) { var e = b.querySelector('[data-th="' + k + '"]'); if (e) e.onclick = function (ev) { ev.stopPropagation(); f(); }; };
@@ -4110,17 +4113,18 @@ var BASIC_ = [
   ['💬', '人に聞きたいとき', 'ホームの「チャット」から、役員にメッセージを送れます。\nロボットに、使い方を質問することもできます。']
 ];
 function basicSheet_() {
+  try { trk_('d', 'basic'); } catch (e) { /* 無視 */ }
   var old = document.getElementById('basicsh'); if (old) old.parentNode.removeChild(old);
   gsApply_(); var el = document.createElement('div'); el.className = 'mdl'; el.id = 'basicsh'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.style.zIndex = '99995';
   el.innerHTML = '<div class="box" style="max-height:88vh"><h3 style="margin:0 0 4px;font-size:22px">📘 スマホの基本の操作</h3><p style="margin:0 0 12px;font-size:16px;line-height:1.6;font-weight:600">はじめての方は、ここから読んでください。<br>どれも、ゆっくりで大丈夫です。</p>' +
-    BASIC_.map(function (c) { return '<div class="bsc"><b>' + c[0] + ' ' + esc(c[1]) + '</b><div>' + esc(c[2]).replace(/\n/g, '<br>') + '</div></div>'; }).join('') +
-    '<div style="display:grid;gap:8px;margin-top:6px"><button type="button" class="btn" data-b="say">🔊 声で読む</button><button type="button" class="btn" data-b="sz">🔠 文字の大きさ: ' + GZN_[GS_.z] + '</button><button type="button" class="btn" data-b="go">ガイドをはじめる(何からやる?)</button><button type="button" class="btn ghost" data-b="x">とじる</button></div></div>';
+    BASIC_.filter(function (c) { return gsOk_() || c[0] !== '🔊'; }).map(function (c) { return '<div class="bsc"><b>' + c[0] + ' ' + esc(c[1]) + '</b><div>' + esc(c[2]).replace(/\n/g, '<br>') + '</div></div>'; }).join('') +
+    '<div style="display:grid;gap:8px;margin-top:6px">' + (gsOk_() ? '<button type="button" class="btn" data-b="say">🔊 声で読む</button>' : '') + '<button type="button" class="btn" data-b="sz">🔠 文字の大きさ: ' + GZN_[GS_.z] + '</button><button type="button" class="btn" data-b="go">ガイドをはじめる(何からやる?)</button><button type="button" class="btn ghost" data-b="x">とじる</button></div></div>';
   document.body.appendChild(el);
   var close = function () { gsStop_(); if (el.parentNode) el.parentNode.removeChild(el); };
   el.onclick = function (e) { if (e.target === el) close(); };
   var on = function (k, f) { var e = el.querySelector('[data-b="' + k + '"]'); if (e) e.onclick = function () { f(e); }; };
   on('x', close);
-  on('say', function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_(BASIC_.map(function (c) { return c[1] + '。' + c[2].replace(/\n/g, '') ; }).join('。')); });
+  on('say', function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_(BASIC_.filter(function (c) { return c[0] !== '🔊'; }).map(function (c) { return c[1] + '。' + c[2].replace(/\n/g, '') ; }).join('。')); });
   on('sz', function (e) { GS_.z = (GS_.z + 1) % 3; gsSave_(); gsApply_(); e.textContent = '🔠 文字の大きさ: ' + GZN_[GS_.z]; });
   on('go', function () { close(); tourStop(true); GD_.on = true; GD_.pick = '__start'; try { localStorage.setItem('hmtGuide', '1'); } catch (e) { /* なくても動く */ } if ((location.hash || '#') === '#' || location.hash === '#home') homeView(); else go('home'); });
 }
