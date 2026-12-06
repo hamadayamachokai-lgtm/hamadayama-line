@@ -1529,7 +1529,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1562,7 +1562,7 @@ function homeView() {
     var q = document.querySelector('.gdq'), ws = Array.prototype.map.call(document.querySelectorAll('.gdg .gdw'), function (x) { return x.textContent; });
     gsSpeak_((q ? q.textContent : '') + '。' + ws.join('。'));
   }; });
-  var gvc = $('#gdvoice'); if (gvc) gvc.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_(GVOICE_); };
+  var gvc = $('#gdvoice'); if (gvc) gvc.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } GS_.v = 1; gsSave_(); toast('これから、ガイドの説明も、声で読みます'); gsSpeak_(GVOICE_); };
   gdSearchInit();
   Array.prototype.forEach.call(document.querySelectorAll('[data-gpick]'), function (b) { b.onclick = function () { GD_.pick = b.dataset.gpick || null; tourStop(true); homeView(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('.hqy'), function (bt) {
@@ -3864,6 +3864,12 @@ function tourStart(name) {
   TR.t = setInterval(tourTick, 150);
   if (T.home && (location.hash || '#') !== '#' && location.hash !== '#home') go('home');
 }
+/** 「やめる」「ガイドを終わる」で、ガイドを終えたとき: ホームの「ガイド」ボタンも OFF にもどす */
+function tourQuit_(msg) {
+  GD_.on = false; GD_.pick = null; try { localStorage.setItem('hmtGuide', '0'); } catch (e) { /* なくても動く */ }
+  tourStop(false, msg);
+  try { var h0 = location.hash || '#'; if (h0 === '#' || h0 === '#home') homeView(); } catch (e) { /* 無視 */ }
+}
 function tourStop(quiet, msg) {
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ }
   window.HMT_TUT = 0; try { var nd = document.getElementById('navdemo'); if (nd) nd.remove(); } catch (e) { /* 無視 */ } try { clearTimeout(TR.at); } catch (e) { /* 無視 */ }
@@ -3940,7 +3946,7 @@ function tourRender(st) {
   }
   var nb = TR.box.querySelector('[data-tn]'); if (nb) nb.onclick = function (ev) { ev.stopPropagation(); tourNext(); };
   var pb = TR.box.querySelector('[data-tb]'); if (pb) pb.onclick = function (ev) { ev.stopPropagation(); tourPrev(); };
-  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourStop(false, 'ガイドをやめました'); };
+  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourQuit_('ガイドをやめました'); };
   var ob = TR.box.querySelector('[data-to]'); if (ob) ob.onclick = function (ev) { ev.stopPropagation(); tourOther_(); };
 }
 function tourPos() {
@@ -4037,12 +4043,12 @@ function tourEnd(mode) {
   TR.fin = true; TR.ws = false; TR.hold = false; TR.el = null;
   if (mode === 'no') {
     TR.box.innerHTML = 'ガイドを終わります。<br><br>戻るときは、赤く光っている「ホーム」からお戻りください!<br><br>またガイドでお待ちしてます。<div class="tb"><button type="button" class="q" data-tx="1">ガイドを終わる</button></div>';
-    TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourStop(true); };
+    TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourQuit_(''); };
     return;
   }
   var CF = (TOURS_[TR.name] || {}).fin || (TR.g && GFIN_[TR.g.key]) || null;   // 「どうでしたか?」のような、ガイドごとの終わりの文
   TR.box.innerHTML = (CF ? esc(CF.say).replace(/\n/g, '<br>') + '<br><br><span style="font-size:17px;font-weight:700">戻るときには、赤く光っている「ホーム」を押してください</span>' : 'このガイドは完了です!<br>できました😊<br><br>あとは画面の指示に従ってください<br><span style="font-size:14px">(まだ画面が読み込めていないときは、少しお待ちください)</span><br><br><span style="font-size:17px;font-weight:700">戻るときには、赤く光っている「ホーム」を押してください</span>') + '<div class="tb"><button type="button" class="q" data-tx="1">' + (CF ? esc(CF.btn) : 'ガイドを終わる') + '</button><button type="button" data-to="1">' + (CF && CF.other ? esc(CF.other) : '他も見てみる') + '</button></div>';
-  TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourStop(true); };
+  TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourQuit_(''); };
   TR.box.querySelector('[data-to]').onclick = function (ev) { ev.stopPropagation(); tourOther_(); };
 }
 function tourOther_() {   // 「別のガイドをする」「他も見てみる」: ガイドを終えて、ホームのガイド選びにもどる
@@ -4056,14 +4062,14 @@ function tourWaitUI(txt) {
     TR.box.querySelector('[data-tw="ok"]').onclick = function (ev) { ev.stopPropagation(); TR.force = TR.i; TR.fl = 0; TR.wait = 0; TR.ws = false; TR.el = null; tourTick(); };
     TR.box.querySelector('[data-tw="skip"]').onclick = function (ev) { ev.stopPropagation(); TR.force = -1; tourNext(); };
   } else TR.box.innerHTML = esc(txt) + '<div class="tb"><button type="button" class="q" data-tq="1">やめる</button></div>';
-  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourStop(false, 'ガイドをやめました'); };
+  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourQuit_('ガイドをやめました'); };
 }
 /** 「表示されました」と言われたのに、光らせる場所が見つからないとき: 場所は光らせず、説明だけ大きく出す */
 function tourFloat_(st) {
   var sy = typeof st.say === 'function' ? st.say() : st.say; TR.hole.style.display = 'none'; TR.box.style.top = '22%'; TR.box.style.left = '12px'; TR.ws = true;
   TR.box.innerHTML = '<div class="tn">' + (TR.i + 1) + ' / ' + TOURS_[TR.name].steps.length + '</div>' + esc(sy || '').replace(/\n/g, '<br>') + '<div class="small" style="font-size:13px;font-weight:600;margin-top:6px;color:#666">(光らせる場所が見つからなかったので、説明だけ出しています)</div><div class="tb"><button type="button" data-tn="1">次へ</button><button type="button" class="q" data-tq="1">やめる</button></div>';
   TR.box.querySelector('[data-tn]').onclick = function (ev) { ev.stopPropagation(); TR.force = -1; tourNext(); };
-  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourStop(false, 'ガイドをやめました'); };
+  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourQuit_('ガイドをやめました'); };
 }
 /** 画面いっぱいの大きな案内(ボタンを選ぶ): st.dlg() が { say, btns:[[文字, 合図]] } を返し、押されたら st.act(合図) を呼ぶ */
 function tourDlg_(st) {
@@ -4086,7 +4092,7 @@ function gsSpeak_(txt) {
   try {
     var ss = window.speechSynthesis; if (!gsOk_()) { gsHideVoice_(); return false; }
     var u = new SpeechSynthesisUtterance(String(txt || '')), v = gsVoice_(); if (v) u.voice = v; u.lang = 'ja-JP'; u.rate = 0.9; u.volume = 1; GS_.u = u;   // iPhoneは、変数に持っておかないと途中で止まることがある
-    u.onerror = function (ev) { if (ev && ev.error && ev.error !== 'canceled' && ev.error !== 'interrupted') gsHideVoice_(); };
+    u.onerror = function (ev) { if (ev && /^(synthesis-unavailable|language-unavailable|voice-unavailable)$/.test(ev.error || '')) gsHideVoice_(); };   // 「さわって始めていない」などの一時的なエラーでは、ボタンを消さない
     var go = function () { try { if (ss.paused) ss.resume(); ss.speak(u); } catch (e) { /* 無視 */ } };
     if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(go, 150); } else go();   // iPhoneは、ボタンを押した直後に話さないと、声が出ない
     return true;
@@ -4189,7 +4195,7 @@ function tourHelp_() {
   on('home', function () { tourStop(true); go('home'); });
   on('voice', function () { GS_.v = GS_.v ? 0 : 1; gsSave_(); if (GS_.v) gsSpeak_('声で読みます'); else gsStop_(); TR.hold = false; tourHelp_(); });
   on('basic', function () { tourStop(true); basicSheet_(); });
-  on('end', function () { tourStop(false, 'ガイドをやめました'); });
+  on('end', function () { tourQuit_('ガイドをやめました'); });
 }
 /** 「スマホの基本の操作」: さわる・動かす・もどる・困ったとき を、やさしい言葉で */
 var BASIC_ = [
@@ -5686,7 +5692,8 @@ function kbwDraw() {
       '<textarea id="wzadd" class="wzin" rows="2" placeholder="自分で入力(1つ分)"></textarea><div class="wzrow"><button class="btn sec2" id="wzaddb">追加する</button>' + (n === 6 ? '<button class="btn sec2" id="wzblank">空白の列を入れる</button>' : '') + '</div>';
     bind = function () {
       var put = function (arr) { kbSetLines(d, k, arr); kbwDraw(); };
-      Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { KBV.wzK = b.dataset.tab; kbwDraw(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-gm]'), function (b) { b.onclick = function () { AN.gm = b.dataset.gm; var y = window.scrollY; anDraw(); window.scrollTo(0, y); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { KBV.wzK = b.dataset.tab; kbwDraw(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-sl]'), function (b) { b.onclick = function () { d.sponsorLabel = b.dataset.sl; kbwDraw(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function (b) { b.onclick = function () { var a = kbLines(d, k); a.push({ t: b.dataset.add, r: [] }); put(a); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (b) { b.onclick = function () { var a = kbLines(d, k); a.splice(Number(b.dataset.del), 1); put(a); }; });
@@ -6137,7 +6144,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=62'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=63'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
@@ -7029,12 +7036,71 @@ document.addEventListener('click', function (e) {
 var TRK_LASTG_ = '';
 function trkSetup_() { try { var k = gSetupKey_(); if (k && k !== 'gcards' && !CNAME_[k]) { if (k !== TRK_LASTG_) { TRK_LASTG_ = k; trk_('g', k); } } else if (!k) TRK_LASTG_ = ''; } catch (e) { /* 無視 */ } }
 /* ---------- 管理者: LINEの分析 ---------- */
-var AN = { days: 30, tab: 'btn', d: null, open: '', q: '' };
+var AN = { days: 30, tab: 'sum', d: null, open: '', q: '', gm: 'g' };
 function analyticsView() {
   sub('LINEの分析', '<div class="skel" style="height:240px"></div>', 'officer');
   api('a_analytics', { days: AN.days }).then(function (d) { AN.d = d; anDraw(); }).catch(function (e) { sub('LINEの分析', '<div class="card">' + esc(e.message || '読み込めませんでした') + '</div>', 'officer'); });
 }
 function anName_(kind, k) { return kind === 'ゲーム' ? (CNAME_[k] || GNAME_[k] || k) : (LABEL[k] || NAVLABEL[k] || k); }
+/* ---- 管理システムの分析と同じ内容(登録状況・利用ランキング・月別・ガイド) ---- */
+function anGName_(k) {
+  var GN = { gdoff: 'ガイドの終了方法', allmenu: '画面ボタンの説明', basic: '基本の操作(はじめての方へ)', game: 'GAMEを開く', gplay: 'ゲームで遊ぶ手順', gtutorial: 'ゲームのチュートリアル', __start: '何からやればいいか', scut: 'ショートカットの登録・削除', tset: '設定', chatlong: 'チャットの見かた', tweetfind: 'つぶやきを探す' };
+  if (GN[k]) return GN[k]; var b = String(k).replace(/^m_/, ''); if (LABEL[b]) return LABEL[b];
+  var g = b.replace(/^g_/, ''); if (CNAME_[g]) return CNAME_[g] + 'の遊び方'; if (GNAME_[g]) return GNAME_[g] + 'の遊び方';
+  return (TOURS_[k] && TOURS_[k].t) || k;
+}
+function anCard_(t, v, sub) { return '<div style="flex:1 1 130px;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;background:#fff"><div class="small">' + t + '</div><div style="font-size:24px;font-weight:800;color:#2f6f4f">' + v + '</div><div class="small">' + sub + '</div></div>'; }
+function anPbar_(p, col) { return '<div style="height:12px;background:#eef0f3;border-radius:6px;overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:' + Math.min(100, p) + '%;background:' + col + '"></div></div>'; }
+function anPct_(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
+function anSumHtml_(d) {
+  var t = d.total || { members: 0, line: 0 }, h = '<div class="card"><h2>LINEの登録状況</h2><p class="muted" style="margin:0 0 6px">在籍の会員のうち、LINEに登録している会員の割合です。町を押すと、班ごとが見られます。</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">' + anCard_('在籍の会員', t.members + '人', '') + anCard_('LINE登録', t.line + '人', '') + anCard_('登録率', anPct_(t.line, t.members) + '%', '') + '</div>' + anPbar_(anPct_(t.line, t.members), '#06c755');
+  (d.towns || []).forEach(function (tw) {
+    var id = 'town:' + tw.town, op = AN.open === id;
+    h += '<div class="anr" data-id="' + esc(id) + '" style="padding:8px 0;border-bottom:1px solid #e5e7eb;cursor:pointer"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">' + esc(tw.town) + '</b><span class="small">' + tw.line + ' / ' + tw.members + '人 ・ ' + anPct_(tw.line, tw.members) + '%</span></div>' + anPbar_(anPct_(tw.line, tw.members), '#2f6f4f') +
+      (op ? tw.hans.map(function (x) { return '<div style="display:flex;gap:8px;padding:3px 0 3px 14px"><span style="flex:1">' + esc(x.han) + '</span><span class="small">' + x.line + ' / ' + x.members + '人 ・ ' + anPct_(x.line, x.members) + '%</span></div>'; }).join('') : '') + '</div>';
+  });
+  return h + '</div>';
+}
+function anRankHtml_(d) {
+  var rk = d.rank || { all: [], access: [], btn: [] }, med = ['🥇', '🥈', '🥉', '4位', '5位'];
+  var tbl = function (list, unit) { return list.length ? list.map(function (x, i) { return '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #eef0f3;align-items:flex-start"><b style="min-width:34px">' + med[i] + '</b><span style="flex:1;min-width:0">' + esc(x.nm) + '<br><span class="small">' + esc(x.st) + '</span></span><b style="white-space:nowrap">' + x.n + unit + '</b></div>'; }).join('') : '<p class="muted">まだ記録がありません。</p>'; };
+  var h = '<div class="card"><h2>総合利用 ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">すべてのボタンの利用回数の合計です(これまでの記録)。</p>' + tbl(rk.all, '回') + '</div>' +
+    '<div class="card"><h2>ログイン回数 ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">LINEを開いた回数です(記録は、この機能を入れた日からです)。</p>' + tbl(rk.access, '回') + '</div>' +
+    '<div class="card"><h2>各ボタンの ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">ボタンは、よく使われている順です。</p>';
+  rk.btn.forEach(function (b) { h += '<div style="margin:10px 0 2px"><b>' + esc(anName_('画面', b.k)) + '</b> <span class="small">(合計 ' + b.n + '回 ・ ' + b.users + '人)</span></div>' + tbl(b.list, '回'); });
+  return h + '</div>';
+}
+function anMonthsHtml_(d) {
+  if (!d.months || !d.months.length) return '';
+  var sum = function (o) { return Object.keys(o).reduce(function (t, k) { return t + o[k]; }, 0); }, tp = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).map(function (x) { return esc(anName_('画面', x[0])) + ' ' + x[1]; }).join('、'); };
+  return '<div class="card"><h2>月ごとの利用(これまでの記録)</h2><p class="muted" style="margin:0 0 6px">月ごとの、ボタンを押した回数です。</p>' + d.months.map(function (m) {
+    return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb"><b>' + esc(m.ym) + '</b> <span class="small">一般 ' + sum(m.g) + '回 ・ 役員 ' + sum(m.o) + '回</span><br><span class="small">一般: ' + (tp(m.g) || 'なし') + '</span><br><span class="small">役員: ' + (tp(m.o) || 'なし') + '</span></div>';
+  }).join('') + '</div>';
+}
+function anGantt_(rows, cols, bucket, nmf) {
+  var mx = 1; rows.forEach(function (r) { r.cells.forEach(function (c) { if (c > mx) mx = c; }); });
+  var W = 20, head = '<tr><th style="position:sticky;left:0;background:#fff;z-index:2;min-width:130px;text-align:left;font-size:12px"></th><th style="font-size:11px;min-width:50px">回数</th>' + cols.map(function (c, i) { var sh = bucket > 1 || i % 5 === 0 || i === cols.length - 1; return '<th style="font-size:10px;font-weight:600;min-width:' + W + 'px;max-width:' + W + 'px;padding:0;color:#667;writing-mode:vertical-rl;height:38px">' + (sh ? esc(c) : '') + '</th>'; }).join('') + '</tr>';
+  var body = rows.map(function (r) {
+    var f = -1, l = -1; r.cells.forEach(function (c, i) { if (c) { if (f < 0) f = i; l = i; } });
+    return '<tr><td style="position:sticky;left:0;background:#fff;z-index:1;font-size:13px;font-weight:700;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis">' + esc(nmf(r)) + '</td><td style="font-size:12px;white-space:nowrap;text-align:right">' + r.n + '回' + (r.users != null ? '・' + r.users + '人' : '') + '</td>' + r.cells.map(function (c, i) {
+      var inb = i >= f && i <= l, bg = c ? 'rgba(6,160,80,' + (0.25 + 0.75 * c / mx).toFixed(2) + ')' : (inb ? '#e3efe8' : '#f4f5f7');
+      return '<td title="' + esc(cols[i]) + ': ' + c + '回" style="min-width:' + W + 'px;height:22px;padding:0;border:1px solid #fff;background:' + bg + ';font-size:10px;text-align:center;color:#063">' + (c || '') + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+  setTimeout(function () { try { Array.prototype.forEach.call(document.querySelectorAll('.anguig'), function (x) { x.scrollLeft = x.scrollWidth; }); } catch (e) { /* 無視 */ } }, 30);
+  return '<div class="anguig" style="overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px"><table style="border-collapse:collapse;width:max-content">' + head + body + '</table></div>';
+}
+function anGuideHtml_(d) {
+  var g = d.guide || { rows: [], members: [], cols: [], users: 0, total: 0, active: 0 }, r1 = anPct_(g.users, g.active), r2 = anPct_(g.users, d.approved), bk = g.bucket === 1 ? '1日ごと' : g.bucket === 7 ? '1週間ごと' : '30日ごと';
+  return '<div class="card"><h2>ガイドの利用(どれぐらい需要があるか)</h2><p class="muted" style="margin:0 0 8px">会員がガイドを始めた回数です。記録は、この機能を入れた日からです。</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">' + anCard_('ガイドを使った人', g.users + '人', 'のべ ' + g.total + '回') + anCard_('LINEを使った人のうち', r1 + '%', g.active + '人中') + anCard_('登録会員のうち', r2 + '%', d.approved + '人中') + '</div>' +
+    '<div class="small">LINEを使った人のうち、ガイドを使った割合</div>' + anPbar_(r1, '#06c755') + '<div class="small">登録会員のうち、ガイドを使った割合</div>' + anPbar_(r2, '#7f68b3') +
+    '<h3 style="margin:12px 0 6px">ガンチャート(' + bk + '・濃いほど たくさん使われた)</h3>' +
+    '<div style="display:flex;gap:6px;margin:0 0 8px"><button type="button" class="ch' + (AN.gm === 'g' ? ' on' : '') + '" data-gm="g" style="flex:1">ガイド別</button><button type="button" class="ch' + (AN.gm === 'm' ? ' on' : '') + '" data-gm="m" style="flex:1">会員別</button></div>' +
+    (AN.gm === 'g' ? (g.rows.length ? anGantt_(g.rows, g.cols, g.bucket, function (r) { return anGName_(r.k); }) + '<p class="small" style="margin:6px 0 0">上にあるほど、よく使われたガイドです。</p>' : '<p class="muted">この期間は、ガイドの記録がありません。</p>')
+      : (g.members.length ? anGantt_(g.members, g.cols, g.bucket, function (r) { return r.nm; }) + '<p class="small" style="margin:6px 0 0">回数が多い順です。</p>' : '<p class="muted">この期間は、ガイドを使った会員がいません。</p>')) + '</div>';
+}
 function anBars_(rows, kindLabel, withZero) {
   var max = rows.reduce(function (m, r) { return Math.max(m, r.n); }, 1);
   return rows.map(function (r, i) {
@@ -7045,17 +7111,20 @@ function anBars_(rows, kindLabel, withZero) {
   }).join('');
 }
 function anDraw() {
-  var d = AN.d, tabs = [['btn', 'ボタン順位'], ['game', 'ゲーム順位'], ['mem', '会員ごと']];
+  var d = AN.d, tabs = [['sum', '登録状況'], ['rank', '利用ランキング'], ['btn', 'ボタン順位'], ['game', 'ゲーム順位'], ['guide', 'ガイド'], ['mem', '会員ごと']];
   var head = '<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + [[30, '30日'], [90, '90日'], [365, '1年']].map(function (x) { return '<button type="button" class="ch' + (AN.days === x[0] ? ' on' : '') + '" data-days="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     '<div class="small">直近 ' + d.days + '日 ・ 記録 ' + d.logs + '件 ・ 使った会員 ' + d.active + '人 / 承認済み ' + d.approved + '人' + (d.since ? '<br>記録は ' + esc(d.since) + ' から たまっています。それより前の分は ありません。' : '<br>まだ記録がありません。会員が使うと、ここにたまります。') + '</div></div>' +
-    '<div style="display:flex;gap:6px;margin:0 0 10px">' + tabs.map(function (x) { return '<button type="button" class="ch' + (AN.tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" style="flex:1">' + x[1] + '</button>'; }).join('') + '</div>';
+    '<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">' + tabs.map(function (x) { return '<button type="button" class="ch' + (AN.tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" style="flex:1 1 30%">' + x[1] + '</button>'; }).join('') + '</div>';
   var body = '';
-  if (AN.tab === 'btn') {
+  if (AN.tab === 'sum') body = anSumHtml_(d);
+  else if (AN.tab === 'rank') body = anRankHtml_(d);
+  else if (AN.tab === 'guide') body = anGuideHtml_(d);
+  else if (AN.tab === 'btn') {
     var by = {}; d.views.forEach(function (v) { by[v.k] = v; });
     var keys = DEF_ORD_.filter(function (k) { return !/^(o_|a_)/.test(k) || true; }), rows = keys.map(function (k) { var v = by[k]; return { k: k, nm: anName_('画面', k), n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [] }; });
     d.views.forEach(function (v) { if (keys.indexOf(v.k) < 0 && LABEL[v.k]) rows.push({ k: v.k, nm: anName_('画面', v.k), n: v.n, users: v.users, list: v.list }); });
     rows.sort(function (a, b) { return b.n - a.n || b.users - a.users; });
-    body = '<div class="card"><h2>ボタンの利用順位</h2><p class="muted" style="margin:0 0 6px">ホームのボタンごとの、開いた回数です。押すと、使った会員がわかります。「使われていません」は、削除・リニューアルの候補です。</p>' + anBars_(rows, '画面') + '</div>';
+    body = '<div class="card"><h2>ボタンの利用順位</h2><p class="muted" style="margin:0 0 6px">ホームのボタンごとの、開いた回数です。押すと、使った会員がわかります。「使われていません」は、削除・リニューアルの候補です。</p>' + anBars_(rows, '画面') + '</div>' + anMonthsHtml_(d);
   } else if (AN.tab === 'game') {
     var gb = {}; d.games.forEach(function (v) { gb[v.k] = v; });
     var mk = function (k) { var v = gb[k]; return { k: k, nm: anName_('ゲーム', k), n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [] }; };
@@ -7065,13 +7134,14 @@ function anDraw() {
       '<div class="card"><h2>カードゲームの中の順位</h2><p class="muted" style="margin:0 0 6px">ポーカー・ソリティアなど、カードゲームだけの順位です。</p>' + anBars_(cards, 'カード') + '</div>' +
       '<div class="card"><h2>カード以外のゲーム</h2>' + anBars_(others, 'その他') + '</div>';
   } else {
-    var q = (AN.q || '').trim(), ml = d.members.filter(function (m) { return !q || (m.nm + m.ar).indexOf(q) >= 0; });
-    body = '<div class="card"><h2>会員ごとの利用</h2><p class="muted" style="margin:0 0 6px">最後に使った機能と、いちばん使っている機能です(新しく使った順)。</p><input class="inp" id="anq" placeholder="名前・班で探す" value="' + esc(AN.q) + '" style="margin-bottom:8px">' +
-      (ml.length ? ml.map(function (m) {
-        if (!m.n) return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb"><b>' + esc(m.nm) + '</b> <span class="small">' + esc(m.ar) + '</span><br><span class="small" style="color:#9ca3af">この期間は、まだ使っていません</span></div>';
-        return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb"><b>' + esc(m.nm) + '</b> <span class="small">' + esc(m.ar) + ' ・ ' + m.n + '回</span><br>' +
-          '<span class="small">最後: <b>' + esc(anName_(m.last[0], m.last[1])) + '</b>(' + esc(m.at) + ')</span><br><span class="small">いちばん: <b>' + esc(anName_(m.top[0][0], m.top[0][1])) + '</b> ' + m.top[0][2] + '回' + (m.top[1] ? ' ・ 次に ' + m.top.slice(1).map(function (x) { return esc(anName_(x[0], x[1])) + ' ' + x[2] + '回'; }).join('、') : '') + '</span></div>';
-      }).join('') : '<p class="muted">見つかりません。</p>') + '</div>';
+    var q = (AN.q || '').trim(), ml = (d.memuse || []).filter(function (m) { return !q || (m.nm + m.st).indexOf(q) >= 0; });
+    body = '<div class="card"><h2>会員ごとの利用</h2><p class="muted" style="margin:0 0 6px">LINE会員名(本会員名)と、最後に使った機能・いちばん使っている機能です(新しく使った順)。名前・町・班で探せます。</p><input class="inp" id="anq" placeholder="名前・町・班で探す" value="' + esc(AN.q) + '" style="margin-bottom:8px">' +
+      (ml.length ? ml.slice(0, 200).map(function (m) {
+        var nm = '<b>' + esc(m.nm) + '</b><br><span class="small">' + esc(m.st) + '</span>';
+        if (!m.n && !m.acc) return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb">' + nm + '<br><span class="small" style="color:#9ca3af">まだ使っていません</span></div>';
+        return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb">' + nm + '<br><span class="small">合計 ' + m.n + '回 ・ ログイン ' + m.acc + '回</span><br>' +
+          '<span class="small">最後: <b>' + esc(anName_('画面', m.last)) + '</b>(' + esc(String(m.at).slice(0, 16)) + ')</span><br><span class="small">いちばん: <b>' + (m.top[0] ? esc(anName_('画面', m.top[0][0])) + '</b> ' + m.top[0][1] + '回' + (m.top[1] ? ' ・ 次に ' + m.top.slice(1).map(function (x) { return esc(anName_('画面', x[0])) + ' ' + x[1] + '回'; }).join('、') : '') : '</b>') + '</span></div>';
+      }).join('') + (ml.length > 200 ? '<p class="small">ほか ' + (ml.length - 200) + '人(探す欄で しぼってください)</p>' : '') : '<p class="muted">見つかりません。</p>') + '</div>';
   }
   sub('LINEの分析', head + body, 'officer');
   Array.prototype.forEach.call(document.querySelectorAll('[data-days]'), function (b) { b.onclick = function () { AN.days = +b.dataset.days; analyticsView(); }; });
