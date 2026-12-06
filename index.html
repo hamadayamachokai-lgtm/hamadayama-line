@@ -377,8 +377,8 @@ body.gz2 .tourb.cp button{font-size:20px;min-height:54px;padding:9px 18px}body.g
 .tourb.cp .tenh button{border:1px solid #bbb;color:#444;font-weight:700}
 .lcap{display:block;font-weight:600;font-size:13px;color:var(--sub);margin-top:2px;line-height:1.4}.links a>span{display:block}
 .cams{margin-top:10px}.cams h3{font-size:15px;margin:10px 2px 6px}
-.gdsep{border-top:4px double #c9a800;margin:8px 0}.gdrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.gdl{font-weight:800;font-size:15px;min-width:6.2em}
-body.gz1 .gdrow .gdb{font-size:16px;min-height:46px}body.gz2 .gdrow .gdb{font-size:19px;min-height:54px}body.gz2 .gdl{font-size:18px}
+.gdsep{border-top:4px double #c9a800;margin:8px 0}.gdrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:6px 0}.gdl{font-weight:800;font-size:14px;white-space:nowrap;flex:0 0 auto}.gdrow .gdb{flex:1 1 0;min-width:0;padding:6px 4px;font-size:14px;min-height:44px;text-align:center;white-space:nowrap}
+body.gz1 .gdrow .gdb{font-size:15px;min-height:48px}body.gz1 .gdl{font-size:15px}body.gz2 .gdrow .gdb{font-size:16px;min-height:52px}body.gz2 .gdl{font-size:16px}
 .gdw.basic{background:#e8f7ee;border-color:#06c755;margin:0 0 10px;font-weight:800}
 .bsc{background:#fff;border:2px solid #bde5cb;border-radius:14px;padding:12px 13px;margin:0 0 10px}.bsc b{display:block;font-size:20px;margin-bottom:4px}.bsc div{font-size:17px;line-height:1.7;font-weight:600}
 body.gz2 .bsc b{font-size:24px}body.gz2 .bsc div{font-size:21px}
@@ -1208,7 +1208,7 @@ function welShow_() {
   w.innerHTML = '<div class="wb"><h2>🤖 登録ありがとうございます</h2><p><b>浜田山町会公式アカウントです</b></p>' +
     '<p>ここでは、皆様が町会に参加しやすくなるような申込関連や情報、ゲーム・天気などのコンテンツをご用意しています。<br><span style="font-size:.9em">(会員様本人はもちろん、そのご家族・お孫様など、LINEアカウントをお持ちの方なら、世代を問わず参加できます)</span></p>' +
     '<ul class="wnote"><li>初回の各ボタンのアクセス時間は、とにかく遅いです(笑)。気長にお待ちください。</li><li>2回目以降は良くなりますが、管理者のアップデート後は遅くなります。ご了承ください。</li><li>無料での運用なので、プッシュ通知機能はありません。</li></ul>' +
-    (gsOk_() ? '<button type="button" class="btn ghost" id="welv" style="margin:0 0 8px">🔊 声で聞く</button>' : '') +
+    (gsOk_() ? '<button type="button" class="btn ghost" id="welv" style="margin:0 0 8px">声で聞く</button>' : '') +
     '<button type="button" class="btn" id="welx">了解しました</button></div>';
   document.body.appendChild(w);
   document.getElementById('welx').onclick = function () { gsStop_(); welClose_(); };
@@ -1429,7 +1429,7 @@ function gdPanel0_() {
   var me = S.me, has = {}; me.menu.forEach(function (m) { has[m.key] = 1; });
   var wish = function (t, tour) { return '<button type="button" class="gdw" data-gtour="' + tour + '">' + esc(t) + '</button>'; }, h = '<div class="gdp">';
   var pk = GD_.pick, M = null;
-  var gvb = function (t) { return gsOk_() ? '<button type="button" class="gdb on" data-gvr="' + t + '" style="margin:0 0 8px">🔊 声で聞く</button>' : ''; };
+  var gvb = function (t) { return gsOk_() ? '<button type="button" class="gdb on" data-gvr="' + t + '" style="margin:0 0 8px">声で聞く</button>' : ''; };
   if (pk === '__start') return '<div class="gdp">' + gvb('s') + mBubble({ mine: false, icon: '🤖', name: 'AIの案内', date: '', body: START_MSG_ }) + recHtml('data-gtour') + '<button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button></div>'; GM_.forEach(function (m) { if (m[0] === pk && has[m[0]]) M = m; });
   if (M) {
     h += gvb('q') + '<div class="gdq">「' + esc(M[1]) + '」で、したいことを選んでください</div><div class="gdg">' + M[2].map(function (w) { return wish(w[0], w[1]); }).join('') + '</div><button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button>';
@@ -1441,7 +1441,7 @@ function gdPanel0_() {
     var menus = '<div class="gdc">' + chip('何からやればいいかわからない', 'data-gpick="__start"').replace('gdw s', 'gdw s ai') + chip('ガイドの終了方法', 'data-gtour="gdoff"').replace('gdw s', 'gdw s rd') + '</div><div class="gdc">' + ord.map(pickChip).join('') + '</div>';
     var staff = isOfficer();
     h += '<div class="gdt">🤖 私がガイドします</div><div class="gdsep"></div>' +
-      '<div class="gdrow"><span class="gdl">基本操作案内</span>' + (gsOk_() ? '<button type="button" id="gdvoice" class="gdb on">🔊 音声案内</button>' : '') + '<button type="button" id="gdbasic" class="gdb on">📘 テキスト案内</button></div>' +
+      '<div class="gdrow"><span class="gdl">基本操作案内</span>' + (gsOk_() ? '<button type="button" id="gdvoice" class="gdb on">音声案内</button>' : '') + '<button type="button" id="gdbasic" class="gdb on">テキスト案内</button></div>' +
       '<div class="gdrow"><span class="gdl">全体の説明</span><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div>' +
       '<div class="gdsep"></div><div class="gdo" style="font-weight:800">ボタンまたは検索のところから、ガイドの内容を決めてください!<br>さあ、一緒にやってみましょう!</div>' +
       '<div class="gdh0">よくガイドするタグ</div><div class="gdc">' + (isOfficer() ? ['o_roster', 'o_circ', 'o_sched'] : ['card', 'event', 'tips']).map(pickChip).join('') + '</div>' +
@@ -1529,7 +1529,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
