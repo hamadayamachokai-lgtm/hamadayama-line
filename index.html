@@ -377,6 +377,8 @@ body.gz2 .tourb.cp button{font-size:20px;min-height:54px;padding:9px 18px}body.g
 .tourb.cp .tenh button{border:1px solid #bbb;color:#444;font-weight:700}
 .lcap{display:block;font-weight:600;font-size:13px;color:var(--sub);margin-top:2px;line-height:1.4}.links a>span{display:block}
 .cams{margin-top:10px}.cams h3{font-size:15px;margin:10px 2px 6px}
+.gdsep{border-top:4px double #c9a800;margin:8px 0}.gdrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.gdl{font-weight:800;font-size:15px;min-width:6.2em}
+body.gz1 .gdrow .gdb{font-size:16px;min-height:46px}body.gz2 .gdrow .gdb{font-size:19px;min-height:54px}body.gz2 .gdl{font-size:18px}
 .gdw.basic{background:#e8f7ee;border-color:#06c755;margin:0 0 10px;font-weight:800}
 .bsc{background:#fff;border:2px solid #bde5cb;border-radius:14px;padding:12px 13px;margin:0 0 10px}.bsc b{display:block;font-size:20px;margin-bottom:4px}.bsc div{font-size:17px;line-height:1.7;font-weight:600}
 body.gz2 .bsc b{font-size:24px}body.gz2 .bsc div{font-size:21px}
@@ -1420,16 +1422,17 @@ function lastScr_() { var l = S.lastH || ''; if (!l) { try { l = localStorage.ge
 var GVOICE_ = 'このアプリの使い方を、ご案内します。画面には、いろいろなボタンが並んでいます。見たいもの、したいことのボタンを、指で、ポンと1回、さわってください。強くおす必要は、ありません。わからなくなったら、画面の下の、ホームを、さわると、はじめの画面にもどれます。何もこわれませんので、安心して、さわってみてください。使い方が知りたいときは、ガイドを、オンにして、したいことを、えらんでください。赤く光るところを、さわれば、進みます。文字が小さいときは、ガイドの、文字ボタンで、大きくできます。それでは、お楽しみください。';
 function gdPanel() {
   var h = gdPanel0_();
-  if (GD_.pick && h.indexOf('メニュー選びにもどる') >= 0) return '<div id="gdov" class="gdov" role="dialog" aria-modal="true"><div class="gdovb"><button type="button" class="gdw back" data-gpick="" style="margin:0 0 10px;font-weight:800">✖ とじる(メニュー選びにもどる)</button>' + h + '</div></div>';
+  if (GD_.pick && h.indexOf('メニュー選びにもどる') >= 0) return '<div id="gdov" class="gdov" role="dialog" aria-modal="true"><div class="gdovb"><button type="button" class="gdw back" data-gpick="" style="margin:0 0 10px;font-weight:800">✖ とじる(メニュー選びにもどる)</button>' + (gsOk_() ? '<button type="button" class="gdb on" data-gvs="1" style="margin:0 0 10px">🔊 声で読む</button>' : '') + h + '</div></div>';
   return h;
 }
 function gdPanel0_() {
   var me = S.me, has = {}; me.menu.forEach(function (m) { has[m.key] = 1; });
   var wish = function (t, tour) { return '<button type="button" class="gdw" data-gtour="' + tour + '">' + esc(t) + '</button>'; }, h = '<div class="gdp">';
   var pk = GD_.pick, M = null;
-  if (pk === '__start') return '<div class="gdp">' + mBubble({ mine: false, icon: '🤖', name: 'AIの案内', date: '', body: START_MSG_ }) + recHtml('data-gtour') + '<button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button></div>'; GM_.forEach(function (m) { if (m[0] === pk && has[m[0]]) M = m; });
+  var gvb = function (t) { return gsOk_() ? '<button type="button" class="gdb on" data-gvr="' + t + '" style="margin:0 0 8px">🔊 声で聞く</button>' : ''; };
+  if (pk === '__start') return '<div class="gdp">' + gvb('s') + mBubble({ mine: false, icon: '🤖', name: 'AIの案内', date: '', body: START_MSG_ }) + recHtml('data-gtour') + '<button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button></div>'; GM_.forEach(function (m) { if (m[0] === pk && has[m[0]]) M = m; });
   if (M) {
-    h += '<div class="gdq">「' + esc(M[1]) + '」で、したいことを選んでください</div><div class="gdg">' + M[2].map(function (w) { return wish(w[0], w[1]); }).join('') + '</div><button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button>';
+    h += gvb('q') + '<div class="gdq">「' + esc(M[1]) + '」で、したいことを選んでください</div><div class="gdg">' + M[2].map(function (w) { return wish(w[0], w[1]); }).join('') + '</div><button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button>';
   } else {
     var gm = {}; GM_.forEach(function (m) { gm[m[0]] = m; });
     var ord = ['card', 'flyer', 'squirrel', 'board', 'mail', 'event', 'help', 'supporter', 'headchg', 'suginami', 'weather', 'blog', 'tips'];
@@ -1437,7 +1440,10 @@ function gdPanel0_() {
     var pickChip = function (k) { return gm[k] && has[k] ? chip(gm[k][1], 'data-gpick="' + k + '"') : ''; };
     var menus = '<div class="gdc">' + chip('何からやればいいかわからない', 'data-gpick="__start"').replace('gdw s', 'gdw s ai') + chip('ガイドの終了方法', 'data-gtour="gdoff"').replace('gdw s', 'gdw s rd') + '</div><div class="gdc">' + ord.map(pickChip).join('') + '</div>';
     var staff = isOfficer();
-    h += (gsOk_() ? '<button type="button" id="gdvoice" class="gdw basic">🔊 声で案内を聞く(使い方のあらまし)</button>' : '') + '<button type="button" id="gdbasic" class="gdw basic">📘 はじめての方へ: スマホの基本の操作</button><div class="gdt">🤖 私がガイドします</div><div class="gdo" style="margin:6px 0 6px">全体の説明は［画面ボタンの説明］から</div><div style="margin:0 0 8px"><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div><div class="gdo">下のボタンまたは検索窓からでもガイドします<br>さあ一緒にやってみましょう！</div>' +
+    h += '<div class="gdt">🤖 私がガイドします</div><div class="gdsep"></div>' +
+      '<div class="gdrow"><span class="gdl">基本操作案内</span>' + (gsOk_() ? '<button type="button" id="gdvoice" class="gdb on">🔊 音声案内</button>' : '') + '<button type="button" id="gdbasic" class="gdb on">📘 テキスト案内</button></div>' +
+      '<div class="gdrow"><span class="gdl">全体の説明</span><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div>' +
+      '<div class="gdsep"></div><div class="gdo" style="font-weight:800">ボタンまたは検索のところから、ガイドの内容を決めてください!<br>さあ、一緒にやってみましょう!</div>' +
       '<div class="gdh0">よくガイドするタグ</div><div class="gdc">' + (isOfficer() ? ['o_roster', 'o_circ', 'o_sched'] : ['card', 'event', 'tips']).map(pickChip).join('') + '</div>' +
       '<div class="gdh0">テキストで検索</div><input id="gdq" class="gdin" type="search" maxlength="40" placeholder="🔍 ここに知りたいことを入力" autocomplete="off" aria-label="知りたいことを入力"><div class="gdo" style="margin:4px 0 0">例)会員証を編集・イベント申込 など</div><div id="gdres"></div>' +
       '<div class="gdh0">ボタンから検索</div>' +
@@ -1523,7 +1529,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-12 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1549,6 +1555,13 @@ function homeView() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-gtour]'), function (b) { b.onclick = function () { tourStart(b.dataset.gtour); }; });
   var ga = $('#gdall'); if (ga) ga.onclick = gdAllStart_;
   var gbs = $('#gdbasic'); if (gbs) gbs.onclick = basicSheet_;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gvs]'), function (b) { b.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } var q = document.querySelector('#gdov .gdq'), t = ''; if (GD_.pick === '__start') t = START_MSG_.replace(/\n+/g, '。'); else { t = (q ? q.textContent : '') + '。' + Array.prototype.map.call(document.querySelectorAll('#gdov .gdg .gdw'), function (x) { return x.textContent; }).join('。'); } gsSpeak_(t); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gvr]'), function (b) { b.onclick = function () {
+    try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ }
+    if (b.dataset.gvr === 's') { gsSpeak_(START_MSG_.replace(/\n+/g, '。')); return; }
+    var q = document.querySelector('.gdq'), ws = Array.prototype.map.call(document.querySelectorAll('.gdg .gdw'), function (x) { return x.textContent; });
+    gsSpeak_((q ? q.textContent : '') + '。' + ws.join('。'));
+  }; });
   var gvc = $('#gdvoice'); if (gvc) gvc.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_(GVOICE_); };
   gdSearchInit();
   Array.prototype.forEach.call(document.querySelectorAll('[data-gpick]'), function (b) { b.onclick = function () { GD_.pick = b.dataset.gpick || null; tourStop(true); homeView(); }; });
