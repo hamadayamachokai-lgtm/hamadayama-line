@@ -119,6 +119,7 @@
   /* ===== 画面の切り替え ===== */
   var CURG = null, RUNF = null;   // いま遊んでいるゲーム(右上の「リセット」で、そのゲームを最初からやりなおす)
   function resetBtn() {
+    return;   // 各ゲームの「リセット」は廃止(ホームの「ゲームリセット」にまとめました)
     if (!CURG || !RUNF) return;
     var b = document.createElement('button'); b.type = 'button'; b.id = 'grst'; b.textContent = 'リセット'; b.setAttribute('aria-label', 'このゲームを最初からやりなおす');
     b.style.cssText = 'position:absolute;right:4px;top:2px;z-index:6;font:800 12px/1 inherit;min-height:28px;padding:0 11px;border-radius:999px;border:1.5px solid #c9bfae;background:#fffdf8;color:#4a5d78;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit';
@@ -382,6 +383,34 @@
       var el = document.getElementById('gnm'); if (el && r.name) el.textContent = r.name;
     }).catch(function () { /* 古いサーバーでも あそべる */ });
   }
+  /* ===== ゲームリセット: 複数選択・全選択で、ゲームの記録を消す ===== */
+  var GRS_ = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gbaba', '🃏', 'ババ抜き'], ['gsev', '7️⃣', '7並べ'], ['gpk', '♠', 'ポーカー'], ['gmem', '🎴', '神経衰弱'], ['gkar', '🎴', 'カルタ'], ['gsol', '🂡', 'ソリティア'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼(会話つき)'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gmake', '🍳', '作ってみよう']];
+  var GRSKEY_ = { gatama2: ['hmt_atama_v1'], gcube: ['hmt_cube_v2', 'hmt_cube_fix', 'hmt_cube_lock'], ghun: ['hmt_hundred_v1'], gdraw: ['hmt_draw_gal'], gwhich: ['hmt_which_v1'], gpuyo: ['hmt_puzzle_v1'], gblk: ['hmt_puzzle_v1'], gmake: ['hmt_make_v1'] };
+  function gameResetView() {
+    var rows = GRS_.map(function (g) {
+      var has = !!GRSKEY_[g[0]];
+      return '<label style="display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;margin:0 0 6px;border:2px solid #d9d4c4;border-radius:12px;background:#fff;font-size:16px;font-weight:700"><input type="checkbox" data-grk="' + g[0] + '" style="width:22px;height:22px"><span style="flex:1">' + g[1] + ' ' + esc(g[2]) + '</span>' + (has ? '' : '<small style="color:#8a8576;font-weight:600">保存なし</small>') + '</label>';
+    }).join('');
+    draw('<h2>ゲームリセット</h2><div class="qc"><p class="qm" style="margin:0">リセットしたいゲームを、えらんでください(いくつでも)。<br>えらんだゲームの、この端末の記録(最高点・とちゅうの保存など)を消します。<br>「保存なし」のゲームは、消すものがありません。<br>ぽよぽよ と ブロックは、記録がいっしょです。</p></div>' +
+      '<div style="display:flex;gap:8px;margin:8px 0"><button type="button" class="gbt" id="gr_all" style="flex:1">ぜんぶ えらぶ</button><button type="button" class="gbt" id="gr_none" style="flex:1">ぜんぶ はずす</button></div>' + rows +
+      '<button class="qb pri" id="gr_go">えらんだゲームを リセット</button><button class="qb" id="gr_back">もどる</button>');
+    var boxes = function () { return Array.prototype.slice.call(document.querySelectorAll('#qz [data-grk]')); };
+    $('#gr_back').onclick = hub;
+    $('#gr_all').onclick = function () { boxes().forEach(function (b) { b.checked = true; }); };
+    $('#gr_none').onclick = function () { boxes().forEach(function (b) { b.checked = false; }); };
+    $('#gr_go').onclick = function () {
+      var sel = boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-grk'); });
+      if (!sel.length) { toastMsg('リセットするゲームを、えらんでください'); return; }
+      var all = sel.length === GRS_.length;
+      var msg = all ? 'ぜんぶのゲームを リセットします。\nポイント・連勝・勝ち負け・ランキングの点数も 0 に戻ります(名前・集めたカード・育てたキャラは そのまま)。\nもとには もどせません。よろしいですか?' : sel.length + 'このゲームを リセットします。\nえらんだゲームの この端末の記録が 消えます。もとには もどせません。よろしいですか?';
+      var run = function () {
+        sel.forEach(function (k) { (GRSKEY_[k] || []).forEach(function (kk) { try { localStorage.removeItem(kk); } catch (e) { /* 無視 */ } }); });
+        if (all) { try { resetScores(); } catch (e) { /* 無視 */ } try { CALL('game_reset', {}).catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } }
+        toastMsg('リセットしました'); hub();
+      };
+      if (typeof window.cf === 'function') window.cf(msg, run, 'リセットする'); else if (confirm(msg.replace(/\n/g, ' '))) run();
+    };
+  }
   function nickView() {
     var cur = ''; try { cur = localStorage.getItem('hmt_gnick') || ''; } catch (e) { /* 無視 */ }
     draw('<h2>名前を変える</h2><div class="qc"><p class="qm" style="margin:0 0 8px">ランキングに出る 名前です(12文字まで)。空のままにすると「会員1」のように 番号になります。</p><input id="gnin" maxlength="12" autocomplete="off" value="' + esc(cur) + '" placeholder="ニックネーム" style="width:100%;box-sizing:border-box;min-height:48px;font-size:16px;border:2px solid #d9d4c4;border-radius:12px;padding:4px 12px"></div><button class="qb pri" id="gnok">この名前にする</button><button class="qb" id="gnback">もどる</button>');
@@ -448,7 +477,7 @@
     function tagBar() { return '<div class="gtags" id="gtags" role="group" aria-label="ゲームの種類">' + TAGS.map(function (t) { var n = t[0] === 'all' ? G.length : G.filter(function (g) { return TAGOF[g[0]] === t[0]; }).length; return '<button type="button" class="gbt gtg' + (gtag === t[0] ? ' on' : '') + '" data-tag="' + t[0] + '" aria-pressed="' + (gtag === t[0]) + '">' + t[1] + (t[0] === 'all' ? ' (' + n + ')' : ' (' + n + ')') + '</button>'; }).join('') + '</div>'; }
     function listHtml() { return '<div class="glw">' + G.filter(inTag).map(function (g) { return '<button type="button" class="gli" id="' + g[0] + '" data-k="' + g[0] + '"><i>' + g[1] + '</i><span>' + esc(g[2]) + '</span></button>'; }).join('') + '</div>'; }
     draw('<h2 class="hph">GAME</h2>' +
-      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="grank" class="gbt rk">🏆 ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button></div></div>' +
+      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="grank" class="gbt rk">🏆 ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button><button type="button" id="grst2" class="gbt">ゲームリセット</button></div></div>' +
       searchBox('') +
       '<div class="gsw" style="margin-top:14px"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button><div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' +
       GC.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + esc(g[2]) + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + GC.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
@@ -472,7 +501,7 @@
     bindList();
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (b) { b.onclick = function () { gtag = b.dataset.tag; $('#glist').innerHTML = listHtml(); bindList(); Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (x) { var on = x.dataset.tag === gtag; x.setAttribute('aria-pressed', on); x.className = 'gbt gtg' + (on ? ' on' : ''); }); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#qz .grc'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
-    $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; syncScores();
+    $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; $('#grst2').onclick = gameResetView; syncScores();
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gq'), function (inp) {
       inp.oninput = function () {
         var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres' + this.dataset.n); if (!q) { box.innerHTML = ''; setSlides(GC); return; }
