@@ -363,6 +363,7 @@ body.gz2 .tourb button,body.gz2 .tourb.sm button{font-size:23px;min-height:64px;
 body.gz1 .tourb .thp button,body.gz2 .tourb .thp button{font-size:20px;min-height:60px}body.gz2 .tourb .thp button{font-size:23px;min-height:68px}
 body.gz1 .gdw{font-size:19px;min-height:56px}body.gz1 .gdw.s{font-size:17px;min-height:52px}body.gz1 .gdo{font-size:16px}body.gz1 .gdq{font-size:21px}body.gz1 .gdh0{font-size:17px}body.gz1 .gdt{font-size:23px}
 body.gz2 .gdw{font-size:22px;min-height:64px}body.gz2 .gdw.s{font-size:20px;min-height:60px}body.gz2 .gdo{font-size:19px}body.gz2 .gdq{font-size:24px}body.gz2 .gdh0{font-size:20px}body.gz2 .gdt{font-size:26px}
+.gdov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.62);overflow:auto;overscroll-behavior:contain;display:flex;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}.gdovb{width:min(100%,520px);margin:auto 0}.gdov .gdp{margin:0}
 .gdw.basic{background:#e8f7ee;border-color:#06c755;margin:0 0 10px;font-weight:800}
 .bsc{background:#fff;border:2px solid #bde5cb;border-radius:14px;padding:12px 13px;margin:0 0 10px}.bsc b{display:block;font-size:20px;margin-bottom:4px}.bsc div{font-size:17px;line-height:1.7;font-weight:600}
 body.gz2 .bsc b{font-size:24px}body.gz2 .bsc div{font-size:21px}
@@ -1402,7 +1403,13 @@ function gdAllStart_() {
   tourStart('allmenu');
 }
 function lastScr_() { var l = S.lastH || ''; if (!l) { try { l = localStorage.getItem('hmtLast') || ''; } catch (e) { l = ''; } } return /^[A-Za-z0-9_\-\/%]+$/.test(l) ? l : ''; }
+/** 「何をしたいか」を選ぶ画面は、背景をグレーにして、いま見ている場所の上に出す(画面の上のほうに出て、気づかない、をなくす) */
 function gdPanel() {
+  var h = gdPanel0_();
+  if (GD_.pick && h.indexOf('メニュー選びにもどる') >= 0) return '<div id="gdov" class="gdov" role="dialog" aria-modal="true"><div class="gdovb"><button type="button" class="gdw back" data-gpick="" style="margin:0 0 10px;font-weight:800">✖ とじる(メニュー選びにもどる)</button>' + h + '</div></div>';
+  return h;
+}
+function gdPanel0_() {
   var me = S.me, has = {}; me.menu.forEach(function (m) { has[m.key] = 1; });
   var wish = function (t, tour) { return '<button type="button" class="gdw" data-gtour="' + tour + '">' + esc(t) + '</button>'; }, h = '<div class="gdp">';
   var pk = GD_.pick, M = null;
@@ -1502,7 +1509,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-5 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-6 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -3792,6 +3799,7 @@ var TR = { on: false, name: '', i: 0, t: 0, wait: 0, fin: false, ws: false, hole
 })();
 function tourStart(name) {
   var T = TOURS_[name]; if (!T) return; tourStop(true);
+  try { var gov = document.getElementById('gdov'); if (gov) gov.parentNode.removeChild(gov); } catch (e) { /* 無視 */ }
   try { trk_('d', name === 'gcur' ? 'gtutorial' : name); } catch (e) { /* 記録できなくても、使うのには関係ない */ }
   window.HMT_TUT = 1;   // ガイドのあいだは、カルタのロボットが札を取らない(説明を読んでいる間に終わらないように)
   if (T.steps0) T.steps = T.steps0; else T.steps0 = T.steps;
