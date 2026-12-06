@@ -353,7 +353,7 @@ button.mi{cursor:pointer;min-height:32px}
 .tourb .tbar{height:9px;border-radius:99px;background:#e4e4e4;margin:2px 0 9px;overflow:hidden}.tourb .tbar i{display:block;height:100%;background:#06c755;border-radius:99px}
 .tourb .tenh{display:flex;gap:6px;margin-top:10px;padding-top:9px;border-top:2px dashed #ccc;flex-wrap:wrap}
 .tourb .tenh button{padding:8px 10px;min-height:46px;font-size:15px;background:#fff;color:#1a1a1a;border:2px solid #999;flex:1 1 auto;text-align:center}
-.tourb .tdet{margin-top:9px;padding:9px 11px;border-radius:10px;background:#f1f7ff;border:2px solid #3b6fe0;color:#12306e;font-size:.82em;font-weight:700;line-height:1.65}
+.tourb .tdet{max-height:34vh;overflow:auto;margin-top:9px;padding:9px 11px;border-radius:10px;background:#f1f7ff;border:2px solid #3b6fe0;color:#12306e;font-size:.82em;font-weight:700;line-height:1.65}
 .tourb .tnudge{margin-top:9px;padding:9px 11px;border-radius:10px;background:#fff3cd;border:3px solid #e0a800;color:#4d3800;font-size:.88em;font-weight:900;line-height:1.6}
 .tourb .thp{display:flex;flex-direction:column;gap:8px;margin-top:10px}.tourb .thp button{width:100%;text-align:left;min-height:58px;font-size:18px;padding:12px 14px}.tourb .thp button.q{border:2px solid #bbb}
 body.gz1 .tourb{font-size:22px;line-height:1.6;width:min(370px,calc(100vw - 20px))}body.gz1 .tourb.sm{font-size:19px;line-height:1.6;padding:12px 13px;width:min(370px,calc(100vw - 20px))}
@@ -369,6 +369,14 @@ body.gz2 .gdw{font-size:22px;min-height:64px}body.gz2 .gdw.s{font-size:20px;min-
 .tourb.cp .tb{margin-top:7px;gap:6px}.tourb.cp .tenh{margin-top:6px;padding-top:6px;gap:4px;flex-wrap:nowrap;border-top-width:1px}.tourb.cp .tenh button{padding:4px 2px;min-width:0;font-size:13px;white-space:nowrap}
 body.gz1 .tourb.cp button{font-size:17px;min-height:46px;padding:7px 16px}body.gz1 .tourb.cp .tenh button{font-size:13px;min-height:38px;padding:3px 2px}
 body.gz2 .tourb.cp button{font-size:20px;min-height:54px;padding:9px 18px}body.gz2 .tourb.cp .tenh button{font-size:14px;min-height:44px;padding:3px 2px}
+/* 押すボタンを、いちばん目立たせる(赤・太い枠・大きく脈打つ光)。説明の枠は、控えめに */
+.tourhole.act{border:7px solid #ff1f1f;border-radius:16px;animation:tourred2 .9s ease-in-out infinite}
+@keyframes tourred2{0%,100%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 8px 3px rgba(255,31,31,.8),inset 0 0 0 3px rgba(255,255,255,.9)}50%{box-shadow:0 0 0 100vmax rgba(0,0,0,.62),0 0 34px 14px rgba(255,31,31,1),inset 0 0 0 3px rgba(255,255,255,.9)}}
+.tourb.cp{border:1px solid #cfcfcf;box-shadow:0 4px 14px rgba(0,0,0,.28);background:rgba(255,255,255,.97)}.tourb.cp.act{border-color:#cfcfcf}
+.tourb.cp .tsh,.tourb.cp .tsh.act{color:#333;font-weight:800;font-size:.92em}.tourb.cp .tss{font-weight:600;color:#555;font-size:.74em}
+.tourb.cp .tenh button{border:1px solid #bbb;color:#444;font-weight:700}
+.lcap{display:block;font-weight:600;font-size:13px;color:var(--sub);margin-top:2px;line-height:1.4}.links a>span{display:block}
+.cams{margin-top:10px}.cams h3{font-size:15px;margin:10px 2px 6px}
 .gdw.basic{background:#e8f7ee;border-color:#06c755;margin:0 0 10px;font-weight:800}
 .bsc{background:#fff;border:2px solid #bde5cb;border-radius:14px;padding:12px 13px;margin:0 0 10px}.bsc b{display:block;font-size:20px;margin-bottom:4px}.bsc div{font-size:17px;line-height:1.7;font-weight:600}
 body.gz2 .bsc b{font-size:24px}body.gz2 .bsc div{font-size:21px}
@@ -1313,6 +1321,7 @@ var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読�
 function gdMenuTour(k) {
   var id = 'm_' + k, lab = LABEL[k] || k;
   if (!TOURS_[id]) TOURS_[id] = { t: '', home: 1, steps: [{ sel: '.tile[data-k="' + k + '"]', say: 'この「' + lab + '」を押します', d: function () { var ds = (typeof ALLDESC_ !== 'undefined' && ALLDESC_[k]) || ''; return '【「' + lab + '」とは】\n' + (ds || 'ホームにあるボタンのひとつです。') + '\n\nホームの画面で、この名前のボタンを探して、さわってください。見つからないときは、画面を少し上下に動かしてみてください。'; } }] };
+  if (!TOURS_[id].noscr && TOURS_[id].steps.length === 1 && typeof ALLDESC_ !== 'undefined' && ALLDESC_[k] && typeof tourScrStep_ === 'function') TOURS_[id].steps.push(tourScrStep_(k));
   return id;
 }
 var GDKW_ = { squirrel: 'リス先生 運動 ストレッチ 体操 肩こり 腰痛 歩行 バランス 体幹', flyer: 'イベントチラシ チラシ ちらし イベント 行事 お知らせ ポスター', card: '会員証 カード QR', cardedit: '会員証 編集 直す 変更 登録内容', carddel: '会員証 削除 解除 登録解除 やめる 退会', board: '掲示板 お知らせ', tweetlook: 'ツイート つぶやき 投稿 見る', tweetnew: 'ツイート つぶやき 投稿 書く つぶやき', chat: 'チャット 連絡 メッセージ 役員 新規', chatai: 'チャット ロボット 質問 使い方', evfest: 'イベント 祭礼 お祭り 申込 申し込み', evfestx: 'イベント 祭礼 キャンセル 取り消し 取消', evengei: 'イベント 演芸会 申込 申し込み', evgeix: 'イベント 演芸会 キャンセル 取り消し 取消', evstat: 'イベント 申し込み状況 申込状況 確認', helplook: '助け合い 見る 災害', helprec: '助け合い 募集 災害', suplook: 'サポーター 募集 見る', supdo: 'サポーター やってみたい 申込 申し込み ボランティア', headchg: '回覧元 変更 組長', bosai: '防災 杉並 災害', weather: '天気 予報 雨', blog: 'ブログ 町会', gplay: 'ゲーム 遊ぶ 遊びたい トランプ 神経衰弱 ババ抜き 7並べ ポーカー カルタ ソリティア', gdoff: 'ガイド 終了 やめる 終わる OFF オフ 消す', o_roster: '会員 検索 名簿 情報', o_circ: '回覧元 検索 見る', o_gift: '商品券 対象 回覧元', o_unpaid: '未納 会費 納入', o_sched: '役員 予定 スケジュール', o_kanban: '捨て看板 依頼 看板', o_report: '事業報告 事業計画 提出', o_supporter: 'サポーター 募集', m_o_sokai: '総会 資料 出席者 出席者数 委任状', o_summary: '集計 結果', o_mama: 'スナック ママ 部屋' };
@@ -1514,7 +1523,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-7 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1935,10 +1944,19 @@ function sqStep() {
 /* ---------- 杉並(防災) ---------- */
 function suginamiView() {
   sub('杉並(防災)', '<div class="skel"></div><div class="skel"></div>');
-  var links = '<div class="card"><h2>くわしい情報</h2><div class="links">' +
-    '<a href="https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500" target="_blank" rel="noopener">気象庁 防災情報(杉並区)</a>' +
-    '<a href="https://www.city.suginami.tokyo.jp/" target="_blank" rel="noopener">杉並区公式ホームページ</a>' +
-    '<a href="https://www.bousai.metro.tokyo.lg.jp/" target="_blank" rel="noopener">東京都防災ホームページ</a></div></div>';
+  var YT = function (id) { return 'https://www.youtube.com/watch?v=' + id; };
+  var L = function (href, gd, name, cap) { return '<a href="' + href + '" target="_blank" rel="noopener" data-gd="' + gd + '"><span>' + name + (cap ? '<small class="lcap">' + cap + '</small>' : '') + '</span></a>'; };
+  var links = '<div class="card"><h2>災害のとき、まずここ</h2><div class="links">' +
+    L('https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500', 'jma', '気象庁 防災情報(杉並区)', '警報・注意報や、防災の情報が見られます') + '</div></div>' +
+    '<div class="card" id="camcard"><h2>水害のとき: 近くの川のライブカメラ</h2><p class="muted" style="margin:0 0 8px">川の、いまの様子が見られます(杉並区・東京都の公式映像。YouTubeが開きます)</p><div class="links">' +
+    '<h3 class="lcap" style="margin:4px 2px 0;font-size:14px">神田川</h3>' +
+    L(YT('F28lNQJxJqo'), 'cam', '神田川 向陽橋(永福3丁目)') + L(YT('32xkX2_7rxA'), 'cam', '神田川 和田見橋(和田1丁目)') + L(YT('_M5UCgCo69A'), 'cam', '神田川 佃橋(高井戸東2丁目)') +
+    '<h3 class="lcap" style="margin:8px 2px 0;font-size:14px">善福寺川</h3>' +
+    L(YT('a0K0AUmRPeQ'), 'cam', '善福寺川 和田堀公園池(松ノ木1丁目)') + L(YT('YGdozzMG7yA'), 'cam', '善福寺川 相生橋(成田西3丁目)') + L(YT('fRfY9qJxlig'), 'cam', '善福寺川 白山前橋(成田東2丁目)') +
+    '<h3 class="lcap" style="margin:8px 2px 0;font-size:14px">ほかのカメラ・水位</h3>' +
+    L('https://www.city.suginami.tokyo.jp/kasenlive/index.html', 'camall', 'ほかのライブカメラ(一覧)', '杉並区の河川ライブカメラの一覧です') + L('https://www.kasen-suibo.metro.tokyo.lg.jp/im/uryosuii/tsim0102g.html', 'mizu', '雨量・川の水位(東京都)', '川の水かさの、数字とグラフが見られます') + '</div></div>' +
+    '<div class="card"><h2>くわしい情報</h2><div class="links">' +
+    L('https://www.city.suginami.tokyo.jp/', 'city', '杉並区公式ホームページ', '区からのお知らせ・避難所など') + L('https://www.bousai.metro.tokyo.lg.jp/', 'tokyo', '東京都防災ホームページ', '東京都全体の防災情報') + '</div></div>';
   api('suginami').then(function (w) {
     var top = w.items.length ? w.items[0].level : 'ok';
     var head = w.items.length
@@ -3507,7 +3525,12 @@ var TOURS_ = {
     { sel: '#pbstar', say: '★は、つけても つけなくても大丈夫です(任意)。★5は、役員の励みになります', next: 1 },
     { sel: '.pbsm', say: '役員もボランティアでの活動です。厳しすぎる口調や誹謗中傷は、おやめください。匿名のため、役員からの返信はできません', next: 1 },
     { sel: '#pbgo', say: '書けたら、この「ポストに入れる」を押します' } ] },
-  bosai: { t: '防災情報を見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="suginami"]', say: 'この「杉並(防災)」を押すと、杉並区の防災情報が見られます' }] },
+  bosai: { t: '防災情報の見かたを、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="suginami"]', say: 'この「杉並(防災)」を押します' },
+    { sel: '.banner', next: 1, say: 'まず、ここを見ます。\n緑色で「出ていません」なら、いま警報・注意報はありません。赤や黄色のときは、内容がここに出ます' },
+    { sel: 'a[data-gd="jma"]', next: 1, say: '災害のときは、まず、このボタンから。\n気象庁の、警報・注意報や防災情報が、くわしく見られます' },
+    { sel: '#camcard', next: 1, say: '水害(大雨で川があふれそうなとき)は、これ。\n神田川・善福寺川の、いまの川の様子が、ライブ映像で見られます。水かさが上がっていないか、確認できます' },
+    { sel: 'a[data-gd="city"]', next: 1, say: '区からのお知らせや、避難所は、ここ。\n杉並区の公式ホームページが開きます' },
+    { sel: 'a[data-gd="tokyo"]', next: 1, say: '東京都全体の防災情報は、ここ。\n東京都防災ホームページが開きます' } ] },
   blog: { t: '町会ブログを見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="blog"]', say: 'この「町会ブログ」を押すと、ブログが開きます' }] },
   m_o_roster: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_roster"]', say: 'この「会員名簿」を押します。名前・住所・丁目・班などから、会員さんを探せます' }] },
   m_o_kuchi: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_kuchi"]', say: 'この「各種口コミ」を押します。イベントごと・年ごとの人数と口コミ、町会へのご意見が読めます(投稿者の名前は出ません)' }] },
@@ -3741,6 +3764,16 @@ var GFIN_ = { kar: { say: 'どうでしたか?\nこれでチュートリアル�
 TOURS_.g_kar.steps = TOURS_.g_kar.steps.slice(0, 5).concat(GTUT_.kar); TOURS_.g_kar.fin = GFIN_.kar;
 TOURS_.m_o_circ = TOURS_.o_circ;
 TOURS_.game = TOURS_.gplay;
+TOURS_.m_suginami = TOURS_.bosai;
+/** 「ボタンを押す」だけの、1ステップのガイドには、そのあとに開く画面の説明を足す(こういうときは、これ、が分かるように) */
+function tourScrStep_(k) {
+  var lab = LABEL[k] || NAV_SHORT[k] || k, ds = (typeof ALLDESC_ !== 'undefined' && ALLDESC_[k]) || '';
+  return { sel: function () { return document.querySelector('#app .top') || document.querySelector('#app h1') || document.querySelector('#app > *'); }, next: 1, say: 'ここは「' + lab + '」の画面です。' + (ds ? '\n' + ds : '') };
+}
+Object.keys(TOURS_).forEach(function (n) {
+  var T = TOURS_[n]; if (!T || T.auto || !T.steps || T.steps.length !== 1 || T.noscr) return;
+  var m = /\.tile\[data-k="([a-z_0-9]+)"\]/.exec(String(T.steps[0].sel || '')); if (m && typeof ALLDESC_ !== 'undefined' && ALLDESC_[m[1]]) T.steps.push(tourScrStep_(m[1]));
+});
 /** 祭礼・演芸会の、くわしいガイド。画面の状態(受付中/申込済み/期間外)で、説明が変わる */
 function evGuideSteps_(name) {
   var fest = name === '祭礼', C = '[data-evc="' + name + '"]', st = function () { var c = document.querySelector(C); return c ? c.getAttribute('data-evs') : ''; };
