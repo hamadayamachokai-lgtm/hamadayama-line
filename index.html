@@ -1361,7 +1361,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-17 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1552,16 +1552,18 @@ function cardView() {
 }
 /** すでに登録ずみで、性別か年代が未入力の会員には、アプリを開いたとき最初に選んでもらう(背景グレー・選ぶまで閉じない) */
 function profAsk_() {
-  var p = S.me && S.me.profile; if (!p || S.me.state !== 'approved' || (p.sex && p.age) || document.getElementById('profq')) return;
+  var p = S.me && S.me.profile; if (!p || S.me.state !== 'approved' || document.getElementById('profq')) return;
+  var old = false; if (p.age && p.ageAt) { var at = new Date(p.ageAt + 'T00:00:00'), lim = new Date(); lim.setFullYear(lim.getFullYear() - 3); old = !isNaN(at) && at <= lim; }   // 年代は毎年かわるので、3年ごとに確認する
+  if (!(p.sex && p.age) || !old) return;   // 未登録の方には、アプリを開いたとき聞かない(会員証・助け合いから登録)。3年たった方だけ確認する
   var chips = function (nm, list, cur) { return '<div class="opts" role="radiogroup">' + list.map(function (a) { return '<label class="opt"><input type="radio" name="' + nm + '" value="' + a + '"' + (cur === a ? ' checked' : '') + '><span>' + a + '</span></label>'; }).join('') + '</div>'; };
   var m = document.createElement('div'); m.id = 'profq'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
   m.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(40,40,40,.78);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:18px 16px;max-width:460px;width:100%"><div style="font-size:19px;font-weight:800;line-height:1.6">会員証の情報を、<br>追加してください。</div><div class="small" style="margin:4px 0 8px">性別と年代を、1度だけ選んでください。助け合いで、相手に表示されます。</div><div style="font-weight:700">性別</div>' + chips('pqs', ['男性', '女性', 'その他'], p.sex) + '<div style="font-weight:700;margin-top:8px">年代</div>' + chips('pqa', ['〜10代', '20代〜30代', '40代〜60代', '70代以上'], p.age) + '<button type="button" class="btn" id="pqb" style="margin-top:12px;min-height:54px;font-size:19px">保存</button></div>';
+  m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:18px 16px;max-width:460px;width:100%"><div style="font-size:19px;font-weight:800;line-height:1.6">' + (old ? '年代の確認です。<br>(3年ごとにお聞きします)' : '会員証の情報を、<br>追加してください。') + '</div><div class="small" style="margin:4px 0 8px">' + (old ? '今の年代を選んで、保存してください。' : '性別と年代を、1度だけ選んでください。') + '助け合いで、相手に表示されます。</div><div style="font-weight:700">性別</div>' + chips('pqs', ['男性', '女性', 'その他'], p.sex) + '<div style="font-weight:700;margin-top:8px">年代</div>' + chips('pqa', ['〜10代', '20代〜30代', '40代〜60代', '70代以上'], p.age) + '<button type="button" class="btn" id="pqb" style="margin-top:12px;min-height:54px;font-size:19px">保存</button></div>';
   document.body.appendChild(m);
   document.getElementById('pqb').onclick = function () {
     var s1 = document.querySelector('input[name=pqs]:checked'), a1 = document.querySelector('input[name=pqa]:checked'), b = this;
     if (!s1 || !a1) { toast('性別と年代を選んでください'); return; }
-    b.disabled = true; api('hm_profile', { sex: s1.value, age: a1.value }).then(function () { p.sex = s1.value; p.age = a1.value; HM.d = null; m.remove(); toast('ありがとうございます'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    b.disabled = true; api('hm_profile', { sex: s1.value, age: a1.value }).then(function () { p.sex = s1.value; p.age = a1.value; p.ageAt = new Date().toISOString().slice(0, 10); HM.d = null; m.remove(); toast('ありがとうございます'); }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
 }
 /** 会員証の「性別・年代」: 未登録なら選んで保存。助け合いの相手に、自動で表示される */
@@ -1574,7 +1576,7 @@ function cardSexAge_(edit) {
   document.getElementById('csas').onclick = function () {
     var a = document.querySelector('input[name=csx]:checked'), b = document.querySelector('input[name=csg]:checked'); if (!a || !b) return toast('性別と年代を選んでください');
     var bt = this; bt.disabled = true;
-    api('hm_profile', { sex: a.value, age: b.value }).then(function (r) { pf.sex = r.sex; pf.age = r.age; HM.d = null; toast('保存しました'); cardSexAge_(false); }).catch(function (e) { bt.disabled = false; toast(e.message); });
+    api('hm_profile', { sex: a.value, age: b.value }).then(function (r) { pf.sex = r.sex; pf.age = r.age; pf.ageAt = new Date().toISOString().slice(0, 10); HM.d = null; toast('保存しました'); cardSexAge_(false); }).catch(function (e) { bt.disabled = false; toast(e.message); });
   };
 }
 var ICO_EDIT_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
