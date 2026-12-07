@@ -1353,7 +1353,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-05 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-07 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6393,6 +6393,47 @@ document.addEventListener('click', function (e) {
   var g = document.querySelector('.lecglow'), st = LEC.step;
   if (g && st && st.kind === 'press' && !LEC.acked[st.n] && (g === el || g.contains(el) || el.contains(g))) lecAck_();
 }, true);
+/* ---------- レクチャーの予約(会員側: グレーのお知らせ / 先生側: 会員を選んで時間を出す) ---------- */
+var LECM_ = { tm: 0, st: '' };
+function lecmClose_() { var m = document.getElementById('lecm'); if (m) m.remove(); }
+function lecmDismissed_(l) { try { return sessionStorage.getItem('hmd_lecm') === l.id + ':' + l.state; } catch (e) { return false; } }
+function lecmDismiss_(l) { try { sessionStorage.setItem('hmd_lecm', l.id + ':' + l.state); } catch (e) { /* 無視 */ } }
+function lecmShow_(l) {
+  var old = document.getElementById('lecm');
+  if (!l) { lecmClose_(); return; }
+  var nm = (S.me && S.me.profile && S.me.profile.lineName) || '', bt = function (id, tx, pri) { return '<button type="button" id="' + id + '" class="btn' + (pri ? '' : ' ghost') + '" style="margin:8px 0 0;min-height:54px;font-size:18px">' + tx + '</button>'; };
+  var h = '';
+  if (l.state === '提案中') h = '<div style="font-size:19px;line-height:1.75;font-weight:700">お問い合わせありがとうございます。<br>いただいた質問内容について、私が指示をしますので、その通りに操作してください。<br>下記の時間で、' + esc(nm) + '様のご都合の良い時間を <b>選択</b> してください。</div><div style="margin-top:10px">' + l.times.map(function (t, i) { return bt('lmt' + i, esc(t), 1); }).join('') + '</div>' + bt('lmno', 'どの時間も 都合が合いません') + bt('lmlt', 'あとで決める');
+  else if (l.state === '選択済み') h = '<div style="font-size:19px;line-height:1.75;font-weight:700">' + esc(l.chosen) + ' に、先生が ご案内します。<br>その時間に、このアプリを開いて お待ちください。</div>' + bt('lmlt', '閉じる', 1) + bt('lmno', '時間を変えたい');
+  else if (l.state === '開始確認') h = '<div style="font-size:21px;line-height:1.75;font-weight:800">今から、開始します。<br>いいですか?</div><div class="muted" style="font-size:14px;margin-top:6px">「はい」を押すと、先生の案内が はじまります。</div>' + bt('lmyes', 'はい!', 1) + bt('lmch', '時間変更') + bt('lmqt', 'やめる');
+  else if (l.state === '出しなおし') h = '<div style="font-size:19px;line-height:1.75;font-weight:700">先生が、新しい時間を ご連絡します。<br>しばらく おまちください。</div>' + bt('lmlt', '閉じる', 1);
+  else { lecmClose_(); return; }
+  var key = l.id + ':' + l.state;
+  if (old && old.dataset.k === key) return;
+  lecmClose_();
+  var m = document.createElement('div'); m.id = 'lecm'; m.dataset.k = key; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(40,40,40,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:18px 16px;max-width:460px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4)"><div style="font-size:13px;color:#7a5200;font-weight:800;margin:0 0 8px">🎓 オンラインレクチャー</div>' + h + '</div>';
+  document.body.appendChild(m);
+  var q = function (id) { return document.getElementById(id); }, apply = function (r) { S.me.lec = r.lec || null; lecmShow_(S.me.lec); };
+  var fail = function (e) { toast(e.message); };
+  l.times.forEach(function (t, i) { if (q('lmt' + i)) q('lmt' + i).onclick = function () { api('lec_choose', { id: l.id, time: t }).then(function (r) { apply(r); toast('ありがとうございます'); }).catch(fail); }; });
+  if (q('lmno')) q('lmno').onclick = function () { api('lec_choose', { id: l.id, time: '' }).then(function (r) { apply(r); }).catch(fail); };
+  if (q('lmlt')) q('lmlt').onclick = function () { lecmDismiss_(l); lecmClose_(); };
+  if (q('lmyes')) q('lmyes').onclick = function () { var b = this; b.disabled = true; api('lec_answer', { id: l.id, ans: 'yes' }).then(function (r) { S.me.lec = null; lecmClose_(); lecStart_(r.sid); toast('つながりました。先生の案内を まってください'); go('home'); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
+  if (q('lmch')) q('lmch').onclick = function () { api('lec_answer', { id: l.id, ans: 'change' }).then(apply).catch(fail); };
+  if (q('lmqt')) q('lmqt').onclick = function () { cf('レクチャーを やめます。よろしいですか?', function () { api('lec_answer', { id: l.id, ans: 'quit' }).then(apply).catch(fail); }); };
+}
+/** 起動したとき・開いているあいだ: 自分あての予約があれば、グレーのお知らせを出す(予約のある人だけ、6秒ごとに確かめる) */
+function lecmCheck_() {
+  var l = S.me && S.me.lec;
+  if (l && !(l.state !== '開始確認' && lecmDismissed_(l))) lecmShow_(l); else if (!l) lecmClose_();
+  if (l && !LECM_.tm) LECM_.tm = setInterval(function () {
+    if (!S.me || !S.me.lec) { clearInterval(LECM_.tm); LECM_.tm = 0; return; }
+    if (LEC.sid) return;
+    api('lec_my').then(function (r) { var o = S.me.lec, n = r.lec; S.me.lec = n; if (!n) { lecmClose_(); return; } if (!o || o.state !== n.state || o.id !== n.id || n.state === '開始確認') { if (n.state === '開始確認' || !lecmDismissed_(n)) lecmShow_(n); } }).catch(function () { /* つぎの回で */ });
+  }, 6000);
+}
 /** 会員: 「オンラインレクチャー」ボタン */
 function lectureView() {
   sub('オンラインレクチャー', '<div class="skel" style="height:200px"></div>', 'home');
@@ -6408,17 +6449,51 @@ function lectureView() {
   }).catch(function (e) { offErr('オンラインレクチャー', e, 'home'); });
 }
 /** 先生(管理者): 案内を送る・参加者の画面を見る */
-var LA = { d: null, kind: 'say', sel: '', tm: 0 };
+var LA = { d: null, kind: 'say', sel: '', tm: 0, o: { offers: [], qs: [] }, pick: null, found: [] };
 function lectureAdminView() {
   if (LA.tm) { clearInterval(LA.tm); LA.tm = 0; }
   sub('オンラインレクチャー(先生)', '<div class="skel" style="height:240px"></div>', 'home');
-  var load = function () { return api('lec_state').then(function (d) { LA.d = d; return d; }); };
+  var load = function () { return Promise.all([api('lec_state'), api('lec_offers')]).then(function (rs) { LA.d = rs[0]; LA.o = rs[1]; return rs[0]; }); };
+  var stTag = function (s) { return s === '選択済み' ? 'ok' : s === '開始確認' ? 'imp' : s === '出しなおし' ? 'warn' : ''; };
+  var offHtml = function () {
+    var O = LA.o || { offers: [], qs: [] };
+    return '<div class="card" id="lecoff"><h2 style="margin:0 0 8px;font-size:17px">レクチャーの予約(会員を選んで、時間を聞く)</h2>' +
+      (O.offers.length ? O.offers.map(function (o) {
+        return '<div class="card" style="margin:6px 0;padding:10px 12px"><b>' + esc(o.name) + '</b> <span class="tg ' + stTag(o.state) + '">' + esc(o.state) + '</span>' + (o.chosen ? '<div style="font-size:16px;font-weight:800;margin-top:4px">選ばれた時間: ' + esc(o.chosen) + '</div>' : '<div class="small">出した時間: ' + esc(o.times.join(' / ')) + '</div>') + (o.q ? '<div class="small">質問: ' + esc(o.q) + '</div>' : '') +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + (o.state === '開始確認' ? '<span class="small">会員の返事をまっています…</span>' : !o.chosen ? '<span class="small">時間が決まっていません(「時間を出しなおす」で出せます)</span>' : '<button type="button" class="sbtn lo-ready" data-id="' + esc(o.id) + '" style="min-height:42px;background:#f59e0b;color:#fff;border-color:#f59e0b">今から開始(「いいですか?」を送る)</button>') +
+          '<button type="button" class="sbtn lo-again" data-id="' + esc(o.id) + '" style="min-height:42px">時間を出しなおす</button><button type="button" class="sbtn lo-x" data-id="' + esc(o.id) + '" style="min-height:42px">中止</button></div></div>';
+      }).join('') : '<p class="muted" style="margin:0 0 6px">いま、予約は ありません。</p>') +
+      '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #eef1f5"><b>あたらしく時間を聞く</b>' +
+      (O.qs.length ? '<div class="small" style="margin:4px 0">最近「操作質問!」をした方(押すと選べます)</div><div>' + O.qs.map(function (q) { return '<button type="button" class="sbtn lo-q" data-uid="' + esc(q.uid) + '" data-n="' + esc(q.name) + '" data-q="' + esc(q.q) + '" style="margin:0 6px 6px 0;min-height:38px;font-size:14px" title="' + esc(q.q) + '">' + esc(q.name) + ' (' + esc(q.at) + ')</button>'; }).join('') + '</div>' : '') +
+      '<input class="inp" id="lms" maxlength="30" placeholder="会員名で さがす(例: 山田)" style="margin-top:4px"><div id="lmf">' + LA.found.map(function (m) { return '<button type="button" class="sbtn lo-q" data-uid="' + esc(m.uid) + '" data-n="' + esc(m.name) + '" data-q="" style="margin:6px 6px 0 0;min-height:38px;font-size:14px">' + esc(m.name) + '</button>'; }).join('') + '</div>' +
+      '<div style="margin-top:8px;font-weight:800">' + (LA.pick ? '選んだ方: ' + esc(LA.pick.name) + ' さん' : '(会員を選んでください)') + '</div>' +
+      '<textarea class="inp" id="lot" rows="3" maxlength="300" placeholder="都合のよい時間を、1行に1つずつ&#10;例)12月8日(火) 20時00分&#10;12月9日(水) 10時00分" style="width:100%;box-sizing:border-box;margin-top:6px"></textarea>' +
+      '<button type="button" class="btn" id="losend" style="margin-top:8px">この時間を、会員に送る</button><p class="small" style="margin:6px 0 0">会員は、次にアプリを開いたとき(開いていれば数秒後)、画面がグレーになって、時間を選ぶお知らせが出ます。</p></div>' +
+      '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #eef1f5"><b>空いている時間(会員が「操作質問!」のあとに選びます)</b>' + ((O.slots || []).length ? '<div style="margin-top:4px">' + O.slots.map(function (x) { return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="flex:1">' + esc(x.time) + ' <span class="tg ' + (x.state === '空き' ? 'ok' : 'imp') + '">' + esc(x.state) + '</span></span>' + (x.state === '空き' ? '<button type="button" class="sbtn ls-del" data-t="' + esc(x.time) + '" style="min-height:36px">消す</button>' : '') + '</div>'; }).join('') + '</div>' : '<p class="small" style="margin:4px 0">まだありません。</p>') + '<textarea class="inp" id="lst" rows="3" maxlength="400" placeholder="空き時間を、1行に1つずつ&#10;例)12月8日(火) 20時00分" style="width:100%;box-sizing:border-box;margin-top:4px"></textarea><button type="button" class="btn" id="lsadd" style="margin-top:6px">空き時間を追加</button></div></div>';
+  };
+  var offBind = function () {
+    var again = function () { draw(); };
+    Array.prototype.forEach.call(document.querySelectorAll('.lo-q'), function (b) { b.onclick = function () { LA.pick = { uid: b.dataset.uid, name: b.dataset.n, q: b.dataset.q }; again(); }; });
+    var ms = $('#lms'); if (ms) ms.oninput = function () { var v = ms.value.trim(); if (!v) { LA.found = []; var f = $('#lmf'); if (f) f.innerHTML = ''; return; } api('lec_members', { q: v }).then(function (r) { LA.found = r.list; var f = $('#lmf'); if (f) { f.innerHTML = LA.found.map(function (m) { return '<button type="button" class="sbtn lo-q" data-uid="' + esc(m.uid) + '" data-n="' + esc(m.name) + '" data-q="" style="margin:6px 6px 0 0;min-height:38px;font-size:14px">' + esc(m.name) + '</button>'; }).join(''); Array.prototype.forEach.call(f.querySelectorAll('.lo-q'), function (b) { b.onclick = function () { LA.pick = { uid: b.dataset.uid, name: b.dataset.n, q: '' }; again(); }; }); } }).catch(function () {}); };
+    var la = $('#lsadd'); if (la) la.onclick = function () { var ts = $('#lst').value.split('\n').map(function (t) { return t.trim(); }).filter(Boolean); if (!ts.length) { toast('時間を入れてください'); return; } la.disabled = true; api('lec_slot_set', { times: ts }).then(function () { return api('lec_offers'); }).then(function (r) { LA.o = r; toast('追加しました'); draw(); }).catch(function (e) { la.disabled = false; toast(e.message); }); };
+    Array.prototype.forEach.call(document.querySelectorAll('.ls-del'), function (b) { b.onclick = function () { api('lec_slot_del', { time: b.dataset.t }).then(function () { return api('lec_offers'); }).then(function (r) { LA.o = r; draw(); }).catch(function (e) { toast(e.message); }); }; });
+    var sd = $('#losend'); if (sd) sd.onclick = function () {
+      if (!LA.pick) { toast('会員を選んでください'); return; }
+      var ts = $('#lot').value.split('\n').map(function (t) { return t.trim(); }).filter(Boolean); if (!ts.length) { toast('時間を入れてください'); return; }
+      sd.disabled = true; api('lec_offer', { uid: LA.pick.uid, times: ts, q: LA.pick.q }).then(function (r) { LA.o = r; LA.pick = null; toast('送りました'); draw(); }).catch(function (e) { sd.disabled = false; toast(e.message); });
+    };
+    var op = function (cls, f) { Array.prototype.forEach.call(document.querySelectorAll(cls), function (b) { b.onclick = function () { f(b.dataset.id, b); }; }); };
+    op('.lo-ready', function (id, b) { cf('この会員に「今から開始します。いいですか?」を送ります。よろしいですか?', function () { b.disabled = true; api('lec_offer_op', { id: id, op: 'ready' }).then(function (r) { LA.o = r; toast('送りました。会員の「はい」を まちます'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); });
+    op('.lo-x', function (id, b) { cf('この予約を 中止します。よろしいですか?', function () { api('lec_offer_op', { id: id, op: 'cancel' }).then(function (r) { LA.o = r; draw(); }).catch(function (e) { toast(e.message); }); }); });
+    op('.lo-again', function (id, b) { askText('新しい時間(「/」で区切る)', '例)12月10日 20時00分/12月11日 10時00分').then(function (t) { if (!t) return; api('lec_offer_op', { id: id, op: 'again', times: t.split('/') }).then(function (r) { LA.o = r; draw(); toast('送りました'); }).catch(function (e) { toast(e.message); }); }); });
+  };
   var kinds = [['say', 'コメントだけ'], ['press', 'ボタンを押してもらう'], ['input', '入力してもらう']];
   var chips = function (a, cls) { return a.map(function (t) { return '<button type="button" class="sbtn ' + cls + '" data-t="' + esc(t) + '" style="margin:0 6px 6px 0;min-height:38px;font-size:14px">' + esc(t) + '</button>'; }).join(''); };
   var draw = function () {
     var d = LA.d;
     if (!d || !d.open) {
-      sub('オンラインレクチャー(先生)', '<div class="card"><h2 style="margin:0 0 8px">レクチャーを はじめる</h2><label class="l" for="lat">題名</label><input class="inp" id="lat" maxlength="40" value="オンラインレクチャー"><label class="l" for="las" style="display:block;margin-top:8px">開始の時間(会員に出ます)</label><input class="inp" id="las" maxlength="40" placeholder="例)20時00分"><button type="button" class="btn" id="lao" style="margin-top:12px">レクチャーを開始する</button><p class="small" style="margin:8px 0 0">開始すると、会員のホームに「オンラインレクチャー」ボタンが光って出ます(アプリを開き直した会員から)。「○時からレクチャー」のお知らせは、チャットの「新規作成」から、全員に送ってください。</p></div>', 'home');
+      sub('オンラインレクチャー(先生)', offHtml() + '<div class="card"><h2 style="margin:0 0 8px">全員向けに レクチャーを はじめる</h2><label class="l" for="lat">題名</label><input class="inp" id="lat" maxlength="40" value="オンラインレクチャー"><label class="l" for="las" style="display:block;margin-top:8px">開始の時間(会員に出ます)</label><input class="inp" id="las" maxlength="40" placeholder="例)20時00分"><button type="button" class="btn" id="lao" style="margin-top:12px">レクチャーを開始する</button><p class="small" style="margin:8px 0 0">開始すると、会員のホームに「オンラインレクチャー」ボタンが光って出ます(アプリを開き直した会員から)。「○時からレクチャー」のお知らせは、チャットの「新規作成」から、全員に送ってください。</p></div>', 'home');
+      offBind();
       $('#lao').onclick = function () { var b = this; b.disabled = true; api('lec_open', { title: $('#lat').value, start: $('#las').value }).then(function (r) { LA.d = r; draw(); startPoll(); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
       return;
     }
@@ -6431,7 +6506,7 @@ function lectureAdminView() {
     var sel = d.parts.filter(function (p) { return p.name === LA.sel; })[0];
     var hist = d.steps.slice().reverse().slice(0, 8).map(function (s) { var n = d.parts.filter(function (p) { return p.acks && p.acks[s.n]; }).length; return '<div class="small" style="padding:4px 0;border-bottom:1px solid #eef1f5">' + (s.kind === 'press' ? '🔘' : s.kind === 'input' ? '⌨' : '💬') + ' ' + esc(s.text) + (s.target ? ' <span class="muted">[' + esc(s.target) + ']</span>' : '') + (s.kind !== 'say' ? ' <b>' + n + '/' + d.parts.length + '人</b>' : '') + '</div>'; }).join('');
     sub('オンラインレクチャー(先生)',
-      '<div class="card"><b style="font-size:18px">' + esc(d.title) + '</b> ' + (d.start ? '<span class="muted">' + esc(d.start) + '</span>' : '') + '<div class="small">参加中 ' + d.parts.length + '人(4秒ごとに更新)</div></div>' +
+      offHtml() + '<div class="card"><b style="font-size:18px">' + esc(d.title) + '</b> ' + (d.target ? '<span class="tg imp">' + esc(d.target) + 'さん専用</span> ' : '') + (d.start ? '<span class="muted">' + esc(d.start) + '</span>' : '') + '<div class="small">参加中 ' + d.parts.length + '人(4秒ごとに更新)</div></div>' +
       '<div class="card"><h2 style="margin:0 0 8px;font-size:17px">案内を送る</h2><div id="lak" style="display:flex;gap:6px;margin:0 0 8px">' + kinds.map(function (k) { return '<button type="button" class="sbtn" data-k="' + k[0] + '" aria-pressed="' + (LA.kind === k[0]) + '" style="flex:1;min-height:44px;font-size:13.5px;' + (LA.kind === k[0] ? 'background:#f59e0b;color:#fff;border-color:#f59e0b' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>' +
       '<textarea class="inp" id="lax" rows="3" maxlength="200" placeholder="吹き出しの文 例)では、まず このボタンを押してください" style="width:100%;box-sizing:border-box;font-size:16px">' + esc(tx) + '</textarea><div style="margin:6px 0">' + chips(['今から案内しますね', 'では、まず このボタンを押してください', 'ここに入力してください', '押せましたね!つぎに いきます'], 'lqp') + '</div>' +
       (LA.kind !== 'say' ? '<label class="l" for="lag">' + (LA.kind === 'press' ? '光らせるボタンの名前(ボタンに書いてある文字)' : '光らせる入力欄の名前(欄の見出し・例文の一部。空なら、いちばん上の空の欄)') + '</label><input class="inp" id="lag" maxlength="40" value="' + esc(tg) + '" placeholder="例)チャット / 送信 / 操作質問"><div style="margin:6px 0">' + (LA.kind === 'press' ? chips(['チャット', '操作質問', '会員証', 'イベント申込', 'ストレッチ', 'GAME', '送信', '新規作成', 'ホーム'], 'lqt') : '') + '</div>' : '') +
@@ -6439,6 +6514,7 @@ function lectureAdminView() {
       '<div class="card"><h2 style="margin:0 0 6px;font-size:17px">参加者の画面</h2>' + rows + (sel ? '<div class="card" style="background:#f6f8fb;margin:6px 0 0"><b>' + esc(sel.name) + 'さんの画面(文字だけ)</b><div style="font-size:13.5px;line-height:1.6;margin-top:4px;word-break:break-all">' + esc(sel.snap || '(まだ届いていません)') + '</div></div>' : '') + '</div>' +
       '<div class="card"><h2 style="margin:0 0 6px;font-size:17px">送った案内</h2>' + (hist || '<p class="muted" style="margin:0">まだ ありません。</p>') + '</div>' +
       '<button type="button" class="btn ghost" id="lac" style="margin-top:6px">レクチャーを終わる</button>', 'home');
+    offBind();
     if (keep && $('#' + keep.id)) { var f = $('#' + keep.id); f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { /* 無視 */ } }
     Array.prototype.forEach.call(document.querySelectorAll('#lak [data-k]'), function (b) { b.onclick = function () { LA.kind = b.dataset.k; draw(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.lqp'), function (b) { b.onclick = function () { $('#lax').value = b.dataset.t; }; });
@@ -6454,7 +6530,8 @@ function lectureAdminView() {
     if (LA.tm) clearInterval(LA.tm);
     LA.tm = setInterval(function () {
       if (curHash() !== 'a_lecture') { clearInterval(LA.tm); LA.tm = 0; return; }
-      var ae = document.activeElement; if (ae && (ae.id === 'lax' || ae.id === 'lag') && ae.value) { return; }   // 入力中は、画面を作り直さない
+      var ae = document.activeElement; if (ae && /^(lax|lag|lms|lot|lst)$/.test(ae.id) && (ae.value || ae.id === 'lms')) { return; }   // 入力中は、画面を作り直さない
+      if (($('#lst') && $('#lst').value) || ($('#lot') && $('#lot').value) || ($('#lms') && $('#lms').value)) return;
       load().then(draw).catch(function () { /* つぎの回で */ });
     }, 4000);
   };
@@ -6469,8 +6546,20 @@ function opqView() {
     b.disabled = true;
     api('opq_send', { body: t }).then(function () {
       MEM.mail_list = null;
-      sub('操作質問!', '<div class="card" style="text-align:center;padding:22px 14px"><div style="font-size:21px;font-weight:800;line-height:1.7">3日以内に、<br>チャットボタンに<br>お返事がきます。</div><div style="font-size:19px;margin:12px 0 18px">しばらく お待ちください。</div><button type="button" class="btn" id="opqh" style="font-size:18px;min-height:52px">ホームにもどる</button></div>', 'home');
-      $('#opqh').onclick = function () { go('home'); };
+      var big = function (h, bt) { sub('操作質問!', '<div class="card" style="text-align:center;padding:22px 14px">' + h + bt + '</div>', 'home'); };
+      var homeBtn = '<button type="button" class="btn" id="opqh" style="font-size:18px;min-height:52px;margin-top:14px">ホームにもどる</button>';
+      var noMsg = function () { big('<div style="font-size:20px;font-weight:800;line-height:1.8">チャットに、3日以内に<br>返信します。<br>チャットボタンを、<br>随時ご確認ください。</div>', homeBtn); $('#opqh').onclick = function () { go('home'); }; };
+      big('<div style="font-size:20px;font-weight:800;line-height:1.8">こちらから、オンラインで<br>操作を教えることができます。<br>希望しますか?</div>', '<button type="button" class="btn" id="opqy" style="font-size:20px;min-height:56px;margin-top:14px">はい</button><button type="button" class="btn ghost" id="opqn" style="font-size:20px;min-height:56px;margin-top:10px">いいえ</button>');
+      $('#opqn').onclick = noMsg;
+      $('#opqy').onclick = function () {
+        api('lec_slots').then(function (r) {
+          var sl = r.slots || [];
+          if (!sl.length) { api('lec_book', { time: '', q: t }).catch(function () {}); big('<div style="font-size:20px;font-weight:800;line-height:1.8">いま、空いている時間が<br>ありません。<br>先生から、チャットで<br>時間をご連絡します。</div>', homeBtn); $('#opqh').onclick = function () { go('home'); }; return; }
+          big('<div style="font-size:20px;font-weight:800;line-height:1.8">今、この時間が空いています。<br>どの時間にしますか?</div>', sl.map(function (x, i) { return '<button type="button" class="btn opqs" data-i="' + i + '" style="font-size:19px;min-height:56px;margin-top:10px">' + esc(x) + '</button>'; }).join('') + '<button type="button" class="btn ghost" id="opqn2" style="font-size:18px;min-height:52px;margin-top:14px">どれも都合が合わない</button>');
+          Array.prototype.forEach.call(document.querySelectorAll('.opqs'), function (bb) { bb.onclick = function () { bb.disabled = true; var tm = sl[+bb.dataset.i]; api('lec_book', { time: tm, q: t }).then(function () { big('<div style="font-size:20px;font-weight:800;line-height:1.8">' + esc(tm) + '<br>に、お申し込みしました。<br>時間になったら、先生が<br>ご案内します。<br>このアプリを開いて<br>お待ちください。</div>', homeBtn); $('#opqh').onclick = function () { go('home'); }; }).catch(function (e) { bb.disabled = false; toast(e.message); }); }; });
+          $('#opqn2').onclick = function () { api('lec_book', { time: '', q: t }).catch(function () {}); big('<div style="font-size:20px;font-weight:800;line-height:1.8">先生から、チャットで<br>時間をご連絡します。<br>チャットボタンを、<br>ご確認ください。</div>', homeBtn); $('#opqh').onclick = function () { go('home'); }; };
+        }).catch(function (e) { toast(e.message); });
+      };
     }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
 }
@@ -7259,7 +7348,7 @@ function route() {
   try { if (LV.on) liveStop_(); } catch (e) { /* 無視 */ }   // 画面を移ったら、カメラを止める
   if (document.querySelector('#app .tile')) S.homeY = window.scrollY;   // ホームを離れるとき、見ていた位置を覚える
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
-  try { lecResume_(); } catch (e) { /* レクチャーに つながらなくても 使える */ }
+  try { lecResume_(); lecmCheck_(); } catch (e) { /* レクチャーに つながらなくても 使える */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
   if ((officerOnly && !isOfficer()) || (/^(a_img|a_disaster|a_docs|a_mama|a_event|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_lecture)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
