@@ -833,6 +833,7 @@ var IC = {
   tips: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="18" cy="13.5" r=".9"/>',
   mystery: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>',
   headchg: '<path d="M17 3l4 4-4 4M21 7H8a4 4 0 00-4 4M7 21l-4-4 4-4M3 17h13a4 4 0 004-4"/>',
+  lecture: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2"/>', a_lecture: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9 8l2 2 4-4"/>',
   opq: '<path d="M5 4h14a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M10 9.2a2 2 0 114 .3c0 1.4-2 1.5-2 2.8M12 14.4v.4"/>',
   supporter: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 4v6M15 7h6"/>', o_supporter: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 4v6M15 7h6"/>',
   blog: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 8h7M8 12h7"/>',
@@ -875,7 +876,7 @@ function svg(k, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c
 var LABEL = {
   tv: 'テレビ番組表',
   card: '会員証', mail: 'チャット', event: 'イベント申込', flyer: 'イベント情報', squirrel: 'ストレッチ', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
-  tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
+  tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', lecture: 'オンラインレクチャー', a_lecture: 'レクチャー(先生)', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
   a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_image: '画像アップ', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
@@ -884,6 +885,7 @@ var TAGS_ = {
   card: 'カイインショウ かいいんしょう 祭礼 演芸会 災害 会員証 引換券',
   mail: 'ちゃっと メール 連絡 通知 チャット',
   opq: '操作質問 質問 わからない 使い方 教えて 困った 操作',
+  lecture: 'レクチャー オンライン 教室 講座 参加 先生 使い方 教えて', a_lecture: 'レクチャー 先生 オンライン 案内 講座',
   event: 'いべんと イベント申込 申請 祭礼菓子配布 演芸会 菓子申込 お土産申込 申込 イベント',
   supporter: 'さぽーたー お手伝い HELP 募集 サポート サポーター',
   squirrel: 'ストレッチ りす リス先生 運動 ピラティス 体操 肩こり 腰痛 背中 巻き肩 足の痛み 体幹 バランス 歩行 健康 からだ 体',
@@ -952,8 +954,8 @@ function setView(html) { try { camStop(); } catch (e) {} document.body.classList
 /* ---------- 上のバー右側: 3つの場所(前回・よく使うボタン・好きなボタン)とホーム ---------- */
 function lsGet_(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet_(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* なくても動く */ } }
-var NAV_SHORT = { card: '会員証', mail: 'チャット', opq: '操作質問', event: 'イベント申込', flyer: 'イベント情報', squirrel: 'ストレッチ', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
-var NAV_COMMON = ['card', 'mail', 'opq', 'event', 'flyer', 'squirrel', 'help', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
+var NAV_SHORT = { card: '会員証', mail: 'チャット', opq: '操作質問', lecture: 'レクチャー', a_lecture: 'レクチャー先生', event: 'イベント申込', flyer: 'イベント情報', squirrel: 'ストレッチ', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
+var NAV_COMMON = ['card', 'mail', 'opq', 'lecture', 'event', 'flyer', 'squirrel', 'help', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
 var NAV_OFFICER = ['o_supporter', 'o_sched', 'o_report', 'o_sokai', 'o_kanban', 'o_kuchi', 'o_summary', 'o_unpaid', 'o_circ', 'o_roster', 'o_join', 'o_checkin', 'o_mama'];
 function navShort_(k) { return NAV_SHORT[k] || LABEL[k] || k; }
 function navHas_(k) { return ((S.me && S.me.menu) || []).some(function (m) { return m.key === k && m.ready; }); }
@@ -1335,9 +1337,9 @@ var XT_ = { x_profile: { lb: '会員証の編集', ic: 'card' }, x_stop: { lb: '
 function tpStyle_(k) { var st = tpGet_('style', {})[k]; if (!st || (!st.bg && !st.bd)) return ''; return ' style="' + (st.bg ? 'background:' + st.bg + ';' : '') + (st.bd ? 'border:2px solid ' + st.bd + ';' : '') + '"'; }
 function tpMenu_() { var me = S.me; return me.menu.filter(function (m) { return m.key !== 'mystery' && m.key !== 'tv' && LABEL[m.key]; }); }   // テレビ番組表のボタンは、やめました
 /* ボタンの初期の並び(この端末で並べ替えていないとき)。設定の「ぜんぶ もとにもどす」でも、この並びに戻ります */
-var DEF_ORD_ = ['card', 'mail', 'opq', 'board', 'help', 'event', 'flyer', 'blog', 'tips', 'weather', 'suginami', 'squirrel', 'headchg', 'supporter',
+var DEF_ORD_ = ['card', 'mail', 'opq', 'lecture', 'board', 'help', 'event', 'flyer', 'blog', 'tips', 'weather', 'suginami', 'squirrel', 'headchg', 'supporter',
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter',
-  'a_disaster', 'a_event', 'a_mama', 'a_admin', 'a_approve', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_sched', 'a_num', 'a_paper', 'a_analytics'];
+  'a_disaster', 'a_event', 'a_mama', 'a_admin', 'a_approve', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_sched', 'a_num', 'a_paper', 'a_analytics', 'a_lecture'];
 function tpOrdered_(list) { var ord = tpGet_('order', []); if (!ord.length) ord = DEF_ORD_; return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 function homeView() {
   var keepY = document.querySelector('#app .tile') ? window.scrollY : (S.homeY || 0);   // 同じ画面の描きなおしなら今の位置、ほかの画面から戻ったなら前の位置
@@ -1351,7 +1353,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-04 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-05 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1401,7 +1403,7 @@ function openTile(k, noRe) {
   if (k === 'tv') { openExternal('https://thetv.jp/'); return; }   // ザテレビジョン(番組表・番組の紹介)。Yahoo!テレビは終了のため
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
-  go({ flyer: 'flyer', squirrel: 'squirrel', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ flyer: 'flyer', squirrel: 'squirrel', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', opq: 'opq', lecture: 'lecture', a_lecture: 'a_lecture', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPG_ = '';
 var TPO_ = '';
@@ -6312,6 +6314,152 @@ function kuchiView() {
 var HC_FORM = 'https://forms.gle/8bjUouj9LuuiJ3E18';
 /** 回覧元ご本人なら専用画面、そうでなければGoogleフォーム */
 /* ---------- 操作質問(文字を入れて送るだけ。管理者あて。返事は「チャット」の受信BOXに来ます) ---------- */
+/* ---------- オンラインレクチャー(会員側: 吹き出し・光るボタン / 先生側: 案内を送る) ---------- */
+var LEC = { sid: '', n: 0, tap: '', step: null, tm: 0, gl: 0, acked: {}, sc: 0, shown: '' };
+function lecStore_(v) { try { if (v === undefined) return sessionStorage.getItem('hmd_lec') || ''; if (v) sessionStorage.setItem('hmd_lec', v); else sessionStorage.removeItem('hmd_lec'); } catch (e) { /* なくても動く */ } return ''; }
+function lecNorm_(t) { return String(t || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''); }
+function lecCss_() {
+  if (document.getElementById('leccss')) return;
+  var st = document.createElement('style'); st.id = 'leccss';
+  st.textContent = '.lecglow{outline:5px solid #f59e0b!important;outline-offset:3px;border-radius:12px;animation:lecp 1s infinite;position:relative;z-index:5}@keyframes lecp{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.85)}50%{box-shadow:0 0 0 16px rgba(245,158,11,0)}}' +
+    '#lecb{position:fixed;left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff;border:3px solid #f59e0b;border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.28);padding:10px 12px;max-width:520px;margin:0 auto}' +
+    '#lecb .lh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#7a5200;font-weight:800;margin:0 0 6px}#lecb .lh span{flex:1}#lecb .lh button{all:unset;cursor:pointer;font-size:12.5px;padding:3px 10px;border-radius:99px;border:1.5px solid #cbb27a;background:#fff8e1}' +
+    '#lecb .lt{font-size:20px;font-weight:800;line-height:1.55;white-space:pre-wrap;color:#1a1a1a}#lecb .lk{margin:6px 0 0;font-size:15px;font-weight:700;color:#b45309}#lecb .lo{margin:6px 0 0;font-size:16px;font-weight:800;color:#0a7a3a}' +
+    '#lecb .lb{margin-top:8px;display:block;width:100%;min-height:50px;font-size:18px;font-weight:800;border-radius:12px;border:0;background:#f59e0b;color:#fff;cursor:pointer}';
+  document.head.appendChild(st);
+}
+function lecBox_() { var b = document.getElementById('lecb'); if (!b) { lecCss_(); b = document.createElement('div'); b.id = 'lecb'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); } return b; }
+function lecFind_(step) {
+  var t = lecNorm_(step.target), input = step.kind === 'input', out = null;
+  var els = document.querySelectorAll(input ? 'input,textarea,select' : 'button,a,.tile,[role=button],[data-k]');
+  Array.prototype.some.call(els, function (el) {
+    if (el.closest('#lecb') || !el.offsetParent || (input && /^(hidden|checkbox|radio|file)$/.test(el.type || ''))) return false;
+    var tx = input ? (el.getAttribute('placeholder') || '') + (el.getAttribute('aria-label') || '') + (el.id || '') + (el.name || '') + ((el.id && document.querySelector('label[for="' + el.id + '"]') || {}).textContent || '') + (el.closest('.field') ? (el.closest('.field').querySelector('.l') || {}).textContent || '' : '') : (el.innerText || '') + (el.getAttribute('aria-label') || '') + (el.getAttribute('title') || '');
+    if (t ? lecNorm_(tx).indexOf(t) >= 0 : (input && !el.value)) { out = el; return true; }
+    return false;
+  });
+  return out;
+}
+function lecRender_() {
+  var b = lecBox_(), st = LEC.step, ak = st && LEC.acked[st.n];
+  var key = (st ? st.n + ':' + !!ak : 'none');
+  if (LEC.shown === key) return; LEC.shown = key;
+  var h = '<div class="lh">🎓<span>オンラインレクチャー ・ 先生とつながっています</span><button type="button" id="lecx">やめる</button></div>';
+  if (!st) h += '<div class="lt">先生の案内を、まっていてください。</div>';
+  else {
+    h += '<div class="lt">' + esc(st.text) + '</div>';
+    if (st.kind === 'press') h += ak ? '<div class="lo">✔ 押せました!つぎの案内を、まっていてください。</div>' : '<div class="lk">↑ 光っているボタンを 押してください</div>';
+    if (st.kind === 'input') h += ak ? '<div class="lo">✔ 入力できました!つぎの案内を、まっていてください。</div>' : '<div class="lk">↑ 光っているところに 入力してください</div><button type="button" class="lb" id="lecok">入力できました</button>';
+  }
+  b.innerHTML = h;
+  var x = document.getElementById('lecx'); if (x) x.onclick = function () { cf('レクチャーをやめます。よろしいですか?', function () { api('lec_leave', { sid: LEC.sid }).catch(function () {}); lecEnd_('やめました。'); }); };
+  var ok = document.getElementById('lecok'); if (ok) ok.onclick = function () { lecAck_(); };
+}
+function lecAck_() { var st = LEC.step; if (!st || LEC.acked[st.n]) return; LEC.acked[st.n] = 1; api('lec_ack', { sid: LEC.sid, n: st.n }).catch(function () {}); try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* 無視 */ } lecRender_(); lecGlow_(); }
+function lecGlow_() {
+  Array.prototype.forEach.call(document.querySelectorAll('.lecglow'), function (e) { e.classList.remove('lecglow'); });
+  var st = LEC.step; if (!LEC.sid || !st || st.kind === 'say' || LEC.acked[st.n]) return;
+  var el = lecFind_(st); if (!el) return; el.classList.add('lecglow');
+  if (LEC.sc !== st.n) { LEC.sc = st.n; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* 無視 */ } }
+}
+function lecPoll_() {
+  if (!LEC.sid) return;
+  var t = document.querySelector('.top h1'), app = document.getElementById('app');
+  api('lec_poll', { sid: LEC.sid, hash: location.hash, title: t ? t.textContent : 'ホーム', tap: LEC.tap, snap: app ? app.innerText.replace(/\s+/g, ' ').slice(0, 600) : '' }).then(function (r) {
+    if (!LEC.sid) return;
+    if (!r.open) return lecEnd_('レクチャーは、終わりました。ありがとうございました。');
+    var st = r.step || null;
+    if (st && (!LEC.step || st.n !== LEC.step.n)) { LEC.step = st; try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (e) { /* 無視 */ } }
+    if (st && r.acked) LEC.acked[st.n] = 1;
+    lecRender_();
+  }).catch(function () { /* 通信が切れても、つぎの回で つづける */ });
+}
+function lecStart_(sid) {
+  lecEnd_(null, true); LEC.sid = sid; LEC.n = 0; LEC.step = null; LEC.acked = {}; LEC.sc = 0; LEC.shown = ''; lecStore_(sid);
+  lecRender_(); lecPoll_();
+  LEC.tm = setInterval(lecPoll_, 4000); LEC.gl = setInterval(lecGlow_, 700);
+}
+function lecEnd_(msg, quiet) {
+  if (LEC.tm) { clearInterval(LEC.tm); LEC.tm = 0; } if (LEC.gl) { clearInterval(LEC.gl); LEC.gl = 0; }
+  Array.prototype.forEach.call(document.querySelectorAll('.lecglow'), function (e) { e.classList.remove('lecglow'); });
+  var had = LEC.sid; LEC.sid = ''; LEC.step = null; LEC.shown = ''; lecStore_('');
+  var b = document.getElementById('lecb'); if (b) { if (msg && had && !quiet) { b.innerHTML = '<div class="lt">' + esc(msg) + '</div>'; setTimeout(function () { var c = document.getElementById('lecb'); if (c && !LEC.sid) c.remove(); }, 6000); } else b.remove(); }
+}
+function lecResume_() { if (!LEC.sid && lecStore_()) lecStart_(lecStore_()); }
+document.addEventListener('click', function (e) {
+  if (!LEC.sid) return;
+  var el = e.target.closest && e.target.closest('button,a,[role=button],.tile,[data-k]'); if (!el || el.closest('#lecb')) return;
+  LEC.tap = (el.innerText || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  var g = document.querySelector('.lecglow'), st = LEC.step;
+  if (g && st && st.kind === 'press' && !LEC.acked[st.n] && (g === el || g.contains(el) || el.contains(g))) lecAck_();
+}, true);
+/** 会員: 「オンラインレクチャー」ボタン */
+function lectureView() {
+  sub('オンラインレクチャー', '<div class="skel" style="height:200px"></div>', 'home');
+  api('lec_info').then(function (r) {
+    if (!r.open) { sub('オンラインレクチャー', '<div class="card"><p style="margin:0;font-size:18px;line-height:1.7">いま、レクチャーは ありません。</p></div><button type="button" class="btn" id="lh" style="margin-top:10px">ホームにもどる</button>', 'home'); $('#lh').onclick = function () { go('home'); }; return; }
+    var on = LEC.sid === r.sid;
+    sub('オンラインレクチャー', '<div class="card" style="text-align:center;padding:20px 14px"><div style="font-size:22px;font-weight:800;line-height:1.5">' + esc(r.title) + '</div>' + (r.start ? '<div style="font-size:19px;margin:6px 0 0">' + esc(r.start) + ' から</div>' : '') +
+      '<p style="margin:14px 0 0;font-size:16px;line-height:1.7;text-align:left">参加すると、先生の案内が <b>吹き出し</b> で出ます。先生が言ったボタンが <b>光る</b> ので、そこを押してください。<br><span class="muted" style="font-size:14px">※ 先生には、あなたの いまの画面の文字が 見えます(入力した内容は 見えません)。</span></p></div>' +
+      (on ? '<div class="notice-box" style="margin-top:10px">参加中です。ホームにもどって、先生の案内を まっていてください。</div><button type="button" class="btn" id="lh" style="margin-top:10px">ホームにもどる</button>'
+        : '<button type="button" class="btn" id="lj" style="margin-top:10px;font-size:20px;min-height:58px">参加する</button>'), 'home');
+    if ($('#lh')) $('#lh').onclick = function () { go('home'); };
+    if ($('#lj')) $('#lj').onclick = function () { var b = this; b.disabled = true; api('lec_join', { sid: r.sid }).then(function () { lecStart_(r.sid); toast('つながりました'); go('home'); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
+  }).catch(function (e) { offErr('オンラインレクチャー', e, 'home'); });
+}
+/** 先生(管理者): 案内を送る・参加者の画面を見る */
+var LA = { d: null, kind: 'say', sel: '', tm: 0 };
+function lectureAdminView() {
+  if (LA.tm) { clearInterval(LA.tm); LA.tm = 0; }
+  sub('オンラインレクチャー(先生)', '<div class="skel" style="height:240px"></div>', 'home');
+  var load = function () { return api('lec_state').then(function (d) { LA.d = d; return d; }); };
+  var kinds = [['say', 'コメントだけ'], ['press', 'ボタンを押してもらう'], ['input', '入力してもらう']];
+  var chips = function (a, cls) { return a.map(function (t) { return '<button type="button" class="sbtn ' + cls + '" data-t="' + esc(t) + '" style="margin:0 6px 6px 0;min-height:38px;font-size:14px">' + esc(t) + '</button>'; }).join(''); };
+  var draw = function () {
+    var d = LA.d;
+    if (!d || !d.open) {
+      sub('オンラインレクチャー(先生)', '<div class="card"><h2 style="margin:0 0 8px">レクチャーを はじめる</h2><label class="l" for="lat">題名</label><input class="inp" id="lat" maxlength="40" value="オンラインレクチャー"><label class="l" for="las" style="display:block;margin-top:8px">開始の時間(会員に出ます)</label><input class="inp" id="las" maxlength="40" placeholder="例)20時00分"><button type="button" class="btn" id="lao" style="margin-top:12px">レクチャーを開始する</button><p class="small" style="margin:8px 0 0">開始すると、会員のホームに「オンラインレクチャー」ボタンが光って出ます(アプリを開き直した会員から)。「○時からレクチャー」のお知らせは、チャットの「新規作成」から、全員に送ってください。</p></div>', 'home');
+      $('#lao').onclick = function () { var b = this; b.disabled = true; api('lec_open', { title: $('#lat').value, start: $('#las').value }).then(function (r) { LA.d = r; draw(); startPoll(); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
+      return;
+    }
+    var last = d.steps.length ? d.steps[d.steps.length - 1] : null, ae = document.activeElement, keep = ae && (ae.id === 'lax' || ae.id === 'lag') ? { id: ae.id, v: ae.value } : null;
+    var tx = ($('#lax') && $('#lax').value) || '', tg = ($('#lag') && $('#lag').value) || '';
+    var rows = d.parts.length ? d.parts.map(function (p, i) {
+      var done = last && last.kind !== 'say' ? (p.acks && p.acks[last.n] ? '<span class="tg ok">押した/入力した ✔</span>' : '<span class="tg warn">まち</span>') : '';
+      return '<button type="button" class="card larow" data-i="' + i + '" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;' + (LA.sel === p.name ? 'border:2px solid #f59e0b' : '') + '"><b>' + esc(p.name) + '</b> ' + (p.ago > 15 ? '<span class="tg">つながりが 切れ気味(' + p.ago + '秒)</span>' : '<span class="tg ok">つながっている</span>') + ' ' + done + '<div class="small" style="margin-top:2px">画面: ' + esc(p.screen || '-') + ' ／ 最後に押した: ' + esc(p.tap || '-') + '</div></button>';
+    }).join('') : '<p class="muted" style="margin:0">まだ、参加した方は いません。</p>';
+    var sel = d.parts.filter(function (p) { return p.name === LA.sel; })[0];
+    var hist = d.steps.slice().reverse().slice(0, 8).map(function (s) { var n = d.parts.filter(function (p) { return p.acks && p.acks[s.n]; }).length; return '<div class="small" style="padding:4px 0;border-bottom:1px solid #eef1f5">' + (s.kind === 'press' ? '🔘' : s.kind === 'input' ? '⌨' : '💬') + ' ' + esc(s.text) + (s.target ? ' <span class="muted">[' + esc(s.target) + ']</span>' : '') + (s.kind !== 'say' ? ' <b>' + n + '/' + d.parts.length + '人</b>' : '') + '</div>'; }).join('');
+    sub('オンラインレクチャー(先生)',
+      '<div class="card"><b style="font-size:18px">' + esc(d.title) + '</b> ' + (d.start ? '<span class="muted">' + esc(d.start) + '</span>' : '') + '<div class="small">参加中 ' + d.parts.length + '人(4秒ごとに更新)</div></div>' +
+      '<div class="card"><h2 style="margin:0 0 8px;font-size:17px">案内を送る</h2><div id="lak" style="display:flex;gap:6px;margin:0 0 8px">' + kinds.map(function (k) { return '<button type="button" class="sbtn" data-k="' + k[0] + '" aria-pressed="' + (LA.kind === k[0]) + '" style="flex:1;min-height:44px;font-size:13.5px;' + (LA.kind === k[0] ? 'background:#f59e0b;color:#fff;border-color:#f59e0b' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+      '<textarea class="inp" id="lax" rows="3" maxlength="200" placeholder="吹き出しの文 例)では、まず このボタンを押してください" style="width:100%;box-sizing:border-box;font-size:16px">' + esc(tx) + '</textarea><div style="margin:6px 0">' + chips(['今から案内しますね', 'では、まず このボタンを押してください', 'ここに入力してください', '押せましたね!つぎに いきます'], 'lqp') + '</div>' +
+      (LA.kind !== 'say' ? '<label class="l" for="lag">' + (LA.kind === 'press' ? '光らせるボタンの名前(ボタンに書いてある文字)' : '光らせる入力欄の名前(欄の見出し・例文の一部。空なら、いちばん上の空の欄)') + '</label><input class="inp" id="lag" maxlength="40" value="' + esc(tg) + '" placeholder="例)チャット / 送信 / 操作質問"><div style="margin:6px 0">' + (LA.kind === 'press' ? chips(['チャット', '操作質問', '会員証', 'イベント申込', 'ストレッチ', 'GAME', '送信', '新規作成', 'ホーム'], 'lqt') : '') + '</div>' : '') +
+      '<button type="button" class="btn" id="las2">会員の画面に送る</button></div>' +
+      '<div class="card"><h2 style="margin:0 0 6px;font-size:17px">参加者の画面</h2>' + rows + (sel ? '<div class="card" style="background:#f6f8fb;margin:6px 0 0"><b>' + esc(sel.name) + 'さんの画面(文字だけ)</b><div style="font-size:13.5px;line-height:1.6;margin-top:4px;word-break:break-all">' + esc(sel.snap || '(まだ届いていません)') + '</div></div>' : '') + '</div>' +
+      '<div class="card"><h2 style="margin:0 0 6px;font-size:17px">送った案内</h2>' + (hist || '<p class="muted" style="margin:0">まだ ありません。</p>') + '</div>' +
+      '<button type="button" class="btn ghost" id="lac" style="margin-top:6px">レクチャーを終わる</button>', 'home');
+    if (keep && $('#' + keep.id)) { var f = $('#' + keep.id); f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { /* 無視 */ } }
+    Array.prototype.forEach.call(document.querySelectorAll('#lak [data-k]'), function (b) { b.onclick = function () { LA.kind = b.dataset.k; draw(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.lqp'), function (b) { b.onclick = function () { $('#lax').value = b.dataset.t; }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.lqt'), function (b) { b.onclick = function () { $('#lag').value = b.dataset.t; }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.larow'), function (b) { b.onclick = function () { LA.sel = d.parts[+b.dataset.i].name; draw(); }; });
+    $('#las2').onclick = function () {
+      var b = this, v = $('#lax').value.trim(); if (!v) { toast('吹き出しの文を入れてください'); return; }
+      b.disabled = true; api('lec_step', { kind: LA.kind, text: v, target: $('#lag') ? $('#lag').value : '' }).then(function (r) { LA.d = r; toast('送りました'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    };
+    $('#lac').onclick = function () { cf('レクチャーを終わります。会員の画面の吹き出しも、消えます。よろしいですか?', function () { api('lec_close').then(function () { LA.d = { open: false }; draw(); }).catch(function (e) { toast(e.message); }); }); };
+  };
+  var startPoll = function () {
+    if (LA.tm) clearInterval(LA.tm);
+    LA.tm = setInterval(function () {
+      if (curHash() !== 'a_lecture') { clearInterval(LA.tm); LA.tm = 0; return; }
+      var ae = document.activeElement; if (ae && (ae.id === 'lax' || ae.id === 'lag') && ae.value) { return; }   // 入力中は、画面を作り直さない
+      load().then(draw).catch(function () { /* つぎの回で */ });
+    }, 4000);
+  };
+  load().then(function () { draw(); startPoll(); }).catch(function (e) { offErr('オンラインレクチャー(先生)', e, 'home'); });
+}
 function opqView() {
   sub('操作質問!', '<div class="card"><p style="margin:0 0 8px;font-size:17px;line-height:1.7">わからない操作を、そのまま書いて、送ってください。</p>' +
     '<textarea id="opqt" class="inp" rows="7" maxlength="1000" placeholder="例)会員証が出てきません" aria-label="質問を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea>' +
@@ -7111,9 +7259,10 @@ function route() {
   try { if (LV.on) liveStop_(); } catch (e) { /* 無視 */ }   // 画面を移ったら、カメラを止める
   if (document.querySelector('#app .tile')) S.homeY = window.scrollY;   // ホームを離れるとき、見ていた位置を覚える
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
+  try { lecResume_(); } catch (e) { /* レクチャーに つながらなくても 使える */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
-  if ((officerOnly && !isOfficer()) || (/^(a_img|a_disaster|a_docs|a_mama|a_event|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
+  if ((officerOnly && !isOfficer()) || (/^(a_img|a_disaster|a_docs|a_mama|a_event|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_lecture)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
   if (h && h !== 'home' && h !== 'o_chg') { if (S.lastH && S.lastH !== full && S.lastH.split('/')[0] !== h) { S.prevH = S.lastH; lsSet_('hmtPrev', S.prevH); } S.lastH = full; try { localStorage.setItem('hmtLast', full); } catch (e) { /* なくても動く */ } }   // 「前回画面」ボタン用(ホーム以外で、最後に開いていた画面)
@@ -7130,7 +7279,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ tset: tsetView, a_fee: feeHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, squirrel: function () { SQ.fin = 0; SQ.again = false; sqView(); }, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ tset: tsetView, a_fee: feeHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, squirrel: function () { SQ.fin = 0; SQ.again = false; sqView(); }, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, lecture: lectureView, a_lecture: lectureAdminView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
