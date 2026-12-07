@@ -1358,7 +1358,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6818,38 +6818,43 @@ function hmDraw_(load) {
   var done = function (d) {
     HM.d = d; var h = '';
     var prof = d.sex && d.age ? '' : '<div class="card" style="margin:0 0 10px"><b>先に、会員証で 性別・年代を登録してください。</b><div class="small" style="margin:4px 0 8px">登録すると、「助けて」「助け行く」が使えます。</div><button type="button" class="btn" id="hmcard">会員証をひらく</button></div>';   // 性別・年代は、はじめの1回だけ聞く。保存ずみなら、出さない
+    var needBtn = function (id, tx, c) { return '<button type="button" class="btn" id="' + id + '" style="min-height:76px;font-size:24px;margin-top:10px;background:' + c + ';border-color:' + c + '">' + tx + '</button>'; };
     if (HM.scr === 'home') {
-      h = prof + (prof ? '' : '<button type="button" class="btn" id="hmn" style="min-height:76px;font-size:24px;background:#dc2626;border-color:#dc2626">助けて</button><button type="button" class="btn" id="hmg" style="min-height:76px;font-size:24px;margin-top:10px;background:#16a34a;border-color:#16a34a">助け行く</button>') +
+      h = prof + (prof ? '' : needBtn('hmn', '助けて', '#dc2626') + needBtn('hmg', '助け行く', '#16a34a')) +
         (d.matches.some(function (m) { return m.state === '連絡中'; }) ? '<button type="button" class="btn ghost" id="hmgo" style="min-height:60px;font-size:19px;margin-top:10px">💬 マッチング連絡へ</button>' : '') +
-        (d.mine.length ? '<div class="mls">あなたの投稿</div>' + d.mine.map(function (x) { return '<div class="card" style="margin:0 0 6px;padding:10px 12px"><b>' + esc(x.kind) + '</b> <span class="tg ' + (x.state === '募集中' ? 'ok' : '') + '">' + esc(x.state) + '</span><div>' + esc(x.text) + '</div>' + (x.kind === '助けて' && x.live ? '<button type="button" class="sbtn hmsee" style="min-height:40px;margin-top:6px">助け行く人を見る</button>' : '') + '</div>'; }).join('') : '');
+        (d.mine.length ? '<div class="mls">あなたの「助けて」</div>' + d.mine.map(function (x) { return '<div class="card" style="margin:0 0 6px;padding:10px 12px"><div>' + esc(x.text) + '</div><div class="small">' + esc(x.at) + ' に投稿(最長1週間 / マッチすると自動で消えます)</div><button type="button" class="sbtn hmsee" style="min-height:42px;margin-top:6px">「これできます!」の人を見る(' + (x.raisers || 0) + '人)</button> <button type="button" class="sbtn hmwd" data-id="' + esc(x.id) + '" style="min-height:42px;margin-top:6px">取り下げる</button></div>'; }).join('') : '');
     } else if (HM.scr === 'need') {
-      h = prof + '<div class="card"><p class="sq" style="margin:0 0 6px">助けてほしい内容を、書いてください。</p><textarea id="hmt" class="inp" rows="6" maxlength="300" placeholder="例)重い荷物を、2階へ運んでほしい" style="width:100%;box-sizing:border-box;font-size:18px"></textarea><button type="button" class="btn" id="hms" style="margin-top:10px;min-height:54px;font-size:19px">送信</button></div>';
+      h = '<div class="card"><p class="sq" style="margin:0 0 6px">助けてほしい内容を、書いてください。</p><textarea id="hmt" class="inp" rows="6" maxlength="300" placeholder="例)重い荷物を、2階へ運んでほしい" style="width:100%;box-sizing:border-box;font-size:18px"></textarea><p class="small" style="margin:6px 0 0">あなたの性別・年代(会員証の登録)が、自動で表示されます。</p><button type="button" class="btn" id="hms" style="margin-top:10px;min-height:54px;font-size:19px">送信</button></div>';
     } else if (HM.scr === 'go') {
-      h = prof + '<div class="card"><p class="sq" style="margin:0 0 6px">できることを、選んでください(いくつでも)。</p>' + d.items.map(function (it, i) { return '<label class="opt" style="display:flex;margin:6px 0"><input type="checkbox" class="hmi" value="' + esc(it) + '"><span style="font-size:18px">' + esc(it) + '</span></label>'; }).join('') + '<button type="button" class="btn" id="hms" style="margin-top:10px;min-height:54px;font-size:19px">送信</button></div>';
+      var N = HM.needs;
+      h = '<p class="sq" style="margin:0 0 8px">できそうな「助けて」に、<b>「これできます!」</b>を押してください。</p>' + (N === null ? '<div class="skel" style="height:140px"></div>' : N.length ? N.map(function (x, i) { return '<div class="card" style="margin:0 0 8px"><div style="font-size:18px;font-weight:800">' + esc(x.sex) + ' ・ ' + esc(x.age) + '</div><div style="margin:4px 0;font-size:17px;white-space:pre-wrap">' + esc(x.text) + '</div><div class="small">' + esc(x.at) + ' に投稿</div>' + (x.raised ? '<div style="margin-top:6px;font-weight:800;color:#16a34a">✅ 手を挙げました(選ばれるとお知らせします)</div>' : '<button type="button" class="btn hmrs" data-i="' + i + '" style="min-height:54px;font-size:19px;margin-top:6px;background:#16a34a;border-color:#16a34a">これできます!</button>') + '</div>'; }).join('') : '<div class="card"><p class="muted" style="margin:0">いま、「助けて」は ありません。</p></div>');
     } else if (HM.scr === 'pick') {
-      var L = HM.helpers || [];
-      h = '<p class="sq" style="margin:0 0 8px">助け行く方の中から、お願いする方を選んでください。</p>' + (L.length ? L.map(function (x, i) { return '<div class="card" style="margin:0 0 8px"><div style="font-size:18px;font-weight:800">' + esc(x.sex) + ' ・ ' + esc(x.age) + '</div><div style="margin:4px 0">できること: ' + esc(x.text) + '</div><div class="small">' + esc(x.at) + ' に投稿</div><button type="button" class="btn hmch" data-i="' + i + '" style="min-height:52px;font-size:18px;margin-top:6px">この人にする</button></div>'; }).join('') : '<div class="card"><p class="muted" style="margin:0">いま、助け行く方は いません。あとでもう一度、ご確認ください。</p></div>');
+      var L = HM.helpers;
+      h = '<p class="sq" style="margin:0 0 8px">「これできます!」を押した方です。お願いする方を選んでください。</p>' + (L === null ? '<div class="skel" style="height:140px"></div>' : L.list.length ? L.list.map(function (x, i) { return '<div class="card" style="margin:0 0 8px"><div style="font-size:18px;font-weight:800">' + esc(x.sex) + ' ・ ' + esc(x.age) + '</div><div class="small">' + esc(x.at) + ' に手を挙げました</div><button type="button" class="btn hmch" data-i="' + i + '" style="min-height:52px;font-size:18px;margin-top:6px">この人にする</button></div>'; }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ、手を挙げた方は いません。しばらくしてから、もう一度ご確認ください。</p><button type="button" class="btn ghost" id="hmrl" style="margin-top:8px">読み込みなおす</button></div>');
     }
     sub('助け合い', h, HM.scr === 'home' ? 'home' : 'help');
     var q = function (id) { return document.getElementById(id); };
-    if (HM.scr !== 'home') { var bk = document.querySelector('.back'); }
     if (q('hmn')) q('hmn').onclick = function () { HM.scr = 'need'; hmDraw_(); };
-    if (q('hmg')) q('hmg').onclick = function () { HM.scr = 'go'; hmDraw_(); };
+    if (q('hmg')) q('hmg').onclick = function () { HM.scr = 'go'; HM.needs = null; hmDraw_(); api('hm_needs').then(function (r) { HM.needs = r.list; if (HM.scr === 'go') hmDraw_(); }).catch(function (e) { toast(e.message); }); };
     if (q('hmgo')) q('hmgo').onclick = function () { go('hmchat'); };
-    Array.prototype.forEach.call(document.querySelectorAll('.hmsee'), function (b) { b.onclick = function () { hmPick_(); }; });
     if (q('hmcard')) q('hmcard').onclick = function () { go('card'); };
+    if (q('hmrl')) q('hmrl').onclick = function () { hmPick_(); };
+    Array.prototype.forEach.call(document.querySelectorAll('.hmsee'), function (b) { b.onclick = function () { hmPick_(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.hmwd'), function (b) { b.onclick = function () { cf('この「助けて」を取り下げます。よろしいですか?', function () { api('hm_withdraw', { id: b.dataset.id }).then(function () { hmDraw_(true); }).catch(function (e) { toast(e.message); }); }); }; });
     if (q('hms')) q('hms').onclick = function () {
-      var b = this, body = { kind: HM.scr === 'need' ? '助けて' : '助け行く' };
-      if (HM.scr === 'need') { body.text = q('hmt').value.trim(); if (!body.text) return toast('内容を書いてください'); }
-      else { body.items = Array.prototype.map.call(document.querySelectorAll('.hmi:checked'), function (c) { return c.value; }); if (!body.items.length) return toast('1つ以上 選んでください'); }
-      b.disabled = true;
-      api('hm_post', body).then(function () { toast('送信しました'); if (body.kind === '助けて') hmPick_(); else { HM.scr = 'home'; hmDraw_(true); } }).catch(function (e) { b.disabled = false; toast(e.message); });
+      var b = this, t = q('hmt').value.trim(); if (!t) return toast('内容を書いてください');
+      b.disabled = true; api('hm_post', { text: t }).then(function () { toast('送信しました'); hmPick_(); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
-    Array.prototype.forEach.call(document.querySelectorAll('.hmch'), function (b) { b.onclick = function () { var x = HM.helpers[+b.dataset.i]; cf(x.sex + ' ・ ' + x.age + ' の方にお願いします。よろしいですか?', function () { b.disabled = true; api('hm_choose', { id: x.id }).then(function (r) { HM.mid = r.id; toast('つながりました'); go('hmchat'); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.hmrs'), function (b) { b.onclick = function () { var x = HM.needs[+b.dataset.i]; b.disabled = true; api('hm_raise', { id: x.id }).then(function () { x.raised = true; toast('手を挙げました'); hmDraw_(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.hmch'), function (b) { b.onclick = function () { var x = HM.helpers.list[+b.dataset.i]; cf(x.sex + ' ・ ' + x.age + ' の方にお願いします。よろしいですか?\n(あなたの「助けて」は、自動で消えます)', function () { b.disabled = true; api('hm_choose', { id: x.id }).then(function (r) { HM.mid = r.id; toast('つながりました'); go('hmchat'); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); }; });
   };
   if (load || !HM.d) { sub('助け合い', '<div class="skel" style="height:240px"></div>', 'home'); api('hm_home').then(done).catch(function (e) { offErr('助け合い', e, 'home'); }); } else done(HM.d);
 }
-function hmPick_() { HM.scr = 'pick'; HM.helpers = null; hmDraw_(); api('hm_helpers').then(function (r) { HM.helpers = r.list; if (HM.scr === 'pick') hmDraw_(); }).catch(function (e) { toast(e.message); }); }
+function hmPick_() {
+  HM.scr = 'pick'; HM.helpers = null; hmDraw_(); hmStop_();
+  var load = function () { api('hm_helpers').then(function (r) { HM.helpers = r; if (HM.scr === 'pick') hmDraw_(); }).catch(function (e) { toast(e.message); }); };
+  load(); HM.tm = setInterval(function () { if (HM.scr !== 'pick' || !document.getElementById('hmrl') && !document.querySelector('.hmch')) { hmStop_(); return; } api('hm_helpers').then(function (r) { if (HM.scr === 'pick' && (!HM.helpers || r.list.length !== HM.helpers.list.length)) { HM.helpers = r; hmDraw_(); } }).catch(function () {}); }, 8000);
+}
 function hmProfForm_(d) {
   var chips = function (cls, list, cur) { return '<div class="opts" role="radiogroup">' + list.map(function (a) { return '<label class="opt"><input type="radio" name="' + cls + '" value="' + esc(a) + '"' + (cur === a ? ' checked' : '') + '><span>' + esc(a) + '</span></label>'; }).join('') + '</div>'; };
   return '<div class="card" style="margin:0 0 10px"><b>はじめに、性別と年代を選んでください</b><div class="small" style="margin:2px 0 6px">相手に表示されます(一度きめると、会員登録に保存されます)。</div><div class="l" style="font-weight:700">性別</div>' + chips('hps', d.sexOpts, d.sex) + '<div class="l" style="font-weight:700;margin-top:6px">年代</div>' + chips('hpa', d.ageOpts, d.age) + '<button type="button" class="btn" id="hmps" style="margin-top:8px">保存</button></div>';
