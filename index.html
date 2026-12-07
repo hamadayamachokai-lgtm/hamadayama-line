@@ -1303,8 +1303,11 @@ function kcGlow(m) {
   if (k === 'o_kuchi') return badgeOf('o_kuchi') > 0 ? ' glow' : '';
   if (k === 'flyer') return (m.hot || (m.glow && kcSeen() !== m.glow)) ? ' glow' : '';
   if (k === 'a_approve') return m.hot ? ' glow' : '';
-  var g = glowSig_(m); if (!g) return ''; if (g.sig && glSeen(k) === g.sig) return '';
-  return ' glow' + (g.c ? ' g' + g.c : '');
+  var g = glowSig_(m);
+  if (g && !(g.sig && glSeen(k) === g.sig)) return ' glow' + (g.c ? ' g' + g.c : '');
+  if (m.hot && m.ready) return ' glow';   // 役員・管理者のボタンも含め、お知らせ(募集・承認待ち・レクチャー・マッチング連絡など)があるものは全部光る
+  if (tbOf(k) > 0) return ' glow';        // 数字のバッジ(未読・新着)が出ているボタンも光る
+  return '';
 }
 function glMark_(k) { var m = (S.me.menu || []).filter(function (x) { return x.key === k; })[0], g = glowSig_(m); if (g && g.sig) glSeen(k, g.sig); }
 /** ボタンの「設定」: 見せない・並べ替え・クイック操作(この端末に保存) */
@@ -1358,7 +1361,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
