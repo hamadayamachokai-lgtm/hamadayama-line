@@ -1358,7 +1358,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1527,8 +1527,10 @@ function cardView() {
       '<div class="nm">' + esc(c.name) + '</div><div class="row"><span class="chip role">' + esc(c.role) + '</span><span class="no">' + (c.memberNo ? esc(c.memberNo) : '会員番号 未設定') + '</span></div>' +
       '<div class="gold"></div><div class="qrbox">' + (qr || '<div style="display:grid;place-items:center;height:100%;color:#1b2438;font-weight:700">QRを表示できません</div>') + '</div><div class="code">' + esc(c.code) + '</div></div>' +
       '<div class="card" style="margin-top:16px"><div class="feebig ' + f[0] + '"><div class="dot">' + svg(f[2]) + '</div><div><div class="muted">' + (c.feeYear || c.year) + '年度 町会費</div><div class="big">' + f[1] + '</div></div></div></div>' +
+      '<div class="card" id="csa" style="margin-top:12px"></div>' +
       '<div class="cacts"><button type="button" id="cedit" aria-label="編集">' + ICO_EDIT_ + '編集</button><button type="button" id="cdel" aria-label="削除(LINE会員登録の解除)">' + ICO_TRASH_ + '削除</button></div>' +
       '<p class="muted" style="text-align:center">受付では、この画面を見せてください。<br>画面の明るさを上げると読み取りやすくなります。</p>');
+    cardSexAge_(false);
     $('#cedit').onclick = function () {
       askChoice('編集するもの', ['会員登録の内容', '防災登録(世帯ごと)', '祭礼菓子配布の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) {
         if (!v) return;
@@ -1544,6 +1546,33 @@ function cardView() {
       }, '次へ');
     };
   }).catch(function (e) { sub('会員証', errCard(e)); });
+}
+/** すでに登録ずみで、性別か年代が未入力の会員には、アプリを開いたとき最初に選んでもらう(背景グレー・選ぶまで閉じない) */
+function profAsk_() {
+  var p = S.me && S.me.profile; if (!p || S.me.state !== 'approved' || (p.sex && p.age) || document.getElementById('profq')) return;
+  var chips = function (nm, list, cur) { return '<div class="opts" role="radiogroup">' + list.map(function (a) { return '<label class="opt"><input type="radio" name="' + nm + '" value="' + a + '"' + (cur === a ? ' checked' : '') + '><span>' + a + '</span></label>'; }).join('') + '</div>'; };
+  var m = document.createElement('div'); m.id = 'profq'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(40,40,40,.78);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:18px 16px;max-width:460px;width:100%"><div style="font-size:19px;font-weight:800;line-height:1.6">会員証の情報を、<br>追加してください。</div><div class="small" style="margin:4px 0 8px">性別と年代を、1度だけ選んでください。助け合いで、相手に表示されます。</div><div style="font-weight:700">性別</div>' + chips('pqs', ['男性', '女性', 'その他'], p.sex) + '<div style="font-weight:700;margin-top:8px">年代</div>' + chips('pqa', ['〜10代', '20代〜30代', '40代〜60代', '70代以上'], p.age) + '<button type="button" class="btn" id="pqb" style="margin-top:12px;min-height:54px;font-size:19px">保存</button></div>';
+  document.body.appendChild(m);
+  document.getElementById('pqb').onclick = function () {
+    var s1 = document.querySelector('input[name=pqs]:checked'), a1 = document.querySelector('input[name=pqa]:checked'), b = this;
+    if (!s1 || !a1) { toast('性別と年代を選んでください'); return; }
+    b.disabled = true; api('hm_profile', { sex: s1.value, age: a1.value }).then(function () { p.sex = s1.value; p.age = a1.value; HM.d = null; m.remove(); toast('ありがとうございます'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+  };
+}
+/** 会員証の「性別・年代」: 未登録なら選んで保存。助け合いの相手に、自動で表示される */
+function cardSexAge_(edit) {
+  var box = document.getElementById('csa'); if (!box) return;
+  var pf = (S.me && S.me.profile) || {}, SX = ['男性', '女性', 'その他'], AG = ['〜10代', '20代〜30代', '40代〜60代', '70代以上'];
+  if (pf.sex && pf.age && !edit) { box.innerHTML = '<div class="small">性別・年代(助け合いの相手に表示されます)</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px;flex:1">' + esc(pf.sex) + ' ・ ' + esc(pf.age) + '</b><button type="button" class="sbtn" id="csae" style="min-height:38px">変更</button></div>'; document.getElementById('csae').onclick = function () { cardSexAge_(true); }; return; }
+  var chips = function (nm, list, cur) { return '<div class="opts" role="radiogroup">' + list.map(function (a) { return '<label class="opt"><input type="radio" name="' + nm + '" value="' + esc(a) + '"' + (cur === a ? ' checked' : '') + '><span>' + esc(a) + '</span></label>'; }).join('') + '</div>'; };
+  box.innerHTML = '<b>性別・年代を登録してください</b><div class="small" style="margin:2px 0 6px">助け合いの相手に、自動で表示されます。</div><div class="l" style="font-weight:700">性別</div>' + chips('csx', SX, pf.sex) + '<div class="l" style="font-weight:700;margin-top:6px">年代</div>' + chips('csg', AG, pf.age) + '<button type="button" class="btn" id="csas" style="margin-top:8px">保存</button>';
+  document.getElementById('csas').onclick = function () {
+    var a = document.querySelector('input[name=csx]:checked'), b = document.querySelector('input[name=csg]:checked'); if (!a || !b) return toast('性別と年代を選んでください');
+    var bt = this; bt.disabled = true;
+    api('hm_profile', { sex: a.value, age: b.value }).then(function (r) { pf.sex = r.sex; pf.age = r.age; HM.d = null; toast('保存しました'); cardSexAge_(false); }).catch(function (e) { bt.disabled = false; toast(e.message); });
+  };
 }
 var ICO_EDIT_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
 var ICO_TRASH_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.5 1.5 0 0 0 1.5 1.4h7a1.5 1.5 0 0 0 1.5-1.4L18 7M9 7V4.5h6V7"/></svg>';
@@ -6788,9 +6817,9 @@ function helpView() {
 function hmDraw_(load) {
   var done = function (d) {
     HM.d = d; var h = '';
-    var prof = d.sex && d.age ? '<div class="card" style="margin:0 0 10px;padding:10px 12px"><span class="small">あなたの情報(自動で相手に表示されます)</span><div style="font-size:18px;font-weight:800;margin-top:2px">' + esc(d.sex) + ' ・ ' + esc(d.age) + '</div></div>' : hmProfForm_(d);
+    var prof = d.sex && d.age ? '' : '<div class="card" style="margin:0 0 10px"><b>先に、会員証で 性別・年代を登録してください。</b><div class="small" style="margin:4px 0 8px">登録すると、「助けて」「助け行く」が使えます。</div><button type="button" class="btn" id="hmcard">会員証をひらく</button></div>';   // 性別・年代は、はじめの1回だけ聞く。保存ずみなら、出さない
     if (HM.scr === 'home') {
-      h = prof + '<button type="button" class="btn" id="hmn" style="min-height:76px;font-size:24px;background:#dc2626;border-color:#dc2626">助けて</button><button type="button" class="btn" id="hmg" style="min-height:76px;font-size:24px;margin-top:10px;background:#16a34a;border-color:#16a34a">助け行く</button>' +
+      h = prof + (prof ? '' : '<button type="button" class="btn" id="hmn" style="min-height:76px;font-size:24px;background:#dc2626;border-color:#dc2626">助けて</button><button type="button" class="btn" id="hmg" style="min-height:76px;font-size:24px;margin-top:10px;background:#16a34a;border-color:#16a34a">助け行く</button>') +
         (d.matches.some(function (m) { return m.state === '連絡中'; }) ? '<button type="button" class="btn ghost" id="hmgo" style="min-height:60px;font-size:19px;margin-top:10px">💬 マッチング連絡へ</button>' : '') +
         (d.mine.length ? '<div class="mls">あなたの投稿</div>' + d.mine.map(function (x) { return '<div class="card" style="margin:0 0 6px;padding:10px 12px"><b>' + esc(x.kind) + '</b> <span class="tg ' + (x.state === '募集中' ? 'ok' : '') + '">' + esc(x.state) + '</span><div>' + esc(x.text) + '</div>' + (x.kind === '助けて' && x.live ? '<button type="button" class="sbtn hmsee" style="min-height:40px;margin-top:6px">助け行く人を見る</button>' : '') + '</div>'; }).join('') : '');
     } else if (HM.scr === 'need') {
@@ -6808,7 +6837,7 @@ function hmDraw_(load) {
     if (q('hmg')) q('hmg').onclick = function () { HM.scr = 'go'; hmDraw_(); };
     if (q('hmgo')) q('hmgo').onclick = function () { go('hmchat'); };
     Array.prototype.forEach.call(document.querySelectorAll('.hmsee'), function (b) { b.onclick = function () { hmPick_(); }; });
-    hmProfBind_();
+    if (q('hmcard')) q('hmcard').onclick = function () { go('card'); };
     if (q('hms')) q('hms').onclick = function () {
       var b = this, body = { kind: HM.scr === 'need' ? '助けて' : '助け行く' };
       if (HM.scr === 'need') { body.text = q('hmt').value.trim(); if (!body.text) return toast('内容を書いてください'); }
@@ -7464,6 +7493,7 @@ function route() {
   try { if (LV.on) liveStop_(); } catch (e) { /* 無視 */ }   // 画面を移ったら、カメラを止める
   if (document.querySelector('#app .tile')) S.homeY = window.scrollY;   // ホームを離れるとき、見ていた位置を覚える
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
+  try { profAsk_(); } catch (e) { /* 無視 */ }
   try { lecResume_(); lecmCheck_(); } catch (e) { /* レクチャーに つながらなくても 使える */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
