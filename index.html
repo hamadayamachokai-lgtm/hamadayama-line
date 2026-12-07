@@ -286,7 +286,7 @@ button.mi{cursor:pointer;min-height:32px}
 .cbar .ci{font-size:16px;flex:0 0 auto}.cbar .cl{flex:1 1 auto;min-width:0;line-height:1.25}.cbar .cn{flex:0 0 auto;font-size:10px;font-weight:700;background:#e5e7eb;color:#4b5563;border-radius:999px;padding:0 5px;line-height:1.55}.cbar .cn[hidden]{display:none}.cbar [data-f=unread] .cn{background:#d92d20;color:#fff}
 .cbar .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.cbar .cbh{font-size:10.5px;color:var(--sub);padding:6px 6px 0}
 .cmain{flex:1 1 auto;min-width:0}
-.chm{display:block}.ctop{display:flex;gap:8px;margin:0 0 8px}.ctb{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;cursor:pointer;min-height:44px}.ctb.new{background:#06c755;border-color:#06c755;color:#fff}.ctb[aria-pressed=true]{background:#d4efce}
+.chm{display:block}.ctop{display:flex;gap:8px;margin:0 0 8px}.ctb.on{background:#2f6b46!important;color:#fff!important}.ctb{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:17px;cursor:pointer;min-height:44px}.ctb.new{background:#06c755;border-color:#06c755;color:#fff}.ctb[aria-pressed=true]{background:#d4efce}
 .cdir{display:flex;gap:0;margin:0 0 8px;border-radius:12px;overflow:hidden;border:2px solid #2f6b46}.cdir button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:9px 4px;font-weight:800;font-size:14px;cursor:pointer;background:#fff;color:#2f6b46;min-height:40px}.cdir button+button{border-left:2px solid #2f6b46}.cdir button[aria-pressed=true]{background:#2f6b46;color:#fff}
 .cgl{font-size:11.5px;font-weight:800;color:var(--sub);margin:4px 2px 2px}.cgr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
 .cchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}nav#cbar.cchips{display:block;overflow:visible}.cchips button{all:unset;box-sizing:border-box;flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;cursor:pointer;min-height:36px}.cchips button[aria-pressed=true]{background:#e3f4e0;border-color:#86c98a;color:#14532d}.cchips button[hidden]{display:none}.cchips .cn{font-size:10px;background:#d92d20;color:#fff;border-radius:99px;padding:0 6px}.cchips .cn[hidden]{display:none}
@@ -848,6 +848,7 @@ var IC = {
   tips: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="18" cy="13.5" r=".9"/>',
   mystery: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>',
   headchg: '<path d="M17 3l4 4-4 4M21 7H8a4 4 0 00-4 4M7 21l-4-4 4-4M3 17h13a4 4 0 004-4"/>',
+  opq: '<path d="M5 4h14a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M10 9.2a2 2 0 114 .3c0 1.4-2 1.5-2 2.8M12 14.4v.4"/>',
   supporter: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 4v6M15 7h6"/>', o_supporter: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 4v6M15 7h6"/>',
   blog: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 8h7M8 12h7"/>',
   board: '<circle cx="6" cy="6" r="2.6"/><path d="M6 9v6"/><circle cx="6" cy="18" r="2"/><path d="M12 5.5h9M12 9.5h6M12 17h9"/>',
@@ -889,7 +890,7 @@ function svg(k, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c
 var LABEL = {
   tv: 'テレビ番組表',
   card: '会員証', mail: 'チャット', event: 'イベント', flyer: 'イベント情報', squirrel: 'ストレッチ', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
-  tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
+  tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
   a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_image: '画像アップ', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
@@ -897,6 +898,7 @@ var LABEL = {
 var TAGS_ = {
   card: 'カイインショウ かいいんしょう 祭礼 演芸会 災害 会員証 引換券',
   mail: 'ちゃっと メール 連絡 通知 チャット',
+  opq: '操作質問 質問 わからない 使い方 教えて 困った 操作',
   event: 'いべんと 申請 祭礼菓子配布 演芸会 菓子申込 お土産申込 申込 イベント',
   supporter: 'さぽーたー お手伝い HELP 募集 サポート サポーター',
   squirrel: 'ストレッチ りす リス先生 運動 ピラティス 体操 肩こり 腰痛 背中 巻き肩 足の痛み 体幹 バランス 歩行 健康 からだ 体',
@@ -964,8 +966,8 @@ function setView(html) { try { camStop(); } catch (e) {} document.body.classList
 /* ---------- 上のバー右側: 3つの場所(前回・よく使うボタン・好きなボタン)とホーム ---------- */
 function lsGet_(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet_(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* なくても動く */ } }
-var NAV_SHORT = { card: '会員証', mail: 'チャット', event: 'イベント', flyer: 'イベント情報', squirrel: 'ストレッチ', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
-var NAV_COMMON = ['card', 'mail', 'event', 'flyer', 'squirrel', 'help', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
+var NAV_SHORT = { card: '会員証', mail: 'チャット', opq: '操作質問', event: 'イベント', flyer: 'イベント情報', squirrel: 'ストレッチ', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
+var NAV_COMMON = ['card', 'mail', 'opq', 'event', 'flyer', 'squirrel', 'help', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
 var NAV_OFFICER = ['o_supporter', 'o_sched', 'o_report', 'o_sokai', 'o_kanban', 'o_kuchi', 'o_summary', 'o_unpaid', 'o_circ', 'o_roster', 'o_join', 'o_checkin', 'o_mama'];
 function navShort_(k) { return NAV_SHORT[k] || LABEL[k] || k; }
 function navHas_(k) { return ((S.me && S.me.menu) || []).some(function (m) { return m.key === k && m.ready; }); }
@@ -1194,7 +1196,6 @@ function welSpot_() {
 var WEL_RAF_ = 0;
 function welSpotLoop_() { if (!document.getElementById('welsp')) { WEL_RAF_ = 0; return; } welSpot_(); WEL_RAF_ = requestAnimationFrame(welSpotLoop_); }
 function welClose_() {
-  try { gsStop_(); } catch (e) { /* 無視 */ }
   if (WEL_T_) { clearInterval(WEL_T_); WEL_T_ = 0; } if (WEL_ST_) { clearInterval(WEL_ST_); WEL_ST_ = 0; }
   var w = document.getElementById('wel'); if (w && w.parentNode) w.parentNode.removeChild(w);
   var spx = document.getElementById('welsp'); if (spx && spx.parentNode) spx.parentNode.removeChild(spx);
@@ -1206,14 +1207,12 @@ function welShow_() {
   var v = ''; try { v = localStorage.getItem(welKey_()) || ''; } catch (e) { return; } if (v !== '1') return;
   try { localStorage.setItem(welKey_(), 'd'); } catch (e) { return; }
   var w = document.createElement('div'); w.id = 'wel'; w.className = 'welov'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'はじめての方へ');
-  w.innerHTML = '<div class="wb"><h2>🤖 登録ありがとうございます</h2><p><b>浜田山町会公式アカウントです</b></p>' +
-    '<p>ここでは、皆様が町会に参加しやすくなるような申込関連や情報、ゲーム・天気などのコンテンツをご用意しています。<br><span style="font-size:.9em">(会員様本人はもちろん、そのご家族・お孫様など、LINEアカウントをお持ちの方なら、世代を問わず参加できます)</span></p>' +
-    '<ul class="wnote"><li>初回の各ボタンのアクセス時間は、とにかく遅いです(笑)。気長にお待ちください。</li><li>2回目以降は良くなりますが、管理者のアップデート後は遅くなります。ご了承ください。</li><li>無料での運用なので、プッシュ通知機能はありません。</li></ul>' +
-    (gsOk_() ? '<button type="button" class="btn ghost" id="welv" style="margin:0 0 8px">声で聞く</button>' : '') +
+  w.innerHTML = '<div class="wb"><h2>🤖 ご登録ありがとうございます</h2>' +
+    '<p>使い方がわからない・わかりにくい部分があれば、<b>イベント情報の町会への口コミにある［町会へのご意見］</b>にてお知らせください!<br>徐々に皆様のご意見を反映いたします。</p>' +
+    '<ul class="wnote"><li>このLINEは無料での運用です。</li><li>有料版ではないので、反応の遅延・プッシュ通知機能はありません。ご了承ください。</li><li>何かわからない操作は、<b>「操作質問!」ボタン</b>でご連絡ください。3日以内に管理者がお答えします。</li></ul>' +
     '<button type="button" class="btn" id="welx">了解しました</button></div>';
   document.body.appendChild(w);
-  document.getElementById('welx').onclick = function () { gsStop_(); welClose_(); };
-  var wv = document.getElementById('welv'); if (wv) wv.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_('登録ありがとうございます。浜田山町会公式アカウントです。ここでは、皆様が町会に参加しやすくなるような、申込関連や情報、ゲーム、天気などのコンテンツを、ご用意しています。会員様ご本人はもちろん、そのご家族、お孫様など、LINEアカウントをお持ちの方なら、世代を問わず参加できます。初回の、各ボタンのアクセス時間は、とにかく遅いです。気長にお待ちください。2回目以降は良くなりますが、管理者のアップデート後は、遅くなります。ご了承ください。無料での運用なので、プッシュ通知機能は、ありません。'); };
+  document.getElementById('welx').onclick = function () { welClose_(); };
 }
 window.addEventListener('hashchange', function () { if (document.getElementById('wel')) welClose_(); });
 function noneView() {
@@ -1288,179 +1287,12 @@ function heroNotes(me) {
   if (dPh && !dsn['c' + dY + dPh]) n.push({ k: 'tips', t: '一筆書きコンクール年間大賞 ' + (dPh === 'submit' ? '出品受付中!<br>おえかきゲームの「みんなのコンクール」から出品できます。' : dPh === 'vote' ? '投票受付中!<br>おえかきゲームから投票できます。' : '結果発表!<br>おえかきゲームで見られます。'), l: 'ゲーム', go: 'top', sk: 'c' + dY + dPh });
   return n.length || tq ? '<div class="hnotes">' + tq + n.map(function (x) { return '<button class="hn' + (x.red ? ' ntred' : '') + '" data-hk="' + x.k + '"' + (x.tab ? ' data-ht="' + x.tab + '"' : '') + (x.go ? ' data-hg="' + x.go + '"' : '') + (x.sk ? ' data-hs="' + x.sk + '"' : '') + ' aria-label="' + esc(x.l) + 'を開く"><span class="hnt">' + x.t + '</span><span class="hni">' + svg(x.k) + '<small>' + esc(x.l) + '</small></span></button>'; }).join('') + '</div>' : '';
 }
-var GD_ = { on: false, pick: null };
-try { GD_.on = localStorage.getItem('hmtGuide') === '1'; } catch (e) { /* 保存できなくても動く */ }
-var START_MSG_ = '登録ありがとうございます!\nまずは、ボタンを触ってみましょう!\n\n天気を見たり、\n町会ブログを見てもいいですね。\n\nわからなくなったら、一度LINEを終了して、\nもう一度入り直せば大丈夫ですよ。\nこわれたりすることはありません!\n\n慣れてきたら、\nゲームはどうでしょう。\nガイドONでやれば、きっと操作できます。\n一緒に楽しみましょう。\n\nさあ、どこから行きましょうか。';
-var REC_ = [['天気', 'weather', 'weather'], ['ブログ', 'blog', 'blog'], ['防災情報', 'bosai', 'suginami'], ['ゲーム', 'game', 'tips'], ['イベント申込者の登録', 'evreg', 'event']];
-function recHtml(attr) {
-  var has = {}; ((S.me && S.me.menu) || []).forEach(function (m) { has[m.key] = 1; });
-  var b = REC_.filter(function (r) { return has[r[2]]; }).map(function (r) { return '<button type="button" class="gdw" ' + attr + '="' + r[1] + '">' + esc(r[0]) + '</button>'; }).join('');
-  return b ? '<div class="gdh" style="border:0;padding-top:0">あなたにおすすめ</div><div class="gdg">' + b + '</div>' : '';
-}
-var GM_ = [   // 1段目: メニュー → 2段目: したいこと → ガイドスタート
-  ['card', '会員証', [['見たい(QRコードを出す)', 'card'], ['編集したい', 'cardedit'], ['削除(LINE会員登録の解除)', 'carddel']]],
-  ['flyer', 'イベント情報', [['チラシを見たい', 'flyer'], ['口コミ・ご意見を出したい', 'tweetbox']]],
-  ['squirrel', 'ストレッチ', [['運動を探したい', 'squirrel']]],
-  ['board', 'つぶやき', [['見たい', 'tweetlook'], ['投稿したい', 'tweetnew'], ['言葉で探したい(自分・3丁目)', 'tweetfind']]],
-  ['mail', 'チャット', [['役員に連絡したい(新規作成)', 'chat'], ['使い方を質問したい(ロボット)', 'chatai']]],
-  ['event', 'イベント', [['祭礼に申し込みたい', 'evfest'], ['祭礼をキャンセルしたい', 'evfestx'], ['演芸会に申し込みたい', 'evengei'], ['演芸会をキャンセルしたい', 'evgeix'], ['申し込み状況を見たい', 'evstat']]],
-  ['help', '助け合い', [['探したい(見てみる)', 'helplook'], ['募集したい', 'helprec']]],
-  ['supporter', 'サポーター募集', [['探したい(見てみる)', 'suplook'], ['やってみたい', 'supdo']]],
-  ['headchg', '回覧元変更', [['変更したい', 'headchg']]],
-  ['suginami', '防災情報', [['情報を見たい', 'bosai']]],
-  ['weather', '天気', [['情報を見たい', 'weather']]],
-  ['tips', 'ゲーム', [['ゲームで遊びたい', 'gplay'], ['ゲームを探したい(名前・履歴・種類)', 'gfind'], ['ゲームの名前を変えたい', 'gname'], ['「作ってみよう」で遊びたい', 'gmake']]],
-  ['blog', '町会ブログ', [['見たい', 'blog']]],
-  ['o_roster', '会員検索', [['会員を検索したい', 'm_o_roster']]],
-  ['o_circ', '回覧元', [['見る', 'o_circ'], ['変更', 'o_circchg']]],
-  ['o_sched', '予定', [['役員の予定を見たい', 'm_o_sched']]],
-  ['o_kuchi', '各種口コミ', [['口コミを見たい', 'm_o_kuchi']]],
-  ['a_num', '数値管理', [['数字を見たい・直したい', 'm_a_num']]],
-  ['a_paper', '演芸会紙申込登録', [['紙の申込を登録したい', 'm_a_paper']]]
-];
-var GOFF_ = [['o_sched', '役員の予定を見たい'], ['o_circ', '回覧元を見たい'], ['headchg', '回覧元を変更したい'], ['o_roster', '会員情報を見たい(会員検索)'], ['o_report', '事業報告・計画を記載したい'], ['o_mama', 'スナックママの部屋に行きたい'], ['o_supporter', 'サポーターの募集をしたい'], ['o_summary', '集計結果を見たい'], ['o_kanban', '捨て看板を依頼したい'], ['o_sokai', '総会資料を見たい'], ['o_kuchi', '各種口コミを見たい']];
-var GDESC_ = { o_unpaid: '未納の方を確認したい', o_checkin: 'QRを読み取りたい', o_desk: 'QR受付画面を開きたい', a_sched: '予定を登録したい', a_image: '画像をアップしたい', a_disaster: '災害モードを切りかえたい', a_mama: 'ママ管理を開きたい', a_approve: '登録申請を承認したい', a_store: '書類を格納したい', a_fee: '町会費の納入を記録したい', a_flyer: 'イベントチラシを登録したい', a_event: 'イベント登録を設定したい', a_admin: '管理システムを開きたい' };
-function gdMenuTour(k) {
-  var id = 'm_' + k, lab = LABEL[k] || k;
-  if (!TOURS_[id]) TOURS_[id] = { t: '', home: 1, steps: [{ sel: '.tile[data-k="' + k + '"]', say: 'この「' + lab + '」を押します', d: function () { var ds = (typeof ALLDESC_ !== 'undefined' && ALLDESC_[k]) || ''; return '【「' + lab + '」とは】\n' + (ds || 'ホームにあるボタンのひとつです。') + '\n\nホームの画面で、この名前のボタンを探して、さわってください。見つからないときは、画面を少し上下に動かしてみてください。'; } }] };
-  if (!TOURS_[id].noscr && TOURS_[id].steps.length === 1 && typeof ALLDESC_ !== 'undefined' && ALLDESC_[k] && typeof tourScrStep_ === 'function') TOURS_[id].steps.push(tourScrStep_(k));
-  return id;
-}
-var GDKW_ = { squirrel: 'リス先生 運動 ストレッチ 体操 肩こり 腰痛 歩行 バランス 体幹', flyer: 'イベントチラシ チラシ ちらし イベント 行事 お知らせ ポスター', card: '会員証 カード QR', cardedit: '会員証 編集 直す 変更 登録内容', carddel: '会員証 削除 解除 登録解除 やめる 退会', board: '掲示板 お知らせ', tweetlook: 'ツイート つぶやき 投稿 見る', tweetnew: 'ツイート つぶやき 投稿 書く つぶやき', chat: 'チャット 連絡 メッセージ 役員 新規', chatai: 'チャット ロボット 質問 使い方', evfest: 'イベント 祭礼 お祭り 申込 申し込み', evfestx: 'イベント 祭礼 キャンセル 取り消し 取消', evengei: 'イベント 演芸会 申込 申し込み', evgeix: 'イベント 演芸会 キャンセル 取り消し 取消', evstat: 'イベント 申し込み状況 申込状況 確認', helplook: '助け合い 見る 災害', helprec: '助け合い 募集 災害', suplook: 'サポーター 募集 見る', supdo: 'サポーター やってみたい 申込 申し込み ボランティア', headchg: '回覧元 変更 組長', bosai: '防災 杉並 災害', weather: '天気 予報 雨', blog: 'ブログ 町会', gplay: 'ゲーム 遊ぶ 遊びたい トランプ 神経衰弱 ババ抜き 7並べ ポーカー カルタ ソリティア', gdoff: 'ガイド 終了 やめる 終わる OFF オフ 消す', o_roster: '会員 検索 名簿 情報', o_circ: '回覧元 検索 見る', o_gift: '商品券 対象 回覧元', o_unpaid: '未納 会費 納入', o_sched: '役員 予定 スケジュール', o_kanban: '捨て看板 依頼 看板', o_report: '事業報告 事業計画 提出', o_supporter: 'サポーター 募集', m_o_sokai: '総会 資料 出席者 出席者数 委任状', o_summary: '集計 結果', o_mama: 'スナック ママ 部屋' };
-GDKW_.gfind = 'ゲーム 探す 検索 履歴 前回 さいきん 種類 カード ボード パズル タグ 一覧 スライド'; GDKW_.gname = 'ゲーム名 名前 ニックネーム 変更 ランキング'; GDKW_.gmake = '作ってみよう つくってみよう 料理 スライム シャボン玉 材料 レベル タイムアタック はかる';
-GDKW_.tweetbox = '口コミ クチコミ 投稿BOX 投稿ボックス お手紙 ポスト ご意見 感想 ★ 星 評価 ピラティス 祭礼 演芸会 コンサート ヒーローショー 匿名 イベントの口コミ';
-GDKW_.m_o_kuchi = '口コミ クチコミ 各種口コミ 感想 ご意見 ★ 星 評価 ピラティス 全体 イベント 参加人数 開催日 光る 点滅 通知';
-GDKW_.m_a_num = '数値 数値管理 数字 集計 人数 追加 編集 手動 自動';
-GDKW_.m_a_paper = '紙申込 紙の申込 演芸会 申込書 写真 班 格納書類 登録 引換券';
-function gdIndex() {
-  var has = {}, L = []; S.me.menu.forEach(function (m) { has[m.key] = 1; });
-  GM_.forEach(function (m) { if (!has[m[0]]) return; m[2].forEach(function (w) { L.push([m[1] + ':' + w[0], w[1], (GDKW_[w[1]] || '') + ' ' + m[1] + ' ' + tagList_(m[0]).join(' ')]); }); });
-  L.push(['何からやればいいかわからない', '__start', '何から はじめて 初めて 最初 わからない 登録したけど']); L.push(['ガイドの終了方法', 'gdoff', GDKW_.gdoff]); L.push(['設定(ボタンの並べ替え・非表示・色・★)', 'tset', '設定 並べ替え 非表示 隠す 消す いらない 色 枠 ★ クイック 行き先 ショートカット 停止 削除 編集 好み 自分用']); L.push(['チャットの見かた(未読・長押し・ロック)', 'chatlong', 'チャット 一覧 未読 長押し ロック クローズ 返信済 ピン留め ママ 転送 既読']); L.push(['つぶやきを言葉で探す', 'tweetfind', 'つぶやき 検索 探す さがす 言葉 もくもく 雲']); L.push(['ショートカット(上のボタン)の登録・削除', 'scut', 'ショートカット 簡易ボタン 上のボタン 他の画面 お好みボタン お気に入り 前回 ホーム 登録 削除 ＋ ✏️']);
-  if (isOfficer()) [['o_roster', '会員を検索', 'o_roster'], ['o_circ', '回覧元を検索', 'o_circ'], ['o_gift', '商品券対象者を知りたい', 'o_circ'], ['o_unpaid', '未納者を知りたい', 'o_unpaid'], ['o_sched', '役員の予定', 'o_sched'], ['o_kanban', '捨て看板を依頼したい', 'o_kanban'], ['o_report', '事業報告・計画提出', 'o_report'], ['o_supporter', 'サポーター募集(役員)', 'o_supporter'], ['o_sokai', '総会', 'o_sokai'], ['o_summary', '集計結果', 'o_summary'], ['o_mama', 'スナックママの部屋に行く', 'o_mama'], ['o_kuchi', '各種口コミを見たい', 'o_kuchi'], ['a_num', '数値管理(数字を見る・直す)', 'a_num'], ['a_paper', '演芸会の紙申込を登録したい', 'a_paper']].forEach(function (x) {
-    if (!has[x[2]]) return; var id = x[0] === 'o_gift' ? 'o_gift' : gdMenuTour(x[0]); L.push([x[1] + '(役員)', id, (GDKW_[id === 'm_o_sokai' ? 'm_o_sokai' : x[0]] || '') + ' ' + tagList_(x[0] === 'o_gift' ? 'o_circ' : x[0]).join(' ')]);
-  });
-  return L;
-}
-function gdNorm(t) { return String(t || '').normalize('NFKC').toLowerCase().replace(/[\s、。,.・!?!?「」()()]+/g, ''); }
 function hardRefresh() {
   var urls = [location.pathname.split('?')[0]].concat(Array.prototype.map.call(document.querySelectorAll('script[src]'), function (x) { return x.getAttribute('src'); }));
   toast('最新の画面を取りに行っています…');
   Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () { return null; }); })).then(function () { location.reload(); }, function () { location.reload(); });
 }
-function gdSearchInit() {
-  var q = $('#gdq'), box = $('#gdres'); if (!q || !box) return;
-  q.oninput = function () {
-    var parts = String(q.value).replace(/[#＃、,]/g, ' ').split(/[\s\u3000]+/).map(gdNorm).filter(Boolean); if (!parts.length) { box.innerHTML = ''; return; }
-    var qs = [], i; parts.forEach(function (w) { w = w.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }); if (w.length < 2) qs.push(w); else for (i = 0; i < w.length - 1; i++) qs.push(w.substr(i, 2)); });
-    var need = Math.max(1, Math.ceil(qs.length * 0.5)), res = [];
-    gdIndex().forEach(function (e) {
-      var hay = gdNorm(String(e[0] + ' ' + e[2]).replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); })), sc = 0; qs.forEach(function (g) { if (hay.indexOf(g) >= 0) sc++; });
-      if (sc >= need) res.push([sc, e]);
-    });
-    res.sort(function (a, b) { return b[0] - a[0]; });
-    box.innerHTML = res.length ? '<div class="gdo" style="margin:0 0 4px">これでしょうか?(押すとガイドがはじまります)</div>' + res.slice(0, 6).map(function (r) { var id = r[1][1]; return '<button type="button" class="gdw" ' + (id === '__start' ? 'data-gpick="__start"' : 'data-gtour="' + id + '"') + '>' + esc(r[1][0]) + '</button>'; }).join('') : '<div class="gdo">見つかりませんでした。ことばを変えるか、下のボタンから選んでください。(「チャット」の「操作質問」で、ロボットに質問もできます)</div>';
-    Array.prototype.forEach.call(box.querySelectorAll('[data-gtour]'), function (b) { b.onclick = function () { tourStart(b.dataset.gtour); }; });
-    Array.prototype.forEach.call(box.querySelectorAll('[data-gpick]'), function (b) { b.onclick = function () { GD_.pick = b.dataset.gpick || null; tourStop(true); homeView(); if (GS_.v) gdPickSay_(); }; });
-  };
-}
-/* ---- 画面チュートリアル: ホームのボタンを、1つずつ 自動で説明する(「ストップ」で止められる) ---- */
-var ALLDESC_ = {
-  card: 'あなたの会員証です。\nイベント時には引換券の代わりとなります',
-  mail: '役員とのチャットです。\n連絡・相談や、使い方をロボットに質問できます',
-  event: '祭礼・演芸会などの申し込みをするところです。\n申し込み・キャンセル・状況の確認ができます',
-  squirrel: 'リス先生といっしょに、10秒からできる運動をためすところです。\n肩こり・腰痛・歩行など、お悩みから探せます。あくまでも参考です。無理をしないでください',
-  flyer: 'イベントのチラシを見るところです。\n新しいチラシがあると、ボタンが薄い赤になります。チラシの下の「#楽しそう」などを押すと気持ちを伝えられます。口コミ・ご意見の投稿口も、ここにあります',
-  help: '町会の助け合いの掲示です。\n手伝ってほしいこと・手伝えることを探したり、募集したりできます',
-  suginami: '杉並区の防災情報です。\n災害に備えたいとき、避難情報を見たいときに',
-  weather: '浜田山の天気です。\n今日や週間の天気が見られます',
-  tips: 'クイズ・カード・パズルなどで遊べるゲームです。\n歴史推理もここにあります',
-  blog: '町会ブログです。\n町会の活動の様子が読めます',
-  board: 'つぶやき(ひとこと投稿)です。\n会員どうしのひとことが、雲の形で並びます。タップすると、ふくらんで全文が読めます。\n投稿から1日たつと、雲は渦をまいて消えます。\n(イベントの口コミ・町会へのご意見は、「掲示板・口コミ」の「投稿BOX」から、お手紙で出せます)',
-  headchg: '回覧元(班の代表者)が替わったことを知らせるところです',
-  supporter: 'サポーター募集です。\n町会のお手伝いを探したり、やってみたりできます',
-  o_supporter: 'お手伝い(サポーター)の募集を出すところです。\n応募してくれた方も見られます',
-  o_mama: '役員用の、スナックママの部屋です',
-  o_sched: '役員の予定です。\n役員会などの日程が見られます',
-  o_report: '事業報告・計画を記載・提出するところです',
-  o_sokai: '総会の資料を見たり、当日の出席者数を入れたりするところです',
-  o_kanban: '捨て看板の依頼を出すところです',
-  o_kuchi: 'イベントの口コミ・町会へのご意見を、年ごとに読みます。参加人数もわかります',
-  o_summary: '会員人数・回覧元・商品券などの集計です',
-  o_unpaid: '未納の方を確認するところです',
-  o_circ: '今の回覧元を見たり、検索・変更したりするところです。\n商品券の対象も分かります',
-  o_roster: '会員を名前・住所などで探して、情報を見るところです',
-  o_checkin: '会員証のQRを読み取って、受付や来場を記録するところです',
-  o_desk: '大きな画面で受付を進める「QR受付画面」です',
-  a_num: '会員数・イベントの人数などの数字を、まとめて見る・直す・追加するところです', a_analytics: 'どの機能・ゲームが、どれだけ使われているかと、会員ごとの利用(最後に使った機能・いちばん使っている機能)を見るところです', a_paper: '紙の演芸会申込書を写真に撮って、申込を登録するところです',
-  a_admin: '管理システムを開きます', a_disaster: '災害モードを切りかえます', a_image: '画像をアップします(歴史推理など)', a_mama: 'ママの利用者・通知を管理します', a_approve: 'LINE会員の登録申請を承認します', a_store: '書類を回覧元別・会員別に格納します', a_fee: '町会費の納入チェック・未納者の確認・未納PDFの送信をします', a_flyer: 'イベントチラシを登録します', a_event: 'イベント登録(イベント日・予約の受付)を設定します', a_sched: '予定を登録します'
-};
-var ALLSPD_ = [0.5, 1, 1.5, 2, 3];
-/** 「詳しいガイドを見たい」: そのメニューの、くわしいガイドへ */
-function gdAllMore_(k) {
-  var has = false; GM_.forEach(function (m) { if (m[0] === k) has = true; });
-  tourStop(true); GD_.on = true; try { localStorage.setItem('hmtGuide', '1'); } catch (e) { /* なくても動く */ }
-  if (has) { GD_.pick = k; if ((location.hash || '#') === '#' || location.hash === '#home') homeView(); else go('home'); }
-  else tourStart(gdMenuTour(k));
-}
-function gdAllStart_() {
-  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile[data-k]')).filter(function (t) { return t.style.display !== 'none' && !/^a_/.test(t.dataset.k); }), last = '';
-  var steps = [{ sel: '.gsec', next: 1, ms: 9000, dock: 'top', title: '画面ボタンの説明', say: 'ホームのボタンを、ひとつずつ ご説明します。\n自動で動きますが、動きが早ければ「ストップ」してください。\n遅いと感じたら、手動で「次へ」を押してください。\n「倍速」のボタンで、速さを変えられます。' }];
-  var NAVSAY_ = 'ホーム以外の画面では、上にこのボタンが出ます。\n・「前回」: ひとつ前に見ていた画面にもどります\n・「＋」: よく使うボタンを置けます(アクセスの多い順に自動で置くこともできます)\n・「✏️」: 前回やボタンの入れかえ・削除ができます\n・「ホーム」: いつでもホームにもどります';
-  steps.push({ sel: '.hero', next: 1, ms: 8000, title: 'いちばん上', say: 'あなたのお名前と、ステータス(会員・役員など)です。\n名前の横のアイコンを押すと、アイコンを変えられます。' });
-  if (document.querySelector('.hnotes')) steps.push({ sel: '.hnotes', next: 1, ms: 8000, title: 'お知らせの枠', say: '災害・チャットの通知・役員予定・タスクなど、今のお知らせが出ます。\n押すと、その画面が開きます。' });
-  steps.push({ sel: function () { var d = document.getElementById('navdemo'); if (!d) { d = document.createElement('div'); d.id = 'navdemo'; d.style.cssText = 'margin:10px 16px;padding:8px 10px;border-radius:12px;background:#fff;border:1.5px solid var(--line);display:flex;justify-content:flex-end;pointer-events:none'; d.innerHTML = navHtml_().replace('id="hnav"', ''); var hr = document.querySelector('.hero'); if (hr && hr.parentNode) hr.parentNode.insertBefore(d, hr.nextSibling); } return d; }, next: 1, ms: 14000, title: '上のボタン(ほかの画面)', say: NAVSAY_ });
-  var heads = { officer: 'ここからは「役員専用」のメニューです。', admin: 'ここからは「管理者専用」のメニューです。' };
-  tiles.forEach(function (t) {
-    var k = t.dataset.k, sec = t.classList.contains('officer') ? 'officer' : /^a_/.test(k) ? 'admin' : 'common', desc = ALLDESC_[k] || 'ここから「' + (LABEL[k] || k) + '」の画面が開きます', say = desc;
-    if (sec !== last && heads[sec]) desc = heads[sec] + '\n' + desc;
-    last = sec; steps.push({ sel: '.tile[data-k="' + k + '"]', next: 1, dock: 'top', ms: Math.min(14000, 4500 + desc.length * 130), noact: '.tile', noactMsg: '説明中は、ボタンは押せません。「ストップ」か「説明を終わる」を押してください', title: LABEL[k] || k, say: desc, tags: tagList_(k), more: k });
-  });
-  TOURS_.allmenu = { t: '', home: 1, auto: 1, compact: 1, fin: { say: 'ボタンの説明は以上です。\n気になるボタンを押して、使ってみてください', btn: '説明を終わる', other: '別のガイドをする' }, steps: steps };
-  tourStart('allmenu');
-}
 function lastScr_() { var l = S.lastH || ''; if (!l) { try { l = localStorage.getItem('hmtLast') || ''; } catch (e) { l = ''; } } return /^[A-Za-z0-9_\-\/%]+$/.test(l) ? l : ''; }
-/** 「何をしたいか」を選ぶ画面は、背景をグレーにして、いま見ている場所の上に出す(画面の上のほうに出て、気づかない、をなくす) */
-var GVOICE_ = 'このアプリの使い方を、ご案内します。画面には、いろいろなボタンが並んでいます。見たいもの、したいことのボタンを、指で、ポンと1回、さわってください。強くおす必要は、ありません。わからなくなったら、画面の下の、ホームを、さわると、はじめの画面にもどれます。何もこわれませんので、安心して、さわってみてください。使い方が知りたいときは、ガイドを、オンにして、したいことを、えらんでください。赤く光るところを、さわれば、進みます。文字が小さいときは、ガイドの、文字ボタンで、大きくできます。それでは、お楽しみください。';
-function gdPanel() {
-  var h = gdPanel0_();
-  if (GD_.pick && h.indexOf('メニュー選びにもどる') >= 0) return '<div id="gdov" class="gdov" role="dialog" aria-modal="true"><div class="gdovb"><button type="button" class="gdw back" data-gpick="" style="margin:0 0 10px;font-weight:800">✖ とじる(メニュー選びにもどる)</button>' + (gsOk_() ? '<button type="button" class="gdb on" data-gvs="1" style="margin:0 0 10px">🔊 声で読む</button>' : '') + h + '</div></div>';
-  return h;
-}
-function gdPanel0_() {
-  var me = S.me, has = {}; me.menu.forEach(function (m) { has[m.key] = 1; });
-  var wish = function (t, tour) { return '<button type="button" class="gdw" data-gtour="' + tour + '">' + esc(t) + '</button>'; }, h = '<div class="gdp">';
-  var pk = GD_.pick, M = null;
-  var gvb = function (t) { return gsOk_() ? '<button type="button" class="gdb on" data-gvr="' + t + '" style="margin:0 0 8px">声で聞く</button>' : ''; };
-  if (pk === '__start') return '<div class="gdp">' + gvb('s') + mBubble({ mine: false, icon: '🤖', name: 'AIの案内', date: '', body: START_MSG_ }) + recHtml('data-gtour') + '<button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button></div>'; GM_.forEach(function (m) { if (m[0] === pk && has[m[0]]) M = m; });
-  if (M) {
-    h += gvb('q') + '<div class="gdq">「' + esc(M[1]) + '」で、したいことを選んでください</div><div class="gdg">' + M[2].map(function (w) { return wish(w[0], w[1]); }).join('') + '</div><button type="button" class="gdw back" data-gpick="">メニュー選びにもどる</button>';
-  } else {
-    var gm = {}; GM_.forEach(function (m) { gm[m[0]] = m; });
-    var ord = ['card', 'flyer', 'squirrel', 'board', 'mail', 'event', 'help', 'supporter', 'headchg', 'suginami', 'weather', 'blog', 'tips'];
-    var chip = function (t, attr) { return '<button type="button" class="gdw s" ' + attr + '>' + esc(t) + '</button>'; };
-    var pickChip = function (k) { return gm[k] && has[k] ? chip(gm[k][1], 'data-gpick="' + k + '"') : ''; };
-    var menus = '<div class="gdc">' + chip('何からやればいいかわからない', 'data-gpick="__start"').replace('gdw s', 'gdw s ai') + chip('ガイドの終了方法', 'data-gtour="gdoff"').replace('gdw s', 'gdw s rd') + '</div><div class="gdc">' + ord.map(pickChip).join('') + '</div>';
-    var staff = isOfficer();
-    h += '<div class="gdt">🤖 私がガイドします</div><div class="gdsep"></div>' +
-      '<div class="gdrow"><span class="gdl">基本操作案内</span>' + (gsOk_() ? '<button type="button" id="gdvoice" class="gdb on">音声案内</button>' : '') + '<button type="button" id="gdbasic" class="gdb on">テキスト案内</button></div>' +
-      '<div class="gdrow"><span class="gdl">全体の説明</span><button type="button" id="gdall" class="gdb on">画面ボタンの説明</button></div>' +
-      '<div class="gdsep"></div><div class="gdo" style="font-weight:800">ボタンまたは検索のところから、ガイドの内容を決めてください!<br>さあ、一緒にやってみましょう!</div>' +
-      '<div class="gdh0">よくガイドするタグ</div><div class="gdc">' + (isOfficer() ? ['o_roster', 'o_circ', 'o_sched'] : ['card', 'event', 'tips']).map(pickChip).join('') + '</div>' +
-      '<div class="gdh0">テキストで検索</div><input id="gdq" class="gdin" type="search" maxlength="40" placeholder="🔍 ここに知りたいことを入力" autocomplete="off" aria-label="知りたいことを入力"><div class="gdo" style="margin:4px 0 0">例)会員証を編集・イベント申込 など</div><div id="gdres"></div>' +
-      '<div class="gdh0">ボタンから検索</div>' +
-      (staff ? '<details class="gdd" open><summary>ガイドできる内容</summary>' + menus + '</details>' : '<div class="gdh1">ガイドできる内容</div>' + menus);
-    if (staff) {
-      var og = [[['o_roster', '会員を検索'], ['o_circ', '回覧元を検索'], ['headchg', '回覧元を変更したい']], [['o_unpaid', '未納者を知りたい'], ['o_gift', '商品券対象者を知りたい', 'o_circ']], [['o_sched', '役員の予定'], ['o_kanban', '捨て看板を依頼したい']], [['o_report', '事業報告・計画提出'], ['o_supporter', 'サポーター募集']], [['o_sokai', '総会'], ['o_summary', '集計結果'], ['o_mama', 'スナックママの部屋に行く']], [['o_kuchi', '各種口コミを見たい'], ['a_num', '数値を見たい・直したい'], ['a_paper', '演芸会の紙申込を登録したい']]];
-      var ohtml = og.map(function (row) {
-        var c = row.filter(function (x) { return has[x[2] || x[0]]; }).map(function (x) { return chip(x[1], 'data-gtour="' + (x[0] === 'o_gift' ? x[0] : x[0] === 'headchg' ? 'o_circchg' : gdMenuTour(x[0])) + '"'); }).join('');
-        return c ? '<div class="gdc">' + c + '</div>' : '';
-      }).join('');
-      if (ohtml) h += '<details class="gdd"><summary>役員専用</summary>' + ohtml + '</details>';
-    }
-    h += '<div class="gdo" style="margin:10px 0 0">(「チャット」の「操作質問」で、ロボットに質問もできます)</div>';
-  }
-  return h + '</div>';
-}
 /** イベント日〜1週間、「掲示板・口コミ」ボタンを光らせる。いちど開いたら(その期間は)止める */
 function kcSeen(v) { try { if (v === undefined) return localStorage.getItem('kc_seen') || ''; localStorage.setItem('kc_seen', v); } catch (e) { return ''; } return ''; }
 function glSeen(k, v) { try { var o = JSON.parse(localStorage.getItem('gl_seen') || '{}'); if (v === undefined) return o[k] || ''; o[k] = v; localStorage.setItem('gl_seen', JSON.stringify(o)); } catch (e) { /* 覚えられなくても動く */ } return ''; }
@@ -1514,7 +1346,7 @@ var XT_ = { x_profile: { lb: '会員証の編集', ic: 'card' }, x_stop: { lb: '
 function tpStyle_(k) { var st = tpGet_('style', {})[k]; if (!st || (!st.bg && !st.bd)) return ''; return ' style="' + (st.bg ? 'background:' + st.bg + ';' : '') + (st.bd ? 'border:2px solid ' + st.bd + ';' : '') + '"'; }
 function tpMenu_() { var me = S.me; return me.menu.filter(function (m) { return m.key !== 'mystery' && m.key !== 'tv' && LABEL[m.key]; }); }   // テレビ番組表のボタンは、やめました
 /* ボタンの初期の並び(この端末で並べ替えていないとき)。設定の「ぜんぶ もとにもどす」でも、この並びに戻ります */
-var DEF_ORD_ = ['card', 'mail', 'board', 'help', 'event', 'flyer', 'blog', 'tips', 'weather', 'suginami', 'squirrel', 'headchg', 'supporter',
+var DEF_ORD_ = ['card', 'mail', 'opq', 'board', 'help', 'event', 'flyer', 'blog', 'tips', 'weather', 'suginami', 'squirrel', 'headchg', 'supporter',
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter',
   'a_disaster', 'a_event', 'a_mama', 'a_admin', 'a_approve', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_sched', 'a_num', 'a_paper', 'a_analytics'];
 function tpOrdered_(list) { var ord = tpGet_('order', []); if (!ord.length) ord = DEF_ORD_; return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
@@ -1524,13 +1356,13 @@ function homeView() {
   tpMenu_();
   tpOrdered_(me.menu).forEach(function (m) { if (m.key === 'mystery') return; /* 歴史推理は GAME の中にあります */ if (tpHide.indexOf(m.key) >= 0 && m.key !== 'a_admin') return; if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); });
   order.sort(function (a, b) { return ['common', 'officer', 'admin'].indexOf(a) - ['common', 'officer', 'admin'].indexOf(b); });
-  var html = '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (tpQuick.length && !GD_.on ? '<div class="qkrow" aria-label="クイック操作">' + tpQuick.map(function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; }).join('') + '</div>' : '') + '<div class="tsr"' + (GD_.on ? ' style="display:none"' : '') + '><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px;' + (GD_.on ? 'display:none' : '') + '"></div>';
+  var html = '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (tpQuick.length ? '<div class="qkrow" aria-label="クイック操作">' + tpQuick.map(function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; }).join('') + '</div>' : '') + '<div class="tsr"><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>';
   order.forEach(function (sec) {
-    html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="gdbtn" class="gdb' + (GD_.on ? ' on' : '') + '" aria-pressed="' + GD_.on + '">ガイド ' + (GD_.on ? 'ON' : 'OFF') + '</button><button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button></span>' : '') + '</div>' + (sec === 'common' && GD_.on ? gdPanel() : '') + '<div class="grid">' + sections[sec].map(function (m) {
+    html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button></span>' : '') + '</div><div class="grid">' + sections[sec].map(function (m) {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261206-18 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1552,22 +1384,6 @@ function homeView() {
   tq.onfocus = function () { tgHero(true); }; tq.onblur = function () { tgHero(false); };
   tq.oninput = function () { tgFilter(); tgHero(true); }; tx.onclick = function () { tq.value = ''; tgFilter(); tq.blur(); tgHero(false); };
   var gl = $('#gdlast'); if (gl) gl.onclick = function () { var l = lastScr_(); if (l) location.hash = '#' + l; else toast('まだ前の画面がありません。ボタンを押して画面を開くと、次から使えます'); };
-  var gb = $('#gdbtn'); if (gb) gb.onclick = function () { GD_.on = !GD_.on; GD_.pick = null; try { localStorage.setItem('hmtGuide', GD_.on ? '1' : '0'); } catch (e) { /* なくても動く */ } tourStop(true); homeView(); };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-gtour]'), function (b) { b.onclick = function () { tourStart(b.dataset.gtour); }; });
-  var ga = $('#gdall'); if (ga) ga.onclick = gdAllStart_;
-  var gbs = $('#gdbasic'); if (gbs) gbs.onclick = basicSheet_;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-gvs]'), function (b) { b.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } var q = document.querySelector('#gdov .gdq'), t = ''; if (GD_.pick === '__start') t = START_MSG_.replace(/\n+/g, '。'); else { t = (q ? q.textContent : '') + '。' + Array.prototype.map.call(document.querySelectorAll('#gdov .gdg .gdw'), function (x) { return x.textContent; }).join('。'); } gsSpeak_(t); }; });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-gvr]'), function (b) { b.onclick = function () {
-    try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ }
-    if (b.dataset.gvr === 's') { gsSpeak_(START_MSG_.replace(/\n+/g, '。')); return; }
-    var q = document.querySelector('.gdq'), ws = Array.prototype.map.call(document.querySelectorAll('.gdg .gdw'), function (x) { return x.textContent; });
-    gsSpeak_((q ? q.textContent : '') + '。' + ws.join('。'));
-  }; });
-  /* えらぶ画面の文を、声で読む */
-  window.gdPickSay_ = gdPickSay_; function gdPickSay_() { try { if (GD_.pick === '__start') { gsSpeak_(START_MSG_.replace(/\n+/g, '。')); return; } var q = document.querySelector('#gdov .gdq') || document.querySelector('.gdq'), ws = Array.prototype.map.call(document.querySelectorAll('.gdg .gdw'), function (x) { return x.textContent; }); if (q) gsSpeak_(q.textContent + '。' + ws.join('。')); } catch (e) { /* 無視 */ } }
-  var gvc = $('#gdvoice'); if (gvc) gvc.onclick = function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } GS_.v = 1; gsSave_(); toast('これから、ガイドの説明も、声で読みます'); gsSpeak_(GVOICE_); };
-  gdSearchInit();
-  Array.prototype.forEach.call(document.querySelectorAll('[data-gpick]'), function (b) { b.onclick = function () { GD_.pick = b.dataset.gpick || null; tourStop(true); homeView(); if (GS_.v) gdPickSay_(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('.hqy'), function (bt) {
     bt.onclick = function () {
       var box = bt.closest('.hq'), id = box.dataset.sid, ans = bt.dataset.sans;
@@ -1596,7 +1412,7 @@ function openTile(k, noRe) {
   if (k === 'tv') { openExternal('https://thetv.jp/'); return; }   // ザテレビジョン(番組表・番組の紹介)。Yahoo!テレビは終了のため
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
-  go({ flyer: 'flyer', squirrel: 'squirrel', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ flyer: 'flyer', squirrel: 'squirrel', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPG_ = '';
 var TPO_ = '';
@@ -3241,12 +3057,9 @@ function mailView() {
       function isPin(m) { return (m.grp || [m]).some(function (x) { return pins.indexOf(x.id) >= 0; }); }
       function order(a) { a = grp(a); return a.filter(isPin).concat(a.filter(function (m) { return !isPin(m); })); }
       var secs = [
-        { t: '送受信', rows: order(d.mails.filter(function (m) { return !m.watch && m.kind !== '助け合い' && mailCat(m.subject) !== 'サポーター連絡' && !mailIsApply_(m) && pass(m); })), em: 'チャットはまだありません。' },
-        { t: '申請返信', rows: order(d.mails.filter(function (m) { return mailIsApply_(m) && pass(m); })), em: '申請への返信は、まだありません。', hide0: true },
-        { t: 'サポーター連絡', rows: order(d.mails.filter(function (m) { return !m.watch && m.kind !== '助け合い' && mailCat(m.subject) === 'サポーター連絡' && pass(m); })), em: 'サポーターの連絡は、まだありません。', hide0: true },
-        { t: '助け合い', rows: order(d.mails.filter(function (m) { return !m.watch && m.kind === '助け合い' && pass(m); })), em: 'つながっている助け合いは、まだありません。', hide0: true }
+        { t: MB.dir === 'out' ? '送信BOX' : '受信BOX', rows: order(d.mails.filter(function (m) { return !m.watch && pass(m); })), em: MB.dir === 'out' ? '送ったチャットは、まだありません。' : '受け取ったチャットは、まだありません。' }
       ];
-      if (staff) secs.push({ t: '見守り対応', rows: order(d.mails.filter(function (m) { return m.watch && pass(m); })), em: '見守り対応は、ありません。', hide0: true });
+      if (staff && MB.dir !== 'out') secs.push({ t: '見守り対応', rows: order(d.mails.filter(function (m) { return m.watch && pass(m); })), em: '見守り対応は、ありません。', hide0: true });
       var GRP_ = /全員|全体|丁目|役員|グループ|\d+人|会員/;
       function rowHtml(m) {
         var cat = mailCat(m.subject), sn = Array.from(mailSubj(m.subject).replace(/\s+/g, ' ').trim()), sj = sn.slice(0, 20).join('') + (sn.length > 20 ? '…' : ''), pinned = isPin(m);
@@ -3323,26 +3136,15 @@ function mailView() {
       });
     }
     function render(dd) {
-      d = dd; var keep = $('#aiq') ? $('#aiq').value : '';
-      var pane = MB.pane === 'ai' ? 'ai' : 'inbox';
-      if (MB.filter === 'helpchat') MB.filter = 'help'; if (MB.filter === 'watch' || !MCATS_.some(function (k) { return k[0] === MB.filter && (staff || !k[2]); })) MB.filter = 'all';
-      var fb = function (f, ic, lb, aria) { return '<button type="button" data-f="' + f + '" aria-pressed="' + (MB.filter === f ? 'true' : 'false') + '" title="' + (aria || lb) + '" aria-label="' + (aria || lb) + '">' + (ic ? '<span class="ci">' + ic + '</span>' : '') + '<span class="cl">' + lb + '</span><span class="cn" hidden></span></button>'; };
-      var top = '<div class="ctop"><button type="button" class="ctb new" id="mnew"><span class="ci">📩</span>新規作成</button><button type="button" class="ctb" data-p="ai" aria-pressed="' + (pane === 'ai') + '"><span class="ci">💬</span>操作質問</button></div>';
-      var dirs = [['all', '全体'], ['in', '受信'], ['out', '送信']], dt = '<div class="cdir" role="group" aria-label="全体・受信・送信">' + dirs.map(function (x) { return '<button type="button" data-dir="' + x[0] + '" aria-pressed="' + ((MB.dir || 'all') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
-      var chips = pane === 'inbox' ? dt + '<nav class="cchips" id="cbar" aria-label="分類">' + MGROUPS_.map(function (g) {
-        var ks = MCATS_.filter(function (k) { return g[1].indexOf(k[0]) >= 0 && (staff || !k[2]); }); if (!ks.length) return '';
-        return '<div class="cgl">▼' + g[0] + '</div><div class="cgr">' + ks.map(function (k) { return fb(k[0], '', k[1], k[0] === 'apply' ? '申請返信' : ''); }).join('') + '</div>';
-      }).join('') + '</nav>' : '<nav id="cbar" hidden></nav>';
-      var hb2 = '';
-      var main = pane === 'ai' ? '<div class="ctop"><button type="button" class="ctb" data-p="inbox">一覧にもどる</button></div>' + aiPaneHtml() : head + '<div id="mlist"></div><p class="small" style="margin:8px 4px">掲載は' + d.days + '日間です。過ぎたチャットは自動で消えます。LINEへの通知は届かないので、このアプリを開いたときに赤い印でお知らせします。</p>';
-      sub('チャット', '<div class="chm' + (pane === 'ai' ? ' aim' : '') + '">' + (pane === 'ai' ? '' : top + chips) + '<div class="cmain" id="cmain">' + main + '</div></div>');
-      Array.prototype.forEach.call(document.querySelectorAll('.chm [data-p], .chm [data-f], .chm [data-dir], #mnew'), function (b) { b.onclick = function () {
-        if (b.dataset.dir) { MB.dir = b.dataset.dir; MB.pane = 'inbox'; render(d); return; }
+      d = dd; if (MB.dir !== 'in' && MB.dir !== 'out') MB.dir = 'in';   // はじめは「受信BOX」
+      var bt = function (id, lb, on) { return '<button type="button" class="ctb' + (on ? ' on' : '') + '" ' + (id === 'mnew' ? 'id="mnew"' : 'data-dir="' + id + '" aria-pressed="' + on + '"') + '>' + lb + '</button>'; };
+      var top = '<div class="ctop">' + bt('mnew', '新規作成', false) + bt('in', '受信BOX', MB.dir === 'in') + bt('out', '送信BOX', MB.dir === 'out') + '</div>';
+      var main = '<div id="mlist"></div><p class="small" style="margin:8px 4px">掲載は' + d.days + '日間です。過ぎたチャットは自動で消えます。LINEへの通知は届かないので、このアプリを開いたときに赤い印でお知らせします。</p>';
+      sub('チャット', '<div class="chm">' + top + '<div class="cmain" id="cmain">' + main + '</div></div>');
+      Array.prototype.forEach.call(document.querySelectorAll('.chm [data-dir], #mnew'), function (b) { b.onclick = function () {
+        if (b.dataset.dir) { MB.dir = b.dataset.dir; render(d); return; }
         if (b.id === 'mnew') { MT.type = '全員'; MT.cat = ''; MT.imp = ''; go('mailnew'); return; }
-        if (b.dataset.p) { MB.pane = b.dataset.p; if (b.dataset.p === 'inbox') MB.filter = 'all'; } if (b.dataset.f) { MB.pane = 'inbox'; MB.filter = b.dataset.f; }
-        render(d);
       }; });
-      if (pane === 'ai') { document.body.classList.add('bchat'); aiBind(keep); return; }
       draw();
     }
     render(d);
@@ -3410,329 +3212,10 @@ function mailMoreSheet(d, id, redraw) {
   };
 }
 
-/* ---------- 「次はここをタップ」ガイド(吹き出しで、押す場所を順番に教える) ---------- */
-function GSTART_(g, name) {
-  return [{ sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' }, { sel: '#gcards', say: 'つぎに「カードゲーム」を押します' },
-    { sel: '.hmg[data-g="' + g + '"]', say: 'この「' + name + '」を押します' },
-    { sel: '#sMode', say: '「一人モード」「1台で遊ぶ」「オンライン」を、ここで選びます。はじめての方は「一人モード」(ロボットと遊びます)がおすすめです', next: 1 },
-    { sel: '#go', say: '選んだら、この「スタート」を押します' }];
-}
-function GTOP_(sel, name) { return [{ sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' }, { sel: sel, say: 'この「' + name + '」を押すと、はじまります' }]; }
-var TOURS_ = {
-  game: { t: 'GAMEを開く場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#gcards', say: 'つぎに「カード」を押します(ババ抜きなど)' },
-    { sel: '.hmg[data-g="mem"]', say: '遊びたいゲームを押します。ここでは「神経衰弱」' },
-    { sel: '#sMode', say: '「ひとり」「1台で遊ぶ」などを、ここで えらびます', next: 1 },
-    { sel: '#go', say: '最後に「スタート」を押すと、はじまります' } ] },
-  gplay: { t: 'ゲームで遊ぶ手順を、教えてもらう', home: 1, nocount: 1, steps: [
-    { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#glist', any: 1, say: '「ゲーム一覧」から、好きなゲームを押してみましょう(上のスライドや、検索欄からも選べます)', pick: function (t) { var b = t.closest ? t.closest('button') : null, id = b ? b.id : '', sub = GSUB_[id]; TR.g = sub ? { id: id, key: sub, card: sub, name: CNAME_[sub] || 'このゲーム' } : { id: id, key: id, card: '', name: GNAME_[id] || (b ? (b.textContent || '').trim() : '') || 'このゲーム' }; } },
-    { skipif: function () { return TR.g.id !== 'gcards'; }, sel: '.pcmode', any: 1, say: '好きなカードゲームを押してみましょう', pick: function (t) { var b = t.closest ? t.closest('button') : null, k = b ? b.getAttribute('data-g') : ''; TR.g.card = k; TR.g.key = k; TR.g.name = CNAME_[k] || 'このゲーム'; } },
-    { expand: function () { return gBuild_(TR.g); } } ] },
-  o_gift: { t: '商品券の対象者を見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="o_circ"]', say: 'この「回覧元」を押します。商品券の対象の方(●のついた方)が、画面に出ます' }] },
-  m_o_report: { t: '事業報告・計画の入力を、教えてもらう', home: 1, three: 1, compact: 1, fin: { say: '案内は以上になります。\nこのまま入力作業をはじめてください', btn: 'ガイドを終了して入力作業する', other: '別のガイドをする' }, steps: [
-    { sel: '.tile[data-k="o_report"]', say: 'この「事業報告・計画」ボタンを押します' },
-    { sel: function () { return document.querySelector('.rpflow') || document.querySelector('.rpseg'); }, next: 1, dock: 'top', say: function () { var y = RP.data ? RP.data.year : 0; return (y ? reiwaY(y - 2019) : '令和○年度') + ' 事業報告 ここから始めます。\n「① 事業報告 → ② 事業計画 → ③ 提出」の順に進みます。「イマココ」が、いま居る場所です'; } },
-    { skipif: function () { return !document.querySelector('.rpc2 .xb'); }, sel: '.rpc2 .xb', next: 1, noact: '.rpc2 .xb', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '右端の「×」を押すと、そのカードが消えます。\n(今回だけ対象外にする・削除する、が選べます)' },
-    { skipif: function () { return !document.querySelector('.rpc2 .fadd-t'); }, sel: '.rpc2 .fadd-t', next: 1, noact: '.rpc2 .fadd-t', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '「入力欄を足す」を押すと、日付・回数・人数・備考などの入力項目が増えます' },
-    { sel: '.rpc2 .cxrow', next: 1, noact: '.rpc2 .cxrow', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: 'チェックボックスがあれば、チェックを入れます。\n「実施済」か「やらない」のどちらかにチェックしてください。\n空欄があれば、そこに数字を入力します' },
-    { skipif: function () { return !document.querySelector('.rpc2 .rpbt .pe'); }, sel: '.rpc2 .rpbt .pe', next: 1, noact: '.rpc2 .rpbt .pe', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '途中で一旦保存することもできます。\nこの「一旦保存して終了」を押すと、続きはいつでも再開できます' },
-    { skipif: function () { return !document.querySelector('#rpgoplan'); }, sel: '#rpgoplan', next: 1, noact: '#rpgoplan', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: 'すべて終わったら、こちらをタップします。\n事業計画書の作成にうつります' },
-    { skipif: function () { return !document.querySelector('#rpsave'); }, sel: '#rpsave', next: 1, noact: '#rpsave', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '一旦保存して終わるときは、その下の白い「一時保存」ボタンを押してください' } ] },
-  m_o_unpaid: { t: '未納者の確認と記録を、教えてもらう', home: 1, three: 1, compact: 1, fin: { say: '案内は以上になります', btn: 'ガイドを終わる', other: '別のガイドをする' }, steps: [
-    { sel: '.tile[data-k="o_unpaid"]', say: 'この「未納者」を押します' },
-    { sel: '#ucnt', next: 1, dock: 'top', say: '現金回収の方のうち、まだ納入されていない世帯の数です' },
-    { sel: '#useg', next: 1, dock: 'top', say: '「未納のみ」と「納入済みも表示」を切りかえられます' },
-    { sel: '#uchips', next: 1, dock: 'top', say: '丁目を選ぶと、その丁目だけが表示されます' },
-    { skipif: function () { return !document.querySelector('#ulist [data-map]'); }, sel: tourFollow_('#ulist [data-map]'), next: 1, noact: '#ulist .sbtn', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '「現在地から行く」を押すと、その方のお宅までの地図が開きます' },
-    { skipif: function () { return !document.querySelector('#ulist .sbtn.ok'); }, sel: tourFollow_('#ulist .sbtn.ok'), next: 1, noact: '#ulist .sbtn', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '納入されたら、この「納入済にする」を押します。\nその方は未納の一覧から消えます(まちがえたら「納入済みも表示」から、未納に戻せます)' },
-    { skipif: function () { return !document.querySelector('#ulist [data-st="退会"]'); }, sel: tourFollow_('#ulist [data-st="退会"]'), next: 1, noact: '#ulist .sbtn', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '退会されたら、この「退会にする」を押します。理由を選ぶ画面が出ます' },
-    { skipif: function () { return !document.querySelector('#ulist [data-st="休会"]'); }, sel: tourFollow_('#ulist [data-st="休会"]'), next: 1, noact: '#ulist .sbtn', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '休会されたら、この「休会にする」を押します' },
-    { skipif: function () { return !document.querySelector('#ulist [data-mail]'); }, sel: tourFollow_('#ulist [data-mail]'), next: 1, noact: '#ulist .sbtn', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '確認したいことがあれば、「役員にチャット」を押します。その方の名前が入った文章で、役員に連絡できます' },
-    { skipif: function () { return !document.querySelector('#ulist [data-doc]'); }, sel: tourFollow_('#ulist [data-doc]'), next: 1, noact: '#ulist .sbtn', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '「格納書類」を押すと、その方の書類が見られます。(数字は書類の数です)' } ] },
-  m_o_sokai: { t: '', home: 1, steps: [{ sel: '.tile[data-k="o_sokai"]', say: 'この「総会」を押します。総会の資料を見たり、当日の出席者数を入れたりできます' }] },
-  chat: { t: 'チャットで役員に連絡する場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="mail"]', say: 'この「チャット」を押します' },
-    { skipif: function () { return !!document.querySelector('#mnew'); }, sel: '.ctb[data-p="inbox"]', say: 'いまは「操作質問」の画面です。この「一覧にもどる」を押します' },
-    { sel: '#mnew', say: '新しく書くときは、この「新規作成」を押します' } ] },
-  chatai: { t: '使い方を質問する場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="mail"]', say: 'この「チャット」を押します' },
-    { sel: '.ctb[data-p="ai"]', say: 'この「操作質問」を押すと、使い方を聞けます' } ] },
-  event: { t: 'イベントの申し込み場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: '.card[data-evc]', next: 1, say: 'イベントごとの欄(祭礼・演芸会など)が並びます。それぞれに、申込の状況と、対象者の登録、「申し込む」ボタンがあります。\n\n「申し込む」は、受付期間のときだけ出ます。期間外のときは、対象者の登録だけ先にできます。\n\n祭礼・演芸会の くわしい手順は、ホームのガイドから「祭礼」「演芸会」を選んでください' } ] },
-  g_baba: { t: 'ババ抜きのはじめ方を、教えてもらう', home: 1, steps: GSTART_('baba', 'ババ抜き').concat([
-    { sel: '.pcdraw', say: 'まずは、相手のカードを選びましょう。裏向きのカードを 1まい 押して、引きます', wait: '相手の番です。あなたの番まで、少し待ちましょう' },
-    { sel: '.pcw', say: '引いたカードは、この下のあなたの手札に入ります。同じ数字が2まいそろうと、自動で捨てられます。ジョーカーを最後まで持った人の負けですよ🤭 あとは、画面の案内どおりに続けましょう', next: 1, wait: '少し待ちましょう' } ]) },
-  g_sev: { t: '7並べのはじめ方を、教えてもらう', home: 1, steps: GSTART_('sev', '7並べ').concat([
-    { sel: '.pcw .pc[data-p]', say: 'あなたの番です。赤く光っているカードを押すと、上の表に出せます', wait: '相手の番です。あなたの番まで、少し待ちましょう' },
-    { sel: '.pcb', say: '出したカードは、この表の、同じマークの列に入ります。7のとなり(6か8)から、つなげていきます。出せるカードがないときは「パスする」を押します', next: 1, wait: '少し待ちましょう' } ]) },
-  g_pk: { t: 'ポーカーのはじめ方を、教えてもらう', home: 1, steps: GSTART_('pk', 'ポーカー').concat([
-    { sel: '.pcw .pc[data-x]', say: 'いらないカードがあれば、そのカードを押して選びます。(選ばなくてもよいです)', next: 1, wait: '少し待ちましょう' },
-    { sel: '#cpk', say: 'この「こうかんする」を押すと、選んだカードが新しいカードに入れかわります。何も選ばないときは「このまま きめる」です', wait: '少し待ちましょう' } ]) },
-  g_mem: { t: '神経衰弱のはじめ方を、教えてもらう', home: 1, steps: GSTART_('mem', '神経衰弱').concat([
-    { sel: '.pcg [data-f]', say: 'あなたの番です。裏向きのカードを、1まい押します', wait: '相手の番です。あなたの番まで、少し待ちましょう' },
-    { sel: '.pcg [data-f]', say: 'もう1まい押します。同じ数字ならそろって、もらえます(マークは関係ありません)', wait: '少し待ちましょう' } ]) },
-  g_kar: { t: 'カルタのはじめ方を、教えてもらう', home: 1, steps: GSTART_('kar', 'カルタ').concat([
-    { sel: '.kmat', say: '問題が読まれます。答えの札を、この中から探して押します。早く押した人が、その札をもらえます', next: 1, wait: '少し待ちましょう' } ]) },
-  g_sol: { t: 'ソリティアのはじめ方を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' }, { sel: '#gcards', say: 'つぎに「カードゲーム」を押します' },
-    { sel: '.hmg[data-g="sol"]', say: 'この「ソリティア」を押します' },
-    { sel: '#sst', say: 'この山札を押すと、カードが1まいめくれます' },
-    { sel: '.pcsol + .pcsol', say: 'めくったカードや、この下の列のカードは、「1つ大きい数字で、ちがう色」のカードの上に置けます。動かしたいカードを押して、置きたい場所を押します。Aは右上の空き場所に置きます', next: 1 } ] },
-  g_ox: { t: '○×ゲームの場所を、教えてもらう', home: 1, steps: GTOP_('#gox', '○×ゲーム') },
-  g_atama: { t: 'あたまおしりの場所を、教えてもらう', home: 1, steps: GTOP_('#gatama2', 'あたまおしり') },
-  g_cube: { t: 'ルービックキューブの場所を、教えてもらう', home: 1, steps: GTOP_('#gcube', 'ルービックキューブ') },
-  g_hun: { t: '100万円ゲームの場所を、教えてもらう', home: 1, steps: GTOP_('#ghun', '100万円を死守しろ!') },
-  g_trip: { t: '日本一周スゴロクの場所を、教えてもらう', home: 1, steps: GTOP_('#gtrip', '日本一周スゴロク') },
-  g_draw: { t: 'おえかきゲームの場所を、教えてもらう', home: 1, steps: GTOP_('#gdraw', 'おえかきを完成させろ') },
-  g_mys: { t: '歴史推理の場所を、教えてもらう', home: 1, steps: GTOP_('#gmys', '歴史推理') },
-  g_which: { t: 'どっちが正解?の場所を、教えてもらう', home: 1, steps: GTOP_('#gwhich', 'どっちが正解?') },
-  g_oth: { t: 'オセロの場所を、教えてもらう', home: 1, steps: GTOP_('#goth', 'オセロ') },
-  g_shg: { t: '将棋の場所を、教えてもらう', home: 1, steps: GTOP_('#gshg', '将棋') },
-  g_ito: { t: 'itoの場所を、教えてもらう', home: 1, steps: GTOP_('#gito', 'ito') },
-  g_jin: { t: '人狼(会話つき)の場所を、教えてもらう', home: 1, steps: GTOP_('#gjin', '人狼(会話つき)') },
-  g_puyo: { t: 'ぽよぽよの場所を、教えてもらう', home: 1, steps: GTOP_('#gpuyo', 'ぽよぽよ') },
-  g_blk: { t: 'ブロック組み立ての場所を、教えてもらう', home: 1, steps: GTOP_('#gblk', 'ブロック組み立て') },
-  g_mj: { t: '麻雀の場所を、教えてもらう', home: 1, steps: GTOP_('#gmj', '麻雀') },
-  gfind: { t: 'ゲームを探す方法を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#gq', say: '「ゲーム名で検索」の欄です。ゲームの名前(例: しょうぎ、ぷよ)を入れると、下のスライドが、合うゲームに入れかわります。「あそぶ」を押すと、はじまります', next: 1 },
-    { sel: '#gtr', say: 'このゲーム機のような画面は、横にスライド(または左右の◀▶を押す)で、ゲームをめくれます。「あそぶ」を押すと、はじまります', next: 1 },
-    { skipif: function () { return !document.querySelector('#gcont'); }, sel: '#gcont', say: '「履歴」です。いちばん左の「前回」を押すと、前回あそんだゲームが、すぐ はじまります。となりは、その前にあそんだゲームです(履歴は2つまでです)', next: 1 },
-    { sel: '#gtags', say: '「ゲーム一覧」の上のボタンで、ゲームの種類(カード・ボード・パズル など)を選べます。選ぶと、下の一覧がその種類だけになります', next: 1 },
-    { sel: '#glist', say: '一覧から、遊びたいゲームを押すと、はじまります', any: 1 } ] },
-  gname: { t: 'ゲームの名前を変える方法を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#gnedit', say: '「あなたのゲーム名は 〇〇 です」の下の、ランキングの隣の「ゲーム名変更」を押します。ランキングに出る名前です' },
-    { sel: '#gnin', say: '新しい名前を入れます(12文字まで)。空のままにすると「会員1」のように番号になります', next: 1 },
-    { sel: '#gnok', say: '入れたら、この「この名前にする」を押します' } ] },
-  gmake: { t: '「作ってみよう」の遊び方を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="tips"]', say: 'この「GAME」を押します' },
-    { sel: '#gmake', say: '「ゲーム一覧」の中の、この「作ってみよう」を押します(スライムや料理を作るゲームです)' },
-    { sel: '.mk-rc', say: '作りたいものを押します。まずは「レベル1」から。全部作ると、つぎのレベルが開きます', any: 1 },
-    { sel: '#mkgo', say: '「つくりはじめる」を押します。レベル4からは「スタート!」で、制限時間(壁の時計)が動きます' },
-    { sel: '#mkshelf', say: 'たなの材料から、必要なものだけを押して入れます。まちがえると教えてくれます。わからないときは「ヒント」を押します', next: 1 },
-    { sel: '#mkpour, #mkstage', say: 'レベル2からは、はかって入れます(「入れる」→ちょうどよいところで「ストップ」)。まぜる・もむなどは、絵をタップします', next: 1, wait: '材料を入れ終わると、ここに進みます' } ] },
-  tweetlook: { t: 'つぶやきを見る方法を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押すと、みんなの投稿が雲で見られます' },
-    { skipif: function () { return !document.querySelector('.bsb'); }, sel: '.bsb', next: 1, noact: '.bsb', noactMsg: '説明中は押せません。「次へ」を押してください', say: '雲の中の右下にある、点線の丸いボタンが「スタンプ」です。押すと、白い丸のスタンプが並びます。選ぶと、雲に ❤️1 のように数が出ます(もう一度押すと取り消し)' },
-    { skipif: function () { return !document.querySelector('.bln'); }, sel: '.bln', next: 1, noact: '.bln', noactMsg: '説明中は押せません。「次へ」を押してください', say: '雲を長押し(約0.5秒)すると、うすいピンクの小さな雲で「返信」(自分の雲は「削除」も)が出ます' },
-    { skipif: function () { return !document.querySelector('.bln'); }, sel: '.bln', say: '雲を、ふつうにタップしてみましょう(全文と返信が読めます)' },
-    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#glass .gtx', next: 1, say: '白い画面になって、この投稿と返信が、チャットの ふきだしで、ぜんぶ出てきます。雲くんと雲子ちゃんが、交互にしゃべるように並びます。\n開いた直後は、雲子ちゃんが雲くんを追いかけるゲージが動いて「読み込み中」です。少し待ってください' },
-    { skipif: function () { return !document.querySelector('#gst'); }, sel: '#gst', say: '「リアクション」を押してみましょう。ここを押してください' },
-    { skipif: function () { return !document.querySelector('#gsm:not([hidden])'); }, sel: '#gsm', next: 1, say: 'スタンプが並びます。好きなものを押すと、スタンプが付きます。もう一度押すと、はずれます' },
-    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#grp', next: 1, noact: '#grp', noactMsg: '説明中は押せません。「次へ」を押してください', say: '「返信」を押すと、返事が書けます。返信には写真も付けられます' },
-    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gcl', say: '見終わったら「閉じる」を押すと、雲の一覧にもどります' },
-    { sel: '#bsq', next: 1, say: 'この🔍の欄に、探したい言葉(例: 映画)を入れると、合う雲だけが出てきます。\n「自分」「わたし」と入れると自分の投稿、「3丁目」と入れるとその丁目の方の投稿が出ます' } ] },
-  tweetnew: { t: 'つぶやきを書く方法を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押します' },
-    { sel: '#bin', say: '投稿の仕方: この欄に、書きたいことを書きます(名前は出ません)。絵文字は、ふだんのキーボードのものが使えます', next: 1 },
-    { sel: '#battbtn', say: '写真をつけたいときは、この「＋」を押して、「写真をつける」から選びます', next: 1 },
-    { sel: '.bcomp .bsend', say: '書けたら、この送るボタンを押します。雲になって出ます' },
-    { skipif: function () { return !document.querySelector('.bln[data-me="1"]'); }, sel: '.bln[data-me="1"]', say: '自分の投稿の見方: 自分の投稿の雲です(上の🔍に「自分」と入れても出せます)。タップして開いてみましょう' },
-    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#glass .gtx', next: 1, say: '開くと、投稿と返信がぜんぶ読めます。\n開いた直後は、雲くんと雲子ちゃんが追いかけっこする「読み込み中」です。少し待ってください' },
-    { skipif: function () { return !document.querySelector('#gdl'); }, sel: '#gdl', next: 1, noact: '#gdl', noactMsg: '説明中は押せません。「次へ」を押してください', say: '削除の仕方: 自分の投稿には「削除」が出ます。押すと確認が出て、「はい」で消えます' },
-    { skipif: function () { return !document.querySelector('#glass'); }, sel: '#gcl', say: '「閉じる」を押すと、雲の一覧にもどります' } ] },
-  tweetbox: { t: '投稿BOX(口コミ・ご意見)の出し方を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="flyer"]', say: 'この「イベント情報」を押します' },
-    { sel: '.pbent', say: 'この青い吹き出し「口コミ投稿をお願いします」を押します(「投稿BOXを開く」ボタンです)。イベントの口コミや、町会へのご意見を、お手紙で出せます' },
-    { sel: '.pbk', say: '最初に「イベントの口コミ」か「町会へのご意見」を選びます', next: 1 },
-    { sel: '#pbevs', say: '「イベントの口コミ」のときは、どのイベントか(祭礼・演芸会・コンサート・ヒーローショー・ピラティス)を1つ選びます。ピラティスのときは、さらに「どの回に参加したか」も選びます', next: 1 },
-    { sel: '#pbtx', say: 'お手紙に、書きたいことを書きます。お名前は出ません(「町会員(○丁目)より」とだけ伝わります)。役員だけが読みます', next: 1 },
-    { sel: '#pbstar', say: '★は、つけても つけなくても大丈夫です(任意)。★5は、役員の励みになります', next: 1 },
-    { sel: '.pbsm', say: '役員もボランティアでの活動です。厳しすぎる口調や誹謗中傷は、おやめください。匿名のため、役員からの返信はできません', next: 1 },
-    { sel: '#pbgo', say: '書けたら、この「ポストに入れる」を押します' } ] },
-  bosai: { t: '防災情報の見かたを、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="suginami"]', say: 'この「杉並(防災)」を押します' },
-    { sel: '.banner', next: 1, say: 'まず、ここを見ます。\n緑色で「出ていません」なら、いま警報・注意報はありません。赤や黄色のときは、内容がここに出ます' },
-    { sel: 'a[data-gd="jma"]', next: 1, say: '災害のときは、まず、このボタンから。\n気象庁の、警報・注意報や防災情報が、くわしく見られます' },
-    { sel: '#camcard', next: 1, say: '水害(大雨で川があふれそうなとき)は、これ。\n神田川・善福寺川の、いまの川の様子が、ライブ映像で見られます。水かさが上がっていないか、確認できます' },
-    { sel: 'a[data-gd="city"]', next: 1, say: '区からのお知らせや、避難所は、ここ。\n杉並区の公式ホームページが開きます' },
-    { sel: 'a[data-gd="tokyo"]', next: 1, say: '東京都全体の防災情報は、ここ。\n東京都防災ホームページが開きます' } ] },
-  blog: { t: '町会ブログを見る場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="blog"]', say: 'この「町会ブログ」を押すと、ブログが開きます' }] },
-  m_o_roster: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_roster"]', say: 'この「会員名簿」を押します。名前・住所・丁目・班などから、会員さんを探せます' }] },
-  m_o_kuchi: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_kuchi"]', say: 'この「各種口コミ」を押します。イベントごと・年ごとの人数と口コミ、町会へのご意見が読めます(投稿者の名前は出ません)' }] },
-  m_a_num: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="a_num"]', say: 'この「数値管理」を押します。会員数やイベントの人数が自動で出ます。足りない数字は、手で追加・直せます' }] },
-  m_a_paper: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="a_paper"]', say: 'この「演芸会紙申込登録」を押します。紙の申込書を写真に撮ると、印刷された回覧元の名前から班がわかり、申込した方を選んで登録できます' }] },
-  m_o_sched: { t: '', home: 1, three: 1, steps: [{ sel: '.tile[data-k="o_sched"]', say: 'この「役員の予定」を押します。役員の予定が見られます' }] },
-  o_circ: { t: '回覧元を見る', home: 1, three: 1, compact: 1, fin: { say: '案内は以上になります', btn: 'ガイドを終わる', other: '別のガイドをする' }, steps: [
-    { sel: '.tile[data-k="o_circ"]', say: 'この「回覧元」を押します' },
-    { sel: '#cmon button[data-m="cur"]', next: 1, say: 'ここが今の回覧元です。\n「先月」を選ぶと、前回の回覧元が見られます' },
-    { sel: '#cchips', next: 1, say: '丁目を選択してください' },
-    { sel: '#cq', next: 1, say: 'この検索窓から、会員検索ができます' },
-    { sel: '#cnear', next: 1, say: '「現在地から検索」を押すと、いま居る場所から いちばん近い回覧元さんを検索できます' },
-    { sel: '#clist .mrow', next: 1, say: '表示されている情報です。\n・赤丸は、商品券の対象という意味です\n・緑のタグは、その班に未納者がいると赤になります\n・「格納書類」は、その班の格納書類です' } ] },
-  o_circchg: { t: '回覧元を変更する', home: 1, three: 1, compact: 1, fin: { say: '案内は以上になります', btn: 'ガイドを終わる', other: '別のガイドをする' }, steps: [
-    { sel: '.tile[data-k="o_circ"]', say: '回覧元を変更したいときは、まず、このホームの「回覧元」ボタンを押します' },
-    { sel: '#cchips', need: 'button', say: '【1】丁目をえらびます\n\nここに「1丁目」「2丁目」…と並んでいます。\n変更したい班がある丁目のボタンを、1つ押してください' },
-    { sel: '#cq', next: 1, say: '【2】会員のお名前を入れます\n\nこの白い枠に、回覧元を変更したい班の方のお名前を入れてください。\n(苗字だけでもOKです。入れ終わったら「次へ」)\n\n※お名前がわからないときは、入れずに「次へ」を押して、下へスクロールして探します' },
-    { sel: '#clist', next: 1, dock: 'top', say: '【3】この範囲に、探した方が出てきます\n\n1人ぶんが1枚のカードになっています。\nカードには、お名前・住所・今の回覧元などが書いてあります。\n(見つかったら「次へ」)' },
-    { sel: tourFollow_('#clist [data-chg]'), free: '#clist [data-chg]', dock: 'top', say: '【4】該当の方のカードを見つけてください\n\nそのカードの中に、オレンジ色の「回覧元変更」ボタンがあります。\n見つけましたか?\n見つけたら、そのボタンを押してください\n\n(見つからないときは、画面を下へスクロール。丁目がちがうときは、上へ戻って丁目を選びなおします)' },
-    { sel: tourFollow_('#chlist .chpick:not([disabled])'), free: '#chlist .chpick:not([disabled])', dock: 'top', say: '【5】新しい回覧元をえらびます\n\nその班の班員が、ずらっと出てきました。\n「今の回覧元」と書いてある方は、押せません。\n\n次に回覧元になる方を、1人タップしてください' },
-    { sel: '#chaddr', next: 1, dock: 'top', say: '【6】住所をたしかめます\n\n新しい回覧元の方の、登録ずみの住所が出ています。\n・合っている → そのまま「次へ」\n・ちがう / 空白 → この枠をタップして、正しい住所に直します。直したら「次へ」' },
-    { sel: '#chnote', next: 1, dock: 'top', say: '【7】連絡事項を書きます(なくてもOK)\n\n役員の間で伝えたいことがあれば、ここに書きます。\n例:「12月から交代します」「電話は〇〇に変わります」\n\n何もなければ、空のまま「次へ」' },
-    { sel: '#chgo', next: 1, noact: '#chgo', dock: 'top', say: '【8】最後に、登録して終わりです\n\n内容に問題なければ、この「この内容で変更する」ボタンを押します。\n押すと「変更しますか?」と確認が出るので、もう一度「変更する」を押すと、申請(登録)が終わります。' } ] },
-  headchg: { t: '回覧元を変更する場所を、教えてもらう', home: 1, steps: [{ sel: '.tile[data-k="headchg"]', say: 'この「回覧元変更」を押します' }] },
-  evreg: { t: 'イベント申込者の登録場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: '[data-pn="祭礼"]', say: 'お子さんを祭礼に申し込むときは、この「祭礼対象者登録」を押して、先に登録します' } ] },
-  carddel: { t: 'LINE会員登録の解除を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="card"]', say: 'この「会員証」を押します' },
-    { sel: '#cdel', say: 'この「削除」を押すと、LINE会員の登録を解除できます。\n\nLINE会員の削除であり、町会の退会ではありません。再登録も可能です。\n\n(ホームの「設定」の いちばん上のスイッチからもできます)' } ] },
-  cardedit: { t: '会員証の内容を直す場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="card"]', say: 'この「会員証」を押します' },
-    { sel: '#cedit', say: '「編集」を押すと、登録の内容を直せます' } ] },
-  evfest: { t: '祭礼の申し込みを、くわしく教えてもらう', home: 1, steps: [] },
-  evfestx: { t: '祭礼を取り消す場所を、教えてもらう', home: 1, steps: [] },
-  evengei: { t: '演芸会の申し込みを、くわしく教えてもらう', home: 1, steps: [] },
-  evgeix: { t: '演芸会を取り消す場所を、教えてもらう', home: 1, steps: [] },
-  evstat: { t: 'イベントの申し込み状況を見る場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します。申し込んだ内容と受け取りの状況が、この画面に出ます', next: 1 } ] },
-  suplook: { t: 'サポーター募集を見る場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="supporter"]', say: 'この「サポーター募集」を押します。募集の一覧が出ます' } ] },
-  supdo: { t: 'サポーターに申し込む場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="supporter"]', say: 'この「サポーター募集」を押します' },
-    { sel: '.swc', say: 'やってみたい募集を、1つ押します' },
-    { sel: '[data-sop="yes"]', say: '「やります」を押すと、申し込めます' } ] },
-  helplook: { t: '助け合いを見る場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="help"]', say: 'この「助け合い」を押します(災害モードのときに使えます)' } ] },
-  helprec: { t: '助け合いで募集する場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="help"]', say: 'この「助け合い」を押します(災害モードのときに使えます)' },
-    { sel: '[data-hgo="recruit"]', say: '人手がほしいときは、この「みんなに募集する」を押します' } ] },
-  tset: { t: '設定(ボタンの並べ替え・非表示・色・★)を、教えてもらう', home: 1, steps: [
-    { sel: '#tsetbtn', say: 'ホームの「設定」を押します' },
-    { sel: '[data-ms=pause]', next: 1, noact: '[data-ms=pause]', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: 'いちばん上は会員証です。「停止」はご自分の会員証の一時停止(あとで「再開する」で もどせます)、「削除」はLINE会員の登録解除です(町会の退会ではありません)' },
-    { sel: '#msedit', next: 1, noact: '#msedit', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '「編集」で、会員登録の内容・防災登録・祭礼菓子・演芸会の登録を直せます' },
-    { sel: '[data-q]', next: 1, noact: '[data-q]', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '「☆」を押すと★になり、そのボタンがホームの上に大きく並びます(4つまで)' },
-    { sel: '[data-up]', next: 1, noact: '[data-up]', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '「▲」「▼」で、ボタンの並び順を変えられます' },
-    { sel: '[data-sty]', next: 1, noact: '[data-sty]', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '「🎨」で、ボタンの色・わくの色・押したときに開く画面(ショートカット)を変えられます' },
-    { sel: '[data-v]', next: 1, noact: '[data-v]', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '右のスイッチを OFF にすると、いらないボタンをホームから消せます。もう一度 ON にすれば もどります。この端末だけの設定です' },
-  ] },
-  chatlong: { t: 'チャットの一覧の見かた・長押しを、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="mail"]', say: 'この「チャット」を押します' },
-    { skipif: function () { return !document.querySelector('.ctb[data-p="inbox"]'); }, sel: '.ctb[data-p="inbox"]', say: 'この「一覧にもどる」を押します' },
-    { sel: '.mt', next: 1, noact: '.mt', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '封筒のアイコンに、差出人(または宛先)の名前が入っています。左上の赤い数字は未読の数で、未読は光ります' },
-    { sel: '#cbar', next: 1, noact: '#cbar', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: '上の「全体・受信・送信」で、もらったものと自分が送ったものを分けられます。その下の3段(カテゴリ・ステータス別・募集別)も押すと、さらに絞り込めます' },
-    { sel: '.mt', next: 1, noact: '.mt', noactMsg: '説明中は押せません。「次へ」を押してください', dock: 'top', say: 'アイコンを長押しすると、中身・既読の数・(役員の画面では)ママLINE転送済のほか、「開く・返信済・クローズ(ロック)・ピン留め」のスイッチが出ます' },
-  ] },
-  tweetfind: { t: 'つぶやきを言葉で探す方法を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="board"]', say: 'この「つぶやき」を押します' },
-    { sel: '#bsq', say: 'この🔍の欄に、探したい言葉(例: 映画)を入れます。合う雲が、下からもくもくと出てきます。\n「自分」「わたし」「僕」などで自分の投稿、「3丁目」でその丁目の方の投稿が出ます', next: 1 } ] },
-  scut: { t: 'ショートカット(上のボタン)を、登録・削除してみる', home: 1, nocount: 0, fin: { say: 'このガイドを終了します。\n好きなショートカットを設定してみてください', btn: 'ガイドを終了する', other: '別のガイドをする' }, steps: [
-    { sel: function () { var k = ['weather', 'flyer', 'card', 'suginami', 'blog', 'board'], i, e; for (i = 0; i < k.length; i++) { e = document.querySelector('.tile[data-k="' + k[i] + '"]'); if (tourVisible(e)) return e; } return document.querySelector('.tile[data-k]'); }, say: 'ショートカットは、ホーム以外の画面の上に出ます。\nまず、この赤く光っているボタンを押して、画面を開いてください' },
-    { skipif: function () { return !!document.querySelector('#hnav .pl.add'); }, sel: '#hnav .pe', say: '3つの場所が、すでに使われています。\nまず「✏️」を押してください(入れかえモードになります)', pick: function () { S.navEdit = false; } },
-    { sel: function () { return document.querySelector('#hnav .pl.add') || [].slice.call(document.querySelectorAll('#hnav .pl')).pop(); }, say: 'ショートカットを登録してみましょう。\nまずはこの「＋」ボタンを押してください', pick: function (t) { var b = t.closest ? t.closest('.pl') : null; TR.sci = b ? b.getAttribute('data-i') : '1'; } },
-    { sel: '.npk .npg.cat', need: '.np', say: 'このカテゴリから、好きなものを選んでください' },
-    { sel: function () { return document.querySelector('#hnav .pl[data-i="' + (TR.sci || '1') + '"]') || document.querySelector('#hnav'); }, next: 1, noact: '#hnav .pl', noactMsg: '説明中は押せません。「次へ」を押してください', say: '完了です!\nこのとおり、上にボタンが置かれました' },
-    { sel: '#hnav .pe', say: '削除もやってみましょう。\nまず「✏️」を押してください', pick: function () { S.navEdit = false; } },
-    { sel: function () { return document.querySelector('#hnav .pl[data-i="' + (TR.sci || '1') + '"]') || document.querySelector('#hnav .pl'); }, say: '削除したいボタン(いま置いたボタン)を押してください' },
-    { sel: '.npk .np.del', say: '「このボタンを削除」を押してください', pick: function () { S.navEdit = false; } } ] },
-  gdoff: { t: 'ガイドの終わらせ方を、教えてもらう', home: 1, steps: [
-    { sel: '#gdbtn', say: 'この「ガイド ON」のボタンを押すと、ガイドが終わります。もう一度押すと、また始められます' } ] },
-  card: { t: '会員証を開く場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="card"]', say: 'この「会員証」を押すと、QRコードが出ます' } ] },
-  flyer: { t: 'イベント情報(チラシ・口コミ)の場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="flyer"]', say: 'この「イベント情報」を押すと、町会のイベントのチラシが見られます。口コミ・ご意見の投稿口も、ここにあります。新しいチラシがあるときは、ボタンがうすい赤になります。「最新情報」と「過去投稿」は上のボタンで切り替えます' } ] },
-  squirrel: { t: 'ストレッチの場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="squirrel"]', say: 'この「ストレッチ」を押すと、肩こり・腰痛などのお悩みから、リス先生と一緒に、ゆっくり運動できます。あくまでも参考です。無理をしないでください' } ] },
-  help: { t: '助け合いを開く場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="help"]', say: 'この「助け合い」を押します(災害のときに使います)' } ] },
-  weather: { t: '天気を見る場所を、教えてもらう', home: 1, steps: [
-    { sel: '.tile[data-k="weather"]', say: 'この「天気」を押すと、浜田山の天気が見られます' } ] }
-};
+/* ---- ゲーム名(分析の表示と、ゲーム利用の記録に使う) ---- */
 var GNAME_ = { gox: '○×ゲーム', gatama2: 'あたまおしり', gcards: 'カードゲーム', gcube: 'ルービックキューブ', ghun: '100万円ゲーム', gtrip: '日本一周スゴロク', gmys: '歴史推理', gdraw: 'おえかきを完成させろ', gwhich: 'どっちが正解?', goth: 'オセロ', gshg: '将棋', gito: 'ito', gjin: '人狼(会話つき)', gpuyo: 'ぽよぽよ', gblk: 'ブロック組み立て', gmj: '麻雀' };
-function gOxCell_() { return document.querySelector('.oxc[aria-label="あき"]'); }
-function gv_(sel) { var e = document.querySelector(sel); return e ? e.value : ''; }
-function gLive_(sel, head, map, tail) { return function () { return head + '\n\n' + (map[gv_(sel)] || '') + (tail ? '\n\n' + tail : ''); }; }
-var GMODE_ = { solo: '【一人モード】いま選んでいます。ロボットと対戦します。お一人で楽しめます。', pass: '【1台で遊ぶ】1台のスマホを、家族やお友だちと貸し借りして、交代で遊びます。人数と名前を入れます。', net: '【オンライン】はなれた人と、べつのスマホで遊びます。「へや」を作って、4けたの番号をお友だちに伝えます。' };
-function gCardPre_(rules, extra) {
-  var p = [{ sel: '.hph', next: 1, say: rules },
-    { sel: '#sMode', next: 1, say: gLive_('#sMode', '遊び方は3種類から選べます。ここを押して、好きなモードに変えてみましょう。変えると、説明も変わります。', GMODE_, 'お一人で遊ぶなら「一人モード」のままでOKです') },
-    { skipif: function () { return !document.querySelector('#sBots'); }, sel: '#sBots', next: 1, say: '一緒に遊ぶロボットの数を選びます。数が多いほど にぎやかで、長く遊べます。はじめては このままでOKです' },
-    { skipif: function () { return !document.querySelector('#sPn'); }, sel: '#sPn', next: 1, say: '遊ぶ人数を選びます。人数にあわせて、下にプレイヤーの名前を入れる欄が出ます(空欄でもOK)' }];
-  return p.concat(extra || []);
-}
-var GCFG_ = {
-  baba: { pre: gCardPre_('ババ抜きのルール\nはじめに、同じ数字のカードが2まいそろったら、自動で捨てられます。順番に、となりの人のカードを1まい引いていき、手札が早くなくなった人が勝ち。最後までジョーカーを持っていた人の負けです'), go: '#go' },
-  sev: { pre: gCardPre_('7並べのルール\n真ん中の「7」から、同じマークで 1つ小さい数字・1つ大きい数字を、順番につないで出します。出せるカードがないときは「パス」。手札を早くなくした人の勝ちです'), go: '#go' },
-  pk: { pre: gCardPre_('ポーカーのルール\n5まいの手札から、いらないカードを交換して、強い「役」をめざします。いちばん強い役の人が勝ちです', [{ sel: '#sEx', next: 1, say: '手札を交換できる回数を選びます。多いほど、強い役を作りやすくなります。はじめては「1回」でOKです' }]), go: '#go' },
-  mem: { pre: gCardPre_('神経衰弱のルール\n裏向きのカードを2まいめくって、同じ数字ならもらえます。ちがったら 裏にもどします。どこに何があったか おぼえて、たくさん集めた人の勝ちです', [{ sel: '#sSz', next: 1, say: 'カードの数を選びます。多いほど むずかしく、時間もかかります' }, { skipif: function () { return !document.querySelector('#sLv'); }, sel: '#sLv', next: 1, say: 'ロボットの記憶の よさを選びます。「高い」ほど、ロボットが強くなります' }]), go: '#go' },
-  kar: { pre: gCardPre_('カルタのルール\n問題が読まれます。答えの札を、場にならんだ札の中から、いちばん早く見つけて押した人が、その札をもらえます。たくさん集めた人の勝ちです', [{ sel: '#sGn', next: 1, say: 'カルタの「ジャンル」を選びます。ことわざ・歴史など、好きなものを選べます' }]), go: '#go' },
-  sol: {},
-  gox: { pre: [
-    { sel: '.hph', next: 1, say: '○×ゲーム(○×ならべ)のルール\nマスに、交代で ○ と × を置いていきます。たて・よこ・ななめに、決められた数をそろえた人の勝ちです' },
-    { sel: '#oxMode', next: 1, say: gLive_('#oxMode', '遊び方は3種類から選べます。ここを押して、好きなモードに変えてみましょう。変えると、説明も変わります。', { cpu: '【一人モード】いま選んでいます。ロボットと対戦します。お一人で楽しめます。', pvp: '【1台で遊ぶ】スマホを貸し借りして、2人で交代で遊びます。', net: '【オンライン】はなれた人と、べつのスマホで対戦します。「へや」を作って、4けたの番号を伝えます。' }, 'お一人で遊ぶなら「一人モード」のままでOKです。遊び方を選んだら、つぎはレベルを選びます') },
-    { sel: '#oxLv', next: 1, say: gLive_('#oxLv', 'レベルを選びます。数字が大きいほど、マスがふえて むずかしくなります。', { 0: 'レベル1:3×3のマスで、3つそろえたら勝ち。1手5秒。はじめての方におすすめです', 1: 'レベル2:5×5のマスで、4つそろえたら勝ち。1手7秒', 2: 'レベル3:7×7のマスで、5つそろえたら勝ち。1手9秒。ロボットも強いです' }, '決まったら「つぎへ」') }], go: '#oxgo', goSay: '最後に、この「スタート」を押すと、ゲームが始まります(オンラインのときは「へやへ」です)' },
-  gatama2: { pre: [
-    { sel: '.hph, h2', next: 1, say: 'あたまおしり とは\n「さいしょの字」と「さいごの字」が決まったおだいに、まんなかを つなげて、ながい ことばを つくる ゲームです。ことばが つながるほど、どうぶつが そだちます' },
-    { skipif: function () { return !document.querySelector('.apick'); }, sel: '.apick', any: 1, say: '育てたい どうぶつを 1つ えらびましょう。ポイントがたまると、どうぶつが 大きく そだちます' },
-    { sel: '#adsel', next: 1, say: gLive_('#adsel', 'つぎに、むずかしさを選択してください。', { 0: '【やさしい】1問90秒。じっくり考えられます。はじめてはこれがおすすめ', 1: '【ふつう】1問60秒。ことばも ちょっと むずかしくなります', 2: '【むずかしい】1問45秒。むずかしい ことばが 出ます' }, '知っていることばが多いほど、ポイントがふえます') }], go: '#aplay', goSay: '決まったら「スタート」を押すと、開始です' },
-  gcube: { pre: [
-    { sel: '#cbMd', next: 1, say: gLive_('#cbMd', 'モードを選びます。ここを押して、変えてみましょう。', { train: '【特訓】ひとりで じっくり。「攻略補助」も使えます。はじめてはこれがおすすめ', battle: '【対戦】ロボットと、完成の早さくらべをします', cup: '【大会】みんなで同じ並びに挑戦。いちばん早い記録が ランキングに のります' }) },
-    { sel: '#cbLv', next: 1, say: gLive_('#cbLv', 'つぎに、キューブの大きさ(むずかしさ)を選びます。', { 1: 'レベル1:2×2×2。いちばん小さいキューブ。はじめてはこれがおすすめ', 2: 'レベル2:3×3×3。ふつうの ルービックキューブ', 3: 'レベル3:4×4×4。内側の段も まわります', 4: 'レベル4:5×5×5。大きいキューブ', 5: 'レベル5:6×6×6。いちばん大きいキューブ' }) }], go: '#cbgo', goSay: '決まったら、この「スタート」を押します(大会のときは「大会へ」です)' },
-  ghun: { pre: [
-    { sel: '.qc', next: 1, say: 'これが「100万円を死守しろ!」のトップ画面です。あなたは100万円を持っています' },
-    { sel: '.qc + .qc', next: 1, say: 'ルール\nクイズや ちょっとした ゲームに「まちがえる」と、泥棒に10万円ずつ盗まれます。さいごに残ったお金を、がんばって守りましょう。\n問題は、考える問題・目や耳をつかう問題・記憶の問題など、いろいろです' }], go: '#hdstart', goSay: '準備ができたら「スタート」を押します' },
-  gtrip: { pre: [
-    { sel: '.hph', next: 1, say: '日本一周すごろくとは\nサイコロをふって、日本地図のコースを すすみ、47都道府県を めぐって ゴールをめざす すごろくです。止まった県で、クイズや できごとが おきます' },
-    { sel: '#trmd', next: 1, say: gLive_('#trmd', 'あそびかたを選びます。ここを押して、変えてみましょう。', { battle: '【一人モード】いま選んでいます。ロボットと旅をします。お一人で楽しめます', net: '【オンライン】はなれた人と、べつのスマホで一緒に旅をします' }, 'お一人なら、このままでOKです') }], go: '#trgo', goSay: '決まったら「スタート」を押します' },
-  gdraw: { pre: [
-    { sel: '#drsolo', next: 1, say: '【一人モード】ロボットたちと、お題に そって 1人一筆ずつ かいて 絵を つなぎます' },
-    { sel: '#drvs', next: 1, say: '【みんなでモード】あなたの チームと ロボットの チームで、絵を かいて 3回戦。人数が たりないところは ロボットが 入ります' },
-    { sel: '#drnet', next: 1, say: '【オンラインモード】べつのスマホの お友だちと、チームで あそびます(5人VS5人など)。足りない人は ロボットが 入ります' },
-    { sel: '#drfree', next: 1, say: '【ひとりでかくモード】お題なしで 自由に かきます。色・太さ・ブラシ(ペン・マーカー・クレヨン・えんぴつ・消しゴム)を えらべます' },
-    { sel: '#drgal', next: 1, say: '【ギャラリー】かいた絵が、あなた専用に かざられます。気に入った絵は「投稿する」で、みんなに見てもらえます' },
-    { sel: '#drcon', next: 1, say: '【みんなのコンクール】みんなの投稿や、毎月のお題の「年間お題大賞」、毎年12月の「一筆書きコンクール年間大賞」が 見られます。気に入った絵には スタンプを おせます' }], go: '#drsolo', goSay: 'まずは「一人モード」を押して、あそんでみましょう' },
-  gmys: { pre: [
-    { sel: '#mgo', next: 1, say: '歴史推理とは\n幕末や戦国の事件を、5人の容疑者の「証言」から推理して、犯人を当てるゲームです。つじつまの合わない証言が ヒントになります' }], go: '#mgo', goSay: '準備ができたら「事件をはじめる」を押します' }
-};
-var GTUT_ = {
-  gox: [{ sel: '#oxst', next: 1, say: 'ここに、いまの状況が出ます。あなたの番か、相手の番かが わかります', wait: '少し待ちましょう' },
-    { sel: gOxCell_, say: 'あなたの番です。あいているマスを 1つ押すと、○が置かれます', wait: '少し待ちましょう' },
-    { sel: '#oxtm', next: 1, say: 'この線が、1手の持ち時間です。時間がすぎると、自動で置かれます。相手の番のときは、少し待ちましょう', wait: '少し待ちましょう' },
-    { sel: '#oxst', next: 1, say: '決められた数を たて・よこ・ななめに そろえた人の勝ちです。勝負がついたら「もう一回」か「もどる」を選びます', wait: '少し待ちましょう' }],
-  gatama2: [{ sel: '.aq', next: 1, say: 'おだいが 出ます。最初の文字と最後の文字が書いてあります', wait: '少し待ちましょう' },
-    { sel: '#atb', next: 1, say: 'この線が のこりの時間です。なくなる前に こたえましょう' },
-    { sel: '#ain', next: 1, say: 'この枠に、ひらがなで 入力してください。「さいしょの字」と「さいごの字」の間に入ることばを つくります', wait: '少し待ちましょう' },
-    { sel: '#agive', next: 1, say: 'わからないときは、ここを押すと こたえが見られます' },
-    { sel: '#aok', say: '入力したら「けってい」を押してください。ことばを知っていると ポイントが2倍です' },
-    { sel: '#anext', say: 'つぎのおだいを押すと、次の問題になります。どうぶつが そだつのを たのしみに、つづけましょう', wait: '少し待ちましょう' }],
-  gcube: [{ sel: '#cbt', next: 1, say: 'ここは、かかった時間です。完成するまでの タイムが 記録されます', wait: '少し待ちましょう' },
-    { sel: '#cbcv', next: 1, say: 'まわりの余白(うすいベージュのところ)を 指でなぞると、キューブ全体を まわして、いろいろな面を見られます', wait: '少し待ちましょう' },
-    { sel: '#cbcv', next: 1, say: 'キューブの「色のところ」をなぞると、その段が動きます。動かしたい方向に、なぞりましょう' },
-    { sel: '.cblk', next: 1, say: 'ここの「Lock」で、いまの向きを ロックできます。ロックすると、余白をなぞっても キューブの向きが かわりません' },
-    { sel: '#cbfix', next: 1, say: '3×3×3以上のときは、ここから「下の面の色」を決めて、色で固定することもできます' },
-    { sel: '#cbref', next: 1, say: 'わからないときは「展開図・みほん」を押すと、キューブをひらいた図が見られます。見ながら考えられます' },
-    { sel: '#cbhelp', next: 1, say: '「攻略補助」(特訓のとき)を押すと、つぎに動かす場所を 教えてくれます。だれでも 完成できます!' },
-    { sel: '#cbundo', next: 1, say: 'まちがえたら、「ひとつ もどす」で、もどせます' },
-    { sel: '.cbs', next: 1, say: 'なぞるのが むずかしいときは、この「ボタンで まわす」でも 動かせます(押して ひらいてください)' }],
-  ghun: [{ sel: '#hdnone', wait: 'じゅんびしています。少し待ちましょう' }],   // 1問目の案内が出るまで、ガイドを終わらせない
-  gdraw: [{ sel: '#dro', next: 1, say: 'ロボットの人数を選びます(3〜8人)。多いほど、にぎやかな絵になります', wait: '少し待ちましょう' },
-    { sel: '#drgo', say: '決まったら「はじめる」を押します' },
-    { sel: '#drsp', say: 'ルーレットが出ます。「スタート」を押すと、まわって、お題と かく順番が 決まります', wait: '少し待ちましょう' },
-    { sel: function () { return document.querySelector('#drsv') || document.querySelector('.drch'); }, next: 1, wait: 'ロボットの番です。少し待ちましょう', say: function () { return document.querySelector('#drsv') ? 'あなたの番になりました。この中に、お題に そって、指で「一筆」(指を はなすまで)かきます。ひとりで ぜんぶ かいてしまうと、つぎの人が こまるので、よく考えてね' : 'あなたは、さいごの人です。お題は 見えません。ここまでの絵を見て、お題が何かを、下から選びます'; } },
-    { skipif: function () { return !document.querySelector('#drre'); }, sel: '#drre', next: 1, say: 'まちがえたら「かきなおし」で、かきなおせます' },
-    { skipif: function () { return !document.querySelector('#drok'); }, sel: '#drok', say: 'かけたら「これで OK」を押します。つぎの人が、つづきを かきます。最後の人は、お題が何かを 答えます。かいた絵は、あなた専用のギャラリーに かざられます。ここで チュートリアルは おわりです' },
-    { skipif: function () { return !document.querySelector('.drch'); }, sel: '.drch', say: 'お題だと思うものを 1つ 押します。答えが出たら、チュートリアルは おわりです。かいた絵は、あなた専用のギャラリーに かざられます' }],
-  gtrip: [{ skipif: function () { return !document.querySelector('#tgo'); }, sel: '#tgo', say: '最初の出来事が出ました。「旅に出発!」を押します' },
-    { sel: '#troll', say: '「サイコロを ふる」を押します。出た目の数だけ 進みます', wait: '少し待ちましょう' },
-    { sel: '.tbd', next: 1, say: 'これが日本地図のコースです。止まったマスで、クイズや出来事が起きます。日本一周を めざしましょう', wait: '少し待ちましょう' },
-    { sel: '#pnext', say: '止まった県の 紹介や、クイズが出ます。読んだり 答えたりしたら「つぎへ」を押して、また サイコロを ふります', wait: '少し待ちましょう' }],
-  gmys: [{ sel: '#mst', say: '事件の説明を読んだら、「証言を聞く」を押します', wait: '事件を読み込んでいます。少し待ちましょう' },
-    { sel: '#hs', next: 1, say: '容疑者の証言カードです。横にスワイプして、5人の証言を聞きます。つじつまの合わないことを言う人が、あやしいです', wait: '少し待ちましょう' },
-    { skipif: function () { return !document.querySelector('#mnext'); }, sel: '#mnext', next: 1, say: '証言が たりないと思ったら「次のラウンドへ」を押すと、もっと証言が聞けます(最大3ラウンド)' },
-    { sel: '#mvote', next: 1, say: '犯人がわかったら「犯人に投票する」を押します。早く当てるほど 高得点です。まちがえても大丈夫。事件の真相が見られます' }]
-};
-function gBuild_(g) {
-  var C = GCFG_[g.key] || {}, pre = C.pre || [], after = [];
-  pre.forEach(function (st) { var c = {}; Object.keys(st).forEach(function (k) { c[k] = st[k]; }); after.push(c); });
-  if (C.go && g.key !== 'sol') after.push({ sel: C.go, say: C.goSay || '「スタート」を押しましょう' });
-  return [{ after: after, ask: function () { return { say: g.name + 'ですね!\n\nチュートリアル(説明)は必要ですか?', btns: [['はい(チュートリアルに進む)', 'yes'], ['いいえ(ガイドを終わる)', 'no']] }; } }];
-}
 var GSUB_ = { gbaba: 'baba', gsev: 'sev', gpk: 'pk', gmem: 'mem', gkar: 'kar', gsol: 'sol' };
 var CNAME_ = { baba: 'ババ抜き', sev: '7並べ', pk: 'ポーカー', mem: '神経衰弱', kar: 'カルタ', sol: 'ソリティア' };
-/* 各ゲームの設定画面に「チュートリアル(説明)」ボタンを出す(ガイドを使っていなくても押せる) */
 function gSetupKey_() {
   var q = function (x) { return document.querySelector(x); };
   if (q('#oxMode')) return 'gox';
@@ -3744,582 +3227,6 @@ function gSetupKey_() {
   if (q('#drsolo') && q('#drvs')) return 'gdraw';
   if (q('#mgo')) return 'gmys';
   return '';
-}
-function gTutStart_(key) {
-  if (TR.on) return;
-  var nm = GNAME_[key] || CNAME_[key] || '', cfgKey = key;
-  var T = TOURS_.gcur = { t: '', nocount: 1, steps: [], fin: GFIN_[key] || null };
-  TR = { on: false, g: { id: key, key: key, card: '', name: nm } };
-  var st = gBuild_(TR.g)[0].after.concat(GTUT_[key] || []);
-  T.steps = st; T.steps0 = null;
-  tourStart('gcur');
-  if (GHOOK_[key]) GHOOK_[key]();   // tourStart が前のフックを消すので、そのあとで設定する
-  TR.g = { id: key, key: key, card: '', name: nm };
-}
-function gTutInject_() {
-  if (TR.on) return;
-  var key = gSetupKey_(), ex = document.querySelector('#gtutb');
-  if (!key) { if (ex) ex.parentNode.removeChild(ex); return; }
-  if (ex) return;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'gtutb'; b.className = key === 'gmys' ? 'btn ghost' : 'qb'; b.textContent = 'チュートリアル(説明)'; b.style.marginTop = '10px';
-  b.onclick = function () { gTutStart_(key); };
-  var scope = document.querySelector('#qz') || document.body, anchor = null;
-  if (key === 'gmys') anchor = document.querySelector('#mgo');
-  else { var bs = scope.querySelectorAll('button'); Array.prototype.forEach.call(bs, function (x) { if (/もどる/.test(x.textContent)) anchor = x; }); }
-  if (anchor) anchor.insertAdjacentElement('afterend', b); else scope.appendChild(b);
-}
-var gTutT_ = 0;
-try { new MutationObserver(function () { if (gTutT_) return; gTutT_ = setTimeout(function () { gTutT_ = 0; try { trkSetup_(); gTutInject_(); } catch (e) { /* 無視 */ } }, 200); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* 無視 */ }
-var TUT_ = GTUT_;
-['baba', 'sev', 'pk', 'mem', 'kar'].forEach(function (k) { GTUT_[k] = TOURS_['g_' + k].steps.slice(5); }); GTUT_.sol = TOURS_.g_sol.steps.slice(3);
-GTUT_.baba = [{ sel: '.pcw', next: 1, say: 'いちばん下が、あなたの手札です。同じ数字が2まいそろうと、自動で捨てられます', wait: '少し待ちましょう' }].concat(GTUT_.baba);
-GTUT_.sev = [{ sel: '.pcb', next: 1, say: 'これが、カードを出していく表です。真ん中の「7」から、同じマークで 1つずつ数字を つなげていきます', wait: '少し待ちましょう' }].concat(GTUT_.sev);
-GTUT_.pk = [{ sel: '.pcw', next: 1, say: 'これが、あなたの5まいの手札です。同じ数字・同じマーク・数字の連続などで「役」ができます。強い役ほど 勝ちです', wait: '少し待ちましょう' }].concat(GTUT_.pk);
-GTUT_.mem = [{ sel: '.pcg', next: 1, say: 'カードが、裏向きに ならんでいます。どこに どの数字があるか、おぼえながら めくりましょう', wait: '少し待ちましょう' }].concat(GTUT_.mem);
-GTUT_.kar = [
-  { sel: '.kyomi', next: 1, say: 'これが、読まれている札です。声でも読み上げます(「よみあげ」でもう一度聞けます)', wait: '少し待ちましょう' },
-  { sel: '.kmat', say: 'その答えの札を、この中から探して、タップしましょう。取った人の名前が、札につきます。多く取った人の勝ちです。試しにやってみましょう', wait: '少し待ちましょう' }];
-var GFIN_ = { kar: { say: 'どうでしたか?\nこれでチュートリアルは終了です。', btn: '次の問題を開始(このガイドは終了)' } };
-TOURS_.g_kar.steps = TOURS_.g_kar.steps.slice(0, 5).concat(GTUT_.kar); TOURS_.g_kar.fin = GFIN_.kar;
-TOURS_.m_o_circ = TOURS_.o_circ;
-TOURS_.game = TOURS_.gplay;
-TOURS_.m_suginami = TOURS_.bosai;
-/** 「ボタンを押す」だけの、1ステップのガイドには、そのあとに開く画面の説明を足す(こういうときは、これ、が分かるように) */
-function tourScrStep_(k) {
-  var lab = LABEL[k] || NAV_SHORT[k] || k, ds = (typeof ALLDESC_ !== 'undefined' && ALLDESC_[k]) || '';
-  return { sel: function () { return document.querySelector('#app .top') || document.querySelector('#app h1') || document.querySelector('#app > *'); }, next: 1, say: 'ここは「' + lab + '」の画面です。' + (ds ? '\n' + ds : '') };
-}
-Object.keys(TOURS_).forEach(function (n) {
-  var T = TOURS_[n]; if (!T || T.auto || !T.steps || T.steps.length !== 1 || T.noscr) return;
-  var m = /\.tile\[data-k="([a-z_0-9]+)"\]/.exec(String(T.steps[0].sel || '')); if (m && typeof ALLDESC_ !== 'undefined' && ALLDESC_[m[1]]) T.steps.push(tourScrStep_(m[1]));
-});
-/** 祭礼・演芸会の、くわしいガイド。画面の状態(受付中/申込済み/期間外)で、説明が変わる */
-function evGuideSteps_(name) {
-  var fest = name === '祭礼', C = '[data-evc="' + name + '"]', st = function () { var c = document.querySelector(C); return c ? c.getAttribute('data-evs') : ''; };
-  var tgt = fest ? 'お子さん(年少〜小学6年生)' : '70歳以上の方';
-  var flow = fest
-    ? '①「' + name + '対象者登録」を押す\n②保護者の方(はじめだけ)と、お子さんのお名前・生年月日を入れる\n③申し込むお子さんに ✓ を入れて「保存して申し込む」\n④この欄に「申込済み」と出れば完了です'
-    : '①「' + name + '対象者登録」を押す\n②「70歳以上ですか?」に ✓ を入れ、お名前を入れる(対象の方を全員)\n③申し込む方に ✓ を入れて「保存して申し込む」\n④この欄に「申込済み」と出れば完了です';
-  return [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: C, next: 1, say: 'ここが「' + name + '」の欄です。上から順に、\n・申込の状況(申込済みか、いつ・だれが・いくつ)\n' + (fest ? '・毎年 自動申込(小学校を卒業するまで、毎年自動で申込)\n・保護者\n' : '') + '・' + name + 'の対象者(' + tgt + ')と「' + name + '対象者登録」\n・「申し込む」ボタン(受付期間のときだけ出ます)\nが並んでいます' },
-    { sel: C + ' [data-pn]', next: 1, say: 'この「' + name + '対象者登録」で、対象の方を先に登録します。' + (fest ? '生年月日で登録すると、学年が毎年自動で変わります。登録だけなら、受付期間の前でもできます。' : '70歳以上の方が対象で、お土産引換のために、対象の方を全員登録します。登録だけなら、受付期間の前でもできます。') },
-    { skipif: function () { return st() !== 'closed'; }, dlg: function () { return { say: 'いまは「' + name + '」の受付期間外です。\n\n【受付期間のときは】\n' + flow + '\n\n当日は、会員証のQRを受付で見せてください。\n\n今は期間外なので、<対象者の登録>だけできます!\n登録しますか?'.replace(/[<>]/g, ''), btns: [['します', 'yes'], ['しません', 'no']] }; }, act: function (v) { if (v === 'yes') { TR.path = 'reg'; tourNext(); } else tourEnd(); } },
-    { skipif: function () { var o = st() === 'open'; if (o) TR.path = 'ap'; return !o; }, sel: C + ' [data-ap]', say: '受付中です!この「申し込む」を押します。' + (fest ? '(はじめての方は、先に「祭礼対象者登録」でお子さんを登録します)' : '') },
-    { skipif: function () { var a = st() === 'applied'; if (a) TR.path = 'done'; return !a; }, sel: C + ' .rp', next: 1, say: 'すでに申込済みです。ここに、申込した日・だれが・いくつ(' + (fest ? '個数は人数で自動' : 'お土産の数') + ')・受取済みかどうかが出ます。\n\n直したり取り消したりは、同じ欄の「直す」「取り消す」から(受け取りがすんだものは、取り消せません)。\n\n当日は、会員証のQRを受付で見せてください。' },
-    { skipif: function () { return TR.path !== 'reg'; }, sel: C + ' [data-pn]', say: 'この「' + name + '対象者登録」を押します' },
-    { skipif: function () { return TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: fest ? '#gn, .rn' : '#o70', next: 1, say: fest ? '【保護者】はじめての登録のときだけ、保護者の方のお名前とメールアドレスを入れます(次回からは不要です)。出ていないときは、この次へ進みます' : '【70歳以上】対象の方がいるときは、ここに ✓ を入れます' },
-    { skipif: function () { return TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: '.rn', next: 1, say: (fest ? 'お子さんのお名前を入れます。' : '対象の方のお名前を入れます。') + '2人目以降は、下の「＋ 追加」で増やせます' },
-    { skipif: function () { return !fest || TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: '.ry', next: 1, say: '生年月日を選びます(年・月・日)。選ぶと、学年が下に出ます。小学6年生までが対象です' },
-    { skipif: function () { return TR.path === 'done' || (TR.path !== 'reg' && TR.path !== 'ap'); }, sel: '#rsv', say: function () { return TR.path === 'ap' ? '入れたら、この「保存して申し込む」を押します。申込が完了します' : '入れたら、この「保存する」を押します。登録だけが済みます(受付が始まったら、同じ画面から申し込めます)'; } }
-  ];
-}
-TOURS_.evfestx.steps = evCancelSteps_('祭礼'); TOURS_.evgeix.steps = evCancelSteps_('演芸会');
-TOURS_.evfest.steps = evGuideSteps_('祭礼'); TOURS_.evengei.steps = evGuideSteps_('演芸会');
-/** 祭礼・演芸会の「取り消す」ガイド。申込がない/取り消せない状態のときも、止まらずに説明する */
-function evCancelSteps_(name) {
-  var C = '[data-evc="' + name + '"]', has = function () { return !!tourEvBtn(name, 'cx'); }, stt = function () { var c = document.querySelector(C); return c ? c.getAttribute('data-evs') : ''; };
-  return [
-    { sel: '.tile[data-k="event"]', say: 'この「イベント」を押します' },
-    { sel: C, skipif: function () { return false; }, dlg: function () { return { say: has() ? '「' + name + '」の申込を取り消す場所を、ご案内します。\n\n(取り消しは、申込のあとにできます。受け取りがすんだものは、取り消せません)' : stt() === 'applied' ? '「' + name + '」の申込は、いまは、ここから取り消せません。\n\n次のようなときです。\n・すでに受け取りがすんでいる\n・LINE以外(紙の申込書・フォーム)で申し込んだ(この場合は、役員が直します)\n\n取り消したいときは、役員にご連絡ください。' : '「' + name + '」には、まだ申込がありません。\n\n取り消せるのは、申し込んだあとです。申込があると、同じ欄に「取り消す」ボタンが出ます(押すと、確認が出ます)。\n\n今は、取り消すものがありません。', btns: has() ? [['つぎへ', 'go'], ['やめる', 'no']] : [['わかりました', 'no']] }; }, act: function (v) { if (v === 'go') tourNext(); else tourEnd('no'); } },
-    { skipif: function () { return !has(); }, sel: function () { return tourEvBtn(name, 'cx'); }, say: '「' + name + '」の欄の、この「取り消す」を押します。確認が出ます。\n\n人数や内容だけ変えたいときは、取り消さずに、となりの「直す」を使います。受け取りがすんだものは、取り消せません。' }
-  ];
-}
-function tourEvBtn(name, kind) {
-  var e = document.querySelector('[data-ed^="' + name + '|"]'); if (!e) return null;
-  var row = e.parentNode; return row ? row.querySelector('[data-' + kind + ']') : null;
-}
-var TR = { on: false, name: '', i: 0, t: 0, wait: 0, fin: false, ws: false, hole: null, box: null, el: null };
-/* ---- ホームのボタンの長押し: 何のボタンかを見て、「ガイドしますか?」→「はい」で、ガイドがはじまる ---- */
-(function () {
-  var tm = 0, sx = 0, sy = 0, lastLP = 0;
-  function clr() { if (tm) { clearTimeout(tm); tm = 0; } }
-  function sheet(k) {
-    var T = (typeof TOURS_ !== 'undefined') ? TOURS_[k] : null, nm = LABEL[k] || NAV_SHORT[k] || k, ds = (typeof ALLDESC_ !== 'undefined' && ALLDESC_[k]) || '';
-    var el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = '<div class="box"><h3 style="margin:0 0 6px">' + esc(nm) + '</h3>' + (ds ? '<p style="margin:0 0 10px;white-space:pre-wrap;line-height:1.6">' + esc(ds) + '</p>' : '<p class="muted" style="margin:0 0 10px">このボタンの説明は、まだありません。</p>') +
-      (T ? '<p style="margin:0 0 8px;font-weight:800">ガイドしますか?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn" data-y="1">はい</button><button type="button" class="btn ghost" data-n="1">いいえ</button></div>' : '<button type="button" class="btn ghost" data-n="1">とじる</button>') + '</div>';
-    document.body.appendChild(el);
-    var close = function () { if (el.parentNode) el.parentNode.removeChild(el); };
-    el.onclick = function (e) { if (e.target === el) close(); };
-    var n = el.querySelector('[data-n]'); if (n) n.onclick = close;
-    var y = el.querySelector('[data-y]'); if (y) y.onclick = function () { close(); var h0 = location.hash || '#'; if (h0 === '#' || h0 === '#home') tourStart(k); else { go('home'); setTimeout(function () { tourStart(k); }, 600); } };
-  }
-  document.addEventListener('pointerdown', function (e) {
-    var t = e.target.closest && e.target.closest('.tile[data-k]'); if (!t) return;
-    sx = e.clientX; sy = e.clientY; clr(); tm = setTimeout(function () { tm = 0; lastLP = Date.now(); try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) { /* 無視 */ } sheet(t.dataset.k); }, 600);
-  }, true);
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, clr, true); });
-  document.addEventListener('pointermove', function (e) { if (tm && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) clr(); }, true);
-  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.tile[data-k]')) e.preventDefault(); }, true);
-  document.addEventListener('click', function (e) { if (Date.now() - lastLP < 800 && e.target.closest && e.target.closest('.tile[data-k]')) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
-})();
-function tourStart(name) {
-  var T = TOURS_[name]; if (!T) return; tourStop(true);
-  try { var gov = document.getElementById('gdov'); if (gov) gov.parentNode.removeChild(gov); } catch (e) { /* 無視 */ }
-  try { trk_('d', name === 'gcur' ? 'gtutorial' : name); } catch (e) { /* 記録できなくても、使うのには関係ない */ }
-  window.HMT_TUT = 1;   // ガイドのあいだは、カルタのロボットが札を取らない(説明を読んでいる間に終わらないように)
-  if (T.steps0) T.steps = T.steps0; else T.steps0 = T.steps;
-  GD_.pick = null;   // ガイドから戻ったときは、メニュー選びの最初から出す
-  TR = { on: true, name: name, i: 0, t: 0, wait: 0, fin: false, ws: false, hole: null, box: null, el: null };
-  var h = document.createElement('div'); h.className = 'tourhole tourui'; h.style.display = 'none'; document.body.appendChild(h);
-  var b = document.createElement('div'); b.className = 'tourb tourui'; b.setAttribute('role', 'dialog'); document.body.appendChild(b);
-  TR.hole = h; TR.box = b;
-  document.addEventListener('click', tourClick, true); window.addEventListener('scroll', tourPos, true); window.addEventListener('resize', tourPos);
-  TR.t = setInterval(tourTick, 150);
-  if (T.home && (location.hash || '#') !== '#' && location.hash !== '#home') go('home');
-}
-/** 「やめる」「ガイドを終わる」で、ガイドを終えたとき: ホームの「ガイド」ボタンも OFF にもどす */
-function tourQuit_(msg) {
-  GD_.on = false; GD_.pick = null; try { localStorage.setItem('hmtGuide', '0'); } catch (e) { /* なくても動く */ }
-  tourStop(false, msg);
-  try { var h0 = location.hash || '#'; if (h0 === '#' || h0 === '#home') homeView(); } catch (e) { /* 無視 */ }
-}
-function tourStop(quiet, msg) {
-  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ }
-  window.HMT_TUT = 0; try { var nd = document.getElementById('navdemo'); if (nd) nd.remove(); } catch (e) { /* 無視 */ } try { clearTimeout(TR.at); } catch (e) { /* 無視 */ }
-  try { if (window.HmtHundred) window.HmtHundred.hold = null; } catch (e) { /* 無視 */ }
-  if (TR.t) clearInterval(TR.t);
-  document.removeEventListener('click', tourClick, true); window.removeEventListener('scroll', tourPos, true); window.removeEventListener('resize', tourPos);
-  Array.prototype.forEach.call(document.querySelectorAll('.tourui'), function (x) { x.parentNode && x.parentNode.removeChild(x); });
-  var was = TR.on; TR = { on: false, name: '', i: 0, t: 0, wait: 0, hole: null, box: null, el: null };
-  if (was && !quiet && msg) toast(msg);
-}
-function tourStep() { return TR.on ? TOURS_[TR.name].steps[TR.i] : null; }
-/** 画面に見えている候補のうち、いちばん中央に近いものを選ぶ(スクロールすると、光る場所がついてくる) */
-function tourFollow_(q) {
-  return function () {
-    var l = Array.prototype.slice.call(document.querySelectorAll(q)), vh = window.innerHeight, best = null, bd = 1e9, top = (TR.box && TR.box.offsetHeight ? TR.box.offsetHeight : 120) + 10;
-    l.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width > 0 && r.top >= top && r.bottom <= vh - 80) { var d = Math.abs((r.top + r.bottom) / 2 - (top + vh - 80) / 2); if (d < bd) { bd = d; best = e; } } });
-    return best || l[0] || null;
-  };
-}
-function tourVisible(e) { if (!e) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
-function tourTick() {
-  if (TR.fin) { var hb = document.querySelector('#bnav [data-h="home"]'); if (tourVisible(hb)) { var hr = hb.getBoundingClientRect(); if (hr.left < 0 || hr.right > window.innerWidth) { try { hb.parentNode.scrollLeft = 0; } catch (e) { /* 無視 */ } } TR.el = hb; tourPos(); } else { TR.hole.style.display = 'none'; TR.box.style.top = '30%'; TR.box.style.left = '12px'; } return; }
-  if (TR.hold) return;
-  var st = tourStep(); if (!st) return;
-  var e = st.sel ? (typeof st.sel === 'function' ? st.sel() : document.querySelector(st.sel)) : null;
-  if (st.dlg && (!st.sel || tourVisible(e))) { tourDlg_(st); return; }   // 大きな案内(場所の指定があるときは、その画面が出てから)
-  if (!tourVisible(e)) { TR.el = null; TR.wait += 150; TR.hole.style.display = 'none'; if (TR.force === TR.i) { if (!TR.fl) { TR.fl = 1; tourFloat_(st); } return; } if (TR.wait > 1000 && !TR.ws) tourWaitUI(st.wait || '画面の読み込み中。少し待ちましょう');
-    return; }
-  TR.wait = 0; TR.ws = false; TR.fl = 0;
-  TR.wait = 0;
-  if (TR.el !== e) {
-    TR.el = e; var r0 = e.getBoundingClientRect();
-    if (st.dock) {   // 説明の枠を画面の上に置く。光る場所は、枠の下に見えるようにする
-      tourRender(st); var bh = TR.box.offsetHeight;
-      if (r0.top < bh + 16 || r0.bottom > window.innerHeight - 80) { e.style.scrollMarginTop = (bh + 24) + 'px'; try { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { e.scrollIntoView(); } }
-    } else {
-      if (r0.top < 70 || r0.bottom > window.innerHeight - 90) { try { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { e.scrollIntoView(); } }
-      tourRender(st);
-    }
-  } else if (typeof st.say === 'function' && st.say() !== TR.sayc) tourRender(st);   // 選びなおしたとき、説明も かわる
-  tourPos();
-}
-/** 「自分で操作するところ」の判定: 'tap'=赤く光ったところを押す / 'in'=赤い枠に入力・選択 / ''=説明だけ(黄色) */
-function tourAct_(st) {
-  if (TR.fin) return 'tap';
-  var T = TOURS_[TR.name]; if (!st || !T || T.auto || st.ask || st.expand) return '';
-  var el = TR.el, tg = el && el.tagName;
-  var sy0 = typeof st.say === 'function' ? st.say() : st.say;
-  if (tg === 'SELECT' || st.pick || (el && el.querySelector && el.querySelector('select,input[type=radio],input[type=checkbox]')) || (st.next && /選択して|選択しま|えらんで|選んで|選びま/.test(sy0 || ''))) return 'sel';
-  if (tg === 'INPUT' || tg === 'TEXTAREA' || st.input) return 'in';
-  if (st.noact) return 'no';
-  return st.next ? '' : 'tap';
-}
-function tourActHtml_(st, sy) {
-  if (/赤/.test(sy || '')) return '';
-  var a = tourAct_(st);
-  return a === 'tap' ? '<div class="tact">👆 赤く光っているところを、タップしてください</div>' : a === 'no' ? '<div class="tact">👆 赤く光っているボタンを、本番では押します<br>(練習では押せません)</div>' : a === 'in' ? '<div class="tact">✏️ 赤く光っている枠に、入力してください' + (st.next ? '<br>(入れたら「次へ」)' : '') + '</div>' : a === 'sel' ? '<div class="tact">👆 赤く光っているところから、えらんでください' + (st.next ? '<br>(えらんだら「次へ」)' : '') + '</div>' : (st.next && !a && !TR.fin ? '<div class="tnx">👉 ここは触らなくてOK。<br>下の「' + (TOURS_[TR.name].three ? '次へ' : 'つぎへ') + '」だけ押してください</div>' : '');
-}
-function tourRender(st) {
-  TR.box.classList.remove('big'); var n = TOURS_[TR.name].steps.length, sy = typeof st.say === 'function' ? st.say() : st.say; TR.sayc = sy; TR.box.classList.toggle('sm', !!TOURS_[TR.name].compact); TR.box.classList.toggle('act', !!tourAct_(st));
-  TR.box.innerHTML = (TOURS_[TR.name].nocount ? '' : '<div class="tn">' + (TR.i + 1) + ' / ' + n + '</div>') + esc(sy).replace(/\n/g, '<br>') + tourActHtml_(st, sy) + '<div class="tb">' + (st.next && tourCanPrev_() ? '<button type="button" class="q" data-tb="1">前へ</button>' : '') + (st.next ? '<button type="button" data-tn="1">' + (TOURS_[TR.name].three ? '次へ' : 'つぎへ') + '</button>' : '') + '<button type="button" class="q" data-tq="1">' + (TOURS_[TR.name].three ? 'ガイドを終わる' : 'やめる') + '</button>' + (TOURS_[TR.name].three ? '<button type="button" data-to="1">別のガイドをする</button>' : '') + '</div>';
-  var TT = TOURS_[TR.name];
-  if (TT.auto) {   // 自動で進む説明: 「ストップ」で止まる/「つづける」で再開/「倍速」で速さを変える
-    clearTimeout(TR.at); if (!TR.spd) TR.spd = 1;
-    var tgs = (st.tags || []).map(function (t) { return '#' + esc(t); }).join('　');
-    TR.box.innerHTML = '<div class="tn">' + (TR.i + 1) + ' / ' + n + '</div>' + (st.title ? '<div style="font-size:18px;font-weight:800;margin-bottom:2px">' + esc(st.title) + '</div>' : '') + '<div style="font-weight:600">' + esc(sy).replace(/\n/g, '<br>') + '</div>' +
-      (st.more ? '<div class="tb"><button type="button" data-tm="1" style="background:#1b6fe0">詳しいガイドを見たい</button></div>' : '') +
-      (tgs ? '<div style="font-size:12.5px;font-weight:600;margin-top:6px;color:#444"><b>検索タグ</b><br>' + tgs + '</div>' : '') +
-      '<div class="tb"><button type="button" data-tp="1">' + (TR.pause ? 'つづける' : 'ストップ') + '</button>' + (tourCanPrev_() ? '<button type="button" class="q" data-tb="1">前へ</button>' : '') + '<button type="button" data-tn="1">次へ</button><button type="button" data-ts="1" style="background:#6b7280">' + TR.spd + '倍速</button><button type="button" class="q" data-tq="1">説明を終わる</button></div>';
-    var tp = TR.box.querySelector('[data-tp]'); tp.onclick = function (ev) { ev.stopPropagation(); TR.pause = !TR.pause; clearTimeout(TR.at); tp.textContent = TR.pause ? 'つづける' : 'ストップ'; if (!TR.pause) TR.at = setTimeout(tourNext, 1500 / TR.spd); };
-    var ts = TR.box.querySelector('[data-ts]'); ts.onclick = function (ev) { ev.stopPropagation(); TR.spd = ALLSPD_[(ALLSPD_.indexOf(TR.spd) + 1) % ALLSPD_.length]; ts.textContent = TR.spd + '倍速'; if (!TR.pause) { clearTimeout(TR.at); TR.at = setTimeout(tourNext, (st.ms || 6000) / TR.spd); } };
-    var tm = TR.box.querySelector('[data-tm]'); if (tm) tm.onclick = function (ev) { ev.stopPropagation(); gdAllMore_(st.more); };
-    if (!TR.pause) TR.at = setTimeout(tourNext, (st.ms || 6000) / TR.spd);
-  }
-  var nb = TR.box.querySelector('[data-tn]'); if (nb) nb.onclick = function (ev) { ev.stopPropagation(); tourNext(); };
-  var pb = TR.box.querySelector('[data-tb]'); if (pb) pb.onclick = function (ev) { ev.stopPropagation(); tourPrev(); };
-  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourQuit_('ガイドをやめました'); };
-  var ob = TR.box.querySelector('[data-to]'); if (ob) ob.onclick = function (ev) { ev.stopPropagation(); tourOther_(); };
-}
-function tourPos() {
-  if (!TR.on || !TR.el || !TR.hole) return;
-  if (!tourVisible(TR.el)) return;
-  var r = TR.el.getBoundingClientRect(), p = 6, h = TR.hole, b = TR.box;
-  h.style.display = 'block'; h.style.left = (r.left - p) + 'px'; h.style.top = (r.top - p) + 'px'; h.style.width = (r.width + p * 2) + 'px'; h.style.height = (r.height + p * 2) + 'px';
-  var stp = tourStep(), gap = 10, act = tourAct_(stp); h.classList.toggle('act', !!act); b.classList.toggle('act', !!act);
-  b.style.maxHeight = ''; b.style.overflow = '';
-  var bh = b.offsetHeight, bw = b.offsetWidth, vh = window.innerHeight, above = r.top - p - 8, below = vh - (r.bottom + p) - 8, top;
-  // 光っている場所と、説明の枠が、かさならないように置く(上→下→せまいほうの順にさがす)
-  if (stp && stp.dock === 'top' && bh + gap <= above) top = 8;
-  else if (bh + gap <= below) top = r.bottom + p + gap;
-  else if (bh + gap <= above) top = Math.max(8, r.top - p - gap - bh);
-  else { var mh = vh - 110; if (bh > mh) { b.style.maxHeight = mh + 'px'; b.style.overflow = 'auto'; bh = mh; } top = (r.top + r.height / 2 > vh / 2) ? 8 : Math.max(8, vh - 90 - bh); }   // どこにも入らない大きな場所のときは、説明を切らずに、画面の上か下にまるごと出す(スクロールしないと読めない枠は、不具合に見えるため)
-  b.style.top = top + 'px'; b.style.left = (stp && stp.dock === 'top' && top === 8) ? Math.max(12, (window.innerWidth - bw) / 2) + 'px' : Math.max(12, Math.min(window.innerWidth - bw - 12, r.left + r.width / 2 - bw / 2)) + 'px';
-}
-/** 前の説明にもどれるのは、ひとつ前が「説明だけの場面(次へ)」のとき(ボタンを押して画面が変わった場面には、もどれない) */
-function tourCanPrev_() {
-  var T = TOURS_[TR.name]; if (!T || !TR.on || TR.i <= 0) return false;
-  var j = TR.i - 1; while (j > 0 && T.steps[j].skipif && T.steps[j].skipif()) j--;
-  var pr = T.steps[j]; return !!(pr && pr.next && !pr.ask && !pr.expand && !(pr.skipif && pr.skipif()));
-}
-function tourPrev() {
-  if (!TR.on || !TOURS_[TR.name] || TR.hold || !tourCanPrev_()) return;
-  var T = TOURS_[TR.name]; clearTimeout(TR.at); var j = TR.i - 1; while (j > 0 && T.steps[j].skipif && T.steps[j].skipif()) j--;
-  TR.i = j; TR.el = null; TR.wait = 0; TR.hole.style.display = 'none';
-  tourWaitUI(T.steps[TR.i].wait || '画面の読み込み中。少し待ちましょう');
-}
-function tourNext() {
-  if (!TR.on || !TOURS_[TR.name] || TR.hold) return;
-  var T = TOURS_[TR.name]; clearTimeout(TR.at); TR.i++; TR.el = null; TR.wait = 0; TR.hole.style.display = 'none';
-  for (var g = 0; g < 20 && TR.i < T.steps.length; g++) {
-    var st0 = T.steps[TR.i];
-    if (st0.expand) { T.steps = T.steps.slice(0, TR.i).concat(st0.expand(), T.steps.slice(TR.i + 1)); continue; }
-    if (st0.skipif && st0.skipif()) { TR.i++; continue; }
-    break;
-  }
-  if (TR.i >= T.steps.length) return tourEnd();
-  if (T.steps[TR.i].ask) return tourAsk(T.steps[TR.i]);
-  tourWaitUI(TOURS_[TR.name].steps[TR.i].wait || '画面の読み込み中。少し待ちましょう');
-}
-function tourClick(ev) {
-  if (TR.hold) return;
-  if (TR.fin) { if (TR.el && !(ev.target.closest && ev.target.closest('.tourui')) && TR.el.contains(ev.target)) setTimeout(function () { tourStop(true); }, 200); return; }
-  var st = tourStep(); if (!st || !TR.el) return;
-  if (ev.target.closest && ev.target.closest('.tourui')) return;
-  if (st.free && ev.target.closest && ev.target.closest(st.free)) { setTimeout(tourNext, 250); return; }   // 光っている場所以外でも、同じ種類のボタンなら進む
-  if (st.noact && ev.target.closest && ev.target.closest(st.noact)) { ev.preventDefault(); ev.stopPropagation(); toast(st.noactMsg || 'ガイドの練習なので、ここは押せません。「次へ」を押してください'); return; }
-  if (st.need && TR.el.contains(ev.target) && !(ev.target.closest && ev.target.closest(st.need))) return;   // 枠の中でも、指定の場所以外を押したときは、進まない
-  if (TR.el.contains(ev.target) || ev.target === TR.el) { if (st.pick) st.pick(ev.target); if (!st.next) setTimeout(tourNext, 250); return; }
-  if (st.next) return;   // 「つぎへ」の場面は、ほかも自由に触れる
-  ev.preventDefault(); ev.stopPropagation();
-  TR.box.classList.remove('shake'); void TR.box.offsetWidth; TR.box.classList.add('shake');
-  try { tourNudge_(tourNudgeMsg_(true)); } catch (e) { /* 無視 */ }
-}
-function tourCustom(say, btns) {
-  TR.hold = true; TR.ws = true; TR.el = null; TR.hole.style.display = 'none'; TR.box.style.display = 'block'; TR.box.style.top = '26%'; TR.box.style.left = '12px';
-  TR.box.innerHTML = esc(say).replace(/\n/g, '<br>') + '<div class="tb">' + btns.map(function (b, i) { return '<button type="button" data-tc="' + i + '"' + (b[2] ? ' class="q"' : '') + '>' + esc(b[0]) + '</button>'; }).join('') + '</div>';
-  Array.prototype.forEach.call(TR.box.querySelectorAll('[data-tc]'), function (bt) { bt.onclick = function (ev) { ev.stopPropagation(); btns[+bt.getAttribute('data-tc')][1](); }; });
-}
-function tourHdHold(stage, ctl) {   // 100万円ゲーム: 1問目の前と、1問目が終わったあとで、ゲームを止めて案内する
-  if (!TR.on) return false;
-  if (stage === 'first') {
-    tourCustom('これから問題が出ます。\n\n・上の「💴」は、いまの持ち金です。まちがえると10万円ずつ減ります\n・その下の線は、のこりのお金です\n・「第○問」で、何問目かが わかります\n・音の問題は、音量を上げてね(聞こえないときは「音が聞こえない」を押すと ノーカウントです)\n\nさあ、問題を解いてみましょう', [
-      ['解く', function () { TR.box.style.display = 'none'; setTimeout(ctl.go, 1000); }],
-      ['ゲーム目次に戻る', function () { tourStop(true); ctl.hub(); }, 1],
-      ['ガイド終了', function () { tourStop(true); ctl.go(); }, 1]]);
-    return true;
-  }
-  if (stage === 'after1') {
-    TR.hold = true; TR.box.style.display = 'none'; TR.hole.style.display = 'none';   // 正解・不正解の画面を 1秒 見せてから、案内にもどる
-    setTimeout(function () { if (!TR.on) return; tourCustom('解けましたか?\n\n聴覚問題は、音量を上げることをおすすめします。聞こえない場合は、「音が 聞こえない」のスキップボタンがあります。\n\n私は、初回の残金は10万円でした🙃\nでは、頑張ってください!', [
-      ['ゲームを続ける', function () { tourStop(true); ctl.next(); }],
-      ['ガイド終了', function () { tourStop(true); }, 1]]); }, 1000);
-    return true;
-  }
-  return false;
-}
-var GHOOK_ = { ghun: function () { try { window.HmtHundred.hold = tourHdHold; } catch (e) { /* 無視 */ } } };
-function tourAsk(st) {
-  var a = st.ask(); TR.hold = true; TR.ws = true; TR.el = null; TR.hole.style.display = 'none'; TR.box.style.top = '30%'; TR.box.style.left = '12px';
-  TR.box.innerHTML = esc(a.say).replace(/\n/g, '<br>') + '<div class="tb">' + a.btns.map(function (b) { return '<button type="button" data-ta="' + b[1] + '"' + (b[1] === 'no' ? ' class="q"' : '') + '>' + esc(b[0]) + '</button>'; }).join('') + '</div>';
-  Array.prototype.forEach.call(TR.box.querySelectorAll('[data-ta]'), function (bt) {
-    bt.onclick = function (ev) {
-      ev.stopPropagation(); var T = TOURS_[TR.name], v = bt.getAttribute('data-ta'); TR.hold = false; TR.ws = false;
-      if (v === 'yes') { if (GHOOK_[TR.g.key]) GHOOK_[TR.g.key](); var tut = (st.after || []).concat(GTUT_[TR.g.key] || []); T.steps = T.steps.slice(0, TR.i).concat(tut); TR.el = null; TR.wait = 0; if (!tut.length) return tourEnd(); TR.i--; tourNext(); return; }
-      tourEnd('no');
-    };
-  });
-}
-function tourEnd(mode) {
-  try { var nd = document.getElementById('navdemo'); if (nd) nd.remove(); } catch (e) { /* 無視 */ }
-  TR.fin = true; TR.ws = false; TR.hold = false; TR.el = null;
-  if (mode === 'no') {
-    TR.box.innerHTML = 'ガイドを終わります。<br><br>戻るときは、赤く光っている「ホーム」からお戻りください!<br><br>またガイドでお待ちしてます。<div class="tb"><button type="button" class="q" data-tx="1">ガイドを終わる</button></div>';
-    TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourQuit_(''); };
-    return;
-  }
-  var CF = (TOURS_[TR.name] || {}).fin || (TR.g && GFIN_[TR.g.key]) || null;   // 「どうでしたか?」のような、ガイドごとの終わりの文
-  TR.box.innerHTML = (CF ? esc(CF.say).replace(/\n/g, '<br>') + '<br><br><span style="font-size:17px;font-weight:700">戻るときには、赤く光っている「ホーム」を押してください</span>' : 'このガイドは完了です!<br>できました😊<br><br>あとは画面の指示に従ってください<br><span style="font-size:14px">(まだ画面が読み込めていないときは、少しお待ちください)</span><br><br><span style="font-size:17px;font-weight:700">戻るときには、赤く光っている「ホーム」を押してください</span>') + '<div class="tb"><button type="button" class="q" data-tx="1">' + (CF ? esc(CF.btn) : 'ガイドを終わる') + '</button><button type="button" data-to="1">' + (CF && CF.other ? esc(CF.other) : '他も見てみる') + '</button></div>';
-  TR.box.querySelector('[data-tx]').onclick = function (ev) { ev.stopPropagation(); tourQuit_(''); };
-  TR.box.querySelector('[data-to]').onclick = function (ev) { ev.stopPropagation(); tourOther_(); };
-}
-function tourOther_() {   // 「別のガイドをする」「他も見てみる」: ガイドを終えて、ホームのガイド選びにもどる
-  tourStop(true); GD_.on = true; GD_.pick = null; try { localStorage.setItem('hmtGuide', '1'); } catch (e) { /* なくても動く */ }
-  if ((location.hash || '#') === '#' || location.hash === '#home') homeView(); else go('home');
-}
-function tourWaitUI(txt) {
-  TR.hole.style.display = 'none'; TR.box.style.top = '30%'; TR.box.style.left = '12px'; TR.ws = true; TR.box.classList.remove('big');
-  if (!txt || txt === '画面の読み込み中。少し待ちましょう') {   // ふつうの「待ち」: 画面が出たら、本人に教えてもらう
-    TR.box.innerHTML = '画面の読み込み中。<br>読み込みが終わって画面表示できたら教えてください<div class="tb"><button type="button" data-tw="ok">表示されました🙌</button><button type="button" class="q" data-tw="skip">説明スキップ</button><button type="button" class="q" data-tq="1">やめる</button></div>';
-    TR.box.querySelector('[data-tw="ok"]').onclick = function (ev) { ev.stopPropagation(); TR.force = TR.i; TR.fl = 0; TR.wait = 0; TR.ws = false; TR.el = null; tourTick(); };
-    TR.box.querySelector('[data-tw="skip"]').onclick = function (ev) { ev.stopPropagation(); TR.force = -1; tourNext(); };
-  } else TR.box.innerHTML = esc(txt) + '<div class="tb"><button type="button" class="q" data-tq="1">やめる</button></div>';
-  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourQuit_('ガイドをやめました'); };
-}
-/** 「表示されました」と言われたのに、光らせる場所が見つからないとき: 場所は光らせず、説明だけ大きく出す */
-function tourFloat_(st) {
-  var sy = typeof st.say === 'function' ? st.say() : st.say; TR.hole.style.display = 'none'; TR.box.style.top = '22%'; TR.box.style.left = '12px'; TR.ws = true;
-  TR.box.innerHTML = '<div class="tn">' + (TR.i + 1) + ' / ' + TOURS_[TR.name].steps.length + '</div>' + esc(sy || '').replace(/\n/g, '<br>') + '<div class="small" style="font-size:13px;font-weight:600;margin-top:6px;color:#666">(光らせる場所が見つからなかったので、説明だけ出しています)</div><div class="tb"><button type="button" data-tn="1">次へ</button><button type="button" class="q" data-tq="1">やめる</button></div>';
-  TR.box.querySelector('[data-tn]').onclick = function (ev) { ev.stopPropagation(); TR.force = -1; tourNext(); };
-  TR.box.querySelector('[data-tq]').onclick = function (ev) { ev.stopPropagation(); tourQuit_('ガイドをやめました'); };
-}
-/** 画面いっぱいの大きな案内(ボタンを選ぶ): st.dlg() が { say, btns:[[文字, 合図]] } を返し、押されたら st.act(合図) を呼ぶ */
-function tourDlg_(st) {
-  var a = st.dlg(); TR.hold = true; TR.ws = true; TR.el = null; TR.hole.style.display = 'none'; TR.box.style.top = '8%'; TR.box.style.left = '12px'; TR.box.classList.add('big');
-  TR.box.innerHTML = esc(a.say).replace(/\n/g, '<br>') + '<div class="tb">' + a.btns.map(function (b) { return '<button type="button" data-tdl="' + b[1] + '"' + (b[1] === 'no' ? ' class="q"' : '') + '>' + esc(b[0]) + '</button>'; }).join('') + '</div>';
-  Array.prototype.forEach.call(TR.box.querySelectorAll('[data-tdl]'), function (bt) { bt.onclick = function (ev) { ev.stopPropagation(); TR.hold = false; TR.ws = false; TR.box.classList.remove('big'); st.act(bt.getAttribute('data-tdl')); }; });
-}
-/* ---------- ガイド強化(100歳の方でも使えるように): 文字の大きさ・声で読む・くわしく・困ったとき・声かけ ---------- */
-var GS_ = { z: 1, v: 0 };   // z: 0=ふつう / 1=大 / 2=特大 (はじめは「大」)   v: 1=ガイドの説明を、自動で声に出して読む
-try { var gz0 = localStorage.getItem('hmtGz'); if (gz0 === '0' || gz0 === '1' || gz0 === '2') GS_.z = +gz0; GS_.v = localStorage.getItem('hmtGv') === '1' ? 1 : 0; } catch (e) { /* なくても動く */ }
-var GZN_ = ['ふつう', '大', '特大'];
-function gsSave_() { try { localStorage.setItem('hmtGz', String(GS_.z)); localStorage.setItem('hmtGv', String(GS_.v)); } catch (e) { /* なくても動く */ } }
-function gsApply_() { if (!document.body) return; document.body.classList.remove('gz0', 'gz1', 'gz2'); document.body.classList.add('gz' + GS_.z); }
-if (document.body) gsApply_(); else document.addEventListener('DOMContentLoaded', gsApply_);
-function gsOk_() { try { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance) && !GS_.nov; } catch (e) { return false; } }
-function gsHideVoice_() { GS_.nov = 1; try { Array.prototype.forEach.call(document.querySelectorAll('[data-te="say"],[data-th="voice"],[data-b="say"]'), function (x) { x.style.display = 'none'; }); } catch (e) { /* 無視 */ } }
-function gsStop_() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ } }
-function gsVoice_() { try { var vs = window.speechSynthesis.getVoices() || [], i; for (i = 0; i < vs.length; i++) if (/^ja/i.test(vs[i].lang)) return vs[i]; } catch (e) { /* 無視 */ } return null; }
-function gsSpeak_(txt) {
-  try {
-    var ss = window.speechSynthesis; if (!gsOk_()) { gsHideVoice_(); return false; }
-    var u = new SpeechSynthesisUtterance(String(txt || '')), v = gsVoice_(); if (v) u.voice = v; u.lang = 'ja-JP'; u.rate = 0.9; u.volume = 1; GS_.u = u;   // iPhoneは、変数に持っておかないと途中で止まることがある
-    u.onstart = function () { u.st_ = 1; GS_.pend = ''; };
-    u.onerror = function (ev) {
-      var er = (ev && ev.error) || '';
-      if (/^(synthesis-unavailable|language-unavailable|voice-unavailable)$/.test(er)) gsHideVoice_();   // 「さわって始めていない」などの一時的なエラーでは、ボタンを消さない
-      else if (er === 'not-allowed' && GS_.u === u) { GS_.pend = String(txt || ''); try { toast('声が出ないときは、「🔊 読む」を押してください'); } catch (e) { /* 無視 */ } try { Array.prototype.forEach.call(document.querySelectorAll('[data-te="say"]'), function (x) { x.classList.add('pl'); }); } catch (e) { /* 無視 */ } }
-    };
-    // 押した、そのときに話す(iPhoneは、タイマーのあとだと、声が出ないことがある)。止まっていたら、少し待ってもういちど
-    try { if (ss.paused) ss.resume(); if (ss.speaking || ss.pending) ss.cancel(); ss.speak(u); } catch (e) { /* 無視 */ }
-    setTimeout(function () { try { if (GS_.u === u && !u.st_ && !ss.speaking && !GS_.pend) { ss.cancel(); setTimeout(function () { try { if (GS_.u === u && !u.st_) ss.speak(u); } catch (e) { /* 無視 */ } }, 120); } } catch (e) { /* 無視 */ } }, 900);
-    return true;
-  } catch (e) { return false; }
-}
-/* iPhone: 最初に一度さわったとき、声の機能を使えるようにしておく(自動で読む設定のときに、声が出るように) */
-(function () {
-  var done = 0, un = function () { if (done) return; done = 1; try { if (gsOk_()) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); gsVoice_(); } } catch (e) { /* 無視 */ } };
-  document.addEventListener('touchend', un, { once: true, capture: true }); document.addEventListener('click', un, { once: true, capture: true });
-  /* 声が出なかったとき(まだ読んでいない文があるとき)は、つぎに画面をさわった、そのときに読みなおす */
-  var rt = function () { try { if (GS_.v && GS_.pend && gsOk_()) { var t = GS_.pend; GS_.pend = ''; if (TR && TR.on && TR.box) t = gsText_() || t; gsSpeak_(t); } } catch (e) { /* 無視 */ } };
-  document.addEventListener('touchend', rt, true); document.addEventListener('click', rt, true);
-})();
-/** いま出ている説明の文だけを、読み上げ用に取り出す(ボタンや進みぐあいは除く) */
-function gsText_() {
-  if (!TR.box) return '';
-  if (TR.full) return TR.full;
-  var c = TR.box.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('.tb,.tenh,.tbar,.tn,button,.tnudge'), function (x) { x.parentNode && x.parentNode.removeChild(x); });
-  var d = document.createElement('div'); d.innerHTML = c.innerHTML.replace(/<br\s*\/?>/gi, '、'); return (d.textContent || '').replace(/\s+/g, ' ').replace(/👆|👉|✏️|💡/g, '').trim();
-}
-/** 「くわしく」の中身: その場面のくわしい説明(st.d)と、さわり方のやさしい説明 */
-function tourDetail_(st) {
-  var a = tourAct_(st), g;
-  if (a === 'tap') g = '【さわりかた】\n指の先で、光っているところを、ポンと1回だけさわります。\n強くおす必要も、長くさわり続ける必要もありません。\nさわっても動かないときは、もう一度、ゆっくりさわってください。';
-  else if (a === 'in') g = '【入力のしかた】\n光っている枠をさわると、文字を入れる画面が出ます。\n入れ終わったら、下の「次へ」をさわります。\n間違えても大丈夫です。消してやり直せます。';
-  else if (a === 'sel') g = '【えらびかた】\n光っているところをさわると、えらぶものが出ます。\nひとつえらんで、下の「次へ」をさわります。';
-  else g = '【すすめかた】\nここは、触らなくて大丈夫です。説明を読み終えたら、下の「つぎへ」をさわります。\n読み返したいときは「前へ」をさわります。急がなくて大丈夫です。';
-  return (TR.rest ? TR.rest + '\n\n' : '') + (st && st.d ? String(typeof st.d === 'function' ? st.d() : st.d) + '\n\n' : '') + g;
-}
-/** 説明を、半分ぐらいに短くする: 「ここを押してください」だけ大きく出し、くわしい説明は「📖 詳しく」と声にまわす */
-function tourCompact_(st) {
-  var T = TOURS_[TR.name]; if (!T || T.auto || !st || !TR.box) return;
-  var b = TR.box, sy = String(typeof st.say === 'function' ? st.say() : (st.say || '')), a = tourAct_(st), flat = sy.replace(/\n+/g, ' ').trim();
-  var pts = flat.match(/[^。!?!?]+[。!?!?]?/g) || [flat], first = (pts[0] || '').trim(), rest = pts.slice(1).join('').trim();
-  var head, sub = '';
-  if (a === 'tap') { head = '👆 ここを押してください'; sub = first; } else if (a === 'in') { head = '✏️ ここに入力してください'; sub = first; } else if (a === 'sel') { head = '👆 ここからえらんでください'; sub = first; } else if (a === 'no') { head = '👆 本番では、ここを押します'; sub = first; } else { head = first; }
-  if (sub && sub.length > 34) { rest = (sub.slice(34) + ' ' + rest).trim(); sub = sub.slice(0, 34) + '…'; }
-  if (!sub && head.length > 40) { rest = (head.slice(40) + ' ' + rest).trim(); head = head.slice(0, 40) + '…'; }
-  var tn = b.querySelector('.tn'), bar = b.querySelector('.tbar'), tb = b.querySelector('.tb'); if (!tb) return;
-  TR.full = flat + (st.d ? '。' + String(typeof st.d === 'function' ? st.d() : st.d).replace(/\s+/g, ' ') : ''); TR.rest = rest;
-  var ph = document.createElement('div'); ph.className = 'tph'; if (tn) ph.appendChild(tn); if (bar) ph.appendChild(bar);
-  b.innerHTML = ''; b.appendChild(ph);
-  var h = document.createElement('div'); h.className = 'tsh' + (a ? ' act' : ''); h.textContent = head; b.appendChild(h);
-  if (sub) { var sd = document.createElement('div'); sd.className = 'tss'; sd.textContent = sub; b.appendChild(sd); }
-  if (rest) { var mo = document.createElement('div'); mo.className = 'tmo'; mo.textContent = '📖「詳しく」か「🔊 読む」で、つづきが分かります'; b.appendChild(mo); }
-  b.appendChild(tb); b.classList.add('cp');
-}
-/** 説明の枠のいちばん下に、「声で読む / くわしく / 文字 / 困ったとき」のボタンを足す */
-function tourEnh_(mode) {
-  if (!TR.on || !TR.box) return;
-  gsApply_(); var b = TR.box, st = tourStep(), full = mode === 'full'; b.classList.remove('cp');
-  Array.prototype.forEach.call(b.querySelectorAll('.tenh,.tbar'), function (x) { x.parentNode.removeChild(x); });
-  var tn = b.querySelector('.tn');
-  if (tn) { var m = /(\d+)\s*\/\s*(\d+)/.exec(tn.textContent); if (m && +m[2] > 0) { tn.textContent = 'ステップ ' + m[1] + ' / ' + m[2]; var bar = document.createElement('div'); bar.className = 'tbar'; bar.innerHTML = '<i style="width:' + Math.min(100, Math.round(100 * m[1] / m[2])) + '%"></i>'; tn.parentNode.insertBefore(bar, tn.nextSibling); } }
-  TR.full = null; TR.rest = ''; if (full) tourCompact_(st);
-  var row = document.createElement('div'); row.className = 'tenh';
-  row.innerHTML = (gsOk_() ? '<button type="button" data-te="say">🔊 読む</button>' : '') + (full ? '<button type="button" data-te="det">📖 詳しく</button>' : '') + '<button type="button" data-te="sz">🔠 文字' + GZN_[GS_.z] + '</button>' + (full && TR.name !== 'gcur' ? '<button type="button" data-te="help">😟 困った</button>' : '');
-  b.appendChild(row);
-  var on = function (k, f) { var e = row.querySelector('[data-te="' + k + '"]'); if (e) e.onclick = function (ev) { ev.stopPropagation(); f(e); }; };
-  on('say', function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } var dt = b.querySelector('.tdet'); gsSpeak_(gsText_() + (dt ? '。' + (dt.textContent || '') : '')); });
-  on('sz', function (e) { GS_.z = (GS_.z + 1) % 3; gsSave_(); gsApply_(); e.textContent = '🔠 文字' + GZN_[GS_.z]; tourPos(); });
-  on('det', function () { var o = b.querySelector('.tdet'); if (o) { o.parentNode.removeChild(o); tourPos(); return; } var d = document.createElement('div'); d.className = 'tdet'; d.innerHTML = esc(tourDetail_(tourStep())).replace(/\n/g, '<br>'); b.insertBefore(d, row); tourPos(); if (GS_.v) gsSpeak_((d.textContent || '').replace(/【|】/g, '')); });
-  on('help', tourHelp_);
-  TR.rAt = Date.now(); TR.nudged = 0;
-  if (mode === 'wait') return;   // 「読み込み中」は読まない(つぎの説明が出たら読む)
-  if (GS_.v) gsSpeak_(gsText_()); else gsStop_();
-}
-/** やさしい声かけ(お知らせの黄色い枠)。操作がないとき・ちがう所をさわったときに出す */
-function tourNudge_(msg) {
-  if (!TR.on || !TR.box || TR.hold) return;
-  var n = TR.box.querySelector('.tnudge');
-  if (!n) { n = document.createElement('div'); n.className = 'tnudge'; var tb = TR.box.querySelector('.tb') || TR.box.querySelector('.tenh'); TR.box.insertBefore(n, tb || null); }
-  n.innerHTML = esc(msg).replace(/\n/g, '<br>'); tourPos();
-  if (GS_.v) gsSpeak_(msg.replace(/💡/g, ''));
-}
-function tourNudgeMsg_(miss) {
-  var st = tourStep(), a = tourAct_(st), core = a === 'tap' ? '光っているところを、指で1回、ポンとさわってください。' : a === 'in' ? '光っている枠をさわって、入力してください。\n入れたら「次へ」をさわります。' : a === 'sel' ? '光っているところから、えらんでください。\nえらんだら「次へ」をさわります。' : '説明を読み終えたら、下の「つぎへ」をさわってください。';
-  return miss ? 'そこではありません。\n' + core : '💡 おこまりですか?\n' + core + '\nゆっくりで、大丈夫です。';
-}
-setInterval(function () {   // 20秒、なにも操作がないとき、やさしく声をかける
-  try {
-    if (!TR.on || TR.hold || TR.fin || TR.ws || !TR.el || !TR.rAt || TR.nudged) return;
-    var T = TOURS_[TR.name]; if (!T || T.auto) return;
-    if (Date.now() - TR.rAt < 20000) return;
-    TR.nudged = 1; tourNudge_(tourNudgeMsg_(false));
-  } catch (e) { /* 無視 */ }
-}, 2000);
-/** 「困ったとき」: 大きなボタンで、やり直し・ホームにもどる・基本の操作などを選べる */
-function tourHelp_() {
-  if (!TR.on || TR.hold || !TR.box) return;
-  TR.hold = true; TR.help = 1; TR.el = null; TR.hole.style.display = 'none'; gsStop_();
-  var b = TR.box, close = function () { TR.hold = false; TR.help = 0; TR.nudged = 0; TR.el = null; TR.wait = 0; b.classList.remove('big'); };
-  b.classList.add('big'); b.style.top = '6%'; b.style.left = '12px';
-  b.innerHTML = '<div class="tn">困ったときは</div>下から、えらんでください。<br>急がなくて大丈夫です。<br>こわれることは、ありません。<div class="thp">' +
-    '<button type="button" data-th="again">🔁 この説明を、もう一度見る</button>' +
-    '<button type="button" data-th="restart">⏮ このガイドを、最初からやり直す</button>' +
-    '<button type="button" data-th="home">🏠 ホーム(はじめの画面)にもどる</button>' +
-    (gsOk_() ? '<button type="button" data-th="voice">🔊 自動で声に出して読む: ' + (GS_.v ? '入(いま読む設定)' : '切') + '</button>' : '') +
-    '<button type="button" data-th="basic">📘 スマホの基本の操作を見る</button>' +
-    '<button type="button" class="q" data-th="end">ガイドを終わる</button></div>';
-  var on = function (k, f) { var e = b.querySelector('[data-th="' + k + '"]'); if (e) e.onclick = function (ev) { ev.stopPropagation(); f(); }; };
-  on('again', close);
-  on('restart', function () { var nm = TR.name; tourStart(nm); });
-  on('home', function () { tourStop(true); go('home'); });
-  on('voice', function () { GS_.v = GS_.v ? 0 : 1; gsSave_(); if (GS_.v) gsSpeak_('声で読みます'); else gsStop_(); TR.hold = false; tourHelp_(); });
-  on('basic', function () { tourStop(true); basicSheet_(); });
-  on('end', function () { tourQuit_('ガイドをやめました'); });
-}
-/** 「スマホの基本の操作」: さわる・動かす・もどる・困ったとき を、やさしい言葉で */
-var BASIC_ = [
-  ['👆', 'タップ(さわる)', '画面のボタンを、指の先で、ポンと1回さわることです。\n強くおす必要はありません。\n長くさわり続けると、別の動きになることがあるので、さっと離してください。'],
-  ['☝️', 'スクロール(画面を動かす)', '指を画面にあてたまま、上や下へ、すーっと動かします。\n画面の下にある内容が見えてきます。\n動かしすぎても、こわれません。'],
-  ['🏠', 'ホームにもどる', '画面の下にある「ホーム」をさわると、はじめの画面にもどります。\nどこにいるか分からなくなったら、ここにもどれば大丈夫です。'],
-  ['◁', 'ひとつ前の画面にもどる', 'スマホの「もどる」ボタン(◁ など)でも、ひとつ前の画面にもどれます。'],
-  ['🔠', '文字が小さいとき', 'ガイドの説明の枠にある「🔠 文字」をさわると、「ふつう・大・特大」と大きさが変わります。\nスマホ本体の設定で、文字を大きくすることもできます。'],
-  ['🔊', '声で読んでほしいとき', 'ガイドの説明の枠にある「🔊 読む」をさわると、説明を声で読みます。\n音が出ないときは、音量を上げてください。\niPhoneは、本体の横にある消音スイッチ(オレンジ色が見えるとき)を、切ってください。\n(端末によっては、使えないことがあります)'],
-  ['🆘', 'わからなくなったとき', 'LINEをいったん終わらせて、もう一度開いてください。何もこわれません。\nガイドの途中なら、「😟 困ったとき」から、やり直せます。'],
-  ['💬', '人に聞きたいとき', 'ホームの「チャット」から、役員にメッセージを送れます。\nロボットに、使い方を質問することもできます。']
-];
-function basicSheet_() {
-  try { trk_('d', 'basic'); } catch (e) { /* 無視 */ }
-  var old = document.getElementById('basicsh'); if (old) old.parentNode.removeChild(old);
-  gsApply_(); var el = document.createElement('div'); el.className = 'mdl'; el.id = 'basicsh'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.style.zIndex = '99995';
-  el.innerHTML = '<div class="box" style="max-height:88vh"><h3 style="margin:0 0 4px;font-size:22px">📘 スマホの基本の操作</h3><p style="margin:0 0 12px;font-size:16px;line-height:1.6;font-weight:600">はじめての方は、ここから読んでください。<br>どれも、ゆっくりで大丈夫です。</p>' +
-    BASIC_.filter(function (c) { return gsOk_() || c[0] !== '🔊'; }).map(function (c) { return '<div class="bsc"><b>' + c[0] + ' ' + esc(c[1]) + '</b><div>' + esc(c[2]).replace(/\n/g, '<br>') + '</div></div>'; }).join('') +
-    '<div style="display:grid;gap:8px;margin-top:6px">' + (gsOk_() ? '<button type="button" class="btn" data-b="say">🔊 声で読む</button>' : '') + '<button type="button" class="btn" data-b="sz">🔠 文字の大きさ: ' + GZN_[GS_.z] + '</button><button type="button" class="btn" data-b="go">ガイドをはじめる(何からやる?)</button><button type="button" class="btn ghost" data-b="x">とじる</button></div></div>';
-  document.body.appendChild(el);
-  var close = function () { gsStop_(); if (el.parentNode) el.parentNode.removeChild(el); };
-  el.onclick = function (e) { if (e.target === el) close(); };
-  var on = function (k, f) { var e = el.querySelector('[data-b="' + k + '"]'); if (e) e.onclick = function () { f(e); }; };
-  on('x', close);
-  on('say', function () { try { if (window.speechSynthesis && window.speechSynthesis.speaking) { gsStop_(); return; } } catch (e) { /* 無視 */ } gsSpeak_(BASIC_.filter(function (c) { return c[0] !== '🔊'; }).map(function (c) { return c[1] + '。' + c[2].replace(/\n/g, '') ; }).join('。')); });
-  on('sz', function (e) { GS_.z = (GS_.z + 1) % 3; gsSave_(); gsApply_(); e.textContent = '🔠 文字の大きさ: ' + GZN_[GS_.z]; });
-  on('go', function () { close(); tourStop(true); GD_.on = true; GD_.pick = '__start'; try { localStorage.setItem('hmtGuide', '1'); } catch (e) { /* なくても動く */ } if ((location.hash || '#') === '#' || location.hash === '#home') homeView(); else go('home'); });
-}
-/* もとの関数に、強化をかぶせる(説明の枠が作りなおされるたびに、ボタンを足す) */
-(function () {
-  var wrap = function (name, mode) { var f = window[name]; if (typeof f !== 'function') return; window[name] = function () { var r = f.apply(this, arguments); try { tourEnh_(mode); } catch (e) { /* 無視 */ } return r; }; };
-  wrap('tourRender', 'full'); wrap('tourEnd', 'lite'); wrap('tourAsk', 'lite'); wrap('tourWaitUI', 'wait'); wrap('tourFloat_', 'lite'); wrap('tourDlg_', 'lite'); wrap('tourCustom', 'lite');
-  /* 「次へ」「ガイド開始」を押した、そのときに説明を出す(タイマーを待つと、iPhoneは声が出ないため) */
-  ['tourStart', 'tourNext', 'tourPrev'].forEach(function (nm) { var f0 = window[nm]; if (typeof f0 !== 'function') return; window[nm] = function () { var r = f0.apply(this, arguments); try { if (GS_.v && TR && TR.on) window.tourTick(); } catch (e) { /* 無視 */ } return r; }; });
-  var tk = window.tourTick;
-  window.tourTick = function () {
-    if (TR.help) return; var rv = tk.apply(this, arguments);
-    try {   // 文字が大きくて、説明の枠が光っている場所にかさなるときは、場所を画面の上のほうへ動かして、枠をその下に出す
-      if (TR.on && !TR.hold && !TR.fin && TR.el && TR.box && TR.adj !== TR.i && TR.hole && TR.hole.style.display === 'block' && tourVisible(TR.el)) {
-        var r = TR.el.getBoundingClientRect(), bh = TR.box.offsetHeight, vh = window.innerHeight, still = Math.abs(r.top - (TR.lt || -999)) < 2; TR.lt = r.top;
-        if (!still) return rv;   // 画面が動いている間は待つ(止まってから、いちど だけ判断する)
-        TR.adj = TR.i;
-        if (bh + 20 > r.top - 14 && bh + 20 > vh - r.bottom - 14 && r.height < vh - bh - 40) { TR.el.style.scrollMarginTop = '74px'; try { TR.el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { TR.el.scrollIntoView(); } }
-      }
-    } catch (e) { /* 無視 */ }
-    return rv;
-  };
-})();
-/* ---------- AIに聞く(使い方案内) ---------- */
-var AI = { msgs: [], faq: null, busy: false, last: '' };
-var AIF_ = [
-  { i: '🔰', t: 'はじめての方', q: ['登録したけど何からやったらいいかわからない', 'ガイドのON・OFFのやり方'] },
-  { i: '🪪', t: '会員証', q: ['会員証を見たい', '会員証が出てこない', '会員証を家族に見せたい'] },
-  { i: '📌', t: 'イベント情報(チラシ・口コミ)', q: ['チラシを見たい', '口コミ・ご意見を出したい'] },
-  { i: '💬', t: 'チャット', q: ['役員にメッセージを送りたい', 'チャットの一覧の見かた', 'チャットの受信と送信を分けて見たい', '申請の返事(受け付けました)はどこで見られますか', 'チャットで写真を送りたい', '送ったチャットを消したい', '返信が来たか知りたい'] },
-  { i: '☁️', t: 'つぶやき', q: ['つぶやきとは', 'つぶやきの雲にスタンプを押したい', 'つぶやきの雲を長押しすると何ができますか', 'つぶやきを言葉で探したい'] },
-  { i: '📅', t: 'イベント', q: ['町会の予定を見たい', 'イベントに申し込みたい', '申し込みを取り消したい'] },
-  { i: '🤝', t: '助け合い', q: ['助けてほしいときは', '助けに行きたいときは', '助け合いの流れを知りたい'] },
-  { i: '🙋', t: 'サポーター', q: ['サポーター募集を見たい', 'お手伝いに申し込みたい', '申し込みを質問したい'] },
-  { i: '🌤', t: '天気・杉並', q: ['天気を見たい', '杉並区のお知らせを見たい'] },
-  { i: '🃏', t: 'GAME(トランプ・盤)', q: ['GAMEの遊び方', 'ゲームを探したい(名前・履歴・種類)', 'ゲームの名前を変えたい', 'ババ抜きのやり方', '7並べのやり方', 'ポーカーのやり方', '神経衰弱のやり方', 'カルタのやり方', 'ソリティアのやり方', '○×ゲームのやり方', 'オセロ・将棋のやり方', '麻雀のやり方'] },
-  { i: '🎮', t: 'GAME(ことば・パズル)', q: ['あたまおしりのやり方', 'ito(イト)のやり方', 'ぽよぽよ・ブロックのやり方', '人狼のやり方', 'どっちが正解?のやり方', 'おえかきを完成させろのやり方', 'ルービックキューブのやり方', 'スゴロクのやり方', '100万円ゲームのやり方', '歴史推理のやり方'] },
-  { i: '🍳', t: '作ってみよう', q: ['作ってみようのやり方'] },
-  { i: '🍙', t: 'イベント(祭礼・演芸会)', q: ['祭礼の申し込みのやり方', '自動申込とは何ですか', '演芸会について', '当日の受け取りかた'] },
-  { i: '📖', t: 'メニューの説明', q: ['ホームのボタンの意味', 'サポーター募集とは', 'つぶやきとは', '説明書はどこですか'] }
-];
-var GOL_ = { card: '会員証', flyer: 'イベント情報', squirrel: 'ストレッチ', mail: 'チャット', event: 'イベント', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'GAME', supporter: 'サポーター募集', board: 'つぶやき', manual: '説明書' };
-function aiPaneHtml() {
-  return '<div id="aiL"></div><div class="bcomp aibar"><div class="aiin"><input class="inp" id="aiq" maxlength="200" placeholder="聞きたいことを書いてね" aria-label="聞きたいこと" autocomplete="off"><button type="button" class="bsend" id="aisend" aria-label="送る">↑</button></div></div>';
-}
-function aiDraw() {
-  var el = $('#aiL'); if (!el) return;
-  var h = mBubble({ mine: false, icon: '🤖', name: 'AIの案内', date: '', body: 'こんにちは。このアプリの使い方で、わからないことを聞いてください。\n「会員証を見たい」「写真を送りたい」のように、書くだけで大丈夫です。' });
-  if (!AI.msgs.length) {   // 黒板: 機能を選ぶ → 質問のボタンを押すだけで聞ける
-    var F = AI.feat != null ? AIF_[AI.feat] : null;
-    h += '<div class="aibd">' + (F ? '<div class="aibt">' + F.i + ' ' + esc(F.t) + 'のこと。聞きたいものを押してね</div>' + F.q.map(function (q, i) { return '<button type="button" class="afq" data-afq="' + i + '">' + esc(q) + '</button>'; }).join('') + '<button type="button" class="afb" data-afb="1">機能をえらびなおす</button>'
-      : '<div class="aibt">どの機能のことですか?(押してね)</div><div class="afg">' + AIF_.map(function (f, i) { return '<button type="button" class="aft" data-aft="' + i + '"><span>' + f.i + '</span>' + esc(f.t) + '</button>'; }).join('') + '</div>') + '</div>';
-  }
-  AI.msgs.forEach(function (m, i) {
-    if (m.r === 'u') { h += mBubble({ mine: true, date: '', body: m.t }); return; }
-    var rec = /\[\[rec\]\]/.test(m.t || ''), imgs = [], tours = [], tx = String(m.t || '').replace(/\[\[rec\]\]/g, '').replace(/\[\[img:([a-z0-9_]+)\]\]/g, function (a, n) { imgs.push(n); return ''; }).replace(/\[\[tour:([a-z0-9_]+)\]\]/g, function (a, n) { if (TOURS_[n] && tours.indexOf(n) < 0) tours.push(n); return ''; }).replace(/\n{3,}/g, '\n\n').trim();
-    h += mBubble({ mine: false, icon: '🤖', name: 'AIの案内', date: '', body: tx });
-    if (!m.wait && rec) h += '<div class="aiimgs" style="margin-left:44px">' + recHtml('data-atour') + '</div>';
-    if (!m.wait && imgs.length) h += '<div class="aiimgs">' + imgs.map(function (n) { return '<figure><img src="guide/' + n + '.jpg?v=4" alt="画面の見本" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><figcaption>画面の見本です。赤い丸の数字が、押すところです</figcaption></figure>'; }).join('') + '</div>';
-    if (!m.wait && i === AI.msgs.length - 1) h += '<div class="aiact"><button type="button" data-afr="1">他の質問をえらぶ</button></div>';
-    if (!m.wait) h += '<div class="aiact">' + tours.map(function (n) { return '<button type="button" class="go tr" data-atour="' + n + '">' + esc(TOURS_[n].t) + '</button>'; }).join('') + (m.go && GOL_[m.go] ? '<button type="button" class="go" data-ago="' + m.go + '">「' + GOL_[m.go] + '」を開く</button>' : '') + '<button type="button" class="ask" data-aask="' + i + '">それでもわからないときは、役員に聞く</button></div>';
-  });
-  el.innerHTML = h;
-  Array.prototype.forEach.call(el.querySelectorAll('[data-aft]'), function (b) { b.onclick = function () { AI.feat = +b.dataset.aft; aiDraw(); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-afq]'), function (b) { b.onclick = function () { aiSend(AIF_[AI.feat].q[+b.dataset.afq]); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-afb]'), function (b) { b.onclick = function () { AI.feat = null; aiDraw(); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-afr]'), function (b) { b.onclick = function () { AI.msgs = []; AI.feat = null; aiDraw(); window.scrollTo(0, 0); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-fq]'), function (b) { b.onclick = function () { aiSend(AI.faq[+b.dataset.fq]); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-atour]'), function (b) { b.onclick = function () { tourStart(b.dataset.atour); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-ago]'), function (b) { b.onclick = function () { var k = b.dataset.ago; go(HASH[k] || k); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-aask]'), function (b) { b.onclick = function () { var i = +b.dataset.aask, q = ''; for (var j = i - 1; j >= 0; j--) if (AI.msgs[j].r === 'u') { q = AI.msgs[j].t; break; } MT.type = '役員'; MT.cat = ''; MT.imp = ''; MT.prefill = q ? { subject: q, body: '' } : null; go('mailnew'); }; });
-}
-function aiSend(q) {
-  q = String(q || '').trim(); if (!q || AI.busy) return;
-  AI.busy = true; var hist = AI.msgs.filter(function (m) { return !m.wait; }).slice(-6).map(function (m) { return { r: m.r, t: m.t }; });
-  AI.msgs.push({ r: 'u', t: q }); var w = { r: 'a', t: '考えています…', wait: true }; AI.msgs.push(w); if ($('#aiq')) $('#aiq').value = ''; aiDraw(); window.scrollTo(0, document.body.scrollHeight);
-  api('ai_ask', { q: q, hist: hist }).then(function (r) { w.wait = false; w.t = r.answer; w.go = r.go; w.esc = r.escalate; })
-    .catch(function (e) { w.wait = false; w.t = (e && e.message) || 'うまくつながりませんでした。しばらくしてから、もう一度お試しください。'; w.esc = true; })
-    .then(function () { AI.busy = false; aiDraw(); window.scrollTo(0, document.body.scrollHeight); });
-}
-function aiBind(keep) {
-  aiDraw(); var q = $('#aiq'); if (q) { q.value = keep || ''; q.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); aiSend(q.value); } }; }
-  $('#aisend').onclick = function () { aiSend($('#aiq').value); };
-  if (!AI.faq) api('ai_ask', { q: '' }).then(function (r) { AI.faq = r.faq || []; if ($('#aiL')) aiDraw(); }).catch(function () { AI.faq = []; });
 }
 function mailDetailView(id) {
   sub('チャット', '<div class="skel" style="height:300px"></div>', 'mail');
@@ -5046,7 +3953,7 @@ function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { re
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 記憶できなくてもよい */ } }
 function reportView() {
   sub('事業報告・計画', '<div class="skel" style="height:240px"></div>', 'officer');
-  RP.year = null; RP.seeded = {};   // 総会の年は、今日の日付から自動で決まる(選ばない)。開くたびに、管理者があとから足したカードも取り込む
+  RP.kind = '報告'; RP.sd = ''; RP.year = null; RP.seeded = {};   // 総会の年は、今日の日付から自動で決まる(選ばない)。開くたびに、管理者があとから足したカードも取り込む
   api('o_report_list', {}).then(function (d) { RP.data = d; RP.year = d.year; reportDraw(); }).catch(function (e) { sub('事業報告・計画', errCard(e), 'officer'); });
 }
 var RP_MODE = { '町会長業務': 'check', '防災部': 'check', '施設部': 'check', '防犯部': 'tally', '事業部': 'event', '庶務部': 'note', 'その他': 'event' };
@@ -5317,7 +4224,96 @@ function repFillBind(d, rep) {
     };
   });
 }
+/* ---------- かんたん報告(事業報告 → 送信 → 事業計画書(案) → 送信)。選んで、自由に書くだけ ---------- */
 function reportDraw() {
+  var d0 = RP.data; if (d0.modes) RP_MODE = d0.modes;
+  if (d0.canEdit && !RP.seeded[d0.year]) {   // 管理システムで決めた「事業内容」の候補を、いちど取り込む
+    RP.seeded[d0.year] = 1;
+    sub('事業報告・計画', '<div class="skel" style="height:240px"></div>', 'officer');
+    api('o_report_seed', { year: d0.year }).then(function (r) { RP.data = r; reportDraw(); }).catch(function () { reportDraw(); });
+    return;
+  }
+  var d = RP.data, rep = RP.kind === '報告', depts = d.admin ? (d.depts || []) : repMine(d);
+  if (!depts.length) { sub('事業報告・計画', '<div class="card"><p style="margin:0;font-size:17px">職務がまだ設定されていません。管理者に、職務(会長・防災部など)の設定をお願いしてください。</p></div>', 'officer'); return; }
+  var pk = lsGet('rpShow'), sd = RP.sd && depts.indexOf(RP.sd) >= 0 ? RP.sd : (d.admin && pk && depts.indexOf(pk) >= 0 ? pk : (d.myDept && depts.indexOf(d.myDept) >= 0 ? d.myDept : depts[0]));
+  RP.sd = sd;
+  var all = d.items.filter(function (i) { return i.kind === RP.kind && i.dept === sd; });
+  var filled = function (i) { return i.checked || i.type === 'text' || [i.date, i.count, i.people, i.note].some(function (v) { return String(v || '').trim(); }); };
+  var entries, choices;
+  if (rep) { entries = all.filter(function (i) { return !i.excluded && filled(i); }); choices = all.filter(function (i) { return !i.excluded && !filled(i) && i.type !== 'text'; }).map(function (i) { return { id: i.id, label: i.content }; }); }
+  else {
+    entries = all; var have = {}; all.forEach(function (i) { have[i.content] = 1; });
+    choices = d.items.filter(function (i) { return i.kind === '報告' && i.dept === sd && !i.excluded && i.type !== 'text' && !have[i.content]; }).map(function (i) { return { id: '', label: i.content }; });
+  }
+  var sb = (d.subs || {})[sd], done = sb && !sb.dirty;
+  var yl = rep ? reiwaY(d.year - 2019) + ' 事業報告' : reiwaY(d.year - 2018) + ' 事業計画書(案)';
+  var h = (depts.length > 1 ? '<div class="card" style="padding:10px"><label style="display:block;font-weight:800;margin:0 0 4px">部を えらぶ</label><select id="rsdept" style="width:100%;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1.5px solid var(--line)">' + depts.map(function (k) { return '<option value="' + esc(k) + '"' + (k === sd ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></div>' : '') +
+    '<div class="card"><div class="small" style="font-weight:800;margin:0 0 2px">' + (rep ? '①' : '②') + ' いまは ' + (rep ? '事業報告' : '事業計画書(案)') + '</div><h2 style="margin:0 0 6px;font-size:21px">' + esc(yl) + '<br><span style="font-size:17px">' + esc(sd) + '</span></h2>' +
+    (done ? '<p style="margin:0 0 8px;font-weight:800;color:#0a7a3a">提出ずみです。ありがとうございました。(直して、もう一度送ることもできます)</p>' : '') +
+    '<p style="margin:0;font-size:16px;line-height:1.7">' + (rep ? '「＋ 追加」を押して、事業内容をえらび、やったことを自由に書いてください。<br>例)「回覧配布物の準備・配布」をえらんで →「やりました」' : '来年度の計画です。報告をもとに、案を入れてあります。直したり、「＋ 追加」で足したりして、送信してください。') + '</p></div>' +
+    (d.canEdit ? '' : '<div class="card"><p class="muted" style="margin:0">この年の分は、見るだけです。</p></div>') +
+    '<div id="rsl">' + (entries.length ? entries.map(function (i) {
+      var main = i.type === 'text' ? i.content : i.content, note = i.type === 'text' ? '' : (i.note || (rep && i.checked ? '(実施しました)' : ''));
+      return '<div class="card rsi" data-id="' + esc(i.id) + '" style="padding:12px"><div style="font-size:17px;font-weight:800;line-height:1.5;white-space:pre-wrap">' + esc(main) + '</div>' + (note ? '<div style="font-size:16px;margin:6px 0 0;white-space:pre-wrap;color:#1b3a63">' + esc(note) + '</div>' : '') +
+        (d.canEdit ? '<div style="display:flex;gap:8px;margin:10px 0 0"><button type="button" class="sbtn" data-a="edit" style="flex:1;min-height:46px;font-size:16px">なおす</button><button type="button" class="sbtn" data-a="del" style="flex:1;min-height:46px;font-size:16px">消す</button></div>' : '') + '</div>';
+    }).join('') : '<div class="card"><p class="muted" style="margin:0;font-size:16px">まだ、ありません。「＋ 追加」を押してください。</p></div>') + '</div>' +
+    (d.canEdit ? '<div id="rsform"></div><button type="button" class="btn" id="rsadd" style="margin:4px 0 12px;font-size:20px;min-height:58px">＋ 追加</button>' +
+      '<button type="button" class="btn" id="rssend" style="font-size:19px;min-height:60px;background:#f2c200;color:#1a1a1a">' + (rep ? '事業報告を送信して、次へ' : '事業計画を送信して、終わる') + '</button>' +
+      '<p class="muted" style="margin:8px 4px 0;font-size:14px;line-height:1.6">' + (rep ? '送信すると、つぎに「事業計画書(案)」が自動で入ります。' : '送信すると、管理システムに届きます。') + '</p>' +
+      (rep ? '' : '<button type="button" class="sbtn" id="rsback" style="width:100%;margin-top:8px;min-height:46px">← 事業報告にもどる</button>') +
+      '<button type="button" class="sbtn" id="rssave" style="width:100%;margin-top:8px;min-height:46px">一時保存して、あとで続ける</button>' : '');
+  sub('事業報告・計画', h, 'officer');
+  var refresh = function (r, msg) { RP.data = r; reportDraw(); if (msg) toast(msg); };
+  var fail = function (e) { toast(e.message); reportDraw(); };
+  if ($('#rsdept')) $('#rsdept').onchange = function () { RP.sd = this.value; lsSet('rpShow', this.value); reportDraw(); };
+  if (!d.canEdit) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#rsl .rsi'), function (card) {
+    var id = card.dataset.id, it = d.items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    var isText = it.type === 'text', tpl = rep && !isText && it.person !== '追加';
+    card.querySelector('[data-a=edit]').onclick = function () {
+      var cur = isText ? it.content : it.note || '';
+      card.innerHTML = '<div style="font-size:17px;font-weight:800;margin:0 0 6px;white-space:pre-wrap">' + (isText ? '' : esc(it.content)) + '</div><textarea class="inp rsx" rows="5" maxlength="1500" style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6">' + esc(cur) + '</textarea>' +
+        '<div style="display:flex;gap:8px;margin:8px 0 0"><button type="button" class="btn" data-a="ok" style="flex:1;min-height:50px">保存</button><button type="button" class="sbtn" data-a="no" style="flex:1;min-height:50px">やめる</button></div>';
+      card.querySelector('[data-a=no]').onclick = function () { reportDraw(); };
+      card.querySelector('[data-a=ok]').onclick = function () {
+        var v = card.querySelector('.rsx').value.trim(); if (isText && !v) { toast('内容を入れてください'); return; }
+        this.disabled = true; api('o_report_fill', isText ? { year: d.year, id: id, content: v } : { year: d.year, id: id, note: v }).then(function (r) { refresh(r, '保存しました'); }).catch(fail);
+      };
+    };
+    card.querySelector('[data-a=del]').onclick = function () {
+      cf(tpl ? 'この報告を、取り消します。(事業内容は、また えらべます)よろしいですか?' : 'これを、消します。よろしいですか?', function () {
+        if (tpl) api('o_report_fill', { year: d.year, id: id, checked: '', note: '', date: '', count: '', people: '' }).then(function (r) { refresh(r, '取り消しました'); }).catch(fail);
+        else api('o_report_delete', { year: d.year, id: id }).then(function (r) { refresh(r, '消しました'); }).catch(fail);
+      });
+    };
+  });
+  $('#rsadd').onclick = function () {
+    var box = $('#rsform'); if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="card" style="padding:12px"><label style="display:block;font-weight:800;margin:0 0 4px">事業内容を えらぶ</label><select id="rssel" style="width:100%;font:inherit;font-size:17px;padding:11px;border-radius:10px;border:1.5px solid var(--line)"><option value="">--- えらんでください ---</option>' +
+      choices.map(function (c, k) { return '<option value="' + k + '">' + esc(c.label.replace(/\s*\n\s*/g, ' ')) + '</option>'; }).join('') + '<option value="free">(その他・自分で書く)</option></select>' +
+      '<label style="display:block;font-weight:800;margin:10px 0 4px">自由に書く(フリースペース)</label><textarea id="rstx" class="inp" rows="5" maxlength="1500" placeholder="例)やりました" style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6"></textarea>' +
+      '<div style="display:flex;gap:8px;margin:10px 0 0"><button type="button" class="btn" id="rsok" style="flex:1;min-height:52px">追加する</button><button type="button" class="sbtn" id="rsno" style="flex:1;min-height:52px">やめる</button></div></div>';
+    $('#rsno').onclick = function () { box.innerHTML = ''; };
+    $('#rsok').onclick = function () {
+      var sel = $('#rssel').value, tx = $('#rstx').value.trim(), b = this;
+      if (!sel) { toast('事業内容を えらんでください'); return; }
+      var p;
+      if (sel === 'free') { if (!tx) { toast('内容を書いてください'); return; } p = api('o_report_save', { year: d.year, kind: RP.kind, dept: sd, person: '追加', type: rep ? 'text' : '', content: tx, note: '', date: '', count: '', people: '' }); }
+      else { var c = choices[+sel]; p = rep ? api('o_report_fill', { year: d.year, id: c.id, checked: '1', note: tx }) : api('o_report_save', { year: d.year, kind: '計画', dept: sd, person: '追加', type: '', content: c.label, note: tx, date: '', count: '', people: '' }); }
+      b.disabled = true; p.then(function (r) { refresh(r, '追加しました'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    };
+  };
+  $('#rssend').onclick = function () {
+    var b = this; b.disabled = true;
+    api('o_report_simple', { year: d.year, dept: sd, step: rep ? 'report' : 'plan' }).then(function (r) {
+      RP.data = r; if (rep) { RP.kind = '計画'; reportDraw(); window.scrollTo(0, 0); toast('事業報告を送信しました。つぎは、事業計画書(案)です'); }
+      else { reportDraw(); window.scrollTo(0, 0); toast('送信しました。ありがとうございました'); }
+    }).catch(function (e) { b.disabled = false; toast(e.message); });
+  };
+  if ($('#rsback')) $('#rsback').onclick = function () { RP.kind = '報告'; reportDraw(); window.scrollTo(0, 0); };
+  $('#rssave').onclick = function () { toast('保存しました。続きは、いつでも、ここから再開できます'); setTimeout(function () { go('home'); }, 400); };
+}
+function reportDrawOld() {
   var d0 = RP.data; if (d0.modes) RP_MODE = d0.modes;
   if (d0.canEdit && !RP.seeded[d0.year]) {
     var need = RP.kind === '報告' && (d0.admin ? Object.keys(RP_MODE) : repMine(d0).filter(function (k) { return RP_MODE[k]; })).some(function (k) { return !d0.items.some(function (i) { return i.kind === '報告' && i.dept === k; }); });
@@ -5709,7 +4705,6 @@ function kbwDraw() {
       '<textarea id="wzadd" class="wzin" rows="2" placeholder="自分で入力(1つ分)"></textarea><div class="wzrow"><button class="btn sec2" id="wzaddb">追加する</button>' + (n === 6 ? '<button class="btn sec2" id="wzblank">空白の列を入れる</button>' : '') + '</div>';
     bind = function () {
       var put = function (arr) { kbSetLines(d, k, arr); kbwDraw(); };
-      Array.prototype.forEach.call(document.querySelectorAll('[data-gm]'), function (b) { b.onclick = function () { AN.gm = b.dataset.gm; var y = window.scrollY; anDraw(); window.scrollTo(0, y); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { KBV.wzK = b.dataset.tab; kbwDraw(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-sl]'), function (b) { b.onclick = function () { d.sponsorLabel = b.dataset.sl; kbwDraw(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function (b) { b.onclick = function () { var a = kbLines(d, k); a.push({ t: b.dataset.add, r: [] }); put(a); }; });
@@ -6161,7 +5156,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=63'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=65'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
@@ -7059,13 +6054,7 @@ function analyticsView() {
   api('a_analytics', { days: AN.days }).then(function (d) { AN.d = d; anDraw(); }).catch(function (e) { sub('LINEの分析', '<div class="card">' + esc(e.message || '読み込めませんでした') + '</div>', 'officer'); });
 }
 function anName_(kind, k) { return kind === 'ゲーム' ? (CNAME_[k] || GNAME_[k] || k) : (LABEL[k] || NAVLABEL[k] || k); }
-/* ---- 管理システムの分析と同じ内容(登録状況・利用ランキング・月別・ガイド) ---- */
-function anGName_(k) {
-  var GN = { gdoff: 'ガイドの終了方法', allmenu: '画面ボタンの説明', basic: '基本の操作(はじめての方へ)', game: 'GAMEを開く', gplay: 'ゲームで遊ぶ手順', gtutorial: 'ゲームのチュートリアル', __start: '何からやればいいか', scut: 'ショートカットの登録・削除', tset: '設定', chatlong: 'チャットの見かた', tweetfind: 'つぶやきを探す' };
-  if (GN[k]) return GN[k]; var b = String(k).replace(/^m_/, ''); if (LABEL[b]) return LABEL[b];
-  var g = b.replace(/^g_/, ''); if (CNAME_[g]) return CNAME_[g] + 'の遊び方'; if (GNAME_[g]) return GNAME_[g] + 'の遊び方';
-  return (TOURS_[k] && TOURS_[k].t) || k;
-}
+/* ---- 管理システムの分析と同じ内容(登録状況・利用ランキング・月別) ---- */
 function anCard_(t, v, sub) { return '<div style="flex:1 1 130px;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;background:#fff"><div class="small">' + t + '</div><div style="font-size:24px;font-weight:800;color:#2f6f4f">' + v + '</div><div class="small">' + sub + '</div></div>'; }
 function anPbar_(p, col) { return '<div style="height:12px;background:#eef0f3;border-radius:6px;overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:' + Math.min(100, p) + '%;background:' + col + '"></div></div>'; }
 function anPct_(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
@@ -7095,47 +6084,14 @@ function anMonthsHtml_(d) {
     return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb"><b>' + esc(m.ym) + '</b> <span class="small">一般 ' + sum(m.g) + '回 ・ 役員 ' + sum(m.o) + '回</span><br><span class="small">一般: ' + (tp(m.g) || 'なし') + '</span><br><span class="small">役員: ' + (tp(m.o) || 'なし') + '</span></div>';
   }).join('') + '</div>';
 }
-function anGantt_(rows, cols, bucket, nmf) {
-  var mx = 1; rows.forEach(function (r) { r.cells.forEach(function (c) { if (c > mx) mx = c; }); });
-  var W = 20, head = '<tr><th style="position:sticky;left:0;background:#fff;z-index:2;min-width:130px;text-align:left;font-size:12px"></th><th style="font-size:11px;min-width:50px">回数</th>' + cols.map(function (c, i) { var sh = bucket > 1 || i % 5 === 0 || i === cols.length - 1; return '<th style="font-size:10px;font-weight:600;min-width:' + W + 'px;max-width:' + W + 'px;padding:0;color:#667;writing-mode:vertical-rl;height:38px">' + (sh ? esc(c) : '') + '</th>'; }).join('') + '</tr>';
-  var body = rows.map(function (r) {
-    var f = -1, l = -1; r.cells.forEach(function (c, i) { if (c) { if (f < 0) f = i; l = i; } });
-    return '<tr><td style="position:sticky;left:0;background:#fff;z-index:1;font-size:13px;font-weight:700;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis">' + esc(nmf(r)) + '</td><td style="font-size:12px;white-space:nowrap;text-align:right">' + r.n + '回' + (r.users != null ? '・' + r.users + '人' : '') + '</td>' + r.cells.map(function (c, i) {
-      var inb = i >= f && i <= l, bg = c ? 'rgba(6,160,80,' + (0.25 + 0.75 * c / mx).toFixed(2) + ')' : (inb ? '#e3efe8' : '#f4f5f7');
-      return '<td title="' + esc(cols[i]) + ': ' + c + '回" style="min-width:' + W + 'px;height:22px;padding:0;border:1px solid #fff;background:' + bg + ';font-size:10px;text-align:center;color:#063">' + (c || '') + '</td>';
-    }).join('') + '</tr>';
-  }).join('');
-  setTimeout(function () { try { Array.prototype.forEach.call(document.querySelectorAll('.anguig'), function (x) { x.scrollLeft = x.scrollWidth; }); } catch (e) { /* 無視 */ } }, 30);
-  return '<div class="anguig" style="overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px"><table style="border-collapse:collapse;width:max-content">' + head + body + '</table></div>';
-}
-function anGuideHtml_(d) {
-  var g = d.guide || { rows: [], members: [], cols: [], users: 0, total: 0, active: 0 }, r1 = anPct_(g.users, g.active), r2 = anPct_(g.users, d.approved), bk = g.bucket === 1 ? '1日ごと' : g.bucket === 7 ? '1週間ごと' : '30日ごと';
-  return '<div class="card"><h2>ガイドの利用(どれぐらい需要があるか)</h2><p class="muted" style="margin:0 0 8px">会員がガイドを始めた回数です。記録は、この機能を入れた日からです。</p>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">' + anCard_('ガイドを使った人', g.users + '人', 'のべ ' + g.total + '回') + anCard_('LINEを使った人のうち', r1 + '%', g.active + '人中') + anCard_('登録会員のうち', r2 + '%', d.approved + '人中') + '</div>' +
-    '<div class="small">LINEを使った人のうち、ガイドを使った割合</div>' + anPbar_(r1, '#06c755') + '<div class="small">登録会員のうち、ガイドを使った割合</div>' + anPbar_(r2, '#7f68b3') +
-    '<h3 style="margin:12px 0 6px">ガンチャート(' + bk + '・濃いほど たくさん使われた)</h3>' +
-    '<div style="display:flex;gap:6px;margin:0 0 8px"><button type="button" class="ch' + (AN.gm === 'g' ? ' on' : '') + '" data-gm="g" style="flex:1">ガイド別</button><button type="button" class="ch' + (AN.gm === 'm' ? ' on' : '') + '" data-gm="m" style="flex:1">会員別</button></div>' +
-    (AN.gm === 'g' ? (g.rows.length ? anGantt_(g.rows, g.cols, g.bucket, function (r) { return anGName_(r.k); }) + '<p class="small" style="margin:6px 0 0">上にあるほど、よく使われたガイドです。</p>' : '<p class="muted">この期間は、ガイドの記録がありません。</p>')
-      : (g.members.length ? anGantt_(g.members, g.cols, g.bucket, function (r) { return r.nm; }) + '<p class="small" style="margin:6px 0 0">回数が多い順です。</p>' : '<p class="muted">この期間は、ガイドを使った会員がいません。</p>')) + '</div>';
-}
-function anBars_(rows, kindLabel, withZero) {
-  var max = rows.reduce(function (m, r) { return Math.max(m, r.n); }, 1);
-  return rows.map(function (r, i) {
-    var id = kindLabel + ':' + r.k, open = AN.open === id;
-    return '<div class="anr" data-id="' + esc(id) + '" style="padding:8px 0;border-bottom:1px solid #e5e7eb;cursor:pointer"><div style="display:flex;gap:8px;align-items:center"><b style="min-width:26px;text-align:right">' + (r.n ? (i + 1) : '–') + '</b><span style="flex:1;min-width:0;font-weight:700">' + esc(r.nm) + (r.n === 0 ? ' <span class="tg" style="background:#fee2e2;color:#b91c1c">使われていません</span>' : '') + '</span><span class="small" style="white-space:nowrap">' + r.n + '回 ・ ' + r.users + '人</span></div>' +
-      '<div style="height:8px;background:#eef0f3;border-radius:4px;margin:6px 0 0 34px;overflow:hidden"><div style="height:100%;width:' + Math.round(r.n / max * 100) + '%;background:' + (r.n ? '#2f6f4f' : '#ccc') + '"></div></div>' +
-      (open ? '<div style="margin:8px 0 2px 34px;font-size:15px">' + (r.list && r.list.length ? r.list.map(function (u) { return '<div style="display:flex;gap:8px;padding:3px 0"><span style="flex:1">' + esc(u.nm) + ' <span class="small">' + esc(u.ar) + '</span></span><span class="small">' + u.n + '回 ・ 最後 ' + esc(u.at) + '</span></div>'; }).join('') + (r.users > r.list.length ? '<div class="small">ほか ' + (r.users - r.list.length) + '人</div>' : '') : '<div class="small">この期間に使った会員は、いません。</div>') + '</div>' : '') + '</div>';
-  }).join('');
-}
 function anDraw() {
-  var d = AN.d, tabs = [['sum', '登録状況'], ['rank', '利用ランキング'], ['btn', 'ボタン順位'], ['game', 'ゲーム順位'], ['guide', 'ガイド'], ['mem', '会員ごと']];
+  var d = AN.d, tabs = [['sum', '登録状況'], ['rank', '利用ランキング'], ['btn', 'ボタン順位'], ['game', 'ゲーム順位'], ['mem', '会員ごと']];
   var head = '<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + [[30, '30日'], [90, '90日'], [365, '1年']].map(function (x) { return '<button type="button" class="ch' + (AN.days === x[0] ? ' on' : '') + '" data-days="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     '<div class="small">直近 ' + d.days + '日 ・ 記録 ' + d.logs + '件 ・ 使った会員 ' + d.active + '人 / 承認済み ' + d.approved + '人' + (d.since ? '<br>記録は ' + esc(d.since) + ' から たまっています。それより前の分は ありません。' : '<br>まだ記録がありません。会員が使うと、ここにたまります。') + '</div></div>' +
     '<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">' + tabs.map(function (x) { return '<button type="button" class="ch' + (AN.tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" style="flex:1 1 30%">' + x[1] + '</button>'; }).join('') + '</div>';
   var body = '';
   if (AN.tab === 'sum') body = anSumHtml_(d);
   else if (AN.tab === 'rank') body = anRankHtml_(d);
-  else if (AN.tab === 'guide') body = anGuideHtml_(d);
   else if (AN.tab === 'btn') {
     var by = {}; d.views.forEach(function (v) { by[v.k] = v; });
     var keys = DEF_ORD_.filter(function (k) { return !/^(o_|a_)/.test(k) || true; }), rows = keys.map(function (k) { var v = by[k]; return { k: k, nm: anName_('画面', k), n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [] }; });
@@ -7370,6 +6326,21 @@ function kuchiView() {
 
 var HC_FORM = 'https://forms.gle/8bjUouj9LuuiJ3E18';
 /** 回覧元ご本人なら専用画面、そうでなければGoogleフォーム */
+/* ---------- 操作質問(文字を入れて送るだけ。管理者あて。返事は「チャット」の受信BOXに来ます) ---------- */
+function opqView() {
+  sub('操作質問!', '<div class="card"><p style="margin:0 0 8px;font-size:17px;line-height:1.7">わからない操作を、そのまま書いて、送ってください。</p>' +
+    '<textarea id="opqt" class="inp" rows="7" maxlength="1000" placeholder="例)会員証が出てきません" aria-label="質問を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea>' +
+    '<button type="button" class="btn" id="opqs" style="margin-top:10px;font-size:19px;min-height:54px">送信</button></div>', 'home');
+  $('#opqs').onclick = function () {
+    var t = $('#opqt').value.trim(), b = $('#opqs'); if (!t) { toast('質問を入力してください'); return; }
+    b.disabled = true;
+    api('opq_send', { body: t }).then(function () {
+      MEM.mail_list = null;
+      sub('操作質問!', '<div class="card" style="text-align:center;padding:22px 14px"><div style="font-size:21px;font-weight:800;line-height:1.7">3日以内に、<br>チャットボタンに<br>お返事がきます。</div><div style="font-size:19px;margin:12px 0 18px">しばらく お待ちください。</div><button type="button" class="btn" id="opqh" style="font-size:18px;min-height:52px">ホームにもどる</button></div>', 'home');
+      $('#opqh').onclick = function () { go('home'); };
+    }).catch(function (e) { b.disabled = false; toast(e.message); });
+  };
+}
 function headchgEntry() { api('h_info').then(function (d) { if (d.isHead) go('headchg'); else openExternal(HC_FORM); }).catch(function (e) { toast(e.message); }); }
 function headchgView() {
   sub('回覧元変更', '<div class="skel" style="height:300px"></div>', 'home');
@@ -8174,7 +7145,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ tset: tsetView, a_fee: feeHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, squirrel: function () { SQ.fin = 0; SQ.again = false; sqView(); }, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ tset: tsetView, a_fee: feeHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, squirrel: function () { SQ.fin = 0; SQ.again = false; sqView(); }, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
