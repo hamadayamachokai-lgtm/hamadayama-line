@@ -384,8 +384,8 @@
     }).catch(function () { /* 古いサーバーでも あそべる */ });
   }
   /* ===== ゲームリセット: 複数選択・全選択で、ゲームの記録を消す ===== */
-  var GRS_ = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gbaba', '🃏', 'ババ抜き'], ['gsev', '7️⃣', '7並べ'], ['gpk', '♠', 'ポーカー'], ['gmem', '🎴', '神経衰弱'], ['gkar', '🎴', 'カルタ'], ['gsol', '🂡', 'ソリティア'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼(会話つき)'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gmake', '🍳', '作ってみよう']];
-  var GRSKEY_ = { gatama2: ['hmt_atama_v1'], gcube: ['hmt_cube_v2', 'hmt_cube_fix', 'hmt_cube_lock'], ghun: ['hmt_hundred_v1'], gdraw: ['hmt_draw_gal'], gwhich: ['hmt_which_v1'], gpuyo: ['hmt_puzzle_v1'], gblk: ['hmt_puzzle_v1'], gmake: ['hmt_make_v1'] };
+  var GRS_ = [['gcards', '', 'カードゲーム(ババ抜き・7並べ・ポーカー・神経衰弱・カルタ・ソリティア)'], ['gcube', '', 'ルービックキューブ'], ['gox', '', 'まるばつゲーム'], ['ghun', '', '100万円を死守しろ!'], ['gpuyo', '', 'ぽよぽよ'], ['gblk', '', 'ブロック組み立て']];
+  var GRSKEY_ = { gcube: ['hmt_cube_v2', 'hmt_cube_fix', 'hmt_cube_lock'], ghun: ['hmt_hundred_v1'], gpuyo: ['hmt_puzzle_v1'], gblk: ['hmt_puzzle_v1'] };
   function gameResetView() {
     var rows = GRS_.map(function (g) {
       var has = !!GRSKEY_[g[0]];
@@ -436,80 +436,23 @@
   function hub() {
     CURG = null; RUNF = null;
     try { if (window.HmtMode) window.HmtMode.chatOff(); } catch (e) { /* 無視 */ }
-    var G = [['gox', '⭕', '○×ゲーム'], ['gatama2', '🐾', 'あたまおしり'], ['gcards', '🃏', 'カードゲーム'], ['gbaba', '🃏', 'ババ抜き(カードゲーム)'], ['gsev', '7️⃣', '7並べ(カードゲーム)'], ['gpk', '♠', 'ポーカー(カードゲーム)'], ['gmem', '🎴', '神経衰弱(カードゲーム)'], ['gkar', '🎴', 'カルタ(カードゲーム)'], ['gsol', '🂡', 'ソリティア(カードゲーム)'], ['gcube', '🧊', 'ルービックキューブ'], ['ghun', '💴', '100万円を死守しろ!'], ['gtrip', '🗾', '日本一周スゴロク'], ['gdraw', '🎨', 'おえかきを完成させろ'], ['gmys', '🏯', '歴史推理'], ['gwhich', '🤔', 'どっちが正解?'], ['goth', '⚫', 'オセロ'], ['gshg', '☗', '将棋'], ['gito', '🔢', 'ito'], ['gjin', '🐺', '人狼(会話つき)'], ['gpuyo', '🟣', 'ぽよぽよ'], ['gblk', '🟦', 'ブロック組み立て'], ['gmj', '🀄', '麻雀'], ['gmake', '🍳', '作ってみよう']];
-    var SUB = { gbaba: 1, gsev: 1, gpk: 1, gmem: 1, gkar: 1, gsol: 1 }, GC = G.filter(function (g) { return !SUB[g[0]]; });
-    var run = { gox: ox, gatama2: openAtama, gcards: function () { openCards(); }, gbaba: function () { openCards('baba'); }, gsev: function () { openCards('sev'); }, gpk: function () { openCards('pk'); }, gmem: function () { openCards('mem'); }, gkar: function () { openCards('kar'); }, gsol: function () { openCards('sol'); }, gcube: openCube, ghun: openHundred, gtrip: openTrip, gdraw: openDraw, gmys: function () { location.hash = 'mystery'; }, gwhich: openWhich, goth: function () { openBoard('othello'); }, gshg: function () { openBoard('shogi'); }, gito: function () { openParty('ito'); }, gjin: openJinro, gpuyo: function () { openPuzzle('puyo'); }, gblk: function () { openPuzzle('block'); }, gmj: openMahjong, gmake: openMake };
-    var ALIAS = { gox: 'まるばつ ox さんもく', gatama2: 'しりとり あたま おしり', gcards: 'とらんぷ ばば ぽーかー しちならべ しんけいすいじゃく かるた そりてぃあ', gbaba: 'とらんぷ ばばぬき じょーかー', gsev: 'とらんぷ ななならべ しちならべ', gpk: 'とらんぷ ぽーかー', gmem: 'とらんぷ しんけいすいじゃく めもりー', gkar: 'とらんぷ かるた', gsol: 'とらんぷ そりてぃあ ひとりとらんぷ', gcube: 'るーびっく きゅーぶ', ghun: '100万 くいず', gtrip: 'すごろく にほんいっしゅう', gdraw: 'おえかき お絵描き', gmys: 'れきし すいり', gwhich: 'どっち せいかい くいず', goth: 'おせろ りばーし', gshg: 'しょうぎ', gito: 'いと', gjin: 'じんろう おおかみ', gpuyo: 'ぷよぷよ ぽよぽよ ぱずる', gblk: 'ぶろっく ぱずる ぶろっくぶらすと', gmj: 'まーじゃん まあじゃん', gmake: 'つくってみよう りょうり おりょうり すらいむ しゃぼんだま たまご おむれつ みそしる ごはん かれー ぷりん くっきー けーき ぱん ぴざ らーめん れしぴ はかる' };
-    var TAGS = [['all', 'すべて'], ['card', '🃏 カード'], ['board', '♟ ボード'], ['puzzle', '🧩 パズル'], ['quiz', '🔤 ことば・クイズ'], ['make', '🍳 つくる・かく'], ['party', '🗣 みんなで']];
-    var TAGOF = { gox: 'board', gatama2: 'quiz', gcards: 'card', gbaba: 'card', gsev: 'card', gpk: 'card', gmem: 'card', gkar: 'card', gsol: 'card', gcube: 'puzzle', ghun: 'quiz', gtrip: 'board', gdraw: 'make', gmys: 'quiz', gwhich: 'quiz', goth: 'board', gshg: 'board', gito: 'party', gjin: 'party', gpuyo: 'puzzle', gblk: 'puzzle', gmj: 'board', gmake: 'make' };
-    var gtag = 'all';
-    function inTag(g) { return gtag === 'all' || TAGOF[g[0]] === gtag; }
-    var RKEY = 'hmt_recent_games';
-    function kana(x) { return String(x || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
-    function getRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (k) { return run[k]; }).slice(0, 2) : []; } catch (e) { return []; } }
-    function launch(k) { if (!run[k]) return; try { var a = getRecent().filter(function (x) { return x !== k; }); a.unshift(k); localStorage.setItem(RKEY, JSON.stringify(a.slice(0, 2))); } catch (e) { /* 保存できなくても あそべる */ } CURG = k; RUNF = run[k]; run[k](); }
-    function gName(k) { var g = G.filter(function (x) { return x[0] === k; })[0]; return g ? g[1] + ' ' + g[2] : k; }
+    /* ゲームは、この7つだけ(ホームの画面と同じ、大きなボタン。絵文字なし) */
+    var G = [['gcards', 'カードゲーム'], ['gcube', 'ルービックキューブ'], ['gox', 'まるばつゲーム'], ['ghun', '100万円を死守しろ!'], ['gpuyo', 'ぽよぽよ'], ['gmys', '歴史推理'], ['gblk', 'ブロック組み立て']];
+    var run = { gcards: function () { openCards(); }, gcube: openCube, gox: ox, ghun: openHundred, gpuyo: function () { openPuzzle('puyo'); }, gmys: function () { location.hash = 'mystery'; }, gblk: function () { openPuzzle('block'); } };
+    function launch(k) { if (!run[k]) return; CURG = k; RUNF = run[k]; run[k](); }
     var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
-    var rec = getRecent();
-    if (!document.getElementById('gcss2')) {
-      var st2 = document.createElement('style'); st2.id = 'gcss2'; st2.textContent =
-        '#qz .gsec{margin:16px 0 6px;font-size:15px;font-weight:900;color:#1b2438;padding-left:2px}' +
+    if (!document.getElementById('gcss3')) {
+      var st2 = document.createElement('style'); st2.id = 'gcss3'; st2.textContent =
         '#qz .gnm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border-radius:14px;background:#fff8e1;border:2px solid #f0d48a;font-size:15px;line-height:1.4}#qz .gnm b{font-size:18px;color:#7a4b00;word-break:break-all}' +
         '#qz .gbt{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:4px 14px;border-radius:99px;border:2px solid #cfc7b4;background:#fff;font-weight:800;font-size:14px;text-align:center;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}#qz .gbt:focus-visible{outline:3px solid #6b4fd8}#qz .gbt.rk{background:#fff3d6;border-color:#e6c06a}#qz .gbt.ed{background:#eef2ff;border-color:#a9b8f0}' +
-        '#qz .gsrch{display:flex;align-items:center;gap:8px;border:2px solid #d9d4c4;border-radius:12px;background:#fff;padding:0 12px;min-height:48px}#qz .gsrch input{all:unset;flex:1;min-width:0;font-size:16px;min-height:44px}#qz .gresx{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}' +
-        '#qz .ghis{display:flex;flex-wrap:wrap;gap:8px}#qz .ghis .gbt{flex:1 1 auto;min-height:46px}#qz .ghis .gbt.last{background:#d7eafb;border-color:#a9cdf0;color:#1c4a78}' +
-        '#qz .gtags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#qz .gtags .gbt{flex:1 1 auto;min-height:38px;font-size:13px}#qz .gtags .gbt.on{background:#16a34a;border-color:#16a34a;color:#fff}' +
-        '#qz .glw{display:flex;flex-wrap:wrap;gap:8px}#qz .gli{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 calc(33.3% - 8px);min-width:96px;min-height:78px;padding:8px 4px;border-radius:14px;background:#fff;border:2px solid #d9d4c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-weight:800;font-size:13px;line-height:1.25;color:#2f2a22;touch-action:manipulation}#qz .gli i{font-style:normal;font-size:28px;line-height:1}#qz .gli:active{transform:scale(.96)}#qz .gli:focus-visible{outline:3px solid #6b4fd8}' +
-        '#qz .gsw{position:relative;margin:6px 0 4px;padding:0 30px;border-radius:30px;background:#2b2f3a;box-shadow:0 8px 18px rgba(30,35,60,.35),inset 0 0 0 2px #3b4050}' +
-        '#qz .gsw::before,#qz .gsw::after{content:"";position:absolute;top:10px;bottom:10px;width:24px;border-radius:20px}#qz .gsw::before{left:3px;background:linear-gradient(180deg,#4fc3f7,#1976d2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}#qz .gsw::after{right:3px;background:linear-gradient(180deg,#ff8a80,#d32f2f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}' +
-        '#qz .gsc{margin:10px 0;border-radius:12px;background:#f6f4ec;overflow:hidden;box-shadow:inset 0 0 0 3px #11131a,inset 0 3px 12px rgba(0,0,0,.25)}#qz .gtr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}#qz .gtr::-webkit-scrollbar{display:none}' +
-        '#qz .gsl{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;padding:16px 10px;text-align:center;font-weight:800;font-size:20px;line-height:1.3;color:#2f2a22;touch-action:pan-x pan-y}#qz .gsl i{font-style:normal;font-size:60px;line-height:1}#qz .gsl .go{display:inline-block;padding:6px 18px;border-radius:99px;background:#16a34a;color:#fff;font-size:14px}#qz .gsl:focus-visible{outline:3px solid #6b4fd8;outline-offset:-3px}' +
-        '#qz .gdots{display:flex;justify-content:center;gap:5px;padding:0 0 8px;flex-wrap:wrap}#qz .gdots b{width:7px;height:7px;border-radius:50%;background:#c9c4b4}#qz .gdots b.on{background:#16a34a;width:18px;border-radius:4px}' +
-        '#qz .gar{all:unset;cursor:pointer;position:absolute;top:50%;margin-top:-18px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);color:#2b2f3a;text-align:center;line-height:36px;font-size:16px;font-weight:800;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.3)}#qz .gar.l{left:6px}#qz .gar.r{right:6px}' +
-        '@media (prefers-reduced-motion:reduce){#qz .gtr{scroll-behavior:auto}}'; document.head.appendChild(st2);
+        '#qz .gtw{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}#qz .gtl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;min-height:100px;padding:10px 8px;border-radius:18px;background:#fff;border:2px solid #d9d4c4;box-shadow:0 3px 0 #e5dfcf;font-weight:900;font-size:19px;line-height:1.35;color:#2f2a22;touch-action:manipulation}#qz .gtl:active{transform:translateY(2px);box-shadow:none}#qz .gtl:focus-visible{outline:3px solid #6b4fd8}';
+      document.head.appendChild(st2);
     }
-    function sec(t) { return '<div class="gsec">▼ ' + t + '</div>'; }
-    function searchBox(n) { return sec('ゲーム名で検索') + '<label class="gsrch"><span aria-hidden="true">🔍</span><input id="gq' + n + '" class="gq" data-n="' + n + '" type="search" enterkeyhint="search" placeholder="例: しょうぎ、ぷよ、りょうり" aria-label="ゲーム名で検索" autocomplete="off"></label><div id="gres' + n + '" class="gresx" aria-live="polite"></div>'; }
-    function hisHtml() {
-      if (!rec.length) return '<p class="small" style="margin:0">まだ あそんだゲームは ありません。</p>';
-      return '<div class="ghis">' + rec.map(function (k, i) { return '<button type="button" class="gbt grc' + (i ? '' : ' last') + '"' + (i ? '' : ' id="gcont"') + ' data-k="' + k + '">' + (i ? '' : '前回: ') + esc(gName(k)) + '</button>'; }).join('') + '</div>';
-    }
-    function tagBar() { return '<div class="gtags" id="gtags" role="group" aria-label="ゲームの種類">' + TAGS.map(function (t) { var n = t[0] === 'all' ? G.length : G.filter(function (g) { return TAGOF[g[0]] === t[0]; }).length; return '<button type="button" class="gbt gtg' + (gtag === t[0] ? ' on' : '') + '" data-tag="' + t[0] + '" aria-pressed="' + (gtag === t[0]) + '">' + t[1] + (t[0] === 'all' ? ' (' + n + ')' : ' (' + n + ')') + '</button>'; }).join('') + '</div>'; }
-    function listHtml() { return '<div class="glw">' + G.filter(inTag).map(function (g) { return '<button type="button" class="gli" id="' + g[0] + '" data-k="' + g[0] + '"><i>' + g[1] + '</i><span>' + esc(g[2]) + '</span></button>'; }).join('') + '</div>'; }
     draw('<h2 class="hph">GAME</h2>' +
-      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="grank" class="gbt rk">🏆 ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button><button type="button" id="grst2" class="gbt">ゲームリセット</button></div></div>' +
-      searchBox('') +
-      '<div class="gsw" style="margin-top:14px"><button type="button" class="gar l" id="gprev" aria-label="まえのゲーム">◀</button><button type="button" class="gar r" id="gnext" aria-label="つぎのゲーム">▶</button><div class="gsc"><div class="gtr" id="gtr" aria-label="ゲームをえらぶ(よこにスライド)">' +
-      GC.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + esc(g[2]) + '<span class="go">あそぶ ▶</span></button>'; }).join('') + '</div><div class="gdots" id="gdots">' + GC.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div></div></div>' +
-      sec('履歴') + hisHtml() +
-      sec('ゲーム一覧') + tagBar() + '<div id="glist">' + listHtml() + '</div>' +
-      searchBox('2'));
-    var tr = $('#gtr'), dots = document.querySelectorAll('#gdots b'), cur = 0;
-    function mark() { var w = tr.clientWidth || 1, i = Math.max(0, Math.min(SL.length - 1, Math.round(tr.scrollLeft / w))); if (i === cur) return; cur = i; Array.prototype.forEach.call(dots, function (d, k) { d.className = k === i ? 'on' : ''; }); }
-    function to(i) { i = (i + SL.length) % SL.length; try { tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); } catch (e) { tr.scrollLeft = i * tr.clientWidth; } }
-    tr.addEventListener('scroll', mark, { passive: true });
-    $('#gprev').onclick = function () { to(cur - 1); }; $('#gnext').onclick = function () { to(cur + 1); };
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
-    var SL = GC;   // いまスライドに出しているゲーム(検索すると、見つかったゲームに入れかわる)
-    function setSlides(list) {
-      SL = list; cur = 0; tr.scrollLeft = 0;
-      tr.innerHTML = list.map(function (g) { return '<button type="button" class="gsl" data-run="' + g[0] + '"><i>' + g[1] + '</i>' + esc(g[2]) + '<span class="go">あそぶ ▶</span></button>'; }).join('');
-      $('#gdots').innerHTML = list.map(function (g, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join(''); dots = document.querySelectorAll('#gdots b');
-      Array.prototype.forEach.call(tr.querySelectorAll('.gsl'), function (b) { b.onclick = function () { launch(b.dataset.run); }; });
-    }
-    function bindList() { Array.prototype.forEach.call(document.querySelectorAll('#qz .gli'), function (b) { b.onclick = function () { launch(b.dataset.k); }; }); }
-    bindList();
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (b) { b.onclick = function () { gtag = b.dataset.tag; $('#glist').innerHTML = listHtml(); bindList(); Array.prototype.forEach.call(document.querySelectorAll('#qz .gtg'), function (x) { var on = x.dataset.tag === gtag; x.setAttribute('aria-pressed', on); x.className = 'gbt gtg' + (on ? ' on' : ''); }); }; });
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .grc'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
+      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="grank" class="gbt rk">ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button><button type="button" id="grst2" class="gbt">ゲームリセット</button></div></div>' +
+      '<div class="gtw">' + G.map(function (g) { return '<button type="button" class="gtl" id="' + g[0] + '" data-k="' + g[0] + '">' + esc(g[1]) + '</button>'; }).join('') + '</div>');
+    Array.prototype.forEach.call(document.querySelectorAll('#qz .gtl'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
     $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; $('#grst2').onclick = gameResetView; syncScores();
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .gq'), function (inp) {
-      inp.oninput = function () {
-        var q = kana(this.value).replace(/\s+/g, ''), box = $('#gres' + this.dataset.n); if (!q) { box.innerHTML = ''; setSlides(GC); return; }
-        var hit = G.filter(function (g) { return kana(g[2] + ' ' + (ALIAS[g[0]] || '')).replace(/\s+/g, '').indexOf(q) >= 0; });
-        box.innerHTML = hit.length ? '' : '<span class="small">みつかりません</span>';
-        var hs = hit.filter(function (g) { return run[g[0]]; }); if (hs.length) setSlides(hs);
-      };
-    });
   }
 
   /* --- ○×ゲーム(ひとりプレイ / 2人以上プレイ。レベル1〜3 = 3×3・5×5・7×7、1手の時間つき) --- */
@@ -705,19 +648,11 @@
     tm = setTimeout(fail, 25000);
     document.head.appendChild(sc);
   }
-  function openAtama() { loadGame('quiz-atama.js?v=6', 'HmtAtama', 'あたまおしり', function (M) { M.start(api()); }); }
   function openCards(k) { loadGame('quiz-cards.js?v=16', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
-  function openWhich() { loadGame('quiz-which.js?v=1', 'HmtWhich', 'どっちが正解?', function (M) { M.start(api()); }); }
-  function openBoard(k) { loadGame('quiz-board.js?v=4', 'HmtBoard', 'ボードゲーム', function (M) { M.start(api(), k); }); }
-  function openMahjong() { loadGame('quiz-mahjong.js?v=4', 'HmtMahjong', '麻雀', function (M) { M.start(api()); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=6', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
-  function openMake() { loadGame('quiz-make.js?v=3', 'HmtMake', '作ってみよう', function (M) { M.start(api()); }); }
-  function openJinro() { loadGame('quiz-jinro.js?v=2', 'HmtJinro', '人狼', function (M) { M.start(api()); }); }
-  function openParty(k) { loadGame('quiz-party.js?v=4', 'HmtParty', 'パーティーゲーム', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openDraw() { loadGame('quiz-draw.js?v=11', 'HmtDraw', 'おえかきを完成させろ', function (M) { M.start(api()); }); }
   function openHundred() { loadGame('quiz-hundred.js?v=12', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
-  function openTrip() { loadGame('quiz-trip.js?v=10', 'HmtQuizTrip', '日本一周すごろく', function (M) { M.start(api()); }); }
   function toastMsg(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:99'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500); }
   function api() {
     return { call: function (a, b) { return CALL ? CALL(a, b) : Promise.reject(new Error('つながっていません')); }, toast: toastMsg, withRoom: withRoom, ask: ask, addXp: addXp, giveCard: giveCard, draw: draw, bind: bind, st: st, Store: Store, K: K, T: T, esc: esc, rng: rng, shuffle: shuffle, poolFor: poolFor, qById: qById, buddySVG: buddySVG, home: home, hub: hub, bsel: bsel, data: DATA, root: function () { return root; }, LV_SEC: LV_SEC, stageOf: stageOf, stopTimer: stopTimer };
