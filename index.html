@@ -1353,7 +1353,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-07 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-08 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6454,6 +6454,15 @@ function lectureAdminView() {
   if (LA.tm) { clearInterval(LA.tm); LA.tm = 0; }
   sub('オンラインレクチャー(先生)', '<div class="skel" style="height:240px"></div>', 'home');
   var load = function () { return Promise.all([api('lec_state'), api('lec_offers')]).then(function (rs) { LA.d = rs[0]; LA.o = rs[1]; return rs[0]; }); };
+  var pick = function (pre) {
+    var h = '', m = '', i; for (i = 7; i <= 22; i++) h += '<option value="' + i + '"' + (i === 20 ? ' selected' : '') + '>' + i + '時</option>'; ['00', '30'].forEach(function (x) { m += '<option value="' + x + '">' + x + '分</option>'; });
+    return '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><input type="date" class="inp" id="' + pre + 'd" aria-label="日にち(カレンダー)" style="flex:1 1 150px;min-height:46px;font-size:17px"><select class="inp" id="' + pre + 'h" aria-label="時" style="min-height:46px;font-size:17px">' + h + '</select><select class="inp" id="' + pre + 'm" aria-label="分" style="min-height:46px;font-size:17px">' + m + '</select></div>';
+  };
+  var pickVal = function (pre) {
+    var d = $('#' + pre + 'd').value; if (!d) { toast('日にちを選んでください'); return ''; }
+    var a = d.split('-'), dt = new Date(+a[0], +a[1] - 1, +a[2]);
+    return (+a[1]) + '月' + (+a[2]) + '日(' + '日月火水木金土'.charAt(dt.getDay()) + ') ' + $('#' + pre + 'h').value + '時' + $('#' + pre + 'm').value + '分';
+  };
   var stTag = function (s) { return s === '選択済み' ? 'ok' : s === '開始確認' ? 'imp' : s === '出しなおし' ? 'warn' : ''; };
   var offHtml = function () {
     var O = LA.o || { offers: [], qs: [] };
@@ -6467,16 +6476,17 @@ function lectureAdminView() {
       (O.qs.length ? '<div class="small" style="margin:4px 0">最近「操作質問!」をした方(押すと選べます)</div><div>' + O.qs.map(function (q) { return '<button type="button" class="sbtn lo-q" data-uid="' + esc(q.uid) + '" data-n="' + esc(q.name) + '" data-q="' + esc(q.q) + '" style="margin:0 6px 6px 0;min-height:38px;font-size:14px" title="' + esc(q.q) + '">' + esc(q.name) + ' (' + esc(q.at) + ')</button>'; }).join('') + '</div>' : '') +
       '<input class="inp" id="lms" maxlength="30" placeholder="会員名で さがす(例: 山田)" style="margin-top:4px"><div id="lmf">' + LA.found.map(function (m) { return '<button type="button" class="sbtn lo-q" data-uid="' + esc(m.uid) + '" data-n="' + esc(m.name) + '" data-q="" style="margin:6px 6px 0 0;min-height:38px;font-size:14px">' + esc(m.name) + '</button>'; }).join('') + '</div>' +
       '<div style="margin-top:8px;font-weight:800">' + (LA.pick ? '選んだ方: ' + esc(LA.pick.name) + ' さん' : '(会員を選んでください)') + '</div>' +
-      '<textarea class="inp" id="lot" rows="3" maxlength="300" placeholder="都合のよい時間を、1行に1つずつ&#10;例)12月8日(火) 20時00分&#10;12月9日(水) 10時00分" style="width:100%;box-sizing:border-box;margin-top:6px"></textarea>' +
+      '<div class="small" style="margin-top:6px">都合のよい日時を、カレンダーと時間で選んで「追加」(いくつでも)</div>' + pick('lo') + '<button type="button" class="sbtn" id="loadd" style="margin-top:6px;min-height:42px">＋ この日時を追加</button><textarea class="inp" id="lot" rows="3" readonly placeholder="ここに、選んだ日時が たまります" style="width:100%;box-sizing:border-box;margin-top:6px"></textarea><button type="button" class="sbtn" id="loclr" style="margin-top:4px;min-height:36px">入れなおす</button>' +
       '<button type="button" class="btn" id="losend" style="margin-top:8px">この時間を、会員に送る</button><p class="small" style="margin:6px 0 0">会員は、次にアプリを開いたとき(開いていれば数秒後)、画面がグレーになって、時間を選ぶお知らせが出ます。</p></div>' +
-      '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #eef1f5"><b>空いている時間(会員が「操作質問!」のあとに選びます)</b>' + ((O.slots || []).length ? '<div style="margin-top:4px">' + O.slots.map(function (x) { return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="flex:1">' + esc(x.time) + ' <span class="tg ' + (x.state === '空き' ? 'ok' : 'imp') + '">' + esc(x.state) + '</span></span>' + (x.state === '空き' ? '<button type="button" class="sbtn ls-del" data-t="' + esc(x.time) + '" style="min-height:36px">消す</button>' : '') + '</div>'; }).join('') + '</div>' : '<p class="small" style="margin:4px 0">まだありません。</p>') + '<textarea class="inp" id="lst" rows="3" maxlength="400" placeholder="空き時間を、1行に1つずつ&#10;例)12月8日(火) 20時00分" style="width:100%;box-sizing:border-box;margin-top:4px"></textarea><button type="button" class="btn" id="lsadd" style="margin-top:6px">空き時間を追加</button></div></div>';
+      '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #eef1f5"><b>空いている時間(会員が「操作質問!」のあとに選びます)</b>' + ((O.slots || []).length ? '<div style="margin-top:4px">' + O.slots.map(function (x) { return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="flex:1">' + esc(x.time) + ' <span class="tg ' + (x.state === '空き' ? 'ok' : 'imp') + '">' + esc(x.state) + '</span></span>' + (x.state === '空き' ? '<button type="button" class="sbtn ls-del" data-t="' + esc(x.time) + '" style="min-height:36px">消す</button>' : '') + '</div>'; }).join('') + '</div>' : '<p class="small" style="margin:4px 0">まだありません。</p>') + '<div class="small" style="margin-top:6px">カレンダーと時間を選んで「追加」</div>' + pick('ls') + '<button type="button" class="btn" id="lsadd" style="margin-top:6px">空き時間を追加</button></div></div>';
   };
   var offBind = function () {
     var again = function () { draw(); };
     Array.prototype.forEach.call(document.querySelectorAll('.lo-q'), function (b) { b.onclick = function () { LA.pick = { uid: b.dataset.uid, name: b.dataset.n, q: b.dataset.q }; again(); }; });
     var ms = $('#lms'); if (ms) ms.oninput = function () { var v = ms.value.trim(); if (!v) { LA.found = []; var f = $('#lmf'); if (f) f.innerHTML = ''; return; } api('lec_members', { q: v }).then(function (r) { LA.found = r.list; var f = $('#lmf'); if (f) { f.innerHTML = LA.found.map(function (m) { return '<button type="button" class="sbtn lo-q" data-uid="' + esc(m.uid) + '" data-n="' + esc(m.name) + '" data-q="" style="margin:6px 6px 0 0;min-height:38px;font-size:14px">' + esc(m.name) + '</button>'; }).join(''); Array.prototype.forEach.call(f.querySelectorAll('.lo-q'), function (b) { b.onclick = function () { LA.pick = { uid: b.dataset.uid, name: b.dataset.n, q: '' }; again(); }; }); } }).catch(function () {}); };
-    var la = $('#lsadd'); if (la) la.onclick = function () { var ts = $('#lst').value.split('\n').map(function (t) { return t.trim(); }).filter(Boolean); if (!ts.length) { toast('時間を入れてください'); return; } la.disabled = true; api('lec_slot_set', { times: ts }).then(function () { return api('lec_offers'); }).then(function (r) { LA.o = r; toast('追加しました'); draw(); }).catch(function (e) { la.disabled = false; toast(e.message); }); };
+    var la = $('#lsadd'); if (la) la.onclick = function () { var one = pickVal('ls'); if (!one) return; var ts = [one]; la.disabled = true; api('lec_slot_set', { times: ts }).then(function () { return api('lec_offers'); }).then(function (r) { LA.o = r; toast('追加しました'); draw(); }).catch(function (e) { la.disabled = false; toast(e.message); }); };
     Array.prototype.forEach.call(document.querySelectorAll('.ls-del'), function (b) { b.onclick = function () { api('lec_slot_del', { time: b.dataset.t }).then(function () { return api('lec_offers'); }).then(function (r) { LA.o = r; draw(); }).catch(function (e) { toast(e.message); }); }; });
+    var ad = $('#loadd'); if (ad) { ad.onclick = function () { var v = pickVal('lo'); if (!v) return; var t = $('#lot'); if (t.value.split('\n').indexOf(v) < 0) t.value = t.value ? t.value + '\n' + v : v; }; $('#loclr').onclick = function () { $('#lot').value = ''; }; }
     var sd = $('#losend'); if (sd) sd.onclick = function () {
       if (!LA.pick) { toast('会員を選んでください'); return; }
       var ts = $('#lot').value.split('\n').map(function (t) { return t.trim(); }).filter(Boolean); if (!ts.length) { toast('時間を入れてください'); return; }
@@ -6530,8 +6540,8 @@ function lectureAdminView() {
     if (LA.tm) clearInterval(LA.tm);
     LA.tm = setInterval(function () {
       if (curHash() !== 'a_lecture') { clearInterval(LA.tm); LA.tm = 0; return; }
-      var ae = document.activeElement; if (ae && /^(lax|lag|lms|lot|lst)$/.test(ae.id) && (ae.value || ae.id === 'lms')) { return; }   // 入力中は、画面を作り直さない
-      if (($('#lst') && $('#lst').value) || ($('#lot') && $('#lot').value) || ($('#lms') && $('#lms').value)) return;
+      var ae = document.activeElement; if (ae && /^(lax|lag|lms|lot)$/.test(ae.id) && (ae.value || ae.id === 'lms')) { return; }   // 入力中は、画面を作り直さない
+      if (($('#lsd') && $('#lsd').value) || ($('#lod') && $('#lod').value) || ($('#lot') && $('#lot').value) || ($('#lms') && $('#lms').value)) return;
       load().then(draw).catch(function () { /* つぎの回で */ });
     }, 4000);
   };
