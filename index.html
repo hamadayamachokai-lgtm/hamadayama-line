@@ -1113,6 +1113,7 @@ function formView(prefill, isEdit) {
     '<div class="field"><label class="l" for="f1">LINE会員氏名<span class="req">必須</span></label><p class="hint">LINEの表示名(あだ名など)ではなく、ご本人のフルネームをご入力ください。</p><input class="inp" id="f1" autocomplete="name" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"><div class="err" id="e1"></div></div>' +
     '<div class="field"><label class="l" for="f2">本会員氏名<span class="req">必須</span></label><p class="hint">町会費をお支払いいただいている方(世帯主など)のお名前です。<b>管理組合で加入している場合は、建物名(マンション名)</b>をご入力ください。</p><input class="inp" id="f2" maxlength="60" placeholder="町会費納代表者のフルネーム" value="' + esc(f.payerName || '') + '"><div class="err" id="e2"></div></div>' +
     '<div class="field"><label class="l" for="f3">本会員住所<span class="req">必須</span></label><p class="hint">例えば、<br><b>3-1-1 浜田山町会マンション1120</b><br>のように、町会費納入者の住所を全部記載してください(半角・全角は問いません)。<br>※会員様が管理組合加入者の場合は、こちらに記載していただいた住所が判定基準になります。<br><b>※町会費を管理組合支払いの場合は建物名が必須です</b></p><input class="inp" id="f3" maxlength="100" autocomplete="street-address" placeholder="町会費納代表者のご住所" value="' + esc(f.payerAddress || '') + '"><div class="err" id="e3"></div></div>' +
+    '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">LINE登録者の年代<span class="req">必須</span></span><p class="hint">70代以上の方は、演芸会の対象者に自動で登録されます。</p><div class="opts" id="ages" role="radiogroup">' + ['〜10代', '20代〜30代', '40代〜60代', '70代以上'].map(function (a) { return '<label class="opt"><input type="radio" name="age" value="' + a + '"' + (f.age === a ? ' checked' : '') + '><span>' + a + '</span></label>'; }).join('') + '</div><div class="err" id="e5"></div></div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">アイコン<span class="opt2">(任意)</span></span><p class="hint">つぶやきやチャットの吹き出しに出る絵です。あとから変えられます。決めなければ 👥 になります。</p>' + iconGrid(FI.v) + '</div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">納入者との関係<span class="req">必須</span></span><div class="opts" id="rels" role="radiogroup">' + relHtml + '</div>' +
     '<div id="relnote" style="display:none;margin-top:10px"><p class="hint">状況を教えてください(例: 実家に同居している、マンションの管理人 など)</p><textarea class="inp" id="f4" maxlength="100">' + esc(f.relationNote || '') + '</textarea></div><div class="err" id="e4"></div></div>' +
@@ -1126,13 +1127,15 @@ function formView(prefill, isEdit) {
   if (isEdit) $('#cn').onclick = function () { statusView(); };
   $('#rf').onsubmit = function (ev) {
     ev.preventDefault();
-    var v = { lineName: $('#f1').value.trim(), payerName: $('#f2').value.trim(), payerAddress: $('#f3').value.trim(), relation: '', relationNote: $('#f4').value.trim(), icon: FI.v };
+    var v = { lineName: $('#f1').value.trim(), payerName: $('#f2').value.trim(), payerAddress: $('#f3').value.trim(), relation: '', relationNote: $('#f4').value.trim(), icon: FI.v, age: '' };
     var r = document.querySelector('input[name=rel]:checked'); if (r) v.relation = r.value;
+    var ag = document.querySelector('input[name=age]:checked'); if (ag) v.age = ag.value;
     var ok = true;
     function chk(id, cond, msg) { $('#' + id).textContent = cond ? '' : msg; if (!cond) ok = false; }
     chk('e1', v.lineName, 'お名前を入力してください');
     chk('e2', v.payerName, '町会費納入者のお名前を入力してください');
     chk('e3', v.payerAddress, '住所を入力してください');
+    chk('e5', v.age, '年代を選んでください');
     chk('e4', v.relation && (v.relation !== 'どれにしたらいいかわからない' || v.relationNote), v.relation ? '状況をご記入ください' : '関係を選んでください');
     if (!ok) { var first = document.querySelector('.err:not(:empty)'); if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     var b = $('#sb'); b.disabled = true; b.textContent = '送信中…';
@@ -1348,7 +1351,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-03 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261207-04 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
