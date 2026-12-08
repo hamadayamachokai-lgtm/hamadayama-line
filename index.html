@@ -1367,7 +1367,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-03 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-05 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1506,9 +1506,9 @@ function tsetView() {
       askChoice('登録するイベント', ['祭礼(菓子配布)の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) { if (v) go('evreg/' + encodeURIComponent(v.indexOf('祭礼') === 0 ? '祭礼' : '演芸会')); });
     };
     var me3 = $('#msedit'); if (me3) me3.onclick = function () {
-      askChoice('編集するもの', ['会員登録の内容', '防災登録(世帯ごと)', '祭礼菓子配布の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) {
+      askChoice('編集するもの', ['会員登録の内容', '性別・年代', '防災登録(世帯ごと)', '祭礼菓子配布の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) {
         if (!v) return;
-        go(v === '会員登録の内容' ? 'profile' : v.indexOf('防災') === 0 ? 'bosai' : v.indexOf('祭礼') === 0 ? 'evreg/' + encodeURIComponent('祭礼') : 'evreg/' + encodeURIComponent('演芸会'));
+        go(v === '会員登録の内容' ? 'profile' : v === '性別・年代' ? 'sexage' : v.indexOf('防災') === 0 ? 'bosai' : v.indexOf('祭礼') === 0 ? 'evreg/' + encodeURIComponent('祭礼') : 'evreg/' + encodeURIComponent('演芸会'));
       });
     };
     Array.prototype.forEach.call(document.querySelectorAll('[data-sty]'), function (b) { b.onclick = function () { TPO_ = TPO_ === b.dataset.sty ? '' : b.dataset.sty; draw(); }; });
@@ -1538,10 +1538,8 @@ function cardView() {
       '<div class="nm">' + esc(c.name) + '</div><div class="row"><span class="chip role">' + esc(c.role) + '</span><span class="no">' + (c.memberNo ? esc(c.memberNo) : '会員番号 未設定') + '</span></div>' +
       '<div class="gold"></div><div class="qrbox">' + (qr || '<div style="display:grid;place-items:center;height:100%;color:#1b2438;font-weight:700">QRを表示できません</div>') + '</div><div class="code">' + esc(c.code) + '</div></div>' +
       '<div class="card" style="margin-top:16px"><div class="feebig ' + f[0] + '"><div class="dot">' + svg(f[2]) + '</div><div><div class="muted">' + (c.feeYear || c.year) + '年度 町会費</div><div class="big">' + f[1] + '</div></div></div></div>' +
-      '<div class="card" id="csa" style="margin-top:12px"></div>' +
       '<div class="cacts"><button type="button" id="cedit" aria-label="編集">' + ICO_EDIT_ + '編集</button><button type="button" id="cdel" aria-label="削除(LINE会員登録の解除)">' + ICO_TRASH_ + '削除</button></div>' +
       '<p class="muted" style="text-align:center">受付では、この画面を見せてください。<br>画面の明るさを上げると読み取りやすくなります。</p>');
-    cardSexAge_(false);
     $('#cedit').onclick = function () {
       askChoice('編集するもの', ['会員登録の内容', '防災登録(世帯ごと)', '祭礼菓子配布の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) {
         if (!v) return;
@@ -1574,6 +1572,8 @@ function profAsk_() {
     b.disabled = true; api('hm_profile', { sex: s1.value, age: a1.value }).then(function () { p.sex = s1.value; p.age = a1.value; p.ageAt = new Date().toISOString().slice(0, 10); HM.d = null; m.remove(); toast('ありがとうございます'); }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
 }
+/** 会員証の編集 →「性別・年代」の画面(会員証を見せる画面には出さない) */
+function sexAgeView() { sub('性別・年代', '<div class="card" id="csa"></div><p class="small" style="margin:8px 4px">70代以上を選ぶと、演芸会の対象者(ご本人)に、自動で登録されます。</p>', 'card'); cardSexAge_(false); }
 /** 会員証の「性別・年代」: 未登録なら選んで保存。助け合いの相手に、自動で表示される */
 function cardSexAge_(edit) {
   var box = document.getElementById('csa'); if (!box) return;
@@ -3699,15 +3699,21 @@ function mymMapSvg(streak, nick, newIdx) {
   o.push('<g transform="translate(318 380)" fill="none" stroke="#6b4a1e" stroke-width="1.5"><circle r="20"/><path d="M0 -26V26M-26 0H26" /><path d="M0 -20L5 0L0 20L-5 0Z" fill="#b5533c"/><text y="-30" font-size="11" text-anchor="middle" fill="#6b4a1e" stroke="none">北</text></g>');
   return '<svg viewBox="0 0 360 440" role="img" aria-label="' + esc(nm) + '陣地 ' + n + 'か所" style="width:100%;height:auto;display:block;border-radius:10px">' + o.join('') + '</svg>';
 }
+/** 歴史推理の画面: いちばん上に「GAMEタイトルへ戻る」ボタン */
+function mySubT_(title, html, back) {
+  sub(title, '<button type="button" class="sbtn" id="mygame" style="min-height:44px;padding:4px 18px;margin:0 0 10px">← GAMEタイトルへ戻る</button>' + html, back);
+  var b = $('#mygame'); if (b) b.onclick = function () { go('tips'); };
+}
+function mySub_(html, back) { mySubT_('歴史推理', html, back); }
 function mysteryView() {
   mymProbe(); mymLoadImg();
-  sub('歴史推理', '<div class="skel" style="height:240px"></div>');
+  mySub_('<div class="skel" style="height:240px"></div>');
   api('mystery_rank').then(function (r) {
     var me = r.total.me, nm = r.nick || r.lineName; MY.streak = r.streak || 0; MY.losses = r.losses || 0; MY.nm = nm;
     var nickCard = r.needNick || MY.editNick ? '<div class="card"><h2>ランキングの名前</h2><p style="margin:0 0 10px;line-height:1.7">ランキングに出る名前を決めてください(個人情報保護のため、ニックネームがおすすめです)。入れなければ、LINEの会員名「' + esc(r.lineName) + '」で参加します。</p>' +
       '<input id="mnick" maxlength="12" autocomplete="off" placeholder="ニックネーム(12文字まで)" value="' + esc(r.nick || '') + '" aria-label="ニックネーム" style="width:100%;font-size:18px;padding:12px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px"><div style="height:10px"></div>' +
       '<button class="btn" id="mnickok">この名前にする</button><div style="height:8px"></div><button class="btn ghost" id="mnickno">入れずに、LINEの会員名で参加する</button></div>' : '';
-    sub('歴史推理', nickCard + '<div class="card"><h2>事件を解こう</h2><p style="margin:0 0 12px;line-height:1.7">幕末の志士(Aチーム)と戦国武将(Bチーム)の事件が、かわるがわる起こります。証言を聞いて、犯人を当てる推理ゲームです。証言は3ラウンド。<b>早く当てるほど高得点</b>(1回目の投票で犯人を見つけたら3点・2回目で2点・最後の3回目で1点)。</p>' +
+    mySub_(nickCard + '<div class="card"><h2>事件を解こう</h2><p style="margin:0 0 12px;line-height:1.7">幕末の志士(Aチーム)と戦国武将(Bチーム)の事件が、かわるがわる起こります。証言を聞いて、犯人を当てる推理ゲームです。証言は3ラウンド。<b>早く当てるほど高得点</b>(1回目の投票で犯人を見つけたら3点・2回目で2点・最後の3回目で1点)。</p>' +
       '<button class="btn" id="mgo">🔍 事件をはじめる</button><p class="muted" style="margin:10px 0 0">ランキングの名前: <b>' + esc(nm) + '</b> <a href="#" id="mnickchg" style="color:var(--brand,#06c755)">変える</a></p>' + (me ? '<p class="muted" style="margin:12px 0 0">あなたの記録: 累計 ' + me.points + '点(' + me.plays + '件中 ' + me.wins + '件正解・' + me.rank + '位)</p>' : '') + '</div>' +
       '<div class="card"><h2>🔥 陣地取り</h2><p style="margin:0 0 10px;line-height:1.7"><b>1問正解すると、陣地を1つ落とせます</b>(落とす国は、推理のあとに自分でえらびます)。日本を10か所とったら、次は中国(武将がいます)です。<b>3回まけると、落とした国はすべて没収</b>されます。</p>' + mymMapSvg(MY.streak, MY.nm) + '<p class="muted" style="margin:8px 0 0">落とした国 <b>' + MY.streak + '</b> ・ まけ <b>' + MY.losses + '</b> / 3(あと ' + (3 - MY.losses) + '回で没収) ・ 最高 <b>' + (r.bestStreak || 0) + '</b></p></div>' +
       '<div class="card"><h2>ランキング</h2><div class="seg" id="mtab"><button data-t="monthly" aria-pressed="true">今月</button><button data-t="total" aria-pressed="false">累計</button></div><div id="mrk"></div></div>', 'home');
@@ -3727,15 +3733,15 @@ function mysteryView() {
 }
 function startMystery() {
   mymLoadImg();
-  sub('歴史推理', '<div class="skel" style="height:300px"></div>', 'mystery');
+  mySub_('<div class="skel" style="height:300px"></div>', 'mystery');
   api('mystery_start').then(function (st) {
-    if (st.empty) return sub('歴史推理', '<div class="card"><p>' + esc(st.message) + '</p></div>', 'mystery');
+    if (st.empty) return mySub_('<div class="card"><p>' + esc(st.message) + '</p></div>', 'mystery');
     MY.story = st; MY.round = 1; mysIntro();
   }).catch(function (e) { offErr('歴史推理', e, 'mystery'); });
 }
 function mysIntro() {
   var st = MY.story;
-  sub('事件', '<div class="card"><div style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.1em">' + (st.rare ? 'Aチーム編・幕末' : 'Bチーム編・戦国') + '</div><div style="font-size:21px;font-weight:700;margin:4px 0 10px">' + esc(st.title) + '</div><p style="line-height:1.8;margin:0">' + linkify(st.intro) + '</p>' +
+  mySubT_('事件', '<div class="card"><div style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.1em">' + (st.rare ? 'Aチーム編・幕末' : 'Bチーム編・戦国') + '</div><div style="font-size:21px;font-weight:700;margin:4px 0 10px">' + esc(st.title) + '</div><p style="line-height:1.8;margin:0">' + linkify(st.intro) + '</p>' +
     '<p class="muted" style="margin:12px 0 0">容疑者: ' + st.cast.map(esc).join('・') + '</p><div class="mycast" style="margin-top:12px">' + st.cast.map(function (p) { return '<div class="pc" style="cursor:default"><img src="' + esc(myImg(st, p)) + '" alt="' + esc(p) + '" referrerpolicy="no-referrer"><span>' + esc(p) + '</span></div>'; }).join('') + '</div><div class="small" style="margin-top:12px;line-height:1.7">🎭 この中に<b>犯人が1人</b>。<b>共犯</b>がいることもあり、犯人をかばって みんなを惑わします。ほかの人は<b>一般</b>です。表情や動きは雰囲気づくりで、犯人かどうかとは関係ありません。</div></div><button class="btn" id="mst">証言を聞く</button><p class="small" style="margin:10px 4px">残り ' + st.remaining + ' 件(全 ' + st.total + ' 件)</p>', 'mystery');
   $('#mst').onclick = mysRound;
 }
@@ -3750,7 +3756,7 @@ function mysRound() {
     var ex = myExp(t.person, MY.round, t.answer);
     return '<div class="wc"><div class="wf ' + ex[0] + '"><img src="' + esc(myImg(st, t.person)) + '" alt="' + esc(t.person) + '" referrerpolicy="no-referrer"></div><div class="in"><div class="muted">第' + MY.round + 'ラウンド ・ ' + (i + 1) + '/5</div><div class="pn">🗣️ ' + esc(t.person) + '</div><div class="q">Q. ' + esc(t.question) + '</div><div class="a">「' + esc(t.answer) + '」</div></div></div>';
   }).join('');
-  sub('第' + MY.round + 'ラウンド', '<p style="margin:0 2px 12px;line-height:1.7"><b>' + esc(r.lead || '証言を集めよう。') + '</b></p><div class="hscroll" id="hs">' + cards + '</div><div class="dots" id="dts">' + r.talks.map(function (_, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p class="small" style="text-align:center;margin:0 0 14px">← 横にスワイプして、5人の証言を聞きましょう →</p>' +
+  mySubT_('第' + MY.round + 'ラウンド', '<p style="margin:0 2px 12px;line-height:1.7"><b>' + esc(r.lead || '証言を集めよう。') + '</b></p><div class="hscroll" id="hs">' + cards + '</div><div class="dots" id="dts">' + r.talks.map(function (_, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p class="small" style="text-align:center;margin:0 0 14px">← 横にスワイプして、5人の証言を聞きましょう →</p>' +
     '<button class="btn" id="mvote">🗳️ 犯人に投票する</button>' + (MY.round < 3 ? '<div style="height:10px"></div><button class="btn ghost" id="mnext">次のラウンドへ →</button>' : '<p class="small" style="margin:10px 4px;text-align:center;color:var(--red);font-weight:700">最終ラウンドです。犯人だと思う人に投票してください。</p>'), 'mystery');
   var hs = $('#hs');
   hs.onscroll = function () { var i = Math.round(hs.scrollLeft / (hs.scrollWidth / 5)); Array.prototype.forEach.call(document.querySelectorAll('#dts i'), function (d, k) { d.className = k === i ? 'on' : ''; }); };
@@ -3759,7 +3765,7 @@ function mysRound() {
 }
 function mysVote() {
   var st = MY.story;
-  sub('投票', '<div class="card"><h2>犯人はだれ?</h2><p class="muted" style="margin:0 0 10px">第' + MY.round + 'ラウンドで投票します(投票するとすぐ結果が出ます)。</p>' + '<div class="mycast">' + st.cast.map(function (p) { return '<button class="pc" data-p="' + esc(p) + '"><img src="' + esc(myImg(st, p)) + '" alt=""><span>' + esc(p) + '</span></button>'; }).join('') + '</div></div><button class="btn ghost" id="mbk">← 証言にもどる</button>', 'mystery');
+  mySubT_('投票', '<div class="card"><h2>犯人はだれ?</h2><p class="muted" style="margin:0 0 10px">第' + MY.round + 'ラウンドで投票します(投票するとすぐ結果が出ます)。</p>' + '<div class="mycast">' + st.cast.map(function (p) { return '<button class="pc" data-p="' + esc(p) + '"><img src="' + esc(myImg(st, p)) + '" alt=""><span>' + esc(p) + '</span></button>'; }).join('') + '</div></div><button class="btn ghost" id="mbk">← 証言にもどる</button>', 'mystery');
   $('#mbk').onclick = mysRound;
   Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (b) {
     b.onclick = function () {
@@ -3783,7 +3789,7 @@ function mysResult(r) {
   var sPrev = MY.streak || 0;
   if (r.scored) { MY.streak = typeof r.streak === 'number' ? r.streak : (r.win ? Math.min(20, sPrev + 1) : sPrev); MY.losses = r.losses || 0; }
   if (r.scored && r.forfeit) mymCaps(0);
-  sub('結果', h, 'mystery');
+  mySubT_('結果', h, 'mystery');
   mymBindPick(sPrev + 1);
   $('#mnx').onclick = startMystery; $('#mrk').onclick = function () { go('mystery'); };
 }
@@ -5218,7 +5224,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=67'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=68'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
@@ -7358,7 +7364,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ hmchat: hmChatView, o_circlog: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ hmchat: hmChatView, o_circlog: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
