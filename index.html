@@ -1275,12 +1275,6 @@ function heroNotes(me) {
     return '<div class="hq" data-sid="' + esc(e.id) + '"><div class="hqt">' + md + ' ' + esc(e.title) + 'は、出席可能ですか?<small style="display:block;font-weight:600;font-size:12px;opacity:.7">(役員・管理者の確認です。対象外もえらべます)</small></div><div class="hqb"><button type="button" class="hqy" data-sans="参加">参加</button><button type="button" class="hqy" data-sans="不参加">不参加</button><button type="button" class="hqy" data-sans="対象外">対象外</button></div></div>';
   }).join('');
   var cmd = new Date(), cmv = (cmd.getMonth() + 1) * 100 + cmd.getDate();
-  // おえかき: 「年間お題大賞」(月ごとのお題)と「一筆書きコンクール年間大賞」(12月)のお知らせ。1回開いたら消える
-  var dsn = lsGet_('hmtDrSeen', {}), dY = cmd.getFullYear(), dM = cmd.getMonth() + 1;
-  var dEv = [['oshogatsu', 'お正月', 1], ['setsubun', '節分', 2], ['valentine', 'バレンタイン', 2], ['hinamatsuri', 'ひな祭り', 3], ['kodomo', 'こどもの日', 5], ['haha', '母の日', 5], ['chichi', '父の日', 6], ['keirou', '敬老の日', 9], ['sports', 'スポーツの日', 10], ['halloween', 'ハロウィン', 10], ['xmas', 'クリスマス', 12]].filter(function (x) { return x[2] === dM; });
-  if (dEv.length && !dsn['e' + dY + '-' + dM]) n.push({ k: 'tips', t: '年間お題大賞 ' + dEv.map(function (x) { return esc(x[1]); }).join('・') + ' の絵を募集中!<br>ひとりでかいて、出品できます。', l: 'ゲーム', go: dEv.length === 1 ? 'free:' + dEv[0][0] : 'contest', sk: 'e' + dY + '-' + dM });
-  var dPh = cmv >= 1201 && cmv <= 1214 ? 'submit' : cmv >= 1215 && cmv <= 1225 ? 'vote' : cmv >= 1226 && cmv <= 1231 ? 'result' : '';
-  if (dPh && !dsn['c' + dY + dPh]) n.push({ k: 'tips', t: '一筆書きコンクール年間大賞 ' + (dPh === 'submit' ? '出品受付中!<br>おえかきゲームの「みんなのコンクール」から出品できます。' : dPh === 'vote' ? '投票受付中!<br>おえかきゲームから投票できます。' : '結果発表!<br>おえかきゲームで見られます。'), l: 'ゲーム', go: 'top', sk: 'c' + dY + dPh });
   return n.length || tq ? '<div class="hnotes">' + tq + n.map(function (x) { return '<button class="hn' + (x.red ? ' ntred' : '') + '" data-hk="' + x.k + '"' + (x.tab ? ' data-ht="' + x.tab + '"' : '') + (x.go ? ' data-hg="' + x.go + '"' : '') + (x.sk ? ' data-hs="' + x.sk + '"' : '') + ' aria-label="' + esc(x.l) + 'を開く"><span class="hnt">' + x.t + '</span><span class="hni">' + svg(x.k) + '<small>' + esc(x.l) + '</small></span></button>'; }).join('') + '</div>' : '';
 }
 function hardRefresh() {
@@ -1365,7 +1359,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-12 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1398,7 +1392,7 @@ function homeView() {
       }).catch(function (e) { Array.prototype.forEach.call(box.querySelectorAll('.hqy'), function (x) { x.disabled = false; }); toast(e.message); });
     };
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.hn'), function (b) { b.onclick = function () { window.HP_OPEN = b.dataset.ht || ''; if (b.dataset.hs) { var sn = lsGet_('hmtDrSeen', {}); sn[b.dataset.hs] = 1; lsSet_('hmtDrSeen', sn); } window.HMD_GAME_GO = b.dataset.hg || ''; openTile(b.dataset.hk); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.hn'), function (b) { b.onclick = function () { window.HP_OPEN = b.dataset.ht || ''; window.HMD_GAME_GO = ''; openTile(b.dataset.hk); }; });
   prefetchLists();
   welShow_();
 }
@@ -3710,8 +3704,6 @@ function imgAdminView() {
     var h = '<p class="muted" style="margin:0 4px 12px">登録した画像は、ゲーム中にランダムで表示されます。何も登録していないときは、標準の画像を使います。画像をタップすると、有効/無効を切り替えます。</p>';
     var hl = d.hundred || [];
     h += '<div class="card"><h2>🎮 100万円ゲーム: トップ画像</h2><div class="thumbs">' + hl.map(function (x) { return '<button data-id="' + esc(x.id) + '" aria-label="画像 タップで無効にする"><img src="' + esc(x.url) + '" alt="" referrerpolicy="no-referrer"></button>'; }).join('') + '</div><p class="muted" style="margin:6px 0 8px">' + hl.length + '枚(いちばん新しい1枚が表示されます。タップで無効にできます)</p><label class="sbtn" style="cursor:pointer">＋ 画像を追加<input type="file" accept="image/*" hidden data-p="100万円ゲーム" data-u="トップ"></label></div>';
-    var dl = d.draw || [];
-    h += '<div class="card"><h2>🎨 おえかきゲーム: トップ画像</h2><div class="thumbs">' + dl.map(function (x) { return '<button data-id="' + esc(x.id) + '" aria-label="画像 タップで無効にする"><img src="' + esc(x.url) + '" alt="" referrerpolicy="no-referrer"></button>'; }).join('') + '</div><p class="muted" style="margin:6px 0 8px">' + dl.length + '枚(いちばん新しい1枚が表示されます。タップで無効にできます)</p><label class="sbtn" style="cursor:pointer">＋ 画像を追加<input type="file" accept="image/*" hidden data-p="おえかきゲーム" data-u="トップ"></label></div>';
     var bs = d.busho || [];
     var hb = '<div class="card"><h2>🗺️ すごろく 国取り(中国): 武将の画像</h2><p class="muted" style="margin:0 0 6px">中国の陣地に立つ武将の画像です。登録がなければ標準の絵を使います。</p>' + bs.map(function (b) { return '<div style="margin-top:8px"><b>' + esc(b.name) + '</b> <span class="muted">' + b.list.length + '枚</span><div class="thumbs">' + b.list.map(function (x) { return '<button data-id="' + esc(x.id) + '" aria-label="画像 タップで無効にする"><img src="' + esc(x.url) + '" alt="" referrerpolicy="no-referrer"></button>'; }).join('') + '</div><label class="sbtn" style="cursor:pointer">＋ 画像を追加<input type="file" accept="image/*" hidden data-p="' + esc(b.name) + '" data-u="陣地"></label></div>'; }).join('') + '</div>';
     h += hb;
@@ -5135,7 +5127,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=66'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=67'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
@@ -5233,12 +5225,6 @@ function bdBind(items, par, kind, list, redraw, opt) {
   });
 }
 /** 本文の中の写真の印 [[写真:ID]] を、写真に直して表示する */
-function showCert(id) {
-  var run = function () { window.HmtDraw.cert({ call: function (a, b) { return api(a, b); } }, id); };
-  if (window.HmtDraw) return run();
-  var sc = document.createElement('script'); sc.src = 'quiz-draw.js?v=11'; sc.onload = run; sc.onerror = function () { toast('よみこめませんでした。通信を たしかめてください'); }; document.head.appendChild(sc);
-}
-document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-cert]') : null; if (b) { e.preventDefault(); showCert(b.getAttribute('data-cert')); } });
 function phUrl(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 800); }
 function bodyHtml(b) {
   var ids = [], certs = [], txt = String(b == null ? '' : b).replace(/\n?\[\[賞状:([A-Za-z0-9_~-]+)\]\]/g, function (m, id) { certs.push(id); return ''; }).replace(/\n?\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; });
