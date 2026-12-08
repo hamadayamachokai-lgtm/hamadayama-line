@@ -1345,13 +1345,14 @@ var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter',
   'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics'];
 var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
-function tpOrdered_(list) { var ord = tpGet_('order', []); if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
+function tpOrdered_(list) { var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
+  if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
 function mustKeys_() { var me = S.me, a = (me && me.must) || []; return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }
 function quickList_() { var mu = mustKeys_(); return mu.concat(tpGet_('quick', []).filter(function (k) { return mu.indexOf(k) < 0; })); }
 function homeView() {
   var keepY = document.querySelector('#app .tile') ? window.scrollY : (S.homeY || 0);   // 同じ画面の描きなおしなら今の位置、ほかの画面から戻ったなら前の位置
-  var me = S.me, sections = {}, order = [], tpHide = tpGet_('hide', []), tpQuick = quickList_();
+  var me = S.me, sections = {}, order = [], tpHide = S.demo ? [] : tpGet_('hide', []), tpQuick = S.demo ? [] : quickList_();
   tpMenu_();
   tpOrdered_(me.menu).forEach(function (m) { if (m.key === 'mystery' || (m.key === 'help' && !m.ready)) return; /* 歴史推理は GAME の中にあります */ if (tpHide.indexOf(m.key) >= 0 && m.key !== 'a_admin') return; if (isOfficer() && m.section === 'common' && (m.key === 'headchg' || m.key === 'opq' || m.key === 'ctc')) return; /* 役員のみんなのメニューには出さない */ if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); });
   order.sort(function (a, b) { return ['common', 'officer', 'admin'].indexOf(a) - ['common', 'officer', 'admin'].indexOf(b); });
@@ -1361,7 +1362,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -7253,7 +7254,7 @@ function faEdit(f) {
 /* 管理者専用「デモ画面」: 一般会員に見える画面で、ホームを開く(見え方の確認用。上の帯の「管理者にもどる」で戻る) */
 function demoStart_() {
   api('demo_menu').then(function (d) {
-    S.demoSave = S.me; var m = JSON.parse(JSON.stringify(S.me)); m.role = d.role; m.roles = [d.role]; m.menu = d.menu; m.must = []; S.me = m; S.demo = true;
+    S.demoSave = S.me; var m = JSON.parse(JSON.stringify(S.me)); m.role = d.role; m.roles = [d.role]; m.menu = d.menu.filter(function (x) { return x.key !== 'hmchat'; }); /* マッチング連絡は、マッチ中の方だけ */ m.must = []; S.me = m; S.demo = true;
     try { toast('デモ画面です(一般会員の見え方)'); } catch (e) { /* 無視 */ }
     if (location.hash === '' || location.hash === '#home') route(); else go('home');
   }).catch(function (e) { toast(e.message); });
