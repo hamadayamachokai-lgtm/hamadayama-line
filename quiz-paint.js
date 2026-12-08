@@ -1,5 +1,5 @@
 /* お絵描き(quiz.js の GAME メニューから呼ばれます: HmtPaint.start(api))
-   ただ たのしく かくだけ(コンテスト・順位・出品なし)。サーバーも使いません。
+   ただ たのしく かくだけ。サーバーも使いません。
    えんぴつ / 水彩 / ドット(マス目) / スタンプ / けしごむ。もどす・ぜんぶけす・画像にして保存(長押し) */
 (function () {
   'use strict';
@@ -60,8 +60,7 @@
       '<div class="pts" id="pts">' + STAMPS.map(function (c) { return '<b data-s="' + c + '" role="button">' + c + '</b>'; }).join('') + '</div>' +
       '<div class="ptr" id="ptd"><span>マスの数</span><button type="button" class="qb sm" data-g="16" style="width:auto">16×16</button><button type="button" class="qb sm" data-g="32" style="width:auto">32×32</button><button type="button" class="qb sm" data-g="48" style="width:auto">48×48</button></div>' +
       '<div class="ptr" id="ptr"><span id="ptrl">ふとさ</span><input type="range" id="ptz" min="2" max="40" value="' + size + '"></div>' +
-      '<div class="pta"><button type="button" id="ptun">もどす</button><button type="button" id="ptcl">ぜんぶ けす</button><button type="button" id="ptsv">画像にする</button></div>' +
-      '<p class="qm" style="margin:0">ただ たのしく かくだけ。順位や 出品は ありません。かいた絵は このスマホの中だけです。</p>');
+      '<div class="pta"><button type="button" id="ptun">もどす</button><button type="button" id="ptcl">ぜんぶ けす</button><button type="button" id="ptsv">画像にする</button></div>');
     cv = $('#ptc'); cx = cv.getContext('2d'); blank(); bindCanvas();
     $('#ptback').onclick = function () { A.hub(); };
     Array.prototype.forEach.call(document.querySelectorAll('#ptt button'), function (b) { b.onclick = function () { tool = b.dataset.t; if (tool === 'eraser' && color === '#ffffff') color = '#e53935'; ui(); }; });
