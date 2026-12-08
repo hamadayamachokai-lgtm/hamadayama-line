@@ -271,9 +271,10 @@
     id: 'kar', title: 'カルタ', hidden: false, rt: true, min: 2, max: 4, bots: [1, 3],
     init: function (n, names, opts) {
       var gn = opts && KG[opts.genre] ? opts.genre : 'koto', D = KG[gn].d;
-      var ix = []; for (var i = 0; i < D.length; i++) ix.push(i); shuf(ix); var cards = ix.slice(0, 8), q = []; for (i = 0; i < 8; i++) q.push(i); shuf(q);
+      var lv = opts && +opts.lv >= 1 && +opts.lv <= 3 ? +opts.lv : 2, N = Math.min(D.length, [8, 12, 16][lv - 1]);   // レベル: 1=8まい・のんびりロボ / 2=12まい / 3=16まい・はやいロボ
+      var ix = []; for (var i = 0; i < D.length; i++) ix.push(i); shuf(ix); var cards = ix.slice(0, N), q = []; for (i = 0; i < N; i++) q.push(i); shuf(q);
       var sc = []; for (i = 0; i < n; i++) sc.push(0);
-      return { g: 'kar', gn: gn, phase: 'play', n: n, nm: names.slice(0, n), cards: cards, own: [-1, -1, -1, -1, -1, -1, -1, -1], q: q, qi: 0, sc: sc, msg: KG[gn].q + 'を 見て、' + KG[gn].hint, over: false, win: [] };
+      return { g: 'kar', gn: gn, lv: lv, phase: 'play', n: n, nm: names.slice(0, n), cards: cards, own: cards.map(function () { return -1; }), q: q, qi: 0, sc: sc, msg: KG[gn].q + 'を 見て、' + KG[gn].hint, over: false, win: [] };
     },
     turnOf: function (S) { return S.over ? -1 : 0; },
     apply: function (S0, m) {
@@ -284,11 +285,11 @@
       } else { S.sc[p] = Math.max(0, S.sc[p] - 1); S.msg = S.nm[p] + 'さん おてつき(-1てん)'; }
       return S;
     },
-    botMs: function () { return 2200 + Math.random() * 2600; },
+    botMs: function (S) { var l = (S && S.lv) || 2; return l === 1 ? 3600 + Math.random() * 3400 : l === 3 ? 1300 + Math.random() * 1700 : 2200 + Math.random() * 2600; },
     bot: function (S) {
       var p = 1 + Math.floor(Math.random() * (S.n - 1)), left = []; S.own.forEach(function (o, k) { if (o === -1) left.push(k); });
-      if (window.HMT_TUT || Math.random() < 0.3) return null;   // チュートリアル中は、ロボットは取らない
-      return { p: p, take: Math.random() < 0.88 ? S.q[S.qi] : left[Math.floor(Math.random() * left.length)] };
+      var l = S.lv || 2; if (window.HMT_TUT || Math.random() < (l === 1 ? 0.45 : l === 3 ? 0.12 : 0.3)) return null;   // チュートリアル中は、ロボットは取らない
+      return { p: p, take: Math.random() < (l === 1 ? 0.75 : l === 3 ? 0.97 : 0.88) ? S.q[S.qi] : left[Math.floor(Math.random() * left.length)] };
     },
     html: function (S, v, sel) {
       var gn = S.gn || 'koto', D = KG[gn].d, both = v < 0, who = both ? (sel[0] || 0) : v, h = '<div class="pcs">' + esc(S.msg) + '</div>';
@@ -367,26 +368,27 @@
   function row(label, id, opts) { return '<label class="pcrw"><span>' + label + '</span><select class="pcsel" id="' + id + '">' + opts + '</select></label>'; }
   function setup(id) {
     var G = GAMES[id], st = window.__pcs = window.__pcs || {};
-    var S = st[id] = st[id] || { mode: 'solo', bots: 1, pn: 2, genre: 'koto', size: 20, lvl: 0.75, ex: 1 };
+    var S = st[id] = st[id] || { mode: 'solo', bots: 1, pn: 2, genre: 'koto', lv: 2, size: 20, lvl: 0.75, ex: 1 };
     function nOf() { return S.mode === 'solo' ? S.bots + 1 : S.pn; }
     function paint() {
       var h = '<h2 class="hph">' + esc(G.title) + '</h2><div class="card hpq">';
       h += row('あそびかた', 'sMode', opt('solo', '一人モード', S.mode) + opt('pass', '1台で遊ぶ', S.mode) + opt('net', 'オンライン', S.mode));
       if (S.mode === 'solo') { var o = ''; for (var x = G.bots[0]; x <= G.bots[1]; x++) o += opt(x, x + '人', S.bots); h += row('ロボットの数', 'sBots', o); }
       if (S.mode === 'pass') { o = ''; for (x = 2; x <= G.max; x++) o += opt(x, x + '人', S.pn); h += row('人数', 'sPn', o); for (var i = 0; i < S.pn; i++) h += '<input class="pcin" id="pn' + i + '" maxlength="6" placeholder="プレイヤー' + (i + 1) + '" value="' + esc((window.__pcn || [])[i] || '') + '">'; }
+      if (id === 'kar') h += row('レベル', 'sKl', opt(1, '1 やさしい', S.lv) + opt(2, '2 ふつう', S.lv) + opt(3, '3 むずかしい', S.lv)) + '<div class="small" style="margin:-2px 0 6px">' + ['とりふだ 8まい・ロボは のんびり', 'とりふだ 12まい・ロボは ふつう', 'とりふだ 16まい・ロボは はやくて ミスが すくない'][S.lv - 1] + '</div>';
       if (id === 'kar') h += row('ジャンル', 'sGn', Object.keys(KG).map(function (k) { return opt(k, KG[k].label, S.genre); }).join(''));
       if (id === 'mem') { h += row('カードの数', 'sSz', opt(12, '12まい', S.size) + opt(20, '20まい', S.size) + opt(30, '30まい', S.size)); if (S.mode === 'solo') h += row('ロボの記憶', 'sLv', opt(0.5, '低い', S.lvl) + opt(0.75, 'ふつう', S.lvl) + opt(0.95, '高い', S.lvl)); }
       if (id === 'pk') h += row('交換回数', 'sEx', opt(1, '1回', S.ex) + opt(2, '2回', S.ex) + opt(3, '3回', S.ex));
       h += '<button type="button" class="qb pri" id="go" style="margin-top:12px">' + (S.mode === 'net' ? 'へやへ' : 'スタート') + '</button></div><button type="button" class="qb" id="sback">もどる</button>';
       A.draw(h);
       function on(i, f) { var e = $('#' + i); if (e) e.onchange = function () { keep(); f(e.value); paint(); }; }
-      on('sMode', function (v) { S.mode = v; }); on('sBots', function (v) { S.bots = +v; }); on('sPn', function (v) { S.pn = +v; }); on('sGn', function (v) { S.genre = v; });
+      on('sMode', function (v) { S.mode = v; }); on('sBots', function (v) { S.bots = +v; }); on('sPn', function (v) { S.pn = +v; }); on('sGn', function (v) { S.genre = v; }); on('sKl', function (v) { S.lv = +v; });
       on('sSz', function (v) { S.size = +v; }); on('sLv', function (v) { S.lvl = +v; }); on('sEx', function (v) { S.ex = +v; });
       $('#sback').onclick = hub; $('#go').onclick = go;
     }
     function keep() { if (S.mode !== 'pass') return; window.__pcn = []; for (var i = 0; i < 5; i++) { var e = $('#pn' + i); if (e) window.__pcn[i] = e.value; } }
     function go() {
-      var opts = id === 'mem' ? { size: S.size } : id === 'kar' ? { genre: S.genre } : id === 'pk' ? { ex: S.ex } : {};
+      var opts = id === 'mem' ? { size: S.size } : id === 'kar' ? { genre: S.genre, lv: S.lv } : id === 'pk' ? { ex: S.ex } : {};
       if (S.mode === 'net') return net(id, opts);
       var names = [], n = nOf();
       if (S.mode === 'solo') { names.push('あなた'); for (var i = 1; i < n; i++) names.push('ロボ' + 'ABCD'.charAt(i - 1)); }
