@@ -1369,7 +1369,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-05 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-06 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2962,6 +2962,9 @@ function pinsSet(a) { try { localStorage.setItem('hmd_chat_pins', JSON.stringify
 var PINS_MEM = null, HIDE_MEM = null;
 function hidGet() { return []; try { var a = JSON.parse(localStorage.getItem('hmd_chat_hide') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return HIDE_MEM || []; } }
 function hidSet(a) { try { localStorage.setItem('hmd_chat_hide', JSON.stringify(a.slice(-200))); } catch (e) { HIDE_MEM = a; } }
+/** 役員のチャット: 「重要」(薄い赤)の印は、この端末に覚えます */
+function impGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_chat_imp') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function impSet_(a) { try { localStorage.setItem('hmd_chat_imp', JSON.stringify(a.slice(-300))); } catch (e) { /* 保存できなくても動く */ } }
 function mailView() {
   if (!MEM.mail_list) sub('チャット', '<div class="skel" style="height:260px"></div>');
   swrList('mail_list', function (d) {
@@ -3017,9 +3020,10 @@ function mailView() {
         var sn = Array.from(mailSubj(m.subject).replace(/\s+/g, ' ').trim()), sj = sn.slice(0, 40).join('') + (sn.length > 40 ? '…' : '');
         var cn = (m.grp || [m]).reduce(function (a, y) { return a + (y.tot || 1); }, 0), chip = function (t, c) { return '<span style="display:inline-block;margin:1px 3px 1px 0;padding:1px 8px;border-radius:99px;font-size:12px;line-height:1.5;background:' + c + ';color:#1f2a37">' + esc(t) + '</span>'; };
         var tags = !m.mine && !m.watch && m.kind !== '助け合い' ? ((m.info ? (m.info.ad ? chip('📍' + m.info.ad, '#e8f0fb') : '') + (m.info.gr ? chip(m.info.gr, '#eaf6ee') : '') + (m.info.hd ? chip('回覧元 ' + m.info.hd, '#fff3d6') : '') : '') + chip('やりとり ' + cn + '回', '#f1e9fb')) : '';
-        return '<div class="card" style="margin:0 0 10px;' + (m.unread ? 'border-left:5px solid #d9363e' : '') + '"><button type="button" data-open="' + esc(m.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box"><div style="font-weight:800;font-size:16px;line-height:1.5">' + (m.unread ? '<span style="color:#d9363e">● </span>' : '') + title + '</div>' +
+        var imp = m.important || (m.grp || [m]).some(function (y) { return impGet_().indexOf(y.id) >= 0; });
+        return '<div class="card mcd" data-cid="' + esc(m.id) + '" style="margin:0 0 10px;touch-action:pan-y;transition:transform .15s;' + (imp ? 'background:#fde8e8;' : '') + (m.unread ? 'border-left:5px solid #d9363e' : '') + '"><button type="button" data-open="' + esc(m.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box"><div style="font-weight:800;font-size:16px;line-height:1.5">' + (m.unread ? '<span style="color:#d9363e">● </span>' : '') + title + '</div>' +
           '<div style="font-size:14px;margin:3px 0;color:var(--sub,#555)">' + esc(sj || '(写真)') + '</div><div>' + tags + '</div><div class="small" style="margin-top:2px">' + esc(fmtMd(m.date)) + '</div></button>' +
-          '<div style="margin-top:8px;display:flex;gap:8px"><button type="button" class="sbtn" data-rp="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">返信</button><button type="button" class="sbtn" data-fw="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">転送</button>' + (m.status || m.canDelete ? '<button type="button" class="sbtn" data-mo="' + esc(m.id) + '" style="min-height:38px;padding:4px 14px;margin-left:auto">…</button>' : '') + '</div></div>';
+          '<div style="margin-top:8px;display:flex;gap:8px"><button type="button" class="sbtn" data-rp="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">返信</button><button type="button" class="sbtn" data-fw="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">転送</button>' + '<button type="button" class="sbtn" data-mo="' + esc(m.id) + '" style="min-height:38px;padding:4px 14px;margin-left:auto">…</button>' + '</div></div>';
       }
       var any = false, out = secs.map(function (sc) {
         if ((sc.hide0 || F !== 'all') && !sc.rows.length) return '';
@@ -3038,7 +3042,47 @@ function mailView() {
         }
         b.onclick = function () { if (long) { long = false; return; } go('mail/' + b.dataset.open); };
       });
-      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-mo]'), function (b) { b.onclick = function (e) { e.stopPropagation(); mailMoreSheet(d, b.dataset.mo, draw); }; });
+      /* 役員: 右から左へスライド=削除 / 左から右へスライド=重要(薄い赤) */
+      function chatRemove_(x, mode, then) {
+        var ok = function () {
+          var p = x.peerKey ? api('mail_peer_clear', { key: x.peerKey, mode: mode }) : (mode === 'delete' && x.canDelete ? api('mail_delete', { id: x.id }) : Promise.reject(new Error(mode === 'delete' ? 'このチャットは、削除できません' : 'このチャットは、非表示にできません')));
+          p.then(function () { d.mails = d.mails.filter(function (y) { return x.peerKey ? y.peerKey !== x.peerKey : y.id !== x.id; }); MEM.mail_list = d; toast(mode === 'delete' ? '削除しました' : '非表示にしました'); draw(); }).catch(function (e) { toast(e.message); if (then) then(); });
+        };
+        if (mode === 'delete') cf('このチャットを削除します(あなたの画面から消えます)。よろしいですか?', ok); else ok();
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist .mcd'), function (c) {
+        var x = d.mails.filter(function (y) { return y.id === c.dataset.cid; })[0]; if (!x) return;
+        var sx = 0, sy = 0, dx = 0, on = false, moved = false;
+        c.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-rp],[data-fw],[data-mo]')) return; on = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; });
+        c.addEventListener('pointermove', function (e) { if (!on) return; dx = e.clientX - sx; var dy = e.clientY - sy; if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) { moved = true; c.style.transform = 'translateX(' + Math.max(-140, Math.min(140, dx)) + 'px)'; c.style.background = dx < 0 ? '#ececec' : '#fde8e8'; } });
+        var end = function () {
+          if (!on) return; on = false; c.style.transform = '';
+          if (!moved) return;
+          c.dataset.sw = '1'; setTimeout(function () { delete c.dataset.sw; }, 300);
+          if (dx <= -90) { c.style.background = ''; chatRemove_(x, 'delete', draw); }
+          else if (dx >= 90) { var im = impGet_(), ids = (x.grp || [x]).map(function (y) { return y.id; }), has = ids.some(function (i) { return im.indexOf(i) >= 0; }); im = im.filter(function (i) { return ids.indexOf(i) < 0; }); if (!has) im = im.concat(ids); impSet_(im); toast(has ? '重要を外しました' : '重要にしました'); draw(); }
+          else draw();
+        };
+        c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+        c.addEventListener('click', function (e) { if (c.dataset.sw) { e.stopPropagation(); e.preventDefault(); } }, true);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-mo]'), function (b) { b.onclick = function (e) {
+        e.stopPropagation(); var x = d.mails.filter(function (y) { return y.id === b.dataset.mo; })[0]; if (!x) return;
+        var ov = document.createElement('div'); ov.className = 'msheet';
+        ov.innerHTML = '<div><b>' + esc(x.mine ? (x.to || '') : (x.sender || '')) + '</b><p class="small" id="mopv" style="margin:4px 0 8px"></p>' +
+          '<button type="button" class="o" id="mo-del">🗑 削除</button>' + (x.peerKey ? '<button type="button" class="o" id="mo-hide">🙈 非表示</button>' : '') +
+          '<button type="button" class="o" id="mo-rd">👁 既読者確認</button><button type="button" class="o" id="mo-rp">💬 返信者確認</button>' +
+          '<button type="button" class="o" id="mo-x" style="justify-content:center;color:var(--sub)">とじる</button></div>';
+        document.body.appendChild(ov);
+        var close = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+        ov.onclick = function (ev) { if (ev.target === ov) close(); }; ov.querySelector('#mo-x').onclick = close;
+        ov.querySelector('#mo-del').onclick = function () { close(); chatRemove_(x, 'delete'); };
+        var hb = ov.querySelector('#mo-hide'); if (hb) hb.onclick = function () { close(); chatRemove_(x, 'hide'); };
+        var show = function (which) { var pv = ov.querySelector('#mopv'); pv.textContent = '確認しています…'; api('mail_peek', { id: x.id }).then(function (p) {
+          pv.textContent = which === 'rd' ? ('既読 ' + p.readCount + '件' + (p.readers && p.readers.length ? ':' + p.readers.join('・') : '') + (p.unread && p.unread.length ? ' / 未読 ' + p.unread.join('・') : '')) : ('返信した人 ' + ((p.repliers || []).length ? (p.repliers || []).join('・') : 'まだいません'));
+        }).catch(function (er) { pv.textContent = er.message; }); };
+        ov.querySelector('#mo-rd').onclick = function () { show('rd'); }; ov.querySelector('#mo-rp').onclick = function () { show('rp'); };
+      }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-rp]'), function (b) { b.onclick = function (e) { e.stopPropagation(); go('mail/' + b.dataset.rp); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-fw]'), function (b) { b.onclick = function (e) { e.stopPropagation(); mailMoreSheet(d, b.dataset.fw, draw); setTimeout(function () { var a = document.getElementById('msasg'); if (a) a.click(); }, 80); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-lock]'), function (b) { b.onclick = function () {
