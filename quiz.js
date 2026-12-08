@@ -436,9 +436,9 @@
   function hub() {
     CURG = null; RUNF = null;
     try { if (window.HmtMode) window.HmtMode.chatOff(); } catch (e) { /* 無視 */ }
-    /* ゲームは、この7つだけ(ホームの画面と同じ、大きなボタン。絵文字なし) */
-    var G = [['gcards', 'カードゲーム'], ['gcube', 'ルービックキューブ'], ['gox', 'まるばつゲーム'], ['ghun', '100万円を死守しろ!'], ['gpuyo', 'ぽよぽよ'], ['gmys', '歴史推理'], ['gblk', 'ブロック組み立て']];
-    var run = { gcards: function () { openCards(); }, gcube: openCube, gox: ox, ghun: openHundred, gpuyo: function () { openPuzzle('puyo'); }, gmys: function () { location.hash = 'mystery'; }, gblk: function () { openPuzzle('block'); } };
+    /* ゲームは、この8つだけ(ホームの画面と同じ、大きなボタン。絵文字なし) */
+    var G = [['gcards', 'カードゲーム'], ['gcube', 'ルービックキューブ'], ['gox', 'まるばつゲーム'], ['ghun', '100万円を死守しろ!'], ['gpuyo', 'ぽよぽよ'], ['gmys', '歴史推理'], ['gblk', 'ブロック組み立て'], ['gpaint', 'お絵描き']];
+    var run = { gcards: function () { openCards(); }, gcube: openCube, gox: ox, ghun: openHundred, gpuyo: function () { openPuzzle('puyo'); }, gmys: function () { location.hash = 'mystery'; }, gblk: function () { openPuzzle('block'); }, gpaint: openPaint };
     function launch(k) { if (!run[k]) return; CURG = k; RUNF = run[k]; run[k](); }
     var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
     if (!document.getElementById('gcss3')) {
@@ -652,7 +652,7 @@
   function openCards(k) { loadGame('quiz-cards.js?v=16', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=6', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
-  function openDraw() { loadGame('quiz-draw.js?v=11', 'HmtDraw', 'おえかきを完成させろ', function (M) { M.start(api()); }); }
+  function openPaint() { loadGame('quiz-paint.js?v=1', 'HmtPaint', 'お絵描き', function (M) { M.start(api()); }); }
   function openHundred() { loadGame('quiz-hundred.js?v=12', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
   function toastMsg(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:99'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500); }
   function api() {
@@ -668,8 +668,6 @@
     function load() {
       fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (d) {
         DATA = d; V = {}; hub();
-        var gg = window.HMD_GAME_GO; window.HMD_GAME_GO = '';   // TOPのお知らせから: おえかきゲームへ直接
-        if (gg) { window.HMD_DRAW_GO = gg; try { openDraw(); } catch (e) { /* ゲームのメニューのまま */ } }
       }).catch(function () {
         root.innerHTML = '<div class="qc"><h2>よみこめませんでした</h2><p>通信を 確かめて、もう一度 おためしください。</p><button class="qb pri" id="qretry">もう一度</button></div>';
         document.getElementById('qretry').onclick = load;
