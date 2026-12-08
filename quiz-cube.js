@@ -1,475 +1,388 @@
-/* カードゲーム(quiz.js の GAME メニューから呼ばれます: HmtCards.start(api))
-   ババ抜き / 7並べ / ポーカー / 神経衰弱 … ひとり(ロボット対戦) ・ 1台で2〜5人 ・ 友達と対戦(へや。ホストが はじめる)
-   ソリティア … ひとりだけ
-   ゲームの中身は「状態(state)をうけとって、新しい状態を返す」だけの計算にしてあります(通信の へやでも おなじ計算)。 */
+/* ルービックキューブ(quiz.js の GAME メニューから呼ばれます: HmtCube.start(api))
+   レベル1〜5(2×2×2 〜 6×6×6)。ボタンで面をまわし、展開図(6めんを ひろげた図)で見ます。
+   ・特訓 … ひとりで れんしゅう(この端末に ベスト記録)
+   ・対戦 … ロボットと おなじ並びから よーいドン(先に そろえたら勝ち)
+   ・大会 … 町会みんなで 今週の おなじ並びに挑戦。ニックネームで 町会内ランキング(サーバー: cube_info / cube_submit / cube_nick) */
 (function () {
   'use strict';
-  var A, tm = null;
-  var SU = ['♠', '♥', '♦', '♣'], RN = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  function esc(s) { return A.esc(s); }
-  function $(s) { return A.root().querySelector(s); }
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function shuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function stopT() { if (tm) { clearTimeout(tm); tm = null; } }
-  function rk(c) { return c % 13; }
-  function su(c) { return Math.floor(c / 13); }
-  function red(c) { return c < 52 && (su(c) === 1 || su(c) === 2); }
+  var A, S = { mode: 'train', level: 1 }, tick = null, KEY = 'hmt_cube_v2';
+  var LV = [null,
+    { n: 2, mv: 8, t: '(2×2×2)', d: 'いちばん 小さい キューブ。8回かきまぜた形' },
+    { n: 3, mv: 12, t: '(3×3×3)', d: 'ふつうの ルービックキューブ。12回かきまぜた形' },
+    { n: 4, mv: 16, t: '(4×4×4)', d: '内側の段も まわります。16回かきまぜた形' },
+    { n: 5, mv: 20, t: '(5×5×5)', d: '大きい キューブ。20回かきまぜた形' },
+    { n: 6, mv: 24, t: '(6×6×6)', d: 'いちばん 大きい キューブ。24回かきまぜた形' }];
+  var COL = ['#f4f4f0', '#f7d21e', '#2e9d4a', '#2563c9', '#d93a2b', '#f08a1c'], CN = ['白', '黄', '緑', '青', '赤', '橙'];   // 0=上 1=下 2=前 3=後 4=右 5=左
+  var FACE = { U: { a: 1, s: 1, nm: '上' }, D: { a: 1, s: -1, nm: '下' }, F: { a: 2, s: 1, nm: '前' }, B: { a: 2, s: -1, nm: '後' }, R: { a: 0, s: 1, nm: '右' }, L: { a: 0, s: -1, nm: '左' } };
+  var NORM = { U: [0, 1, 0, 0], D: [0, -1, 0, 1], F: [0, 0, 1, 2], B: [0, 0, -1, 3], R: [1, 0, 0, 4], L: [-1, 0, 0, 5] };
+  var FK = ['U', 'D', 'F', 'B', 'R', 'L'];
 
-  var CSS = '@keyframes cjump{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px)}60%{transform:translateY(-26px)}}@keyframes cshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-6deg)}40%{transform:translateX(10px) rotate(6deg)}60%{transform:translateX(-8px) rotate(-4deg)}80%{transform:translateX(8px) rotate(4deg)}}' +
-    '#qz .cres{text-align:center;padding:18px 10px}#qz .cresc{height:84px;display:flex;justify-content:center;align-items:flex-end}#qz .cresb{font-size:3.4em;font-weight:900;letter-spacing:.08em;line-height:1.2;margin-top:8px}#qz .cres.win .pc{animation:cjump .9s ease-in-out infinite}#qz .cres.lose .pc{animation:cshake .7s ease-in-out infinite}' +
-    '#qz .pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:62px;border-radius:7px;background:#fff;border:2px solid #cfc7b4;font-weight:800;font-size:17px;line-height:1.05;box-sizing:border-box;vertical-align:top;margin:0 2px 4px;padding:0;font-family:inherit;cursor:default;color:#1b2438;position:relative}' +
-    '#qz .pc.r{color:#d0312d}#qz .pc.jk{color:#7a2fd0;font-size:11px}#qz .pc.bk{background:repeating-linear-gradient(45deg,#6a4bd6 0 6px,#8f78ec 6px 12px);border-color:#4a3399;color:transparent}' +
-    '#qz .pc.md{width:36px;height:50px;font-size:14px}#qz .pc.big{width:60px;height:84px;font-size:22px}#qz .pc.sm{width:28px;height:38px;font-size:11px;margin:0 1px 2px;border-width:1.5px}' +
-    '#qz button.pc{cursor:pointer}#qz .pc.sel{transform:translateY(-8px);border-color:#e0a300;box-shadow:0 0 0 2px #e0a300}#qz .pc.dim{opacity:.35}#qz .pc.ok{border-color:#1f7a4d;box-shadow:0 0 0 2px #1f7a4d}#qz .pc.tk{opacity:.18}' +
-    '#qz .pcw{margin:0 0 10px}#qz .pcrow{display:flex;align-items:center;gap:6px;margin:0 0 6px;flex-wrap:wrap}#qz .pcn{font-weight:800;min-width:5em}#qz .pcn.turn{color:#6a4bd6}#qz .pcs{background:#f4f1ff;border:2px solid #cfc7f0;border-radius:12px;padding:8px 10px;margin:0 0 10px;font-weight:800;line-height:1.5}' +
-    '#qz .pcb{display:grid;grid-template-columns:18px repeat(13,1fr);gap:2px;margin:0 0 4px;align-items:center}#qz .pcb i{font-style:normal;font-weight:800;text-align:center}#qz .pcb b{display:block;text-align:center;font-size:11px;font-weight:800;border-radius:4px;height:26px;line-height:24px;border:1.5px dashed #d8d1bd;color:transparent}#qz .pcb b.on{background:#fff;border:1.5px solid #8a8472;color:#1b2438}#qz .pcb b.on.r{color:#d0312d}' +
-    '#qz .pcg{display:grid;gap:5px;margin:8px 0}#qz .pcg .pc{width:100%;height:auto;aspect-ratio:5/7;margin:0}' +
-    '#qz .pcsol{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0 0 6px}#qz .pcsol .pc{width:100%;height:60px;margin:0;font-size:14px}#qz .pccol{position:relative;min-height:60px}#qz .pccol .pc{position:absolute;left:0;right:0}#qz .pc.ph{background:transparent;border:2px dashed #cfc7b4;color:#b5ad98}' +
-    '#qz .pcmode{display:grid;gap:8px;margin:8px 0}#qz .pcmode button{min-height:58px;margin:0;text-align:left;display:block}#qz .pcmode small{display:block;font-weight:500;opacity:.8}#qz .pcin{width:100%;box-sizing:border-box;font-size:1.1em;padding:10px;border:2px solid #cfc7b4;border-radius:12px;margin:0 0 6px;font-family:inherit}' +
-    '#qz .pcrw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-weight:800}#qz .pcsel{flex:1;max-width:62%;min-height:46px;font-size:1em;font-weight:700;border:2px solid #ccd;border-radius:10px;padding:0 8px;background:#fff;color:inherit}' +
-    '#qz .pcch{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#qz .pcch button{margin:0;min-width:48px;min-height:44px}' +
-    '#qz .pctab{position:relative;height:270px;margin:6px 0 10px;border-radius:50%/46%;background:radial-gradient(ellipse at center,#4f9a6a 0,#2f7a4c 70%,#236440 100%);border:5px solid #8b5a2b;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}#qz .pcseat{position:absolute;transform:translate(-50%,-50%);text-align:center;color:#fff;font-weight:800;font-size:.9em;width:36%;text-shadow:0 1px 2px rgba(0,0,0,.6)}' +
-    '#qz .pcseat .sn{display:inline-block;padding:1px 10px;border-radius:99px;background:rgba(0,0,0,.35);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qz .pcseat.turn .sn{background:#6a4bd6}#qz .pcseat.tg .sn{background:#e0a300;color:#222;text-shadow:none}#qz .pcseat.dn{opacity:.5}' +
-    '#qz .pcseat .bks{display:flex;justify-content:center;margin:4px 0 2px;min-height:30px}#qz .pcseat .bks .pc{width:18px;height:27px;margin:0 -5px;border-radius:4px;border-width:1.5px;box-shadow:0 1px 3px rgba(0,0,0,.4)}#qz .pcseat .pccnt{font-size:.8em;opacity:.95}' +
-    '#qz .pcdraw{background:#fff7e0;border:2px solid #e0a300;border-radius:14px;padding:8px;margin:0 0 10px;text-align:center}#qz .pcdraw .pc{width:34px;height:48px;margin:2px 1px}' +
-    '#qz .kmat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0;padding:12px 8px;border-radius:14px;background:repeating-linear-gradient(90deg,#9db97a 0 22px,#93b070 22px 24px);border:4px solid #6b4f2a;box-shadow:inset 0 0 12px rgba(0,0,0,.25)}' +
-    '#qz .kc{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:5/7;margin:0;padding:6px 3px;border-radius:7px;background:#fffaf0;border:3px solid #c0392b;box-shadow:0 3px 0 #b9a77c,0 5px 8px rgba(0,0,0,.3);font-family:inherit;font-weight:800;font-size:14px;line-height:1.25;color:#2b2118;box-sizing:border-box;cursor:pointer;min-width:0;overflow:hidden}' +
-    '#qz .kc::before{content:"";position:absolute;inset:3px;border:1px solid #e3c9a0;border-radius:4px;pointer-events:none}#qz .kc.v span{writing-mode:vertical-rl;text-orientation:upright;max-height:100%;letter-spacing:.05em}#qz .kc.h span{text-align:center;font-size:inherit}' +
-    '#qz .kc:active{transform:translateY(2px);box-shadow:0 1px 0 #b9a77c}#qz .kc.gone{cursor:default;background:#e9e1cc;border-color:#b3a98f;color:#9b9078;box-shadow:none;opacity:.8}#qz .kc.gone b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:#c0392b;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;white-space:nowrap;z-index:1}' +
-    '#qz .kyomi{background:#fffaf0;border:3px double #c0392b;border-radius:10px;padding:10px 12px;margin:0 0 6px;box-shadow:0 2px 6px rgba(0,0,0,.18)}';
-
-  /* ===================== ババ抜き ===================== */
-  function dropPairs(h) {
-    var by = {}, out = [];
-    h.forEach(function (c) { if (c >= 52) return out.push(c); (by[rk(c)] = by[rk(c)] || []).push(c); });
-    Object.keys(by).forEach(function (k) { var l = by[k]; if (l.length % 2 === 1) out.push(l[l.length - 1]); });
-    return shuf(out);
-  }
-  function nextAct(S, i) { for (var k = 1; k <= S.n; k++) { var p = (i + k) % S.n; if (S.out.indexOf(p) < 0) return p; } return i; }
-  var BABA = {
-    id: 'baba', title: 'ババ抜き', hidden: true, min: 2, max: 4, bots: [1, 3],
-    init: function (n, names) {
-      var d = []; for (var i = 0; i < 53; i++) d.push(i); shuf(d);
-      var hand = []; for (i = 0; i < n; i++) hand.push([]); d.forEach(function (c, i) { hand[i % n].push(c); });
-      var S = { g: 'baba', phase: 'play', n: n, nm: names, hand: hand.map(dropPairs), out: [], turn: 0, msg: 'ババ(ジョーカー)を さいごまで もっていたら まけ!', over: false };
-      S.hand.forEach(function (h, p) { if (!h.length) S.out.push(p); });
-      S.turn = S.out.indexOf(0) < 0 ? 0 : nextAct(S, 0); BABA.fin(S); return S;
-    },
-    fin: function (S) { if (S.n - S.out.length <= 1) { S.over = true; for (var p = 0; p < S.n; p++) if (S.out.indexOf(p) < 0) S.loser = p; } },
-    turnOf: function (S) { return S.over ? -1 : S.turn; },
-    apply: function (S0, m) {
-      var S = clone(S0), i = S.turn, j = nextAct(S, i); if (j === i || S.over) return null;
-      var h = S.hand[j]; if (m.k < 0 || m.k >= h.length) return null;
-      var c = h.splice(m.k, 1)[0]; S.hand[i].push(c); S.hand[i] = dropPairs(S.hand[i]);
-      S.msg = S.nm[i] + 'さんが ' + S.nm[j] + 'さんから 1まい ひきました';
-      [j, i].forEach(function (p) { if (!S.hand[p].length && S.out.indexOf(p) < 0) { S.out.push(p); S.msg += ' / ' + S.nm[p] + 'さん あがり!'; } });
-      S.turn = nextAct(S, i); BABA.fin(S); return S;
-    },
-    bot: function (S) { var j = nextAct(S, S.turn); return { k: Math.floor(Math.random() * S.hand[j].length) }; },
-    html: function (S, v) {
-      var h = '<div class="pcs">' + esc(S.msg) + '</div>', tgt = v >= 0 && S.turn === v && !S.over ? nextAct(S, v) : -1, vv = v >= 0 ? v : 0;
-      h += '<div class="pctab">';   // 円になって すわる(じぶんが 下)
-      for (var p = 0; p < S.n; p++) {
-        var d = (p - vv + S.n) % S.n, ang = (90 + d * 360 / S.n) * Math.PI / 180, x = 50 + 36 * Math.cos(ang), y = 50 + 34 * Math.sin(ang), done = S.out.indexOf(p) >= 0, cn = Math.min(S.hand[p].length, 7), bk = '';
-        for (var q = 0; q < cn; q++) bk += '<span class="pc bk"></span>';
-        h += '<div class="pcseat' + (S.turn === p && !S.over ? ' turn' : '') + (p === tgt ? ' tg' : '') + (done ? ' dn' : '') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><span class="sn">' + esc(S.nm[p]) + (done ? '(あがり)' : '') + '</span>' + (p === vv ? '' : '<div class="bks">' + bk + '</div>') + '<div class="pccnt">' + (p === vv ? '' : S.hand[p].length + 'まい') + (p === tgt ? ' ← ひく' : '') + '</div></div>';
-      }
-      h += '</div>';
-      if (tgt >= 0) h += '<div class="pcdraw"><div class="qm" style="margin:0 0 4px">' + esc(S.nm[tgt]) + 'さんの カードを 1まい えらんで タップ</div>' + S.hand[tgt].map(function (c, k) { return '<button type="button" class="pc bk" data-k="' + k + '" aria-label="' + (k + 1) + 'まいめを ひく">●</button>'; }).join('') + '</div>';
-      if (v >= 0) h += '<div class="pcrow"><span class="pcn' + (S.turn === v && !S.over ? ' turn' : '') + '">' + esc(S.nm[v]) + (v === 0 && S.nm[v] === 'あなた' ? '' : '') + (S.out.indexOf(v) >= 0 ? '(あがり)' : '') + '</span></div><div class="pcw">' + S.hand[v].slice().sort(function (a, b) { return a - b; }).map(function (c) { return cardH(c); }).join('') + '</div>';
-      if (!S.over && v >= 0 && S.turn === v) h += '<div class="qm">' + esc(S.nm[tgt]) + 'さんの カードを 1まい えらんで タップ(ひきます)</div>';
-      else if (!S.over) h += '<div class="qm">' + esc(S.nm[S.turn]) + 'さんの ばんです…</div>';
-      if (S.over) { var lz = v >= 0 && S.loser !== v; h += v >= 0 ? resH(lz ? 'win' : 'lose', lz ? '勝ち' : '負け', 'ババは ' + esc(S.nm[S.loser]) + 'さんでした') : resH('lose', esc(S.nm[S.loser]) + 'さんの 負け', 'ババは ' + esc(S.nm[S.loser]) + 'さんでした'); }
-      return h;
-    },
-    bind: function (S, v, act) { A.bind('[data-k]', function (b) { act({ k: +b.dataset.k }); }); }
-  };
-
-
-  /* しゅうりょう画面: 「勝ち」「負け」だけ大きく。勝ちは カードが ジャンプ、負けは カードが 横ゆれ */
-  function resH(kind, big, small) {
-    var cs = kind === 'lose' ? [52, 13 * 3 + 1, 13 + 2] : [0 + 13, 12, 24 + 11], col = kind === 'win' ? '#1f7a4d' : kind === 'lose' ? '#c0392b' : '#6a4bd6';
-    return '<div class="qc cres ' + kind + '"><div class="cresc">' + cs.map(function (c, i) { return cardH(c, 'md').replace('class="pc', 'style="animation-delay:' + (i * 0.15) + 's" class="pc'); }).join('') + '</div><div class="cresb" style="color:' + col + '">' + big + '</div>' + (small ? '<div class="qm" style="margin-top:6px">' + small + '</div>' : '') + '</div>';
-  }
-  function cardH(c, cls) {
-    if (c >= 52) return '<span class="pc jk ' + (cls || '') + '">JOKER</span>';
-    return '<span class="pc ' + (red(c) ? 'r ' : '') + (cls || '') + '">' + RN[rk(c)] + '<span>' + SU[su(c)] + '</span></span>';
-  }
-  function cardB(c, cls, attrs) {
-    if (c >= 52) return '<button type="button" class="pc jk ' + (cls || '') + '" ' + (attrs || '') + '>JOKER</button>';
-    return '<button type="button" class="pc ' + (red(c) ? 'r ' : '') + (cls || '') + '" ' + (attrs || '') + '>' + RN[rk(c)] + '<span>' + SU[su(c)] + '</span></button>';
-  }
-
-  /* ===================== 7並べ ===================== */
-  function playable(S, c) {
-    var s = su(c), r = rk(c); if (S.board[s][r]) return false;
-    return (r < 6 && S.board[s][r + 1]) || (r > 6 && S.board[s][r - 1]);
-  }
-  var SEV = {
-    id: 'sev', title: '7並べ', hidden: true, min: 2, max: 8, bots: [1, 3],
-    init: function (n, names) {
-      var d = []; for (var i = 0; i < 52; i++) d.push(i); shuf(d);
-      var hand = []; for (i = 0; i < n; i++) hand.push([]); d.forEach(function (c, i) { hand[i % n].push(c); });
-      var board = [[], [], [], []]; for (var s = 0; s < 4; s++) for (var r = 0; r < 13; r++) board[s].push(r === 6);
-      var turn = 0; hand.forEach(function (h, p) { if (h.indexOf(2 * 13 + 6) >= 0) turn = p; });
-      hand = hand.map(function (h) { return h.filter(function (c) { return rk(c) !== 6; }).sort(function (a, b) { return a - b; }); });
-      return { g: 'sev', phase: 'play', n: n, nm: names, hand: hand, board: board, turn: turn, pass: names.map(function () { return 0; }), msg: '7から ならべていこう。出せる カードが なければ パス', over: false, win: -1 };
-    },
-    turnOf: function (S) { return S.over ? -1 : S.turn; },
-    apply: function (S0, m) {
-      var S = clone(S0), p = S.turn, h = S.hand[p];
-      if (m.pass) { if (h.some(function (c) { return playable(S, c); })) return null; S.pass[p]++; S.msg = S.nm[p] + 'さんは パスしました(' + S.pass[p] + '回)'; }
-      else {
-        var k = h.indexOf(m.play); if (k < 0 || !playable(S, m.play)) return null;
-        h.splice(k, 1); S.board[su(m.play)][rk(m.play)] = true; S.msg = S.nm[p] + 'さんが ' + SU[su(m.play)] + RN[rk(m.play)] + ' を だしました';
-        if (!h.length) { S.over = true; S.win = p; S.msg = S.nm[p] + 'さんが 先に 出しきりました!'; return S; }
-      }
-      S.turn = (p + 1) % S.n; return S;
-    },
-    bot: function (S) {
-      var h = S.hand[S.turn].filter(function (c) { return playable(S, c); }); if (!h.length) return { pass: 1 };
-      h.sort(function (a, b) { return Math.abs(rk(b) - 6) - Math.abs(rk(a) - 6); }); return { play: Math.random() < .25 ? h[Math.floor(Math.random() * h.length)] : h[0] };
-    },
-    html: function (S, v) {
-      var h = '<div class="pcs">' + esc(S.msg) + '</div>';
-      for (var s = 0; s < 4; s++) { h += '<div class="pcb"><i style="color:' + (s === 1 || s === 2 ? '#d0312d' : '#1b2438') + '">' + SU[s] + '</i>'; for (var r = 0; r < 13; r++) h += '<b class="' + (S.board[s][r] ? 'on' : '') + (s === 1 || s === 2 ? ' r' : '') + '">' + RN[r] + '</b>'; h += '</div>'; }
-      h += '<div style="margin:8px 0">';
-      for (var p = 0; p < S.n; p++) if (p !== v) h += '<div class="pcrow"><span class="pcn' + (S.turn === p && !S.over ? ' turn' : '') + '">' + esc(S.nm[p]) + '</span><span class="qm">のこり ' + S.hand[p].length + 'まい ・ パス ' + S.pass[p] + '回</span></div>';
-      h += '</div>';
-      if (v >= 0) {
-        var my = S.turn === v && !S.over, can = S.hand[v].some(function (c) { return playable(S, c); });
-        h += '<div class="pcrow"><span class="pcn' + (my ? ' turn' : '') + '">' + esc(S.nm[v]) + '</span><span class="qm">のこり ' + S.hand[v].length + 'まい ・ パス ' + S.pass[v] + '回</span></div><div class="pcw">' + S.hand[v].map(function (c) { return my && playable(S, c) ? cardB(c, 'md ok', 'data-p="' + c + '"') : cardH(c, 'md' + (my ? ' dim' : '')); }).join('') + '</div>';
-        if (my) h += can ? '<div class="qm">ひかっている カードを タップして だします</div>' : '<button type="button" class="qb pri" id="cpass">出せる カードが ない → パスする</button>';
-        else if (!S.over) h += '<div class="qm">' + esc(S.nm[S.turn]) + 'さんの ばんです…</div>';
-      }
-      if (S.over) h += v >= 0 ? resH(S.win === v ? 'win' : 'lose', S.win === v ? '勝ち' : '負け', esc(S.nm[S.win]) + 'さんが 先に 出しきりました') : resH('win', esc(S.nm[S.win]) + 'さんの 勝ち', '');
-      return h;
-    },
-    bind: function (S, v, act) { A.bind('[data-p]', function (b) { act({ play: +b.dataset.p }); }); var b = $('#cpass'); if (b) b.onclick = function () { act({ pass: 1 }); }; }
-  };
-
-  /* ===================== 神経衰弱 ===================== */
-  var MEMN = { 12: 4, 20: 5, 30: 6 };
-  var MEM = {
-    id: 'mem', title: '神経衰弱', hidden: false, min: 2, max: 12, bots: [1, 3],
-    init: function (n, names, o) {
-      var m = (o && o.size) || 20, all = [];
-      for (var r = 0; r < 13; r++) { all.push([r, 0]); all.push([r, 1]); }   // おなじ数字を2まい(マークは かんけいなし)。30まいは おなじ数字が4まい入ることも
-      shuf(all); var cards = [];
-      all.slice(0, m / 2).forEach(function (pr) { var a = pr[1] === 0 ? [r0(pr[0], 0), r0(pr[0], 3)] : [r0(pr[0], 1), r0(pr[0], 2)]; cards.push(a[0], a[1]); });
-      shuf(cards);
-      return { g: 'mem', phase: 'play', n: n, nm: names, cards: cards, st: cards.map(function () { return 0; }), own: cards.map(function () { return -1; }), f: [], seen: [], turn: 0, score: names.map(function () { return 0; }), pend: '', msg: 'おなじ 数字を そろえよう(マークは かんけいなし)', over: false, size: m };
-    },
-    turnOf: function (S) { return S.over ? -1 : S.turn; },
-    apply: function (S0, m) {
-      var S = clone(S0), i = m.flip; if (S.pend || S.st[i] !== 0 || S.f.length >= 2) return null;
-      S.st[i] = 1; S.f.push(i); if (S.seen.indexOf(i) < 0) S.seen.push(i);
-      if (S.f.length === 2) { var a = S.cards[S.f[0]], b = S.cards[S.f[1]]; S.pend = rk(a) === rk(b) ? 'hit' : 'miss'; S.msg = S.pend === 'hit' ? '👏 そろった!' : 'ざんねん…'; }
-      return S;
-    },
-    resolve: function (S0) {
-      var S = clone(S0), p = S.turn; if (!S.pend) return null;
-      if (S.pend === 'hit') { S.f.forEach(function (i) { S.st[i] = 2; S.own[i] = p; }); S.score[p]++; S.msg = S.nm[p] + 'さん もういちど!'; if (S.st.every(function (x) { return x === 2; })) { S.over = true; S.msg = 'おしまい!'; } }
-      else { S.f.forEach(function (i) { S.st[i] = 0; }); S.turn = (p + 1) % S.n; S.msg = S.nm[S.turn] + 'さんの ばん'; }
-      S.f = []; S.pend = ''; return S;
-    },
-    bot: function (S, lvl) {
-      var free = []; S.st.forEach(function (x, i) { if (x === 0) free.push(i); });
-      var known = S.seen.filter(function (i) { return S.st[i] === 0 && Math.random() < (lvl || 0.75); });
-      function mate(i) { var c = S.cards[i]; for (var k = 0; k < known.length; k++) { var j = known[k]; if (j !== i && S.st[j] === 0 && rk(S.cards[j]) === rk(c)) return j; } return -1; }
-      if (S.f.length === 0) {
-        for (var q = 0; q < known.length; q++) { var j = mate(known[q]); if (j >= 0) return { flip: known[q] }; }
-        var un = free.filter(function (i) { return S.seen.indexOf(i) < 0; }); var pool = un.length ? un : free; return { flip: pool[Math.floor(Math.random() * pool.length)] };
-      }
-      var m = mate(S.f[0]); if (m >= 0) return { flip: m };
-      var un2 = free.filter(function (i) { return S.seen.indexOf(i) < 0 && i !== S.f[0]; }); var pool2 = un2.length ? un2 : free.filter(function (i) { return i !== S.f[0]; });
-      return { flip: pool2[Math.floor(Math.random() * pool2.length)] };
-    },
-    html: function (S, v) {
-      var cols = MEMN[S.size] || 5, my = v >= 0 && S.turn === v && !S.over && !S.pend;
-      var h = '<div class="pcs">' + esc(S.msg) + '</div><div class="pcrow">' + S.nm.map(function (n, p) { return '<span class="pcn' + (S.turn === p && !S.over ? ' turn' : '') + '">' + esc(n) + ' ' + S.score[p] + '組</span>'; }).join('') + '</div>';
-      h += '<div class="pcg" style="grid-template-columns:repeat(' + cols + ',1fr)">' + S.cards.map(function (c, i) {
-        if (S.st[i] === 2) return cardH(c, 'tk');
-        if (S.st[i] === 1) return cardH(c, 'sel');
-        return my ? '<button type="button" class="pc bk" data-f="' + i + '" aria-label="カードを めくる">●</button>' : '<span class="pc bk">●</span>';
-      }).join('') + '</div>';
-      if (S.over) { var mx = Math.max.apply(null, S.score), w = []; S.nm.forEach(function (n, p) { if (S.score[p] === mx) w.push(p); }); var sm = S.nm.map(function (n, p) { return esc(n) + ' ' + S.score[p] + '組'; }).join(' ・ '); h += v >= 0 ? (w.length > 1 && w.indexOf(v) >= 0 ? resH('draw', 'ひきわけ', sm) : resH(w.indexOf(v) >= 0 ? 'win' : 'lose', w.indexOf(v) >= 0 ? '勝ち' : '負け', sm)) : resH(w.length > 1 ? 'draw' : 'win', w.length > 1 ? 'ひきわけ' : esc(S.nm[w[0]]) + 'さんの 勝ち', sm); }
-      else if (my) h += '<div class="qm">めくる カードを タップ(2まい)</div>';
-      return h;
-    },
-    bind: function (S, v, act) { A.bind('[data-f]', function (b) { act({ flip: +b.dataset.f }); }); }
-  };
-  function r0(r, s) { return s * 13 + r; }
-
-  /* ===================== ポーカー(5まい・こうかん1回) ===================== */
-  var HN = ['ブタ(役なし)', 'ワンペア', 'ツーペア', 'スリーカード', 'ストレート', 'フラッシュ', 'フルハウス', 'フォーカード', 'ストレートフラッシュ'];
-  function evalH(h) {
-    var v = h.map(function (c) { return rk(c) === 0 ? 14 : rk(c) + 1; }).sort(function (a, b) { return b - a; }), fl = h.every(function (c) { return su(c) === su(h[0]); }), cnt = {};
-    v.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
-    var g = Object.keys(cnt).map(function (k) { return [cnt[k], +k]; }).sort(function (a, b) { return b[0] - a[0] || b[1] - a[1]; }), tb = g.map(function (x) { return x[1]; });
-    var st = false, hi = 0; if (g.length === 5) { if (v[0] - v[4] === 4) { st = true; hi = v[0]; } else if (v.join() === '14,5,4,3,2') { st = true; hi = 5; } }
-    var cat = 0; if (st && fl) cat = 8; else if (g[0][0] === 4) cat = 7; else if (g[0][0] === 3 && g[1] && g[1][0] === 2) cat = 6; else if (fl) cat = 5; else if (st) cat = 4; else if (g[0][0] === 3) cat = 3; else if (g[0][0] === 2 && g[1] && g[1][0] === 2) cat = 2; else if (g[0][0] === 2) cat = 1;
-    return [cat].concat(st ? [hi] : tb);
-  }
-  function cmpH(a, b) { for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
-  var PK = {
-    id: 'pk', title: 'ポーカー', hidden: true, min: 2, max: 5, bots: [1, 4],
-    init: function (n, names, opts) {
-      var ex = opts && +opts.ex >= 1 && +opts.ex <= 3 ? +opts.ex : 1;
-      var d = []; for (var i = 0; i < 52; i++) d.push(i); shuf(d); var hand = []; for (i = 0; i < n; i++) hand.push(d.splice(0, 5));
-      return { g: 'pk', phase: 'play', n: n, nm: names, hand: hand, deck: d, ex: ex, used: names.map(function () { return 0; }), done: names.map(function () { return false; }), turn: 0, msg: '要らない カードを えらんで こうかん(' + (ex > 1 ? 'さいだい ' + ex + '回' : '1回だけ') + ')。いい役を つくろう', over: false };
-    },
-    turnOf: function (S) { return S.over ? -1 : S.turn; },
-    apply: function (S0, m) {
-      var S = clone(S0), p = S.turn, sel = (m.draw || []).filter(function (k, i, a) { return k >= 0 && k < 5 && a.indexOf(k) === i; });
-      sel = sel.slice(0, S.deck.length); var ex = S.ex || 1; if (!S.used) S.used = S.nm.map(function () { return 0; });
-      sel.forEach(function (k) { S.hand[p][k] = S.deck.pop(); }); if (sel.length) S.used[p]++;
-      S.msg = S.nm[p] + 'さんは ' + (sel.length ? sel.length + 'まい こうかんしました' : 'このまま にしました');
-      if (sel.length && S.used[p] < ex && S.deck.length) return S;   // まだ こうかんできる(同じ人の ばんが つづく)
-      S.done[p] = true;
-      if (p + 1 >= S.n) {
-        S.over = true; S.ev = S.hand.map(evalH); var best = S.ev.reduce(function (b, e) { return cmpH(e, b) > 0 ? e : b; }, S.ev[0]); S.win = []; S.ev.forEach(function (e, i) { if (cmpH(e, best) === 0) S.win.push(i); }); S.msg = 'しょうぶ!';
-      } else S.turn = p + 1;
-      return S;
-    },
-    bot: function (S) {
-      var h = S.hand[S.turn], e = evalH(h), keep = []; if (e[0] >= 4 || (e[0] >= 1 && S.used && S.used[S.turn] >= 1)) return { draw: [] };
-      var cnt = {}; h.forEach(function (c) { cnt[rk(c)] = (cnt[rk(c)] || 0) + 1; });
-      h.forEach(function (c, i) { if (cnt[rk(c)] >= 2) keep.push(i); });
-      if (!keep.length) { var s = h.map(function (c, i) { return i; }).sort(function (a, b) { var ra = rk(h[a]) || 13, rb = rk(h[b]) || 13; return rb - ra; }); keep = s.slice(0, 2); }
-      var dr = []; for (var i = 0; i < 5; i++) if (keep.indexOf(i) < 0) dr.push(i); return { draw: dr };
-    },
-    html: function (S, v, sel) {
-      var h = '<div class="pcs">' + esc(S.msg) + '</div>';
-      for (var p = 0; p < S.n; p++) {
-        if (p === v && !S.over) continue;
-        h += '<div class="pcrow"><span class="pcn' + (S.turn === p && !S.over ? ' turn' : '') + '">' + (S.over && S.win.indexOf(p) >= 0 ? '👑' : '') + esc(S.nm[p]) + '</span><span class="qm">' + (S.over ? HN[S.ev[p][0]] : (S.done[p] ? 'きまりました' : 'まだ')) + '</span></div>' + (S.over ? '<div class="pcw">' + S.hand[p].map(function (c) { return cardH(c, 'md'); }).join('') + '</div>' : '');
-      }
-      if (!S.over && v >= 0) {
-        var my = S.turn === v;
-        h += '<div class="pcrow"><span class="pcn' + (my ? ' turn' : '') + '">' + esc(S.nm[v]) + '</span><span class="qm">いまの 役: ' + HN[evalH(S.hand[v])[0]] + '</span></div><div class="pcw">' + S.hand[v].map(function (c, k) { return my ? cardB(c, (sel.indexOf(k) >= 0 ? 'sel' : ''), 'data-x="' + k + '"') : cardH(c); }).join('') + '</div>';
-        h += my ? '<div class="qm">かえたい カードを タップ' + ((S.ex || 1) > 1 ? '(のこり ' + ((S.ex || 1) - (S.used ? S.used[v] : 0)) + '回)' : '') + '</div><button type="button" class="qb pri" id="cpk">' + (sel.length ? sel.length + 'まい こうかんする' : 'このまま きめる') + '</button>' : '<div class="qm">' + esc(S.nm[S.turn]) + 'さんの ばんです…</div>';
-      }
-      if (S.over) { var pw = S.win.indexOf(v) >= 0, hn = HN[S.ev[S.win[0]][0]]; h += v >= 0 ? (S.win.length > 1 && pw ? resH('draw', 'ひきわけ', hn) : resH(pw ? 'win' : 'lose', pw ? '勝ち' : '負け', esc(S.nm[S.win[0]]) + 'さんの ' + hn)) : resH('win', S.win.map(function (p) { return esc(S.nm[p]); }).join('・') + 'さんの 勝ち', hn); }
-      return h;
-    },
-    bind: function (S, v, act, ui) { A.bind('[data-x]', function (b) { var k = +b.dataset.x, i = ui.sel.indexOf(k); if (i >= 0) ui.sel.splice(i, 1); else ui.sel.push(k); ui.repaint(); }); var b = $('#cpk'); if (b) b.onclick = function () { var d = ui.sel.slice(); ui.sel.length = 0; act({ draw: d }); }; }
-  };
-
-
-  /* ===================== カルタ(ことわざ。読み札の つづきの 取り札を はやく とる) ===================== */
-  var KP = [['犬も歩けば', '棒にあたる'], ['論より', '証拠'], ['花より', 'だんご'], ['骨折り損の', 'くたびれもうけ'], ['二階から', '目薬'], ['年寄りの', '冷や水'], ['寝耳に', '水'], ['可愛い子には', '旅をさせよ'], ['石の上にも', '三年'], ['猿も木から', '落ちる'], ['急がば', 'まわれ'], ['七転び', '八起き'], ['塵も積もれば', '山となる'], ['笑う門には', '福来たる'], ['縁の下の', '力持ち'], ['鬼に', '金棒'], ['猫に', '小判'], ['河童の', '川流れ'], ['案ずるより', '産むが易し'], ['立つ鳥', '跡を濁さず'], ['身から出た', 'さび'], ['医者の', '不養生'], ['蛙の子は', '蛙'], ['雨降って', '地固まる'], ['灯台', '下暗し'], ['良薬は', '口に苦し'], ['住めば', '都'], ['豚に', '真珠'], ['負けるが', '勝ち'], ['果報は', '寝て待て'], ['千里の道も', '一歩から'], ['馬の耳に', '念仏'], ['三人寄れば', '文殊の知恵'], ['月とスッポン', 'ほど ちがう'], ['短気は', '損気'], ['類は', '友を呼ぶ'], ['備えあれば', '憂いなし']];
-  var KI = [['何かを しようとすると、思わぬ 災難や 幸運に 出会う', '犬も歩けば棒にあたる'], ['話し合うより、証拠を 見せるほうが たしか', '論より証拠'], ['見た目より、実際の 得を とる', '花より団子'], ['急ぐ ときほど、安全な 遠回りの ほうが 結局 早い', '急がば回れ'], ['何度 失敗しても くじけず 立ち上がる', '七転び八起き'], ['小さな ことも つみ重ねれば 大きくなる', '塵も積もれば山となる'], ['いつも 明るく 笑う 家には 幸せが 来る', '笑う門には福来たる'], ['名人でも ときには 失敗する', '猿も木から落ちる'], ['しんぼう強く 続ければ、いつか 成功する', '石の上にも三年'], ['価値の わからない 人に 大切な物を あげても むだ', '猫に小判'], ['いくら 言っても 聞き流して きき目がない', '馬の耳に念仏'], ['強い 者が さらに 強くなる', '鬼に金棒'], ['もめごとの あとは、かえって 前より よくなる', '雨降って地固まる'], ['身近な ことほど、かえって 気づきにくい', '灯台下暗し'], ['ためになる 忠告は、聞くのが つらい', '良薬は口に苦し'], ['住みなれれば、どんな ところも よく思える', '住めば都'], ['あらそわず ゆずった ほうが、結局 得をする', '負けるが勝ち'], ['幸運は、あせらず 待っていれば やって来る', '果報は寝て待て'], ['大きな ことも、小さな 一歩から はじまる', '千里の道も一歩から'], ['みんなで 考えれば、いい 知恵が 出る', '三人寄れば文殊の知恵'], ['目立たない ところで、人を 支える 人', '縁の下の力持ち'], ['心配するより、やってみれば 案外 かんたん', '案ずるより産むが易し'], ['去る ときは、きれいに あとしまつを する', '立つ鳥跡を濁さず'], ['自分の 行いが 原因で、自分が 苦しむ', '身から出たさび'], ['りっぱな ことを 言う 人が、自分では 実行しない', '医者の不養生'], ['子は 親に 似る', '蛙の子は蛙'], ['じゅんびを しておけば、心配ない', '備えあれば憂いなし'], ['似た 者どうしは、自然と 集まる', '類は友を呼ぶ'], ['短気を 起こすと、かえって 損をする', '短気は損気'], ['まわりくどくて、きき目が ない', '二階から目薬'], ['とつぜんの 出来事に おどろく', '寝耳に水'], ['年に 合わない 無理を する', '年寄りの冷や水'], ['苦労した だけで、得る ものが ない', '骨折り損のくたびれもうけ'], ['二つの ものが、くらべ ものに ならない ほど ちがう', '月とスッポン']];
-  var KR = [['日本の 初代の 天皇と される人', '神武天皇'], ['十七条の 憲法を 作った人', '聖徳太子'], ['大化の改新を 中大兄皇子と 進めた人', '中臣鎌足'], ['奈良に 大仏を つくらせた 天皇', '聖武天皇'], ['平安京に 都を うつした 天皇', '桓武天皇'], ['「源氏物語」を 書いた人', '紫式部'], ['「枕草子」を 書いた人', '清少納言'], ['鎌倉幕府を 開いた人', '源頼朝'], ['元との 戦い(元寇)の ときの 鎌倉幕府の 執権', '北条時宗'], ['室町幕府を 開いた人', '足利尊氏'], ['京都に 金閣を 建てた 将軍', '足利義満'], ['京都に 銀閣を 建てた 将軍', '足利義政'], ['1543年、種子島に 伝わった 武器', '鉄砲'], ['桶狭間の戦いで 今川義元を やぶった人', '織田信長'], ['太閤検地や 刀狩を 行った人', '豊臣秀吉'], ['関ヶ原の戦いに 勝ち、江戸幕府を 開いた人', '徳川家康'], ['江戸時代、外国との 交流を 制限した 政策', '鎖国'], ['1853年、黒船で 浦賀に 来た アメリカの 使者', 'ペリー'], ['1854年、ペリーと むすんだ 条約', '日米和親条約'], ['政権を 朝廷に 返した、最後の 江戸幕府の 将軍', '徳川慶喜'], ['明治政府が 藩を やめて 県を おいた 改革', '廃藩置県'], ['国が 進めた 産業の 近代化(富岡製糸場など)', '殖産興業'], ['日露戦争の 講和条約', 'ポーツマス条約'], ['1923年、関東地方を おそった 大地震', '関東大震災'], ['1945年8月、日本が 受け入れた 宣言', 'ポツダム宣言'], ['1964年、アジアで はじめて 東京で 開かれた 大会', '東京オリンピック'], ['日本国憲法の 三原則の ひとつ「国民主権」「基本的人権の尊重」と もう1つ', '平和主義'], ['3世紀、邪馬台国の 女王', '卑弥呼'], ['稲作が 広まった 時代', '弥生時代'], ['大きな 前方後円墳が つくられた 時代', '古墳時代'], ['なわ目の もようが ある、古い 土器', '縄文土器'], ['遣唐使の 停止を 提案した 学者・政治家', '菅原道真'], ['唐から 日本に 来て、唐招提寺を ひらいた 僧', '鑑真'], ['大名を 1年おきに 江戸に 住まわせた 江戸幕府の 制度', '参勤交代'], ['「天下の台所」と 呼ばれた、江戸時代の 商業都市', '大阪'], ['瀬戸内海に ある、平清盛が あつく 信仰した 世界遺産の 神社', '厳島神社']];
-  var KE = [['受け入れる', 'accept'], ['達成する', 'achieve'], ['利点・強み', 'advantage'], ['(〜する)余裕がある', 'afford'], ['古代の', 'ancient'], ['議論する・言い争う', 'argue'], ['手配する・整える', 'arrange'], ['出席する', 'attend'], ['さける', 'avoid'], ['利益・恩恵', 'benefit'], ['借りる', 'borrow'], ['世紀(100年)', 'century'], ['挑戦・難題', 'challenge'], ['意思を 伝えあう', 'communicate'], ['くらべる', 'compare'], ['よく考える', 'consider'], ['配達する', 'deliver'], ['(様子を)言葉で 描く', 'describe'], ['発展させる', 'develop'], ['発見する', 'discover'], ['努力', 'effort'], ['緊急事態', 'emergency'], ['勇気づける', 'encourage'], ['環境', 'environment'], ['交換する', 'exchange'], ['経験', 'experience'], ['よく 知っている', 'familiar'], ['外国の', 'foreign'], ['家具', 'furniture'], ['政府', 'government'], ['推測する', 'guess'], ['習慣', 'habit'], ['役に立つ', 'helpful'], ['想像する', 'imagine'], ['改善する', 'improve'], ['ふくむ', 'include'], ['増える', 'increase'], ['独立した', 'independent'], ['招待する', 'invite'], ['知識', 'knowledge'], ['言語', 'language'], ['地元の', 'local'], ['なんとか やりとげる・管理する', 'manage'], ['意見', 'opinion'], ['礼儀正しい', 'polite'], ['人気のある', 'popular'], ['準備する', 'prepare'], ['守る・保護する', 'protect'], ['再利用する', 'recycle'], ['ことわる', 'refuse'], ['くつろぐ', 'relax'], ['修理する', 'repair'], ['返事をする', 'reply'], ['尊敬する', 'respect'], ['責任のある', 'responsible'], ['科学', 'science'], ['分ける・はなす', 'separate'], ['さけぶ', 'shout'], ['社会', 'society'], ['成功した', 'successful'], ['提案する', 'suggest'], ['支える・支持する', 'support'], ['おどろき', 'surprise'], ['翻訳する', 'translate'], ['めずらしい', 'unusual'], ['価値の高い', 'valuable'], ['種類・多様性', 'variety'], ['ボランティア・自分から 進んで する', 'volunteer'], ['ふしぎに 思う', 'wonder'], ['しかしながら', 'however'], ['〜だけれども', 'although'], ['たぶん', 'perhaps'], ['さいきん', 'recently'], ['とくに', 'especially'], ['危険な', 'dangerous'], ['薬', 'medicine'], ['博物館', 'museum'], ['汚染', 'pollution'], ['気温・温度', 'temperature'], ['伝統的な', 'traditional'], ['観光客', 'tourist']];
-  var KE3 = [['図書館', 'library'], ['病院', 'hospital'], ['空港', 'airport'], ['天気', 'weather'], ['宿題', 'homework'], ['試験', 'exam'], ['旅行', 'trip'], ['買い物をする', 'shopping'], ['夕食', 'dinner'], ['誕生日', 'birthday'], ['季節', 'season'], ['冬', 'winter'], ['夏', 'summer'], ['医者', 'doctor'], ['教師', 'teacher'], ['学生', 'student'], ['野菜', 'vegetable'], ['果物', 'fruit'], ['牛乳', 'milk'], ['卵', 'egg'], ['魚', 'fish'], ['鳥', 'bird'], ['山', 'mountain'], ['川', 'river'], ['海', 'sea'], ['森', 'forest'], ['花', 'flower'], ['音楽', 'music'], ['歌う', 'sing'], ['走る', 'run'], ['泳ぐ', 'swim'], ['勉強する', 'study'], ['忘れる', 'forget'], ['覚えている', 'remember'], ['手伝う', 'help'], ['作る', 'make'], ['開ける', 'open'], ['閉める', 'close'], ['始める', 'start'], ['終わる', 'finish'], ['美しい', 'beautiful'], ['難しい', 'difficult'], ['簡単な', 'easy'], ['忙しい', 'busy'], ['大切な', 'important'], ['幸せな', 'happy'], ['疲れた', 'tired'], ['空腹の', 'hungry'], ['明日', 'tomorrow'], ['昨日', 'yesterday']];
-  var KE2 = [['提案する', 'suggest'], ['決める・決心する', 'decide'], ['説明する', 'explain'], ['招待する', 'invite'], ['予約する', 'reserve'], ['改善する', 'improve'], ['比べる', 'compare'], ['集める', 'collect'], ['届ける・配達する', 'deliver'], ['伝統', 'tradition'], ['文化', 'culture'], ['環境', 'environment'], ['経験', 'experience'], ['機会', 'chance'], ['危険', 'danger'], ['安全な', 'safe'], ['有名な', 'famous'], ['必要な', 'necessary'], ['可能な', 'possible'], ['特別な', 'special'], ['種類', 'kind'], ['冒険', 'adventure'], ['健康', 'health'], ['教育', 'education'], ['社会', 'society'], ['経済', 'economy'], ['広告', 'advertisement'], ['情報', 'information'], ['約束', 'promise'], ['許可', 'permission'], ['成功', 'success'], ['失敗', 'failure'], ['選ぶ', 'choose'], ['参加する', 'join'], ['信じる', 'believe'], ['心配する', 'worry'], ['支払う', 'pay'], ['修理する', 'repair'], ['節約する', 'save'], ['驚いた', 'surprised'], ['興奮した', 'excited'], ['正直な', 'honest'], ['優しい', 'gentle'], ['急に', 'suddenly'], ['たいてい', 'usually'], ['めったに〜ない', 'rarely']];
-  var KE1 = [['曖昧な', 'ambiguous'], ['廃止する', 'abolish'], ['偏見', 'prejudice'], ['持続可能な', 'sustainable'], ['一時的な', 'temporary'], ['包括的な', 'comprehensive'], ['矛盾', 'contradiction'], ['軽減する', 'alleviate'], ['悪化させる', 'exacerbate'], ['倹約的な', 'frugal'], ['気前のよい', 'generous'], ['頑固な', 'stubborn'], ['謙虚な', 'humble'], ['慎重な', 'cautious'], ['勤勉な', 'diligent'], ['欠陥', 'flaw'], ['根拠・証拠', 'evidence'], ['仮説', 'hypothesis'], ['革新', 'innovation'], ['義務的な', 'mandatory'], ['抑制する', 'restrain'], ['緩和する', 'mitigate'], ['阻止する', 'hinder'], ['促進する', 'facilitate'], ['従う・守る', 'comply'], ['論争の的となる', 'controversial'], ['偏った', 'biased'], ['過剰な', 'excessive'], ['不足', 'shortage'], ['繁栄する', 'prosper'], ['衰退する', 'decline'], ['抵抗する', 'resist'], ['強制する', 'enforce'], ['避けられない', 'inevitable'], ['はっきりした・明白な', 'obvious'], ['かすかな', 'subtle'], ['賢明な', 'wise'], ['哀れみ・同情', 'sympathy'], ['寛容', 'tolerance'], ['起源', 'origin']];
-  var KG = { koto: { label: 'ことわざ', d: KP, q: 'よみふだ', hint: 'つづきの とりふだを タップ!' }, imi: { label: 'ことわざ(意味)', d: KI, q: 'いみ', hint: 'この 意味の ことわざを タップ!' }, rek: { label: '歴史', d: KR, q: 'せつめい', hint: '答えの 人物・ことがらを タップ!' }, e3: { label: '英検3級', d: KE3, q: 'いみ', hint: 'この 意味の 英単語を タップ!' }, e2: { label: '英検準2級', d: KE2, q: 'いみ', hint: 'この 意味の 英単語を タップ!' }, e1: { label: '英検1級', d: KE1, q: 'いみ', hint: 'この 意味の 英単語を タップ!' } };
-  function kSay(t) { try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 0.85; window.speechSynthesis.speak(u); } } catch (e) { } }
-  var KAR = {
-    id: 'kar', title: 'カルタ', hidden: false, rt: true, min: 2, max: 4, bots: [1, 3],
-    init: function (n, names, opts) {
-      var gn = opts && KG[opts.genre] ? opts.genre : 'koto', D = KG[gn].d;
-      var lv = opts && +opts.lv >= 1 && +opts.lv <= 3 ? +opts.lv : 2, N = Math.min(D.length, [8, 12, 16][lv - 1]);   // レベル: 1=8まい・のんびりロボ / 2=12まい / 3=16まい・はやいロボ
-      var ix = []; for (var i = 0; i < D.length; i++) ix.push(i); shuf(ix); var cards = ix.slice(0, N), q = []; for (i = 0; i < N; i++) q.push(i); shuf(q);
-      var sc = []; for (i = 0; i < n; i++) sc.push(0);
-      return { g: 'kar', gn: gn, lv: lv, phase: 'play', n: n, nm: names.slice(0, n), cards: cards, own: cards.map(function () { return -1; }), q: q, qi: 0, sc: sc, msg: KG[gn].q + 'を 見て、' + KG[gn].hint, over: false, win: [] };
-    },
-    turnOf: function (S) { return S.over ? -1 : 0; },
-    apply: function (S0, m) {
-      var S = clone(S0); if (S.over) return null; var p = m.p, k = m.take; if (S.own[k] !== -1 || p === undefined || p < 0 || p >= S.n) return null;
-      if (k === S.q[S.qi]) {
-        S.own[k] = p; S.sc[p]++; S.qi++; S.msg = S.nm[p] + 'さんが とりました!';
-        if (S.qi >= S.q.length) { var mx = Math.max.apply(null, S.sc); S.win = []; S.sc.forEach(function (x, i) { if (x === mx) S.win.push(i); }); S.over = true; S.msg = 'おしまい!'; }
-      } else { S.sc[p] = Math.max(0, S.sc[p] - 1); S.msg = S.nm[p] + 'さん おてつき(-1てん)'; }
-      return S;
-    },
-    botMs: function (S) { var l = (S && S.lv) || 2; return l === 1 ? 3600 + Math.random() * 3400 : l === 3 ? 1300 + Math.random() * 1700 : 2200 + Math.random() * 2600; },
-    bot: function (S) {
-      var p = 1 + Math.floor(Math.random() * (S.n - 1)), left = []; S.own.forEach(function (o, k) { if (o === -1) left.push(k); });
-      var l = S.lv || 2; if (window.HMT_TUT || Math.random() < (l === 1 ? 0.45 : l === 3 ? 0.12 : 0.3)) return null;   // チュートリアル中は、ロボットは取らない
-      return { p: p, take: Math.random() < (l === 1 ? 0.75 : l === 3 ? 0.97 : 0.88) ? S.q[S.qi] : left[Math.floor(Math.random() * left.length)] };
-    },
-    html: function (S, v, sel) {
-      var gn = S.gn || 'koto', D = KG[gn].d, both = v < 0, who = both ? (sel[0] || 0) : v, h = '<div class="pcs">' + esc(S.msg) + '</div>';
-      if (!S.over) { var r = D[S.cards[S.q[S.qi]]]; h += '<div class="kyomi" style="text-align:center"><div class="qm">' + KG[gn].label + ' ・ ' + KG[gn].q + '(' + (S.qi + 1) + '/' + S.q.length + ')</div><div style="font-size:' + (gn === 'koto' ? '1.5em' : '1.2em') + ';font-weight:800;margin:6px 0">' + esc(r[0]) + (gn === 'koto' ? ' …' : '') + '</div><button type="button" class="qb sm" id="ksay">🔊 よみあげ</button></div>'; }
-      if (both && !S.over) h += '<div class="qm">だれが とる?</div><div class="pcch">' + S.nm.map(function (n, i) { return '<button type="button" class="qb sm' + (i === who ? ' pri' : '') + '" data-w="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div>';
-      h += '<div class="kmat">' + S.cards.map(function (c, k) { var o = S.own[k], tx = esc(D[c][1]), cl = 'kc ' + (/^e\d$/.test(gn) ? 'h' : 'v'), L = D[c][1].length, fs = /^e\d$/.test(gn) ? (L > 9 ? 10 : L > 7 ? 11 : 13) : (L > 8 ? 12 : L > 6 ? 13 : 15), st = ' style="font-size:' + fs + 'px"'; return o === -1 ? '<button type="button" class="' + cl + '" data-k="' + k + '"' + st + '><span>' + tx + '</span></button>' : '<div class="' + cl + ' gone"' + st + '><span>' + tx + '</span><b>' + esc(S.nm[o]) + '</b></div>'; }).join('') + '</div>';
-      h += '<div class="qm" style="margin-top:6px">' + S.nm.map(function (n, i) { return esc(n) + ' ' + S.sc[i] + 'まい'; }).join(' / ') + '</div>';
-      if (S.over) { var pw = S.win.indexOf(v) >= 0, sm = S.nm.map(function (n, i) { return esc(n) + ' ' + S.sc[i]; }).join(' / '); h += v >= 0 ? (S.win.length > 1 && pw ? resH('draw', 'ひきわけ', sm) : resH(pw ? 'win' : 'lose', pw ? '勝ち' : '負け', sm)) : resH('win', S.win.map(function (p) { return esc(S.nm[p]); }).join('・') + 'さんの 勝ち', sm); }
-      return h;
-    },
-    bind: function (S, v, act, ui) {
-      var sy = $('#ksay'); if (sy) sy.onclick = function () { kSay(KG[S.gn || 'koto'].d[S.cards[S.q[S.qi]]][0].replace(/\s+/g, '')); };
-      A.bind('[data-w]', function (b) { ui.sel[0] = +b.dataset.w; ui.repaint(); });
-      A.bind('[data-k]', function (b) { act({ p: v < 0 ? (ui.sel[0] || 0) : v, take: +b.dataset.k }); });
-    }
-  };
-
-  var GAMES = { baba: BABA, sev: SEV, mem: MEM, pk: PK, kar: KAR };
-
-  /* ===================== 対戦の 進行役(ひとり / 1台 / へや 共通) ===================== */
-  function run(G, cfg) {
-    stopT();
-    var mode = cfg.mode, R = cfg.R || null, S = mode === 'net' ? R.state : G.init(cfg.names.length, cfg.names, cfg.opts), ready = -1, ui = { sel: [], repaint: null }, lastTurn = -2, pendVer = -1, token = 'cg' + Date.now(), over = false;
-    function alive() { return A.root() && A.root().getAttribute('data-cg') === token && document.body.contains(A.root()); }
-    function isBot(p) { return mode === 'solo' && p > 0; }
-    function viewer() { if (mode === 'net') return R.my; if (mode === 'solo') return 0; return G.rt ? -1 : (S.over ? -1 : G.turnOf(S)); }
-    function commit(n) {
-      if (!n) return;
-      if (mode === 'net') { n.phase = 'play'; R.set(n).then(function (ok) { S = R.state; paint(); }, function (e) { A.toast(e.message || 'つうしんできませんでした'); }); }
-      else { S = n; paint(); }
-    }
-    function act(m) { var n = G.apply(S, m); if (n) commit(n); else if (!G.rt) A.toast('そこには だせません'); else paint(); }
-    function paint() {
-      if (!alive() && over) return; stopT();
-      var t = G.turnOf(S), v = viewer(), me = mode === 'net' ? R.my : t;
-      if (mode === 'pass' && G.hidden && t >= 0 && ready !== t) {   // 1台: 手番が かわったら、わたして もらってから 見せる
-        A.draw('<h2 class="hph">' + esc(G.title) + '</h2><div class="qc" style="text-align:center"><div style="font-size:1.3em;font-weight:800;margin:6px 0">' + esc(S.nm[t]) + 'さんの ばんです</div><div class="qm">スマホを ' + esc(S.nm[t]) + 'さんに わたしてください。ほかの人は 見ないでね。</div><button type="button" class="qb pri" id="cgok" style="margin-top:12px">' + esc(S.nm[t]) + 'です。見る</button></div><button type="button" class="qb" id="cgq">やめる</button>');
-        A.root().setAttribute('data-cg', token); $('#cgok').onclick = function () { ready = t; paint(); }; $('#cgq').onclick = quit; return;
-      }
-      if (t !== lastTurn) { ui.sel.length = 0; lastTurn = t; }
-      var canAct = t >= 0 && (G.rt ? true : (mode === 'net' ? t === R.my : (mode === 'solo' ? t === 0 : true)));
-      ui.repaint = paint;
-      A.draw('<h2 class="hph">' + esc(G.title) + (mode === 'net' ? ' ・ へや' + esc(R.code) : '') + '</h2><div class="pcw">' + G.html(S, v, ui.sel) + '</div>' +
-        (S.over ? '<button type="button" class="qb pri" id="cgagain">' + (mode === 'net' ? 'おわる' : 'もう1回') + '</button><button type="button" class="qb" id="cgq">メニューに もどる</button>' : '<button type="button" class="qb" id="cgq">やめる</button>'));
-      A.root().setAttribute('data-cg', token);
-      $('#cgq').onclick = quit; var ag = $('#cgagain'); if (ag) ag.onclick = function () { if (mode === 'net') quit(); else { cfg.again(); } };
-      if (S.over) { over = true; return; }
-      if (canAct && !S.pend) G.bind(S, v, act, ui);
-      // 神経衰弱の「判定」: めくった2まいを 見せてから、手番の人(ロボットなら この端末)が すすめる
-      if (S.pend && G.resolve && (mode !== 'net' || S.turn === R.my) && pendVer !== (mode === 'net' ? R.ver : -2)) {
-        pendVer = mode === 'net' ? R.ver : -2; tm = setTimeout(function () { if (alive()) { pendVer = -1; commit(G.resolve(S)); } }, 1400); return;
-      }
-      if (G.rt && mode === 'solo') { tm = setTimeout(function () { if (!alive() || S.over) return; var m = G.bot(S); var n = m ? G.apply(S, m) : null; if (n) commit(n); else paint(); }, G.botMs ? G.botMs(S) : 1000 + Math.random() * 900); return; }
-      if (isBot(t) && !S.pend) tm = setTimeout(function () { if (alive()) commit(G.apply(S, G.bot(S, cfg.lvl))); }, 900 + Math.random() * 500);
-    }
-    function quit() { stopT(); over = true; if (mode === 'net') { R.stop(); R.leave(); } A.root().removeAttribute('data-cg'); cfg.back(); }
-    if (mode === 'net') { if (G.rt) R.every = 800; R.watch(function (r, err) { if (err) { R.stop(); A.toast('へやが きえました'); return cfg.back(); } S = R.state; if (alive()) paint(); }); }
-    paint();
-  }
-
-  /* ===================== メニュー ===================== */
-  function hub() {
-    stopT();
-    A.draw('<h2 class="hph">カードゲーム</h2><div class="card hpq"><div class="pcmode">' +
-      '<button type="button" class="hmg wide" data-g="baba">🃏 ババ抜き</button>' +
-      '<button type="button" class="hmg wide" data-g="sev">7️⃣ 7並べ</button>' +
-      '<button type="button" class="hmg wide" data-g="pk">♠ ポーカー</button>' +
-      '<button type="button" class="hmg wide" data-g="mem">🎴 神経衰弱</button>' +
-      '<button type="button" class="hmg wide" data-g="kar">🎴 カルタ</button>' +
-      '<button type="button" class="hmg wide" data-g="sol">🂡 ソリティア</button></div></div><button type="button" class="qb" id="cgback">もどる</button>');
-    A.bind('[data-g]', function (b) { b.dataset.g === 'sol' ? solitaire() : setup(b.dataset.g); });
-    $('#cgback').onclick = function () { stopT(); A.hub(); };
-  }
-  function modes(id) { setup(id); }
-  function opt(v, t, cur) { return '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + t + '</option>'; }
-  function row(label, id, opts) { return '<label class="pcrw"><span>' + label + '</span><select class="pcsel" id="' + id + '">' + opts + '</select></label>'; }
-  function setup(id) {
-    var G = GAMES[id], st = window.__pcs = window.__pcs || {};
-    var S = st[id] = st[id] || { mode: 'solo', bots: 1, pn: 2, genre: 'koto', lv: 2, size: 20, lvl: 0.75, ex: 1 };
-    function nOf() { return S.mode === 'solo' ? S.bots + 1 : S.pn; }
-    function paint() {
-      var h = '<h2 class="hph">' + esc(G.title) + '</h2><div class="card hpq">';
-      h += row('あそびかた', 'sMode', opt('solo', '一人モード', S.mode) + opt('pass', '1台で遊ぶ', S.mode) + opt('net', 'オンライン', S.mode));
-      if (S.mode === 'solo') { var o = ''; for (var x = G.bots[0]; x <= G.bots[1]; x++) o += opt(x, x + '人', S.bots); h += row('ロボットの数', 'sBots', o); }
-      if (S.mode === 'pass') { o = ''; for (x = 2; x <= G.max; x++) o += opt(x, x + '人', S.pn); h += row('人数', 'sPn', o); for (var i = 0; i < S.pn; i++) h += '<input class="pcin" id="pn' + i + '" maxlength="6" placeholder="プレイヤー' + (i + 1) + '" value="' + esc((window.__pcn || [])[i] || '') + '">'; }
-      if (id === 'kar') h += row('レベル', 'sKl', opt(1, '1 やさしい', S.lv) + opt(2, '2 ふつう', S.lv) + opt(3, '3 むずかしい', S.lv)) + '<div class="small" style="margin:-2px 0 6px">' + ['とりふだ 8まい・ロボは のんびり', 'とりふだ 12まい・ロボは ふつう', 'とりふだ 16まい・ロボは はやくて ミスが すくない'][S.lv - 1] + '</div>';
-      if (id === 'kar') h += row('ジャンル', 'sGn', Object.keys(KG).map(function (k) { return opt(k, KG[k].label, S.genre); }).join(''));
-      if (id === 'mem') { h += row('カードの数', 'sSz', opt(12, '12まい', S.size) + opt(20, '20まい', S.size) + opt(30, '30まい', S.size)); if (S.mode === 'solo') h += row('ロボの記憶', 'sLv', opt(0.5, '低い', S.lvl) + opt(0.75, 'ふつう', S.lvl) + opt(0.95, '高い', S.lvl)); }
-      if (id === 'pk') h += row('交換回数', 'sEx', opt(1, '1回', S.ex) + opt(2, '2回', S.ex) + opt(3, '3回', S.ex));
-      h += '<button type="button" class="qb pri" id="go" style="margin-top:12px">' + (S.mode === 'net' ? 'へやへ' : 'スタート') + '</button></div><button type="button" class="qb" id="sback">もどる</button>';
-      A.draw(h);
-      function on(i, f) { var e = $('#' + i); if (e) e.onchange = function () { keep(); f(e.value); paint(); }; }
-      on('sMode', function (v) { S.mode = v; }); on('sBots', function (v) { S.bots = +v; }); on('sPn', function (v) { S.pn = +v; }); on('sGn', function (v) { S.genre = v; }); on('sKl', function (v) { S.lv = +v; });
-      on('sSz', function (v) { S.size = +v; }); on('sLv', function (v) { S.lvl = +v; }); on('sEx', function (v) { S.ex = +v; });
-      $('#sback').onclick = hub; $('#go').onclick = go;
-    }
-    function keep() { if (S.mode !== 'pass') return; window.__pcn = []; for (var i = 0; i < 5; i++) { var e = $('#pn' + i); if (e) window.__pcn[i] = e.value; } }
-    function go() {
-      var opts = id === 'mem' ? { size: S.size } : id === 'kar' ? { genre: S.genre, lv: S.lv } : id === 'pk' ? { ex: S.ex } : {};
-      if (S.mode === 'net') return net(id, opts);
-      var names = [], n = nOf();
-      if (S.mode === 'solo') { names.push('あなた'); for (var i = 1; i < n; i++) names.push('ロボ' + 'ABCD'.charAt(i - 1)); }
-      else { keep(); for (i = 0; i < n; i++) names.push((window.__pcn[i] || '').trim() || 'プレイヤー' + (i + 1)); }
-      var again = function () { run(G, { mode: S.mode, names: names, opts: opts, lvl: S.lvl, back: function () { setup(id); }, again: again }); };
-      again();
-    }
-    paint();
-  }
-  function net(id, opts) {
-    var G = GAMES[id]; A.withRoom(function (RM) {
-      RM.lobby(A, { game: 'cards-' + id, title: G.title, cfg: opts, min: G.min, max: G.max, cfgText: G.title + (opts && opts.genre ? ' ・ ' + KG[opts.genre].label : '') + (opts && opts.ex ? ' ・ 交換' + opts.ex + '回' : '') + '(' + G.min + '〜' + G.max + '人)', back: function () { modes(id); },
-        init: function (R) { var s = G.init(R.players.length, R.players.slice(), R.cfg || {}); s.phase = 'play'; return s; },
-        onStart: function (R) { run(G, { mode: 'net', R: R, back: function () { modes(id); } }); } });
+  /* ---------- キューブの中身(だれが見ても同じ結果になる、ただの計算) ---------- */
+  function coords(N) { var o = []; for (var i = 0; i < N; i++) o.push(2 * i - (N - 1)); return o; }   // 段の位置: 2×2 は -1,1 / 3×3 は -2,0,2 / 6×6 は -5,-3,-1,1,3,5
+  function make(N) {
+    var st = [], cs = coords(N), M = N - 1;
+    FK.forEach(function (k) {
+      var nv = NORM[k];
+      cs.forEach(function (i) { cs.forEach(function (j) {
+        var p;
+        if (nv[1] !== 0) p = [i, nv[1] * M, j]; else if (nv[2] !== 0) p = [i, j, nv[2] * M]; else p = [nv[0] * M, i, j];
+        st.push({ p: p, n: [nv[0], nv[1], nv[2]], c: nv[3] });
+      }); });
     });
+    return { N: N, st: st };
+  }
+  function rot(v, a, q) {   // 軸aのまわりに 90度×q (q=+1 / -1)
+    var x = v[0], y = v[1], z = v[2];
+    if (a === 0) return q > 0 ? [x, -z, y] : [x, z, -y];
+    if (a === 1) return q > 0 ? [z, y, -x] : [-z, y, x];
+    return q > 0 ? [-y, x, z] : [y, -x, z];
+  }
+  function turn(cube, k, dir) {   // dir: +1 = 右まわり(時計) / -1 = 左まわり。その面を そとから見て
+    var f = FACE[k], q = -f.s * dir, M = cube.N - 1;
+    cube.st.forEach(function (t) { if (t.p[f.a] === f.s * M) { t.p = rot(t.p, f.a, q); t.n = rot(t.n, f.a, q); } });
+  }
+  function solved(cube) {
+    var m = {}, ok = true;
+    cube.st.forEach(function (t) { var key = t.n.join(','); if (m[key] === undefined) m[key] = t.c; else if (m[key] !== t.c) ok = false; });
+    return ok;
+  }
+  function progress(cube) {   // 0〜1(そろい具合)。ロボットとの競争の ものさし
+    var by = {}, N2 = cube.N * cube.N;
+    cube.st.forEach(function (t) { var key = t.n.join(','); (by[key] = by[key] || [0, 0, 0, 0, 0, 0])[t.c]++; });
+    var sum = 0; Object.keys(by).forEach(function (k) { sum += Math.max.apply(null, by[k]); });
+    return Math.max(0, Math.min(1, (sum / (6 * N2) - 0.34) / 0.66));
+  }
+  function rng(seed) {
+    var h = 1779033703 ^ seed.length, i;
+    for (i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    var a = h >>> 0;
+    return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function scrambleMoves(seed, n, N) {   // [軸, 段の位置, 向き] を n 個(内側の段も まぜます)
+    var r = rng(seed), out = [], cs = coords(N || 3), la = -1, lc = 0;
+    while (out.length < n) {
+      var a = Math.floor(r() * 3), c = cs[Math.floor(r() * cs.length)], q = r() < 0.5 ? 1 : -1;
+      if (a === la && c === lc) continue; la = a; lc = c; out.push([a, c, q]);
+    }
+    return out;
+  }
+  function scrambled(level, seed) {
+    var L = LV[level], c, tries = 0, mv;
+    do { c = make(L.n); mv = scrambleMoves(seed + '#' + tries, L.mv, L.n); mv.forEach(function (m) { turnLayer(c, m[0], m[1], m[2]); }); tries++; } while (solved(c) && tries < 20);
+    c.scr = mv;   // かきまぜた手。攻略補助が、これを 逆にもどす
+    return c;
+  }
+  /* 展開図の位置: 上U / 左L 前F 右R 後B / 下D */
+  function idx(N, c) { return (c + N - 1) / 2; }
+  function cell(N, t) {
+    var x = t.p[0], y = t.p[1], z = t.p[2], k = t.n.join(',');
+    var rc = { '0,1,0': [idx(N, z), idx(N, x)], '0,0,1': [idx(N, -y), idx(N, x)], '1,0,0': [idx(N, -y), idx(N, -z)], '0,0,-1': [idx(N, -y), idx(N, -x)], '-1,0,0': [idx(N, -y), idx(N, z)], '0,-1,0': [idx(N, -z), idx(N, x)] }[k];
+    var off = { '0,1,0': [0, 1], '-1,0,0': [1, 0], '0,0,1': [1, 1], '1,0,0': [1, 2], '0,0,-1': [1, 3], '0,-1,0': [2, 1] }[k];
+    return { r: off[0] * N + rc[0], c: off[1] * N + rc[1] };
+  }
+  function netSvg(cube, letters, w) {
+    var N = cube.N, cs = Math.floor(w / (4 * N)), g = 2, W = cs * 4 * N, H = cs * 3 * N, h = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="キューブの展開図" style="display:block;max-width:' + W + 'px;margin:0 auto">';
+    cube.st.forEach(function (t) {
+      var q = cell(N, t);
+      h += '<rect x="' + (q.c * cs + g / 2) + '" y="' + (q.r * cs + g / 2) + '" width="' + (cs - g) + '" height="' + (cs - g) + '" rx="4" fill="' + COL[t.c] + '" stroke="#1b2438" stroke-width="1.2"/>';
+      if (letters) h += '<text x="' + (q.c * cs + cs / 2) + '" y="' + (q.r * cs + cs / 2 + cs * 0.16) + '" text-anchor="middle" font-size="' + Math.round(cs * 0.5) + '" font-weight="800" fill="' + (t.c === 1 || t.c === 0 ? '#1b2438' : '#fff') + '">' + CN[t.c] + '</text>';
+    });
+    [['上', 0, 0], ['下', 0, 2]].forEach(function (f) { h += '<text x="' + (N * cs / 2) + '" y="' + (f[2] * N * cs + N * cs / 2 + 8) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#9aa3b2">' + f[0] + 'の面</text>'; });
+    h += '<text x="' + (W - 6) + '" y="' + (H - 8) + '" text-anchor="end" font-size="11" font-weight="700" fill="#9aa3b2">中段: 左・前・右・後ろ</text>';
+    return h + '</svg>';
   }
 
-  /* ===================== ソリティア(クロンダイク) ===================== */
-  function solitaire() {
-    stopT();
-    var T, sel = null, hist = [], won = false;
-    function deal() {
-      var d = []; for (var i = 0; i < 52; i++) d.push(i); shuf(d); var tab = [];
-      for (i = 0; i < 7; i++) { var col = []; for (var k = 0; k <= i; k++) col.push({ c: d.pop(), u: k === i }); tab.push(col); }
-      T = { tab: tab, stock: d, waste: [], fnd: [[], [], [], []] }; sel = null; hist = []; won = false;
+  /* ---------- きろく(この端末) ---------- */
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { best: {} }; } catch (e) { return { best: {} }; } }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function fmt(ms) { var s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + ':' + ('0' + (s % 60)).slice(-2) + (ms < 60000 ? '.' + Math.floor((ms % 1000) / 100) : ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function stop() { if (tick) { clearInterval(tick); tick = null; } }
+
+  var CSS = '#qz .cbm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}#qz .cbm button{min-height:64px;margin:0;font-size:1.05em;line-height:1.3}#qz .cbm button{flex-direction:column;gap:2px;padding:8px 4px}#qz .cbm button small{display:block;font-weight:500;font-size:.72em;opacity:.8;text-align:center}#qz .cbl button>span:first-child{text-align:left}' +
+    '#qz .cbl{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}#qz .cbl button{display:flex;justify-content:space-between;align-items:center;text-align:left;margin:0;min-height:56px}#qz .cbl button small{display:block;font-weight:500;opacity:.75}' +
+    '#qz .cbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}#qz .cbs button{min-height:60px;margin:0;font-size:1.15em;padding:6px 2px}' +
+    '#qz .cblk{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#6b5a3a;background:rgba(255,255,255,.85);border:1px solid #cfc7b4;border-radius:12px;padding:6px 4px;cursor:pointer;touch-action:manipulation;z-index:2}#qz .cblk input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}#qz .cblk i{display:block;width:22px;height:44px;border-radius:12px;background:#cfc7b4;position:relative;transition:background .15s}#qz .cblk i::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:top .15s}#qz .cblk input:checked+i{background:#e11d48}#qz .cblk input:checked+i::after{top:24px}' +
+    '#qz .cbfx{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;font-weight:800;font-size:.9em}#qz .cbfx select{min-height:42px;font-size:1em;font-weight:700;border:2px solid #ccd;border-radius:10px;padding:0 6px;background:#fff;color:inherit}' +
+    '#qz .cbi{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:0 0 8px;font-size:1.1em}#qz .cbp{height:14px;border-radius:7px;background:#e8e2d2;overflow:hidden;margin:4px 0 8px}#qz .cbp i{display:block;height:100%;background:#2e9d4a;transition:width .4s}#qz .cbp.rb i{background:#d93a2b}' +
+    '#qz .cbr{width:100%;border-collapse:collapse}#qz .cbr td{padding:8px 6px;border-bottom:1px solid #e8e2d2}#qz .cbr tr.me td{background:#fff3c8;font-weight:800}#qz .cbbig{font-size:2em;font-weight:800;text-align:center;margin:6px 0}';
+
+  /* ---------- 画面 ---------- */
+  function home() {
+    stop(); var d = load();
+    var op = function (v, t, c) { return '<option value="' + v + '"' + (String(c) === String(v) ? ' selected' : '') + '>' + t + '</option>'; };
+    var rw = function (l, id, o) { return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-weight:800"><span>' + l + '</span><select id="' + id + '" style="flex:1;max-width:62%;min-height:46px;font-size:1em;font-weight:700;border:2px solid #ccd;border-radius:10px;padding:0 8px;background:#fff;color:inherit">' + o + '</select></label>'; };
+    var bst = d.best[S.level];
+    A.draw('<h2 class="hph">ルービックキューブ</h2><div class="qc">' +
+      rw('モード', 'cbMd', op('train', '特訓', S.mode) + op('battle', '対戦', S.mode) + op('cup', '大会', S.mode)) +
+      rw('レベル', 'cbLv', [1, 2, 3, 4, 5].map(function (i) { return op(i, 'レベル' + i, S.level); }).join('')) +
+      (bst ? '<div class="qm">ベスト ' + fmt(bst.ms) + '</div>' : '') +
+      '<button type="button" class="qb pri" id="cbgo" style="margin-top:10px">' + (S.mode === 'cup' ? '大会へ' : 'スタート') + '</button></div>' +
+      '<button type="button" class="qb" id="cbback">もどる</button>');
+    document.getElementById('cbMd').onchange = function () { S.mode = this.value; home(); };
+    document.getElementById('cbLv').onchange = function () { S.level = +this.value; home(); };
+    document.getElementById('cbgo').onclick = function () { S.mode === 'cup' ? cupHome() : play(null); };
+    document.getElementById('cbback').onclick = function () { A.hub(); };
+  }
+
+  function cupHome(info) {
+    var lv = S.level;
+    if (!info) {
+      A.draw('<div class="qc">よみこみ中…</div>');
+      return A.call('cube_info', { level: lv }).then(function (r) { cupHome(r); }, function (e) { A.toast(e.message || 'つながりませんでした'); home(); });
     }
-    function snap() { hist.push(JSON.stringify(T)); if (hist.length > 300) hist.shift(); }
-    function flipTop() { T.tab.forEach(function (col) { if (col.length && !col[col.length - 1].u) col[col.length - 1].u = true; }); }
-    function canTab(c, col) { var t = T.tab[col]; if (!t.length) return rk(c) === 12; var x = t[t.length - 1]; return x.u && red(x.c) !== red(c) && rk(x.c) === rk(c) + 1; }
-    function canFnd(c) { return T.fnd[su(c)].length === rk(c); }
-    function cardsOf(s) { if (s.t === 'w') return [T.waste[T.waste.length - 1]]; return T.tab[s.col].slice(s.idx).map(function (x) { return x.c; }); }
-    function take(s) { if (s.t === 'w') T.waste.pop(); else T.tab[s.col].splice(s.idx); }
-    function moveTab(col) { if (!sel) return false; var cs = cardsOf(sel); if (!cs.length || (sel.t === 'c' && sel.col === col) || !canTab(cs[0], col)) return false; snap(); take(sel); cs.forEach(function (c) { T.tab[col].push({ c: c, u: true }); }); flipTop(); sel = null; return true; }
-    function moveFnd(s) { var cs = cardsOf(s); if (cs.length !== 1 || !canFnd(cs[0])) return false; snap(); take(s); T.fnd[su(cs[0])].push(cs[0]); flipTop(); sel = null; return true; }
-    function auto() {
-      var moved = true, n = 0; while (moved) { moved = false;
-        if (T.waste.length && T.fnd[su(T.waste[T.waste.length - 1])].length === rk(T.waste[T.waste.length - 1])) { if (moveFnd({ t: 'w' })) { moved = true; n++; continue; } }
-        for (var c = 0; c < 7; c++) { var col = T.tab[c]; if (col.length && col[col.length - 1].u && canFnd(col[col.length - 1].c)) { if (moveFnd({ t: 'c', col: c, idx: col.length - 1 })) { moved = true; n++; break; } } } }
-      return n;
-    }
-    function paint() {
-      var h = '<h2 class="hph">ソリティア</h2><div class="pcsol">' +
-        (T.stock.length ? '<button type="button" class="pc bk" id="sst" aria-label="山札を めくる">●</button>' : '<button type="button" class="pc ph" id="sst" aria-label="めくった札を 山札に もどす">↺</button>') +
-        (T.waste.length ? cardB(T.waste[T.waste.length - 1], sel && sel.t === 'w' ? 'sel' : '', 'id="sw"') : '<span class="pc ph"></span>') + '<span></span>' +
-        T.fnd.map(function (f, s) { return f.length ? cardB(f[f.length - 1], '', 'data-fs="' + s + '"') : '<button type="button" class="pc ph" data-fs="' + s + '">' + SU[s] + '</button>'; }).join('') + '</div><div class="pcsol" style="align-items:start">' +
-        T.tab.map(function (col, ci) {
-          var top = 0, inner = col.map(function (x, k) {
-            var st = 'top:' + top + 'px', on = sel && sel.t === 'c' && sel.col === ci && k >= sel.idx; top += x.u ? 24 : 10;
-            return x.u ? cardB(x.c, on ? 'sel' : '', 'data-c="' + ci + '|' + k + '" style="' + st + '"') : '<button type="button" class="pc bk" data-c="' + ci + '|' + k + '" style="' + st + '">●</button>';
-          }).join('');
-          return '<div class="pccol" data-col="' + ci + '" style="height:' + (Math.max(60, top + 40)) + 'px">' + (col.length ? '' : '<button type="button" class="pc ph" data-e="' + ci + '">K</button>') + inner + '</div>';
-        }).join('') + '</div>';
-      if (won) h += '<div class="qc" style="text-align:center"><div style="font-size:1.4em;font-weight:800">🎉 クリア! おめでとう!</div></div>';
-      else h += '<div class="qm" style="margin:6px 0">' + (sel ? 'おきたい ところを タップ(もう1回 タップで 上の 4つの山へ)' : 'うごかしたい カードを タップ。左上の 山札で めくります') + '</div>';
-      h += '<div class="qgrid"><button type="button" class="qb sm" id="sun"' + (hist.length ? '' : ' disabled') + '>ひとつ もどす</button><button type="button" class="qb sm" id="sau">おまかせ(上の山へ)</button><button type="button" class="qb sm" id="sne">あたらしい ゲーム</button><button type="button" class="qb sm" id="sqt">やめる</button></div>';
-      var sy = window.pageYOffset, sc = document.scrollingElement || document.documentElement, first = !T.__p; T.__p = 1;
-      A.draw(h);
-      if (!first) { sc.scrollTop = sy; window.scrollTo(0, sy); }   // 再描画しても 画面の位置は うごかさない
-      $('#sst').onclick = function () { snap(); if (T.stock.length) T.waste.push(T.stock.pop()); else { T.stock = T.waste.reverse(); T.waste = []; } sel = null; paint(); };
-      var sw = $('#sw'); if (sw) sw.onclick = function () { if (sel && sel.t === 'w') { if (!moveFnd(sel)) { for (var c = 0; c < 7; c++) if (moveTab.call(null, c)) break; sel = null; } } else sel = { t: 'w' }; check(); };
-      A.bind('[data-fs]', function (b) { if (sel) moveFnd(sel) || A.toast('そこには おけません'); check(); });
-      A.bind('[data-e]', function (b) { if (sel && !moveTab(+b.dataset.e)) A.toast('そこには おけません'); check(); });
-      A.bind('[data-c]', function (b) {
-        var p = b.dataset.c.split('|'), ci = +p[0], k = +p[1], x = T.tab[ci][k];
-        if (!x.u) { if (k === T.tab[ci].length - 1) { snap(); x.u = true; sel = null; } return paint(); }
-        if (sel && !(sel.t === 'c' && sel.col === ci)) { if (!moveTab(ci)) { A.toast('そこには おけません'); sel = null; } return check(); }
-        if (sel && sel.t === 'c' && sel.col === ci && sel.idx === k) { if (k === T.tab[ci].length - 1 && moveFnd(sel)) return check(); sel = null; return paint(); }
-        sel = { t: 'c', col: ci, idx: k }; paint();
+    var h = '<h2 class="hph">大会 ・ レベル' + lv + '</h2><div class="qc"><div style="font-weight:800">' + LV[lv].t + '</div><div class="qm">今週(' + esc(info.weekLabel) + ')の おなじ並びに、みんなで 挑戦。いちばん早い記録が 順位に のります。</div></div>';
+    h += '<div class="qc"><div style="font-weight:800;margin:0 0 6px">今週のランキング</div>' + rankHtml(info) + '</div>';
+    if (info.needNick) h += '<div class="qc"><div style="font-weight:800;margin:0 0 6px">ニックネームを きめてください(ランキングに のります)</div><input id="cbnick" maxlength="12" placeholder="ニックネーム(12文字まで)" style="width:100%;min-height:52px;font-size:1em;padding:8px 12px;border:2px solid #cfc7b4;border-radius:12px;margin-bottom:10px" aria-label="ニックネーム"><button type="button" class="qb pri" id="cbnk">これで きめる</button></div>';
+    else h += '<div class="qc"><div class="qm">ニックネーム: <b>' + esc(info.nick) + '</b></div><button type="button" class="qb pri" id="cbplay">挑戦する(スタート)</button></div>';
+    h += '<button type="button" class="qb" id="cbhome">もどる</button>';
+    A.draw(h);
+    var go = document.getElementById('cbplay'); if (go) go.onclick = function () { play(info); };
+    var nk = document.getElementById('cbnk'); if (nk) nk.onclick = function () { var v = document.getElementById('cbnick').value.trim(); if (!v) return A.toast('ニックネームを いれてください'); nk.disabled = true; A.call('cube_nick', { nick: v }).then(function () { cupHome(null); }, function (e) { nk.disabled = false; A.toast(e.message || 'うまく いきませんでした'); }); };
+    document.getElementById('cbhome').onclick = home;
+  }
+  function rankHtml(info) {
+    if (!info.rank || !info.rank.length) return '<div class="qm">まだ だれも 挑戦していません。いちばん乗りを めざしましょう!</div>';
+    return '<table class="cbr">' + info.rank.map(function (r) { return '<tr class="' + (r.me ? 'me' : '') + '"><td>' + r.rank + '位</td><td>' + esc(r.name) + (r.me ? '(あなた)' : '') + '</td><td style="text-align:right">' + fmt(r.ms) + '</td><td style="text-align:right;color:#6b7280">' + r.moves + '手</td></tr>'; }).join('') + '</table>' +
+      (info.mine && info.mine.rank > 10 ? '<div class="qm" style="margin-top:6px">あなたは ' + info.mine.rank + '位(' + fmt(info.mine.ms) + ')です。</div>' : '');
+  }
+
+  /* ---------- 立体表示(canvas) ---------- */
+  function rotW(v, a, th) {   // 軸aのまわりに th ラジアン(右ねじ)
+    var c = Math.cos(th), s = Math.sin(th), x = v[0], y = v[1], z = v[2];
+    if (a === 0) return [x, y * c - z * s, y * s + z * c];
+    if (a === 1) return [x * c + z * s, y, -x * s + z * c];
+    return [x * c - y * s, x * s + y * c, z];
+  }
+  function viewV(v, V) { var r = rotW(v, 1, V.yaw); return rotW(r, 0, V.pitch); }
+  function proj(v, V) { var k = V.F / (V.D - v[2]); return [V.cx + v[0] * k, V.cy - v[1] * k, v[2]]; }
+  function cellW(N) { return 3 / N; }
+  function worldOf(N, t) {
+    var sc = 1.5 / N, w = [t.p[0] * sc, t.p[1] * sc, t.p[2] * sc];
+    for (var i = 0; i < 3; i++) if (t.n[i] !== 0) w[i] = t.n[i] * 1.5;
+    return w;
+  }
+  function quad(N, t, h) {   // ワールドの4すみ(その面の中)
+    var w = worldOf(N, t), an = t.n[0] ? 0 : t.n[1] ? 1 : 2, b = (an + 1) % 3, c = (an + 2) % 3, out = [];
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var v = w.slice(); v[b] += q[0] * h; v[c] += q[1] * h; out.push(v); });
+    return out;
+  }
+  function layerQuadList(cube, V, anim) {   // 画面に出す板のリスト(奥から手前の順)
+    var N = cube.N, cw = cellW(N), out = [], D = V.D;
+    cube.st.forEach(function (t) {
+      var inl = anim && t.p[anim.a] === anim.c, th = inl ? anim.th : 0;
+      var nrm = t.n.map(function (x) { return x; }), w = worldOf(N, t);
+      if (inl) { nrm = rotW(nrm, anim.a, th); }
+      var nv = viewV(nrm, V), cwv = viewV(inl ? rotW(w, anim.a, th) : w, V);
+      if (nv[0] * (0 - cwv[0]) + nv[1] * (0 - cwv[1]) + nv[2] * (D - cwv[2]) <= 0.02) return;   // うら向きは 描かない
+      var mk = function (h) { return quad(N, t, h).map(function (v) { if (inl) v = rotW(v, anim.a, th); return proj(viewV(v, V), V); }); };
+      out.push({ t: t, body: mk(cw * 0.5), face: mk(cw * 0.43), z: cwv[2] });
+    });
+    out.sort(function (a, b) { return a.z - b.z; });
+    return out;
+  }
+  function inPoly(pt, poly) {
+    var neg = false, pos = false;
+    for (var i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length], cr = (b[0] - a[0]) * (pt[1] - a[1]) - (b[1] - a[1]) * (pt[0] - a[0]); if (cr < 0) neg = true; if (cr > 0) pos = true; }
+    return !(neg && pos);
+  }
+  /* ドラッグの向きから、どの段を どちらへ回すか決める(ぬった面を 指でなぞった方向に動く回し方を えらぶ) */
+  function decide(cube, V, t, dx, dy) {
+    var N = cube.N, w = worldOf(N, t), an = t.n[0] ? 0 : t.n[1] ? 1 : 2, s1 = proj(viewV(w, V), V), best = null, bs = -1e9;
+    [0, 1, 2].forEach(function (a) {
+      if (a === an) return;
+      [1, -1].forEach(function (q) {
+        var s2 = proj(viewV(rotW(w, a, q * 0.3), V), V), vx = s2[0] - s1[0], vy = s2[1] - s1[1], L = Math.sqrt(vx * vx + vy * vy) || 1, sc = (vx * dx + vy * dy) / L;
+        if (sc > bs) { bs = sc; best = { a: a, c: t.p[a], q: q }; }
       });
-      $('#sun').onclick = function () { if (hist.length) { T = JSON.parse(hist.pop()); sel = null; won = false; paint(); } };
-      $('#sau').onclick = function () { var n = auto(); if (!n) A.toast('上の山に 送れる カードは ありません'); check(); };
-      $('#sne').onclick = function () { deal(); paint(); }; $('#sqt').onclick = hub;
+    });
+    return best;
+  }
+  function turnLayer(cube, a, c, q) { cube.st.forEach(function (t) { if (t.p[a] === c) { t.p = rot(t.p, a, q); t.n = rot(t.n, a, q); } }); }
+  function drawCube(cv, cube, V, anim, letters) {
+    var ctx = cv.getContext('2d'), W = cv.width, list = layerQuadList(cube, V, anim);
+    ctx.clearRect(0, 0, W, cv.height); ctx.lineJoin = 'round';
+    list.forEach(function (o) {
+      ctx.beginPath(); o.body.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = '#15181f'; ctx.fill(); ctx.strokeStyle = '#15181f'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); o.face.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = COL[o.t.c]; ctx.fill();
+      if (letters) {
+        var cx = 0, cy = 0; o.face.forEach(function (p) { cx += p[0] / 4; cy += p[1] / 4; });
+        var sz = Math.abs(o.face[1][0] - o.face[0][0]) + Math.abs(o.face[1][1] - o.face[0][1]);
+        ctx.font = '800 ' + Math.max(12, Math.round(sz * 0.5)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = (o.t.c === 0 || o.t.c === 1) ? '#1b2438' : '#fff'; ctx.fillText(CN[o.t.c], cx, cy);
+      }
+    });
+    if (V.hint && !anim) drawHint(ctx, cube, V, list, W);
+    return list;
+  }
+  /* 攻略補助: つぎに まわす段を ふちどりして、まわす向きの矢印を 描く */
+  var AXN = [['左', '右'], ['下', '上'], ['後ろ', '前']];
+  function layerName(N, a, c) {   // 近いほうの はしから かぞえた 名前(例: 左から2番目の段)
+    var i = (c + N - 1) / 2, lo = i <= (N - 1) / 2, k = lo ? i : N - 1 - i, side = AXN[a][lo ? 0 : 1];
+    if (N % 2 === 1 && i === (N - 1) / 2) return ['左右', '上下', '前後'][a] + 'の まんなかの段';
+    return k === 0 ? 'いちばん' + side + 'の段' : side + 'から' + (k + 1) + '番目の段';
+  }
+  function drawHint(ctx, cube, V, list, W) {
+    var h = V.hint, a = h[0], c = h[1], q = h[2], N = cube.N, lay = list.filter(function (o) { return o.t.p[a] === c; });
+    ctx.save(); ctx.lineJoin = 'round';
+    lay.forEach(function (o) { ctx.beginPath(); o.body.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.strokeStyle = '#e11d48'; ctx.lineWidth = Math.max(3, W / 110); ctx.stroke(); });
+    var side = lay.filter(function (o) { return o.t.n[a] === 0; }), by = {};
+    side.forEach(function (o) { var k = o.t.n.join(','); (by[k] = by[k] || []).push(o); });
+    var bk = null, bz = -1e9;   // いちばん 手前を向いている 面
+    Object.keys(by).forEach(function (k) { var o = by[k][0], nv = viewV(o.t.n, V); if (nv[2] > bz) { bz = nv[2]; bk = k; } });
+    if (bk) {
+      var items = by[bk].map(function (o) {
+        var w = worldOf(N, o.t), s1 = proj(viewV(w, V), V), s2 = proj(viewV(rotW(w, a, q * 0.3), V), V), cx = 0, cy = 0;
+        o.face.forEach(function (p) { cx += p[0] / 4; cy += p[1] / 4; });
+        return { cx: cx, cy: cy, dx: s2[0] - s1[0], dy: s2[1] - s1[1] };
+      });
+      var tx = 0, ty = 0; items.forEach(function (m) { tx += m.dx; ty += m.dy; }); var tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+      items.sort(function (m, n) { return (m.cx * tx + m.cy * ty) - (n.cx * tx + n.cy * ty); });
+      var f = items[0], l = items[items.length - 1], sz = Math.max(10, Math.abs(l.cx - f.cx) + Math.abs(l.cy - f.cy));
+      var ext = (items.length > 1 ? sz / (items.length - 1) : W / 8) * 0.55, x1 = f.cx - tx * ext * 0.4, y1 = f.cy - ty * ext * 0.4, x2 = l.cx + tx * ext, y2 = l.cy + ty * ext, ah = Math.max(14, W / 24), ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.lineCap = 'round';
+      [['#ffffff', Math.max(10, W / 40)], ['#e11d48', Math.max(6, W / 64)]].forEach(function (z) {
+        ctx.strokeStyle = z[0]; ctx.fillStyle = z[0]; ctx.lineWidth = z[1];
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(ang) * ah * 0.6, y2 - Math.sin(ang) * ah * 0.6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(ang - 0.5) * ah, y2 - Math.sin(ang - 0.5) * ah); ctx.lineTo(x2 - Math.cos(ang + 0.5) * ah, y2 - Math.sin(ang + 0.5) * ah); ctx.closePath(); ctx.fill();
+        if (z[0] === '#ffffff') { ctx.lineWidth = z[1]; ctx.stroke(); }
+      });
     }
-    function check() { won = T.fnd.every(function (f) { return f.length === 13; }); paint(); }
-    deal(); paint();
+    ctx.restore();
   }
 
-  function start(api, which) {
-    A = api;
-    if (!document.getElementById('qcardcss')) { var st = document.createElement('style'); st.id = 'qcardcss'; st.textContent = CSS; document.head.appendChild(st); }
-    if (which === 'sol') solitaire(); else if (which && GAMES[which]) setup(which); else hub();
+  function play(cup) {
+    stop();
+    var lv = S.level, L = LV[lv], seed = cup ? cup.seed : 'free-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+    var cube = scrambled(lv, seed), start = null, moves = 0, hist = [], letters = false, ref = false, done = false, hint = false, anim = null, todo = (cube.scr || []).slice().reverse().map(function (m) { return [m[0], m[1], -m[2]]; }), canHint = !cup && S.mode !== 'battle';
+    var best = load().best[lv], robotMs = 0, battle = S.mode === 'battle', V = { yaw: -0.62, pitch: 0.5, D: 9, F: 0, cx: 0, cy: 0 }, last = [];
+    if (battle) { var base = [0, 25000, 90000, 240000, 480000, 900000][lv], r = Math.random(); robotMs = best ? Math.round(best.ms * (0.9 + r * 0.5)) : Math.round(base * (0.8 + r * 0.6)); }
+    var title = cup ? '大会' : battle ? '対戦' : '特訓';
+    var h = '<div class="qc"><div class="cbi"><span>' + title + ' ・ レベル' + lv + '</span><span id="cbt">0:00</span></div>' +
+      '<div class="qm" style="margin:0 0 6px">手数: <b id="cbmv">0</b> <span id="cbhint">・ 色の ところを なぞると、その段が まわります</span></div>';
+    if (battle) h += '<div class="qm">あなた</div><div class="cbp"><i id="cbme" style="width:0%"></i></div><div class="qm">ロボット</div><div class="cbp rb"><i id="cbrb" style="width:0%"></i></div>';
+    h += '<div style="position:relative"><canvas id="cbcv" style="width:100%;aspect-ratio:1/1;touch-action:none;display:block;background:radial-gradient(#fffdf4,#efe9d6);border-radius:16px" aria-label="ルービックキューブ(なぞって まわします)"></canvas><label class="cblk" title="ロック"><span>Lock</span><input type="checkbox" id="cblock" role="switch" aria-label="キューブの向きを ロック"><i></i></label></div></div>' +
+      '<label class="cbfx"><span>下の面の色(固定)</span><select id="cbfix"><option value="">固定しない</option>' + CN.map(function (n, i) { return '<option value="' + i + '">' + n + 'を 下に</option>'; }).join('') + '</select></label>' +
+      '<div class="qgrid"><button type="button" class="qb sm" id="cbundo">ひとつ もどす</button><button type="button" class="qb sm" id="cbhelp">' + (canHint ? '🤖攻略補助' : '🤖攻略補助(特訓のみ)') + '</button><button type="button" class="qb sm" id="cbref">展開図・みほん</button><button type="button" class="qb sm" id="cbltr">色を 文字でも</button></div>' +
+      '<div id="cbhelpbox"></div><div id="cbrefbox"></div><details class="qc" style="margin-top:10px"><summary style="font-weight:800">ボタンで まわす</summary><div class="cbs">' +
+      ['U', 'D', 'L', 'R', 'F', 'B'].map(function (k) { return '<button type="button" class="qb" data-mv="' + k + '" data-d="1">' + FACE[k].nm + ' ↻</button><button type="button" class="qb" data-mv="' + k + '" data-d="-1">' + FACE[k].nm + ' ↺</button>'; }).join('') + '</div><div class="qm">「↻」右まわり、「↺」左まわり(その面を 外から見て)</div></details>' +
+      '<button type="button" class="qb" id="cbquit" style="margin-top:10px">やめる</button>';
+    A.draw(h);
+    var cv = document.getElementById('cbcv'), dpr = Math.min(2, window.devicePixelRatio || 1), cssW = cv.clientWidth || 340;
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssW * dpr); V.cx = cv.width / 2; V.cy = cv.height / 2; V.F = cv.width * 1.15;
+    /* 色で向きを固定: えらんだ色の「真ん中」を いつも 下の面に する(キューブ全体を もちかえる)。奇数サイズは 真ん中の まいが 目印、偶数サイズは その時点で いちばん多い面を 下にする */
+    var fixC = null, fixSt = null, T_DN = [0, -1, 0];
+    try { var fv = localStorage.getItem('hmt_cube_fix'); fixC = fv === null || fv === '' ? null : +fv; } catch (e) {}
+    function rseq(v, seq) { seq.forEach(function (q) { v = rot(v, q[0], q[1]); }); return v; }
+    function seqTo(n) {   // nを 下(0,-1,0)に する、いちばん短い もちかえ
+      var one = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]], i, j, c = [[]];
+      one.forEach(function (a) { c.push([a]); }); one.forEach(function (a) { one.forEach(function (b) { c.push([a, b]); }); });
+      for (i = 0; i < c.length; i++) { var w = rseq(n, c[i]); if (w[0] === 0 && w[1] === -1 && w[2] === 0) return c[i]; }
+      return [];
+    }
+    function mapMv(m, seq) { var e = [0, 0, 0]; e[m[0]] = 1; var w = rseq(e, seq), a = w[0] ? 0 : w[1] ? 1 : 2, sg = w[a]; return [a, sg * m[1], sg * m[2]]; }
+    function pickRef() {
+      fixSt = null; if (fixC === null) return;
+      if (cube.N % 2 === 1) { cube.st.forEach(function (t) { var z = t.p.filter(function (x) { return x === 0; }).length; if (z === 2 && t.c === fixC) fixSt = t; }); }
+    }
+    function faceOfColor() {   // 偶数サイズ: その色が いちばん多い面の向き
+      var by = {}, best = null, bn = -1; cube.st.forEach(function (t) { if (t.c !== fixC) return; var k = t.n.join(','); by[k] = (by[k] || 0) + 1; if (by[k] > bn) { bn = by[k]; best = t.n.slice(); } }); return best;
+    }
+    function refix(oneShot) {
+      if (fixC === null) return false;
+      var n = fixSt ? fixSt.n.slice() : (oneShot ? faceOfColor() : null); if (!n) return false;
+      var seq = seqTo(n); if (!seq.length) return false;
+      cube.st.forEach(function (t) { t.p = rseq(t.p, seq); t.n = rseq(t.n, seq); });
+      todo = todo.map(function (m) { return mapMv(m, seq); }); hist = hist.map(function (m) { return mapMv(m, seq); });
+      if (cube.scr) cube.scr = cube.scr.map(function (m) { return mapMv(m, seq); });
+      return true;
+    }
+    pickRef(); refix(true); try { window.HmtCube._cube = cube; window.HmtCube._turn = function (a, c, q) { doTurn(a, c, q, true); }; window.HmtCube._todo = function () { return todo; }; } catch (e) { /* テスト用 */ }
+    function render() { if (!document.getElementById('cbcv')) return; last = drawCube(cv, cube, V, anim, letters); }
+    function setStat() { var m = document.getElementById('cbmv'); if (m) m.textContent = moves; var me = document.getElementById('cbme'); if (me) me.style.width = Math.round(progress(cube) * 100) + '%'; }
+    function arm() {
+      stop();
+      tick = setInterval(function () {
+        var t = document.getElementById('cbt'); if (!t) return stop();
+        var ms = Date.now() - start; t.textContent = fmt(ms);
+        if (battle && !done) { var rb = document.getElementById('cbrb'); if (rb) rb.style.width = Math.min(100, Math.round(ms / robotMs * 100)) + '%'; if (ms >= robotMs) finish(false, true); }
+      }, 200);
+    }
+    function doTurn(a, c, q, rec) {
+      if (done || anim) return;
+      if (!start) { start = Date.now(); arm(); var hn = document.getElementById('cbhint'); if (hn) hn.textContent = ''; }
+      var t0 = Date.now(), dur = 200; anim = { a: a, c: c, q: q, th: 0 };
+      (function step() {
+        var k = Math.min(1, (Date.now() - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        anim.th = q * e * Math.PI / 2; render();
+        if (k < 1) return requestAnimationFrame(step);
+        anim = null; turnLayer(cube, a, c, q); moves++; if (rec) hist.push([a, c, q]); noteMove(a, c, q); refix(false); helpRefresh(); setStat(); render();
+        if (solved(cube)) finish(true);
+      })();
+    }
+    /* 攻略補助: 「やること」の一覧(todo)。自分で回したら、その手を 打ち消す手を 足す(おなじ手なら 1つ へる) */
+    function noteMove(a, c, q) { var n = todo[0]; if (n && n[0] === a && n[1] === c && n[2] === q) todo.shift(); else todo.unshift([a, c, -q]); helpRefresh(); }
+    function helpRefresh() {
+      var bx = document.getElementById('cbhelpbox'); if (!bx) return;
+      if (!hint || done) { V.hint = null; bx.innerHTML = ''; return render(); }
+      if (!todo.length || solved(cube)) { V.hint = null; bx.innerHTML = '<div class="qc" style="margin-top:10px"><b>そろっています!</b></div>'; return render(); }
+      V.hint = todo[0]; window.HmtCube._cur = V.hint; var m = todo[0], nm = layerName(cube.N, m[0], m[1]);
+      bx.innerHTML = '<div class="qc" style="margin-top:10px"><div style="font-weight:800">🤖 つぎは <span style="color:#e11d48">' + nm + '</span> を、赤い矢印の向きに まわします</div><div class="qm">のこり ' + todo.length + '手 ・ 赤いふちの段が まわす段です。矢印が見えないときは、キューブを すこし ななめに 回してください。</div></div>'; render();
+    }
+    var drag = null, lockOn = false;
+    try { lockOn = localStorage.getItem('hmt_cube_lock') === '1'; } catch (e) {}
+    var lk = document.getElementById('cblock'); lk.checked = lockOn;
+    lk.onchange = function () { lockOn = lk.checked; drag = null; try { localStorage.setItem('hmt_cube_lock', lockOn ? '1' : '0'); } catch (e) {} A.toast(lockOn ? 'ロック: キューブの向きは 動きません' : 'ロックを はずしました'); };
+    var fx = document.getElementById('cbfix'); fx.value = fixC === null ? '' : String(fixC);
+    fx.onchange = function () {
+      fixC = fx.value === '' ? null : +fx.value; try { localStorage.setItem('hmt_cube_fix', fixC === null ? '' : String(fixC)); } catch (e) {}
+      pickRef(); refix(true); helpRefresh(); render(); setStat();
+      if (fixC !== null) { lockOn = true; lk.checked = true; try { localStorage.setItem('hmt_cube_lock', '1'); } catch (e) {} A.toast(CN[fixC] + 'の 面を 下に そろえました(向きも ロック)'); } else A.toast('色の固定を はずしました');
+    };
+    function pos(ev) { var r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height]; }
+    cv.onpointerdown = function (ev) {
+      ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+      var p = pos(ev), hit = null;
+      for (var i = last.length - 1; i >= 0; i--) { if (inPoly(p, last[i].body)) { hit = last[i].t; break; } }
+      drag = { x: p[0], y: p[1], t: hit, mode: hit ? 'layer' : (lockOn ? 'none' : 'view'), ox: p[0], oy: p[1] };
+    };
+    cv.onpointermove = function (ev) {
+      if (!drag) return; ev.preventDefault(); var p = pos(ev), dx = p[0] - drag.x, dy = p[1] - drag.y;
+      if (drag.mode === 'view') { V.yaw += dx * 0.011 / dpr; V.pitch = Math.max(-1.45, Math.min(1.45, V.pitch + dy * 0.011 / dpr)); drag.x = p[0]; drag.y = p[1]; render(); }
+      else if (drag.mode === 'layer' && Math.sqrt(dx * dx + dy * dy) > 14 * dpr) { var d = decide(cube, V, drag.t, dx, dy); drag.mode = 'done'; if (d) doTurn(d.a, d.c, d.q, true); }
+    };
+    cv.onpointerup = cv.onpointercancel = function () { drag = null; };
+    A.bind('[data-mv]', function (b) { var f = FACE[b.dataset.mv], d = +b.dataset.d; doTurn(f.a, f.s * (cube.N - 1), -f.s * d, true); });
+    document.getElementById('cbundo').onclick = function () { var m = hist.pop(); if (m) doTurn(m[0], m[1], -m[2], false); };
+    document.getElementById('cbhelp').onclick = function () { if (!canHint) return A.toast('攻略補助は、特訓だけで 使えます'); hint = !hint; this.classList.toggle('pri', hint); helpRefresh(); };
+    document.getElementById('cbref').onclick = function () { ref = !ref; var bx = document.getElementById('cbrefbox'); bx.innerHTML = ref ? '<div class="qc" style="margin-top:10px"><div class="qm" style="margin:0 0 6px">いまの 6つの面(ひろげた図)</div>' + netSvg(cube, letters, 300) + '<div class="qm" style="margin:8px 0 6px">完成すると、6つの面が それぞれ 1色に なります。</div></div>' : ''; this.textContent = ref ? '展開図を 閉じる' : '展開図・みほん'; };
+    document.getElementById('cbltr').onclick = function () { letters = !letters; this.textContent = letters ? '文字を 消す' : '色を 文字でも'; render(); };
+    document.getElementById('cbquit').onclick = function () { if (!start || confirm('やめて もどりますか?')) { stop(); cup ? cupHome(null) : home(); } };
+    render(); setStat();
+    function finish(ok, robotWin) {
+      if (done) return; done = true; stop();
+      var ms = Date.now() - start, d = load(), nb = false;
+      if (ok) { if (!d.best[lv] || ms < d.best[lv].ms) { d.best[lv] = { ms: ms, moves: moves }; nb = true; save(d); } }
+      var hh = '<h2 class="hph">' + title + ' ・ レベル' + lv + '</h2><div class="qc"><div class="qm" style="text-align:center">' + (ok ? '完成!' : 'ざんねん…') + '</div>';
+      if (ok) hh += '<div class="cbbig">' + fmt(ms) + '</div><div class="qm" style="text-align:center">' + moves + '手' + (nb ? ' ・ じぶんの ベスト記録!' : '') + '</div>';
+      if (battle) hh += '<div class="cbbig" style="font-size:1.4em">' + (ok ? (ms < robotMs ? 'ロボットに 勝ちました!' : '惜しい!ロボットが 先でした') : 'ロボットが 先に そろえました') + '</div>';
+      hh += netSvg(cube, false, 260) + '</div><div id="cbres"></div>';
+      hh += '<button type="button" class="qb pri" id="cbagain">' + (cup ? 'ランキングを見る' : 'もう1回') + '</button><button type="button" class="qb" id="cbhome2">メニューに もどる</button>';
+      A.draw(hh);
+      document.getElementById('cbagain').onclick = function () { cup ? cupHome(null) : play(null); };
+      document.getElementById('cbhome2').onclick = home;
+      if (cup && ok) {
+        var box = document.getElementById('cbres'); box.innerHTML = '<div class="qc"><div class="qm">記録を おくっています…</div></div>';
+        A.call('cube_submit', { level: lv, ms: ms, moves: moves, seed: cup.seed }).then(function (r) {
+          box.innerHTML = '<div class="qc"><div style="font-weight:800;margin:0 0 6px">今週のランキング(レベル' + lv + ')</div>' + rankHtml(r) + '</div>';
+        }, function (e) { box.innerHTML = '<div class="qc"><div class="qm">記録を おくれませんでした: ' + esc(e.message || '') + '</div></div>'; });
+      }
+    }
   }
-  window.HmtCards = { start: start, _t: { KAR: KAR, KP: KP, KG: KG, BABA: BABA, SEV: SEV, MEM: MEM, PK: PK, evalH: evalH, cmpH: cmpH, dropPairs: dropPairs } };
+
+  function start(api) {
+    A = api;
+    if (!document.getElementById('qcbcss')) { var st = document.createElement('style'); st.id = 'qcbcss'; st.textContent = CSS; document.head.appendChild(st); }
+    home();
+  }
+  window.HmtCube = { start: start, _t: { layerName: layerName, decide: decide, turnLayer: turnLayer, worldOf: worldOf, layerQuadList: layerQuadList, rotW: rotW, viewV: viewV, proj: proj, make: make, turn: turn, solved: solved, scrambled: scrambled, scrambleMoves: scrambleMoves, cell: cell, progress: progress, drawHint: drawHint, LV: LV, FK: FK } };
 })();
