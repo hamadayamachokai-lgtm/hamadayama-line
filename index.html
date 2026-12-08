@@ -876,7 +876,7 @@ var IC = {
 function svg(k, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + IC[k] + '</svg>'; }
 var LABEL = {
   tv: 'テレビ番組表',
-  card: '会員証', mail: '受信BOX!', ctc: '役員連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
+  card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   hmchat: 'マッチング連絡', o_circlog: '回覧元変更済み一覧', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
   a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_line: 'LINE管理', a_cal: 'カレンダー管理', a_tally: '町会集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
@@ -1258,6 +1258,7 @@ function heroNotes(me) {
   var b = me.badges || {}, n = [], sa = b.sched_ask;
   if (me.disaster && me.drill) n.push({ k: 'help', t: '防災訓練中です。<br>助け合いがデモモードで使えます。', l: '助け合い' });
   else if (me.disaster) n.push({ k: 'help', t: (disKindText(me.disasterKind) ? esc(disKindText(me.disasterKind)) + '<br>' : '') + '災害モードが発動しています。<br>身の安全を第一にしてください。', l: '助け合い' });
+  (me.hpNotes || []).slice(0, 2).forEach(function (x) { n.push({ k: 'mail', red: 1, t: x.kind === 'pass' ? '[たすけあい]<br>あなたが行けますと立候補した案件につきまして、ご連絡です。<br>すでに他の方に決まりました🙇‍♀️<br>立候補いただきありがとうございます<br>あなたのお心遣いに感謝致します!<br>またの機会にはぜひお願いいたします☺️' : '[たすけあい]<br>マッチングしました❤️<br>あなたに、受信BOX!へ連絡がきてます<br>確認してください!', l: '受信BOX!' }); });
   (me.tasks || []).forEach(function (x) { n.unshift({ k: x.key, t: 'あなたにタスクがあります<br>(' + esc(x.title) + ')', l: x.title }); });
   if (me.notifN > 0) n.push({ k: 'a_approve', red: 1, t: '承認待ちの申請が ' + me.notifN + '件 あります。<br>確認してください。', l: '承認申請' });
   var mUn = mailUnseen_(), evU = mUn ? +b.evn || 0 : 0;
@@ -1340,10 +1341,11 @@ var XT_ = { x_profile: { lb: '会員証の編集', ic: 'card' }, x_stop: { lb: '
 function tpStyle_(k) { var st = tpGet_('style', {})[k]; if (!st || (!st.bg && !st.bd)) return ''; return ' style="' + (st.bg ? 'background:' + st.bg + ';' : '') + (st.bd ? 'border:2px solid ' + st.bd + ';' : '') + '"'; }
 function tpMenu_() { var me = S.me; try { var of_ = isOfficer(); LABEL.mail = of_ ? 'チャット' : '受信BOX!'; NAV_SHORT.mail = of_ ? 'チャット' : '受信BOX'; NAVLABEL.mail = of_ ? 'チャット' : '受信BOX'; } catch (e) { /* 無視 */ } return me.menu.filter(function (m) { return m.key !== 'mystery' && m.key !== 'tv' && LABEL[m.key] && !(m.key === 'help' && !m.ready); }); }   // 助け合いは、停止中(災害モードOFF)のときは、ボタンを出さない   // テレビ番組表のボタンは、やめました
 /* ボタンの初期の並び(この端末で並べ替えていないとき)。設定の「ぜんぶ もとにもどす」でも、この並びに戻ります */
-var DEF_ORD_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event', 'flyer', 'headchg', 'opq', 'ctc', 'mail', 'help', 'hmchat', 'supporter',   // 初期の並び(一般会員: 会員証/杉並/天気 → GAME/つぶやき/ブログ → イベント申込/イベント情報/回覧元変更 → 操作質問!/役員連絡!/受信BOX! → 助け合い。役員は「回覧元変更」「操作質問!」「役員連絡!」が出ず、「チャット」がイベント情報の次)
+var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event', 'flyer', 'headchg', 'opq', 'ctc', 'mail', 'help', 'hmchat', 'supporter',   // 初期の並び(一般会員: 会員証/杉並/天気 → GAME/つぶやき/ブログ → イベント申込/イベント情報/回覧元変更 → 操作質問!/役員連絡!/受信BOX! → 助け合い。役員は「回覧元変更」「操作質問!」「役員連絡!」が出ず、「チャット」がイベント情報の次)
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter',
   'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics'];
-function tpOrdered_(list) { var ord = tpGet_('order', []); if (!ord.length) ord = DEF_ORD_; return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
+var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
+function tpOrdered_(list) { var ord = tpGet_('order', []); if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
 function mustKeys_() { var me = S.me, a = (me && me.must) || []; return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }
 function quickList_() { var mu = mustKeys_(); return mu.concat(tpGet_('quick', []).filter(function (k) { return mu.indexOf(k) < 0; })); }
@@ -1359,7 +1361,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-12 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1411,7 +1413,7 @@ function openTile(k, noRe) {
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
   if (k === 'a_demo') return demoStart_();
-  go({ ctc: 'mailnew', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hmchat: 'hmchat', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ ctc: 'ctc', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hmchat: 'hmchat', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPG_ = '';
 var TPO_ = '';
@@ -2955,6 +2957,9 @@ var PINS_MEM = null, HIDE_MEM = null;
 function hidGet() { return []; try { var a = JSON.parse(localStorage.getItem('hmd_chat_hide') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return HIDE_MEM || []; } }
 function hidSet(a) { try { localStorage.setItem('hmd_chat_hide', JSON.stringify(a.slice(-200))); } catch (e) { HIDE_MEM = a; } }
 /** 役員のチャット: 「重要」(薄い赤)の印は、この端末に覚えます */
+function locHidGet_() { try { var o = JSON.parse(localStorage.getItem('hmd_chat_hide') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function locHid_(m) { var o = locHidGet_(); return o[m.id] != null && String(m.updated || m.date || '') <= o[m.id]; }   // 一般会員が削除した分(新しい返信がきたら、また出る)
+function locHidSet_(m) { var o = locHidGet_(); o[m.id] = String(m.updated || m.date || '') || '9'; try { localStorage.setItem('hmd_chat_hide', JSON.stringify(o)); } catch (e) { /* 無視 */ } }
 function impGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_chat_imp') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function impSet_(a) { try { localStorage.setItem('hmd_chat_imp', JSON.stringify(a.slice(-300))); } catch (e) { /* 保存できなくても動く */ } }
 function mailView() {
@@ -2967,7 +2972,7 @@ function mailView() {
       var pins = pinsGet();
       var hid = []; cbarCnt(d);
       var F = MB.filter; if (!MCATS_.some(function (c) { return c[0] === F; })) F = 'all';
-      function pass(m) { return mailPass_(m, F) && mailDirOk_(m); }
+      function pass(m) { return mailPass_(m, F) && mailDirOk_(m) && !(!staff && locHid_(m)); }
       /* 1対1のやりとりは、相手ごとに1つのアイコンにまとめる(いちばん新しいものが代表。以前の分は、開くと上にさかのぼって見られる) */
       function grp(a) {
         var seen = {}, out = [];
@@ -3008,19 +3013,19 @@ function mailView() {
       /* 役員のチャット: カードを縦に並べる(「○○さんから連絡(操作質問!)」+ 返信・転送) */
       function cardHtml(m) {
         var cat = mailCat(m.subject), lab = cat === '受付' ? '申請' : cat ? cat.replace(/^操作質問$/, '操作質問!') : (m.kind === '問い合わせ' ? '役員連絡' : m.kind === '助け合い' ? '助け合い' : '連絡');
-        var title = m.watch ? '見守り(' + esc(mailSubj(m.subject).slice(0, 14)) + ')' : m.mine ? esc(m.to || '') + ' へ送信' : esc(m.sender || '(不明)') + 'さんから連絡(' + esc(lab) + ')';
+        var title = m.watch ? '見守り(' + esc(mailSubj(m.subject).slice(0, 14)) + ')' : m.sender === '助け合い' ? '助け合いからのお知らせ' : m.mine ? esc(m.to || '') + ' へ送信' : esc(m.sender || '(不明)') + 'さんから連絡(' + esc(lab) + ')';
         var sn = Array.from(mailSubj(m.subject).replace(/\s+/g, ' ').trim()), sj = sn.slice(0, 40).join('') + (sn.length > 40 ? '…' : '');
         var cn = (m.grp || [m]).reduce(function (a, y) { return a + (y.tot || 1); }, 0), chip = function (t, c) { return '<span style="display:inline-block;margin:1px 3px 1px 0;padding:1px 8px;border-radius:99px;font-size:12px;line-height:1.5;background:' + c + ';color:#1f2a37">' + esc(t) + '</span>'; };
         var tags = !m.mine && !m.watch && m.kind !== '助け合い' ? ((m.info ? (m.info.ad ? chip('📍' + m.info.ad, '#e8f0fb') : '') + (m.info.gr ? chip(m.info.gr, '#eaf6ee') : '') + (m.info.hd ? chip('回覧元 ' + m.info.hd, '#fff3d6') : '') : '') + chip('やりとり ' + cn + '回', '#f1e9fb')) : '';
         var imp = m.important || (m.grp || [m]).some(function (y) { return impGet_().indexOf(y.id) >= 0; });
         return '<div class="card mcd' + (imp ? ' mimp' : '') + '" data-cid="' + esc(m.id) + '" style="margin:0 0 10px;touch-action:pan-y;transition:transform .15s;' + (imp ? 'background:#fde8e8;' : '') + (m.unread ? 'border-left:5px solid #d9363e' : '') + '"><button type="button" data-open="' + esc(m.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box"><div style="font-weight:800;font-size:16px;line-height:1.5">' + (m.unread ? '<span style="color:#d9363e">● </span>' : '') + title + '</div>' +
           '<div style="font-size:14px;margin:3px 0;color:var(--sub,#555)">' + esc(sj || '(写真)') + '</div><div>' + tags + '</div><div class="small" style="margin-top:2px">' + esc(fmtMd(m.date)) + '</div></button>' +
-          '<div style="margin-top:8px;display:flex;gap:8px"><button type="button" class="sbtn" data-rp="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">返信</button><button type="button" class="sbtn" data-fw="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">転送</button>' + '<button type="button" class="sbtn" data-mo="' + esc(m.id) + '" style="min-height:38px;padding:4px 14px;margin-left:auto">…</button>' + '</div></div>';
+          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="sbtn" data-rp="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">返信</button>' + (staff ? '<button type="button" class="sbtn" data-fw="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">転送</button><button type="button" class="sbtn" data-mo="' + esc(m.id) + '" style="min-height:38px;padding:4px 14px;margin-left:auto">…</button>' : '<button type="button" class="sbtn" data-md="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">削除</button>' + (m.mine && m.canDelete ? '<button type="button" class="sbtn" data-un="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">送信取消</button>' : '')) + '</div></div>';
       }
       var any = false, out = secs.map(function (sc) {
         if ((sc.hide0 || F !== 'all') && !sc.rows.length) return '';
         any = any || sc.rows.length > 0;
-        return '<div class="mls" id="ms-' + esc(sc.t) + '">' + esc(sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + '</div>' + (sc.rows.length ? (staff ? '<div>' + sc.rows.map(cardHtml).join('') + '</div>' : '<div class="mgrid">' + sc.rows.map(rowHtml).join('') + '</div>') : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
+        return '<div class="mls" id="ms-' + esc(sc.t) + '">' + esc(sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + '</div>' + (sc.rows.length ? '<div>' + sc.rows.map(cardHtml).join('') + '</div>' : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
       }).join('');
       if (!out) out = '<div class="card"><p class="muted" style="margin:0">この分類のチャットはありません。</p></div>';
       $('#mlist').innerHTML = out;
@@ -3043,6 +3048,7 @@ function mailView() {
         if (mode === 'delete') cf('このチャットを削除します(あなたの画面から消えます)。よろしいですか?', ok); else ok();
       }
       Array.prototype.forEach.call(document.querySelectorAll('#mlist .mcd'), function (c) {
+        if (!staff) return;
         var x = d.mails.filter(function (y) { return y.id === c.dataset.cid; })[0]; if (!x) return;
         var sx = 0, sy = 0, dx = 0, on = false, moved = false;
         c.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-rp],[data-fw],[data-mo]')) return; on = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; });
@@ -3074,6 +3080,14 @@ function mailView() {
           pv.textContent = which === 'rd' ? ('既読 ' + p.readCount + '件' + (p.readers && p.readers.length ? ':' + p.readers.join('・') : '') + (p.unread && p.unread.length ? ' / 未読 ' + p.unread.join('・') : '')) : ('返信した人 ' + ((p.repliers || []).length ? (p.repliers || []).join('・') : 'まだいません'));
         }).catch(function (er) { pv.textContent = er.message; }); };
         ov.querySelector('#mo-rd').onclick = function () { show('rd'); }; ov.querySelector('#mo-rp').onclick = function () { show('rp'); };
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-md]'), function (b) { b.onclick = function (e) {   // 一般会員: 削除(自分の画面から消す。新しい返信がくると、また出ます)
+        e.stopPropagation(); var x = d.mails.filter(function (y) { return y.id === b.dataset.md; })[0]; if (!x) return;
+        cf('このチャットを削除します(あなたの画面から消えます)。よろしいですか?', function () { locHidSet_(x); toast('削除しました'); draw(); });
+      }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-un]'), function (b) { b.onclick = function (e) {   // 一般会員: 送信取消(送った相手の画面からも消える)
+        e.stopPropagation(); var x = d.mails.filter(function (y) { return y.id === b.dataset.un; })[0]; if (!x) return;
+        cf('送信を取り消します(受け取った方の画面からも消えます)。よろしいですか?', function () { b.disabled = true; api('mail_delete', { id: x.id }).then(function () { d.mails = d.mails.filter(function (y) { return y.id !== x.id; }); MEM.mail_list = d; toast('取り消しました'); draw(); }).catch(function (er) { b.disabled = false; toast(er.message); }); });
       }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-rp]'), function (b) { b.onclick = function (e) { e.stopPropagation(); go('mail/' + b.dataset.rp); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-fw]'), function (b) { b.onclick = function (e) { e.stopPropagation(); mailMoreSheet(d, b.dataset.fw, draw); setTimeout(function () { var a = document.getElementById('msasg'); if (a) a.click(); }, 80); }; });
@@ -3248,7 +3262,13 @@ function mailHistLoad_(m) {
   }
   if (MEM.mail_list && MEM.mail_list.mails) go2(MEM.mail_list); else api('mail_list').then(function (d) { MEM.mail_list = d; go2(d); }).catch(function () {});
 }
+function hpcGet_() { try { return JSON.parse(localStorage.getItem('hmd_hpc') || '{}') || {}; } catch (e) { return {}; } }
+function hpcSet_(id, t) { var o = hpcGet_(); o[id] = t; try { localStorage.setItem('hmd_hpc', JSON.stringify(o)); } catch (e) { /* 無視 */ } }
+function hstGet_(id) { try { return (JSON.parse(localStorage.getItem('hmd_hst') || '{}') || {})[id] || ''; } catch (e) { return ''; } }
+function hstSet_(id, t) { try { var o = JSON.parse(localStorage.getItem('hmd_hst') || '{}') || {}; o[id] = t; localStorage.setItem('hmd_hst', JSON.stringify(o)); } catch (e) { /* 無視 */ } }
+var HST_ = ['今行きます', '少し待ってください', '案件完了しました', '行けなくなりました 🙏💦'];
 function drawMail(m) {
+  var hpc = /\[\[HPC:([^:\]]+):([^\]]+)\]\]/.exec(m.body || ''); if (hpc) m.body = String(m.body).replace(/\s*\[\[HPC:[^\]]*\]\]/, '');
   var hc = m.kind === '助け合い', cat = hc ? '' : mailCat(m.subject);
   var h = (cat || m.important || m.kind === '問い合わせ' ? '<div class="tgs" style="margin:0 4px 8px">' + (cat ? '<span class="at c">' + esc(cat) + '</span>' : '') + (m.important ? '<span class="at imp">重要</span>' : '') + (m.kind === '問い合わせ' ? '<span class="at">問い合わせ</span>' : '') + '</div>' : '');
   if (m.watch) {   // 見守り(役員以上): 上に案内・双方の既読・小さな解除ボタン
@@ -3256,7 +3276,11 @@ function drawMail(m) {
       '<div class="wr">' +
       (m.canStop ? '<button type="button" id="mstop">強制終了</button>' : '') + '</div></div>';
   }
-  if (hc && !m.watch) h += '<div class="hhead"><span class="hd">助け合いチャット</span><span>参加 ' + m.members + '人 ・ ' + esc(String(m.expires || '').slice(5).replace('-', '/')) + 'まで(3日間)</span></div>';
+  if (hc && !m.watch) h += '<div class="hhead"><span class="hd">助け合いチャット</span><span>参加 ' + m.members + '人 ・ ' + esc(String(m.expires || '').slice(5).replace('-', '/')) + 'まで(5日間)</span></div>';
+  if (hc && !m.watch && !m.canDetail && !m.stopped && m.helpId) {   // 助けに行く方: いまのステータス(○のチェック)
+    var hcur = hstGet_(m.id);
+    h += '<div class="card hst" style="margin:0 0 10px"><b>今のステータスを選択してください</b>' + HST_.map(function (t, i) { return '<label style="display:flex;align-items:center;gap:10px;min-height:46px;font-size:16px"><input type="radio" name="hst" value="' + i + '"' + (hcur === t ? ' checked' : '') + ' style="width:22px;height:22px"> ' + esc(t) + '</label>'; }).join('') + '<button type="button" class="btn" id="hst-send" style="margin-top:6px;min-height:46px">この状況を送る</button></div>';
+  }
   if (hc && !m.watch && !m.canDetail && !m.stopped) h += '<div style="margin:0 0 10px;text-align:right"><button type="button" class="sbtn xs" id="hd-quit">やっぱり対応できません</button></div>';
   if (hc && m.canDetail) h += '<details class="hdet" id="hdet"><summary>場所・呼び名を送る(依頼する方)</summary><div class="hdf"><label class="small" for="hd-place">対象の場所</label><div class="inrow"><input class="inp" id="hd-place" maxlength="100" placeholder="例: 3丁目のパン屋の前" style="flex:1;min-width:0"><button type="button" class="sbtn" id="hd-loc" style="min-height:44px">📍 現在地</button></div><div class="small" id="hd-lt" style="margin:2px 0 0">現在地を使うか、場所を文字で入れてください</div><label class="small" for="hd-nick" style="display:block;margin-top:8px">呼び名(苗字でもニックネームでもOK)</label><input class="inp" id="hd-nick" maxlength="30" placeholder="例: 田中" style="width:100%;box-sizing:border-box"><label class="small" for="hd-note" style="display:block;margin-top:8px">具体的な内容(任意)</label><textarea class="inp" id="hd-note" maxlength="300" rows="2" placeholder="例: 米10kgを2階まで" style="width:100%;box-sizing:border-box"></textarea><p class="small" style="margin:6px 0 8px">電話番号は書かないでください。</p><button type="button" class="btn" id="hd-send">チャットに送る</button></div></details>';
   if (m.canStatus && !m.watch && m.status) {   // 役員: クローズする / 〇〇さんに返信依頼する
@@ -3268,10 +3292,30 @@ function drawMail(m) {
     m.replies.map(function (r) { return r.sys ? '<div class="bsep sysn">' + esc(r.body) + '</div>' : mBubble({ mine: r.mine, icon: r.icon, ph: r.ph, name: r.mine ? '' : r.name, date: r.at, body: r.body, rd: r.rd, rk: 'mail_reply', rid: r.id, del: r.canDelete }); }).join('') + '</div>' +
     (m.readers ? '<p class="small" style="margin:8px 4px 0">既読 ' + m.readers.length + '人' + (m.repliers && m.repliers.length ? ' ・ 返信あり:' + m.repliers.map(function (n) { return ' ' + esc(n); }).join('') : '') + '</p>' : '') ;
   if (m.mine && m.canDelete && !(m.canStatus && !m.watch && m.status)) h += '<p style="margin:6px 6px 0;text-align:right"><button type="button" class="rdel" id="mrootdel">チャットを削除</button></p>';
+  if (hpc && !m.mine) {   // 助けに行ける方からの「行けますよ」: お願いします / 他の方に決まりました / キャンセル
+    var hdn = hpcGet_()[m.id];
+    h += '<div class="card hpc" style="margin:10px 0">' + (hdn ? '<b>お返事ずみ: ' + esc(hdn) + '</b>' : '<b>どうしますか?</b><button type="button" class="btn" id="hpc-ok" style="margin-top:8px;min-height:50px">お願いします</button><button type="button" class="btn ghost" id="hpc-pass" style="margin-top:8px;min-height:50px">すでに他の方に決まりました!ありがとうございます!</button><button type="button" class="btn ghost" id="hpc-cancel" style="margin-top:8px;min-height:50px">この案件はキャンセルします(案件を削除)</button>') + '</div>';
+  }
   if (m.stopped) h += '<p class="small" style="text-align:center;margin:10px 0;color:var(--bad)">この助け合いマッチングは終了しました。これ以上、書き込めません。</p>';
   var QRS = ['よろしくお願いします', 'ありがとうございます', '承知しました', 'OKです！'];
   if (m.canReply !== false) h += bdComposer('返信を書く', { max: 2000, pre: '<div class="qrs" id="qrs" hidden>' + QRS.map(function (t) { return '<button type="button" class="qrq" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' });
   sub('チャット', hc ? '<div class="hc">' + h + '</div>' : h, 'mail'); document.body.classList.add('bchat');
+  if (hpc && !m.mine && !hpcGet_()[m.id]) {
+    var hpcRun = function (label, cfm, call) { cf(cfm, function () { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var e = $(q); if (e) e.disabled = true; }); call().then(function () { hpcSet_(m.id, label); MEM.help_list = null; delete MEM.mail_list; toast(label); mailDetailView(m.id); }).catch(function (e) { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var x = $(q); if (x) x.disabled = false; }); toast(e.message); }); }); };
+    var hok = $('#hpc-ok'); if (hok) hok.onclick = function () { hpcRun('お願いしました', 'お願いします、でよろしいですか?(この方とマッチングします)', function () { return api('help_choose', { id: hpc[1], helperId: hpc[2], simple: true }); }); };
+    var hps = $('#hpc-pass'); if (hps) hps.onclick = function () { hpcRun('「他の方に決まりました」と お知らせしました', '「すでに他の方に決まりました」とお知らせします。よろしいですか?', function () { return api('help_pass', { id: hpc[1], helperId: hpc[2] }); }); };
+    var hcn = $('#hpc-cancel'); if (hcn) hcn.onclick = function () { hpcRun('案件を削除しました', 'この案件をキャンセルして、削除します。よろしいですか?', function () { return api('help_status', { id: hpc[1], op: 'remove' }); }); };
+  }
+  var hsb = $('#hst-send'); if (hsb) hsb.onclick = function () {
+    var r = document.querySelector('input[name=hst]:checked'); if (!r) { toast('ステータスを選んでください'); return; }
+    var t = HST_[Number(r.value)]; hsb.disabled = true;
+    api('mail_reply', { id: m.id, body: '【状況】' + t, photos: [] }).then(function () {
+      hstSet_(m.id, t);
+      if (t === '案件完了しました') return api('help_task', { id: m.helpId, status: '完了' }).catch(function () {});
+      if (t === '今行きます') return api('help_task', { id: m.helpId, status: '対応中' }).catch(function () {});
+      if (t.indexOf('行けなくなりました') === 0) return api('help_unraise', { id: m.helpId }).then(function () { MEM.help_list = null; }).catch(function () {});
+    }).then(function () { toast('送りました'); mailDetailView(m.id); }).catch(function (e) { hsb.disabled = false; toast(e.message); });
+  };
   var hq = $('#hd-quit'); if (hq) hq.onclick = function () {
     cf('この助け合いから外れます(チャットからも抜けます)。よろしいですか?', function () {
       api('help_list').then(function (d) { var it = d.items.filter(function (i) { return i.chatId === m.id && i.raised; })[0]; if (!it) throw new Error('この助け合いが見つかりません。画面を更新してください'); return api('help_unraise', { id: it.id }); })
@@ -6306,6 +6350,21 @@ function opqView() {
     }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
 }
+/* ---------- 役員へ連絡!(文字を入れて送るだけ。役員みんなに届く。返事は「受信BOX!」に来ます) ---------- */
+function ctcView() {
+  sub('役員へ連絡!', '<div class="card"><p style="margin:0 0 8px;font-size:17px;line-height:1.7">役員に伝えたいことを、そのまま書いて、送ってください。</p>' +
+    '<textarea id="ctct" class="inp" rows="7" maxlength="1000" placeholder="例)回覧板が届いていません" aria-label="連絡を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea>' +
+    '<button type="button" class="btn" id="ctcs" style="margin-top:10px;font-size:19px;min-height:54px">送信</button></div>', 'home');
+  $('#ctcs').onclick = function () {
+    var t = $('#ctct').value.trim(), b = $('#ctcs'); if (!t) { toast('連絡を入力してください'); return; }
+    b.disabled = true;
+    api('mail_send', { body: t }).then(function () {
+      MEM.mail_list = null;
+      sub('役員へ連絡!', '<div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:21px;font-weight:800;line-height:1.8">送信しました。</div><div style="font-size:18px;line-height:1.8;margin-top:6px">返事は、<b>受信BOX!</b>に届きます。</div><button type="button" class="btn" id="ctch" style="font-size:18px;min-height:52px;margin-top:16px">ホームにもどる</button></div>', 'home');
+      $('#ctch').onclick = function () { go('home'); };
+    }).catch(function (e) { b.disabled = false; toast(e.message); });
+  };
+}
 var CL = { m: 1 };
 function circLogView() {
   sub('回覧元変更済み一覧', '<div class="skel" style="height:260px"></div>', 'officer');
@@ -6600,10 +6659,10 @@ function helpReload() {
   var y = window.scrollY;
   return Promise.all([api('help_list'), api('help_avail_get'), api('help_avail_list').catch(function () { return null; })]).then(function (r) { MEM.help_list = r[0]; HP.d = r[0]; HP.av = r[1]; if (r[2]) HP.pick = r[2]; drawHelp(); window.scrollTo(0, y); refreshBadges(); }).catch(function (e) { toast(e.message); });
 }
-var HPTXT = { raise: '連絡は、チャットの「助け合い」からできます(つながってから3日間)。' };
+var HPTXT = { raise: '連絡は、チャットの「助け合い」からできます(つながってから5日間)。' };
 /** つながった(手を挙げた)ときの案内。「OK」で、そのチャットを開く */
 function hpMatched(r) {
-  var id = r && r.chatId, until = r && r.until ? String(r.until).slice(5).replace('-', '/') + 'まで(3日間)' : '3日間';
+  var id = r && r.chatId, until = r && r.until ? String(r.until).slice(5).replace('-', '/') + 'まで(5日間)' : '5日間';
   nt('つながりました。連絡は、チャットの「助け合い」から、' + until + 'できます。', function () { MB.pane = 'inbox'; MB.filter = 'helpchat'; helpReload(); go(id ? 'mail/' + id : 'mail'); });
 }
 function hpKindLabel(x) { return x.kind === 'お願い' ? 'この案件いけます' : 'お願いしたい'; }
@@ -7226,7 +7285,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ hmchat: hmChatView, o_circlog: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ hmchat: hmChatView, o_circlog: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
