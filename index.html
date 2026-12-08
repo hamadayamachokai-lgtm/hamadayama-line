@@ -300,6 +300,7 @@ button.mi{cursor:pointer;min-height:32px}
 .mt .mti{all:unset;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;border-radius:50%}
 .mt .lav.mic{margin:0}
 .mt .mti.un .lav.mic{animation:mglow 1.6s ease-in-out infinite}
+@keyframes impglow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0),0 0 6px 1px rgba(239,68,68,.45)}50%{box-shadow:0 0 0 3px rgba(239,68,68,.35),0 0 20px 6px rgba(239,68,68,.65)}}.mcd.mimp{background:#fde8e8!important;animation:impglow 1.4s ease-in-out infinite}
 @keyframes mglow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.0),0 2px 6px rgba(80,40,90,.2)}50%{box-shadow:0 0 0 5px rgba(239,68,68,.35),0 0 18px 6px rgba(239,68,68,.55)}}
 @media (prefers-reduced-motion:reduce){.mt .mti.un .lav.mic{animation:none;box-shadow:0 0 0 4px rgba(239,68,68,.5)}}
 
@@ -1363,7 +1364,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-09 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261208-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -3015,7 +3016,7 @@ function mailView() {
         var cn = (m.grp || [m]).reduce(function (a, y) { return a + (y.tot || 1); }, 0), chip = function (t, c) { return '<span style="display:inline-block;margin:1px 3px 1px 0;padding:1px 8px;border-radius:99px;font-size:12px;line-height:1.5;background:' + c + ';color:#1f2a37">' + esc(t) + '</span>'; };
         var tags = !m.mine && !m.watch && m.kind !== '助け合い' ? ((m.info ? (m.info.ad ? chip('📍' + m.info.ad, '#e8f0fb') : '') + (m.info.gr ? chip(m.info.gr, '#eaf6ee') : '') + (m.info.hd ? chip('回覧元 ' + m.info.hd, '#fff3d6') : '') : '') + chip('やりとり ' + cn + '回', '#f1e9fb')) : '';
         var imp = m.important || (m.grp || [m]).some(function (y) { return impGet_().indexOf(y.id) >= 0; });
-        return '<div class="card mcd" data-cid="' + esc(m.id) + '" style="margin:0 0 10px;touch-action:pan-y;transition:transform .15s;' + (imp ? 'background:#fde8e8;' : '') + (m.unread ? 'border-left:5px solid #d9363e' : '') + '"><button type="button" data-open="' + esc(m.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box"><div style="font-weight:800;font-size:16px;line-height:1.5">' + (m.unread ? '<span style="color:#d9363e">● </span>' : '') + title + '</div>' +
+        return '<div class="card mcd' + (imp ? ' mimp' : '') + '" data-cid="' + esc(m.id) + '" style="margin:0 0 10px;touch-action:pan-y;transition:transform .15s;' + (imp ? 'background:#fde8e8;' : '') + (m.unread ? 'border-left:5px solid #d9363e' : '') + '"><button type="button" data-open="' + esc(m.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box"><div style="font-weight:800;font-size:16px;line-height:1.5">' + (m.unread ? '<span style="color:#d9363e">● </span>' : '') + title + '</div>' +
           '<div style="font-size:14px;margin:3px 0;color:var(--sub,#555)">' + esc(sj || '(写真)') + '</div><div>' + tags + '</div><div class="small" style="margin-top:2px">' + esc(fmtMd(m.date)) + '</div></button>' +
           '<div style="margin-top:8px;display:flex;gap:8px"><button type="button" class="sbtn" data-rp="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">返信</button><button type="button" class="sbtn" data-fw="' + esc(m.id) + '" style="min-height:38px;padding:4px 18px">転送</button>' + '<button type="button" class="sbtn" data-mo="' + esc(m.id) + '" style="min-height:38px;padding:4px 14px;margin-left:auto">…</button>' + '</div></div>';
       }
