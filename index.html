@@ -352,6 +352,7 @@ button.mi{cursor:pointer;min-height:32px}
 .tourb{position:fixed;z-index:99991;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#1a1a1a;border:3px solid #ffd43b;border-radius:16px;padding:14px 14px 12px;font-size:20px;font-weight:800;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .tourb .th{font-size:34px;line-height:1;display:inline-block;animation:tourbn .7s infinite alternate}.tourb .tn{font-size:13px;opacity:.6;font-weight:600;margin-bottom:4px}
 .tourb .tb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tourb button{all:unset;cursor:pointer;box-sizing:border-box;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;background:#06c755;color:#fff;min-height:44px}.tourb button.q{background:#eee;color:#444}
+.memo{margin:0 0 12px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fffdf3}.memot{font-weight:800;font-size:16px;margin-bottom:6px}.memoi{border-top:1px dashed var(--line);padding:8px 0}.memotx{font-size:17px;line-height:1.6;word-break:break-all}
 .tsr{display:flex;gap:8px;margin:0 0 12px}.tsr input{flex:1;min-width:0;font-size:16px;padding:10px 12px;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;background:#fff}
 .tourb.sm{font-size:15px;line-height:1.45;padding:9px 11px;border-radius:14px;width:min(300px,calc(100vw - 24px))}.tourb.sm .tb{margin-top:7px;gap:6px}.tourb.sm button{padding:6px 11px;min-height:36px;font-size:14px;border-radius:10px}.tourb.sm .tn{font-size:12px;margin-bottom:2px}
 .tourb.big{width:min(360px,calc(100vw - 24px));font-size:19px;line-height:1.65;max-height:80vh;overflow:auto}.tourb.shake{animation:tourshk .35s}@keyframes tourbn{from{transform:translateY(0)}to{transform:translateY(7px)}}@keyframes tourshk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -1379,25 +1380,53 @@ function tpOrdered_(list) { var ord = S.demo ? [] : tpGet_('order', []);   // �
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
 function mustKeys_() { var me = S.me, a = (me && me.must) || []; return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }
 function quickList_() { var mu = mustKeys_(); return mu.concat(tpGet_('quick', []).filter(function (k) { return mu.indexOf(k) < 0; })); }
+/* 役員のメモ帳(この端末だけに保存。「役員へ送信」でチャットに書き写せる) */
+function memoGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_memo') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function memoSet_(a) { try { localStorage.setItem('hmd_memo', JSON.stringify(a.slice(0, 50))); } catch (e) { toast('この端末では、メモを保存できませんでした'); } }
+var MEMO_EDIT_ = null;   // null=閉じる / ''=新規 / id=編集
+function memoDraw_() {
+  var box = $('#memobox'); if (!box) return;
+  var L = memoGet_(), h = '<div class="memot">📝 メモ帳 <span class="small" style="font-weight:400">(この端末だけに保存されます)</span></div>';
+  h += L.length ? L.map(function (m) {
+    return '<div class="memoi"><div class="memotx">' + esc(m.t).replace(/\n/g, '<br>') + '</div><div class="inrow" style="gap:6px;margin-top:6px"><button type="button" class="sbtn fill" data-msend="' + esc(m.id) + '" style="min-height:44px;flex:2 1 0;font-size:15px">この内容 役員へ送信</button><button type="button" class="sbtn" data-medit="' + esc(m.id) + '" style="min-height:44px;flex:1 1 0;font-size:15px">なおす</button><button type="button" class="sbtn dg" data-mdel="' + esc(m.id) + '" style="min-height:44px;flex:1 1 0;font-size:15px">削除</button></div></div>';
+  }).join('') : '<div class="small" style="margin:2px 0 6px">例: 回覧元変更　〇〇さん→〇〇さん　1-2-3</div>';
+  if (MEMO_EDIT_ !== null) {
+    var cur = MEMO_EDIT_ ? (L.filter(function (m) { return m.id === MEMO_EDIT_; })[0] || { t: '' }).t : '';
+    h += '<textarea id="memota" class="inp" rows="3" maxlength="500" placeholder="例: 回覧元変更　〇〇さん→〇〇さん　1-2-3" style="width:100%;box-sizing:border-box;font-size:17px;margin-top:4px">' + esc(cur) + '</textarea><div class="inrow" style="gap:8px;margin-top:6px"><button type="button" class="btn" id="memosv" style="min-height:48px;flex:2 1 0">保存</button><button type="button" class="sbtn" id="memocx" style="min-height:48px;flex:1 1 0">やめる</button></div>';
+  } else h += '<button type="button" class="sbtn" id="memoadd" style="min-height:46px;width:100%;margin-top:4px;font-size:16px">＋ メモ追加</button>';
+  box.innerHTML = h;
+  var q = function (sel, f) { Array.prototype.forEach.call(box.querySelectorAll(sel), function (b) { b.onclick = function () { f(b); }; }); };
+  var ad = $('#memoadd'); if (ad) ad.onclick = function () { MEMO_EDIT_ = ''; memoDraw_(); var t = $('#memota'); if (t) t.focus(); };
+  var cx = $('#memocx'); if (cx) cx.onclick = function () { MEMO_EDIT_ = null; memoDraw_(); };
+  var sv = $('#memosv'); if (sv) sv.onclick = function () {
+    var t = $('#memota').value.trim(); if (!t) return toast('メモを書いてください');
+    var a = memoGet_(); if (MEMO_EDIT_) a.forEach(function (m) { if (m.id === MEMO_EDIT_) m.t = t; }); else a.unshift({ id: 'm' + Date.now(), t: t });
+    memoSet_(a); MEMO_EDIT_ = null; memoDraw_(); toast('保存しました');
+  };
+  q('[data-medit]', function (b) { MEMO_EDIT_ = b.dataset.medit; memoDraw_(); });
+  q('[data-mdel]', function (b) { cf('このメモを削除します。よろしいですか?', function () { memoSet_(memoGet_().filter(function (m) { return m.id !== b.dataset.mdel; })); memoDraw_(); }, '削除する'); });
+  q('[data-msend]', function (b) { var m = memoGet_().filter(function (x) { return x.id === b.dataset.msend; })[0]; if (!m) return; MT.prefill = { subject: m.t, body: '' }; MT.full = false; go('mailnew'); });
+}
 function homeView() {
   var keepY = document.querySelector('#app .tile') ? window.scrollY : (S.homeY || 0);   // 同じ画面の描きなおしなら今の位置、ほかの画面から戻ったなら前の位置
   var me = S.me, sections = {}, order = [], tpHide = S.demo ? [] : tpGet_('hide', []), tpQuick = S.demo ? [] : quickList_();
   tpMenu_();
   tpOrdered_(me.menu).forEach(function (m) { if (m.key === 'mystery' || (m.key === 'help' && !m.ready)) return; /* 歴史推理は GAME の中にあります */ if (tpHide.indexOf(m.key) >= 0 && m.key !== 'a_admin') return; if (isOfficer() && m.section === 'common' && (m.key === 'headchg' || m.key === 'opq' || m.key === 'ctc')) return; /* 役員のみんなのメニューには出さない */ if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); });
   order.sort(function (a, b) { return ['common', 'officer', 'admin'].indexOf(a) - ['common', 'officer', 'admin'].indexOf(b); });
-  var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(一般会員の見え方)</span><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (tpQuick.length ? '<div class="qkrow" aria-label="クイック操作">' + tpQuick.map(function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; }).join('') + '</div>' : '') + '<div class="tsr"><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>';
+  var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(一般会員の見え方)</span><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (tpQuick.length ? '<div class="qkrow" aria-label="クイック操作">' + tpQuick.map(function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; }).join('') + '</div>' : '') + '<div class="tsr"><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>' + (isOfficer() && !S.demo ? '<div id="memobox" class="memo"></div>' : '');
   order.forEach(function (sec) {
     html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button></span>' : '') + '</div><div class="grid">' + sections[sec].map(function (m) {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-18 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-19 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
   $('#hav').onclick = function () { go('icon'); };
   var de = $('#demoend'); if (de) de.onclick = demoEnd_;
+  memoDraw_();
   var hr = $('#hrfr'); if (hr) hr.onclick = hardRefresh;
   var tq = $('#tgq'), tx = $('#tgx');
   var tgFilter = function () {
