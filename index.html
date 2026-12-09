@@ -1391,7 +1391,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -7474,7 +7474,7 @@ function trainNote_() {
 /* ---- デモ画面の「助け合い」: 助けて投稿 → 行けます → マッチング → チャット → 状況 → 完了 → 評価 まで、すべて この端末の中だけで練習できる(実際の投稿・送信は一切されません) ---- */
 var DEMO_HP_ = null;
 var DEMO_PPL_ = { U1: { n: '山田', sex: '男性', age: '60代', avg: 4.5, cnt: 6 }, U2: { n: '田中', sex: '女性', age: '50代', avg: 5, cnt: 3 }, U3: { n: '佐藤', sex: '男性', age: '70代', avg: 0, cnt: 0 }, U4: { n: '金子', sex: '女性', age: '40代', avg: 4, cnt: 2 },
-  R2: { n: '佐藤', sex: '女性', age: '70代', avg: 5, cnt: 4 }, R3: { n: '田中', sex: '男性', age: '80代', avg: 4.8, cnt: 5 }, R4: { n: '金子', sex: '女性', age: '60代', avg: 0, cnt: 0 } };
+  R2: { n: '佐藤', sex: '女性', age: '70代', avg: 5, cnt: 4 }, R3: { n: '田中', sex: '男性', age: '80代', avg: 4.8, cnt: 5 }, R4: { n: '金子', sex: '女性', age: '60代', avg: 0, cnt: 0 }, R5: { n: '鈴木', sex: '男性', age: '70代', avg: 0, cnt: 0 }, R6: { n: '高橋', sex: '女性', age: '80代', avg: 0, cnt: 0 }, R7: { n: '木村', sex: '女性', age: '70代', avg: 0, cnt: 0 }, R8: { n: '中村', sex: '男性', age: '60代', avg: 0, cnt: 0 }, R9: { n: '小林', sex: '女性', age: '70代', avg: 0, cnt: 0 } };
 function demoPer_(id) { var p = DEMO_PPL_[id]; return p.n + '様(' + p.sex + '・' + p.age + ')'; }
 function demoNow_() { var t = new Date(), z = function (x) { return (x < 10 ? '0' : '') + x; }; return t.getFullYear() + '-' + z(t.getMonth() + 1) + '-' + z(t.getDate()) + ' ' + z(t.getHours()) + ':' + z(t.getMinutes()) + ':' + z(t.getSeconds()); }
 function demoHp_() {
@@ -7483,7 +7483,12 @@ function demoHp_() {
     { id: 'H1', mine: true, owner: 'あなた', title: '家の前の雪かき', note: '玄関前の雪を、どかしてほしいです。', place: '浜田山2丁目 自宅前', cands: ['U1', 'U2', 'U3', 'U4'], helper: '', status: '公開', chat: '' },
     { id: 'H2', mine: false, owner: 'R2', title: '電球の交換', note: '玄関の電球が切れました。脚立が必要です。', place: '浜田山3丁目 パン屋さんの前', cands: [], helper: '', status: '公開', chat: '', raised: false },
     { id: 'H3', mine: false, owner: 'R3', title: 'ゴミ出しのお手伝い', note: '重いゴミ袋を、集積所まで運んでほしいです。', place: '浜田山1丁目 公園の近く', cands: [], helper: '', status: '公開', chat: '', raised: false },
-    { id: 'H4', mine: false, owner: 'R4', title: '重い荷物を2階まで', note: '米10kgを、2階まで運んでほしいです。', place: '浜田山4丁目 コンビニの向かい', cands: [], helper: '', status: '公開', chat: '', raised: false }] };
+    { id: 'H4', mine: false, owner: 'R4', title: '重い荷物を2階まで', note: '米10kgを、2階まで運んでほしいです。', place: '浜田山4丁目 コンビニの向かい', cands: [], helper: '', status: '公開', chat: '', raised: false },
+    { id: 'H5', mine: false, owner: 'R5', title: '犬の散歩のお手伝い', note: '足をくじいてしまい、朝の散歩をお願いしたいです。', place: '浜田山2丁目 児童館の裏', cands: [], helper: '', status: '公開', chat: '', raised: false },
+    { id: 'H6', mine: false, owner: 'R6', title: '病院までの付き添い', note: '歩くのが不安なので、近くの病院まで付き添ってほしいです。', place: '浜田山3丁目 郵便局の近く', cands: [], helper: '', status: '公開', chat: '', raised: false },
+    { id: 'H7', mine: false, owner: 'R7', title: '買い物のお手伝い', note: '近くのスーパーで、お米と牛乳を買ってきてほしいです。', place: '浜田山1丁目 マンション前', cands: [], helper: '', status: '公開', chat: '', raised: true },
+    { id: 'H8', mine: false, owner: 'R8', title: '布団を干すお手伝い', note: '重い布団を、ベランダに干してほしいです。', place: '浜田山4丁目 〇〇ハイツ', cands: [], helper: '', status: '公開', chat: '', raised: true, doing: true },
+    { id: 'H9', mine: false, owner: 'R9', title: '草むしりのお手伝い', note: '庭の草むしりを、30分ほど手伝ってほしいです。', place: '浜田山2丁目 公園の向かい', cands: [], helper: '', status: '公開', chat: '', raised: true }] };
   return DEMO_HP_;
 }
 function demoPost_(id) { return demoHp_().posts.filter(function (p) { return p.id === id; })[0]; }
@@ -7533,12 +7538,14 @@ function demoHelpView_(scr) {
   var h = '';
   if (scr === 'top') {
     var wait = mineP.filter(function (p) { return p.status === '公開' && p.cands.length; }).length + D.posts.filter(function (p) { return p.chat && p.status === '成立'; }).length;
-    var open = others.filter(function (p) { return p.status === '公開' && !p.raised && !p.chat; }).length;
+    var open = others.filter(function (p) { return p.status === '公開' && !p.raised && !p.chat; }).length + mineP.filter(function (p) { return p.status === '公開'; }).length;
     h = '<div class="card" style="margin:0 0 14px;background:#f3ecff;border:2px solid #b794f4"><div style="font-weight:800;font-size:18px;color:#7c3aed">訓練モード(練習)</div><div style="font-size:15px;line-height:1.6;margin-top:2px">登場する方は、すべて架空です。誰にも送られません。</div></div>' +
       hp3Btn_('data-dtop="new"', 'red', '助けてください(募集)', '助けが必要なとき', false) + '<div class="gbh">行けます(現在募集案件 ' + open + '件)</div>' +
       hp3Btn_('data-dtop="go"', 'red', '募集内容から行けるものを検索', '', open > 0) + hp3Btn_('data-dtop="avail"', 'yel', '何かできることお手伝いします(挙手)', '', false) + '<div style="height:6px"></div>' + hp3Btn_('data-dtop="my"', 'grn', '自分のタスク', '', wait > 0, wait);
   } else if (scr === 'go') {
-    h = back + '<h2 class="hph">募集内容</h2><div class="small" style="margin:0 4px 8px">「この案件いけます」を押すと、助ける側の練習ができます。</div>' + others.map(function (p) {
+    h = back + '<h2 class="hph">募集内容</h2><div class="small" style="margin:0 4px 8px">「この案件いけます」を押すと、助ける側の練習ができます。</div>' + mineP.filter(function (p) { return p.status === '公開'; }).map(function (p) {
+      return cd('<div style="font-weight:800;font-size:18px">' + esc(p.title) + ' <span class="tg ok" style="margin:0">あなたの募集</span></div><div style="font-size:16px;line-height:1.6;margin-top:4px">' + esc(p.note) + '</div>');
+    }).join('') + others.filter(function (p) { return !p.raised && !p.chat; }).map(function (p) {
       return cd('<div style="font-weight:800;font-size:18px">' + esc(p.title) + '</div><div class="small" style="margin:2px 0 4px">' + esc(DEMO_PPL_[p.owner].n) + '会員様 ・ ' + esc(p.place.split(' ')[0]) + '</div><div style="font-size:16px;line-height:1.6">' + esc(p.note) + '</div>' +
         (p.status === '完了' ? '<div class="small" style="margin-top:8px">完了しました</div>' : p.chat ? '<button type="button" class="btn" data-do="' + p.chat + '" style="margin-top:8px;min-height:52px">💬 メールを開く</button>' : p.raised ? '<div class="small" style="margin-top:8px;font-weight:700">手を挙げました。お返事をお待ちください…</div>' : '<button type="button" class="btn" data-dr="' + p.id + '" style="margin-top:8px;min-height:52px">この案件いけます</button>'));
     }).join('');
@@ -7554,7 +7561,7 @@ function demoHelpView_(scr) {
           (p.status === '公開' ? (p.cands.length ? p.cands.map(function (u) { var q = DEMO_PPL_[u]; return '<div class="hpm" style="margin:0 0 8px"><b style="font-size:17px">' + esc(q.n) + '様</b> <span class="small">' + esc(q.sex + '・' + q.age) + '</span><button type="button" class="btn" data-dc="' + p.id + '|' + u + '" style="margin-top:6px;min-height:52px">この方にお願い</button></div>'; }).join('') : '<div class="small">手を挙げる方を待っています…(数秒で届きます)</div>') + '<button type="button" class="btn ghost" data-dx="' + p.id + '" style="margin-top:8px;min-height:48px">この募集を削除する</button>'
             : p.chat ? '<button type="button" class="btn" data-do="' + p.chat + '" style="min-height:52px">💬 メールを開く</button>' : ''));
       }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ、ありません。</p></div>') +
-      '<div class="hpl" style="margin-top:16px">あなたが行ける案件(タスク)</div>' + (function () { var t = others.filter(function (p) { return p.raised || p.chat; }); return t.length ? t.map(function (p) { return cd('<div style="font-weight:800;font-size:18px">' + esc(p.title) + '</div><div style="margin:4px 0 8px"><span class="tg ok" style="margin:0;font-size:15px">' + (p.status === '完了' ? '完了' : p.chat ? '引き受け中' : 'お返事待ち') + '</span></div>' + (p.chat ? '<button type="button" class="btn" data-do="' + p.chat + '" style="min-height:52px">💬 メールを開く</button>' : '')); }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ、ありません。</p></div>'; })();
+      '<div class="hpl" style="margin-top:16px">あなたが行ける案件(タスク)</div>' + (function () { var t = others.filter(function (p) { return p.raised || p.chat; }); return t.length ? t.map(function (p) { return cd('<div style="font-weight:800;font-size:18px">' + esc(p.title) + '</div><div style="margin:4px 0 8px"><span class="tg ok" style="margin:0;font-size:15px">' + (p.status === '完了' ? '完了' : p.chat ? (p.doing ? '対応中' : '引き受け中') : 'お返事待ち') + '</span></div>' + (p.chat ? '<button type="button" class="btn" data-do="' + p.chat + '" style="min-height:52px">💬 メールを開く</button>' : '')); }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ、ありません。</p></div>'; })();
   }
   sub('助け合い(訓練)', h, 'home');
   var q = function (s, f) { Array.prototype.forEach.call(document.querySelectorAll(s), function (b) { b.onclick = function () { f(b); }; }); };
@@ -7599,6 +7606,8 @@ function demoMails_() {
       { id: 'R3', mine: false, name: '役員', body: 'よかったです。また何かあればご連絡ください。', at: d(2) }] },
   ];
   ['U1', 'U2', 'U3', 'U4'].forEach(function (u, i) { var p = demoPost_('H1'); demoCandMail_(p, u); var mm = DEMO_M_.shift(); mm.id = 'D' + (3 + i); mm.date = d(3 + i); DEMO_M_.push(mm); });
+  var c7 = demoChat_(demoPost_('H7'), 'R7', false); c7.date = d(20); c7.replies[0].at = d(20); c7.unread = false; c7.un = 0;
+  var c8 = demoChat_(demoPost_('H8'), 'R8', false); c8.date = d(26); c8.replies[0].at = d(26); c8.replies.push({ id: 'RX8', mine: true, name: 'あなた', body: '【状況】お手伝い中', at: d(2), canDelete: true }); c8.unread = false; c8.un = 0;
   return DEMO_M_;
 }
 function demoApi_(action, x) {
