@@ -210,9 +210,10 @@ body.hasnav #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .chips button{all:unset;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tile .tag.ev{background:#f5b301;color:#3b2a00;font-weight:800;font-size:11px;line-height:1.5;border-radius:10px;padding:1px 8px;left:50%;right:auto;top:4px;transform:translateX(-50%);white-space:nowrap;text-align:center}.tile .tag.rcv{background:#d9363e;color:#fff;font-weight:800;font-size:11px;padding:0 8px;left:50%;right:auto;top:4px;transform:translateX(-50%);white-space:nowrap}.tile .tag.drl{background:#7c3aed;color:#fff;font-weight:800;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}.trnov{position:fixed;inset:0;z-index:9998;background:rgba(40,40,45,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}.trnc{background:#fff;border-radius:20px;padding:18px 16px;width:100%;max-width:400px;max-height:94vh;overflow-y:auto}
-.gb{display:block;position:relative;width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:18px;border:2px solid;font:inherit;font-size:23px;font-weight:800;line-height:1.4;margin:0 0 12px;text-align:center;cursor:pointer}.gb small{display:block;font-size:15px;font-weight:600;margin-top:2px}
-.gb.gbred{background:#fde4e4;border-color:#f0a3a3;color:#a31515;--gc:239,68,68}.gb.gbyel{background:#fff4c2;border-color:#e8c547;color:#7a5a00;--gc:245,180,0}.gb.gbgrn{background:#e0f5e6;border-color:#8fd3a3;color:#17603a;--gc:34,160,80}
-.gb.gbg{animation:gbp 1.4s ease-in-out infinite}@keyframes gbp{0%,100%{box-shadow:0 0 0 0 rgba(var(--gc),0),0 0 6px 1px rgba(var(--gc),.4)}50%{box-shadow:0 0 0 4px rgba(var(--gc),.3),0 0 20px 6px rgba(var(--gc),.6)}}
+.gr{display:flex;align-items:center;gap:14px;position:relative;width:100%;box-sizing:border-box;min-height:80px;padding:0 14px 0 0;border:0;border-radius:14px;box-shadow:0 1px 7px rgba(0,0,0,.1);margin:0 0 12px;overflow:hidden;font:inherit;text-align:left;cursor:pointer;color:#3d3d3d}
+.gr .grb{align-self:stretch;width:13px;flex:none;background:var(--gk)}.gr svg{flex:none;color:var(--gk)}.gr .grt{flex:1;min-width:0;font-size:19px;font-weight:700;line-height:1.45;letter-spacing:.04em}.gr .grt small{display:block;font-size:14px;font-weight:600;color:#777;margin-top:1px}.gr .grc{flex:none;font-size:30px;line-height:1;color:var(--gk)}
+.gr.grred{background:#fff3f3;--gk:#e0607a;--gc:239,68,68}.gr.gryel{background:#fff9e3;--gk:#f0a850;--gc:245,180,0}.gr.grgrn{background:#effaf2;--gk:#4cae72;--gc:34,160,80}
+.gb.gbg,.gr.gbg{animation:gbp 1.4s ease-in-out infinite}@keyframes gbp{0%,100%{box-shadow:0 0 0 0 rgba(var(--gc),0),0 0 6px 1px rgba(var(--gc),.4)}50%{box-shadow:0 0 0 4px rgba(var(--gc),.3),0 0 20px 6px rgba(var(--gc),.6)}}
 .gbn{position:absolute;top:8px;right:10px;background:#d92d20;color:#fff;border-radius:12px;min-width:26px;padding:0 8px;font-size:16px;line-height:26px}.gbh{font-weight:800;font-size:19px;margin:6px 4px 8px}
 .mtbig .chips{display:block}.mtbig .chips button{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;font-size:19px;border-radius:14px;min-height:54px}.mtbig .plist label{min-height:50px;font-size:18px}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
@@ -1390,7 +1391,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6851,7 +6852,14 @@ function hpMatched(r) {
 function hpKindLabel(x) { return x.kind === 'お願い' ? 'この案件いけます' : 'お願いしたい'; }
 function hpChips(attr, list, on, multi) { return '<div class="hpchs">' + list.map(function (v) { var o = multi ? on.indexOf(v) >= 0 : on === v; return '<button type="button" class="hpch' + (o ? ' on' : '') + '" ' + attr + '="' + esc(v) + '" aria-pressed="' + o + '">' + esc(v) + '</button>'; }).join('') + '</div>'; }
 /* 助け合いの最初の画面の、大きなボタン(c: red / yellow / green。glow=光る) */
-function hp3Btn_(attr, c, t, sub, glow, n) { return '<button type="button" class="gb gb' + c + (glow ? ' gbg' : '') + '" ' + attr + '>' + t + (n ? '<span class="gbn">' + n + '</span>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
+function hp3Btn_(attr, c, t, sub, glow, n) {
+  var k = /need|new/.test(attr) ? 'need' : /avail/.test(attr) ? 'avail' : /my/.test(attr) ? 'my' : 'go', IC = {
+    need: '<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/>',
+    go: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    avail: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+    my: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>' };
+  return '<button type="button" class="gr gr' + c + (glow ? ' gbg' : '') + '" ' + attr + '><span class="grb"></span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg><span class="grt">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (n ? '<span class="gbn" style="position:static;margin-right:6px">' + n + '</span>' : '') + '<span class="grc">›</span></button>';
+}
 function hpTabs(cur, act) {
   return '<div style="margin:0 0 12px"><button type="button" class="sbtn" data-hgo="top" style="min-height:48px;padding:6px 18px;font-size:17px">← 最初の画面へ</button></div>';
 }
