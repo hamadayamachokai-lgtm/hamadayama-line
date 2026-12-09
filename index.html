@@ -209,6 +209,8 @@ body.hasnav #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chips button{all:unset;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tile .tag.drl{background:#7c3aed;color:#fff;font-weight:800;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}.trnov{position:fixed;inset:0;z-index:9998;background:rgba(40,40,45,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}.trnc{background:#fff;border-radius:20px;padding:18px 16px;width:100%;max-width:400px;max-height:94vh;overflow-y:auto}
+.mtbig .chips{display:block}.mtbig .chips button{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;font-size:19px;border-radius:14px;min-height:54px}.mtbig .plist label{min-height:50px;font-size:18px}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 .gh .hd{font-weight:700;font-size:17px}
 .mrow{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
@@ -1374,10 +1376,10 @@ function homeView() {
   var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(一般会員の見え方)</span><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (tpQuick.length ? '<div class="qkrow" aria-label="クイック操作">' + tpQuick.map(function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; }).join('') + '</div>' : '') + '<div class="tsr"><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>';
   order.forEach(function (sec) {
     html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button></span>' : '') + '</div><div class="grid">' + sections[sec].map(function (m) {
-      return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
+      return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-09 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261209-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -3118,7 +3120,7 @@ function mailView() {
         cf('送信を取り消します(受け取った方の画面からも消えます)。よろしいですか?', function () { b.disabled = true; api('mail_delete', { id: x.id }).then(function () { d.mails = d.mails.filter(function (y) { return y.id !== x.id; }); MEM.mail_list = d; toast('取り消しました'); draw(); }).catch(function (er) { b.disabled = false; toast(er.message); }); });
       }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-rp]'), function (b) { b.onclick = function (e) { e.stopPropagation(); go('mail/' + b.dataset.rp); }; });
-      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-fw]'), function (b) { b.onclick = function (e) { e.stopPropagation(); mailMoreSheet(d, b.dataset.fw, draw); setTimeout(function () { var a = document.getElementById('msasg'); if (a) a.click(); }, 80); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-fw]'), function (b) { b.onclick = function (e) { e.stopPropagation(); mailFwdSheet_(d, b.dataset.fw); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-lock]'), function (b) { b.onclick = function () {
         var x = d.mails.filter(function (y) { return y.id === b.dataset.lock; })[0]; if (!x) return;
         var on = b.getAttribute('aria-checked') !== 'true', to = on ? 'クローズ' : (x.watch ? '進行中' : '対応中');
@@ -3186,6 +3188,28 @@ function mBadge_(m) {
   if (m.watch) return '';
   if (m.unread) { var u = m.un || 1; return '<span class="mun2" aria-label="未読' + u + '件">' + (u > 99 ? '99+' : u) + '</span>'; }
   return '';   /* 数字は未読のときだけ */
+}
+/* 転送: 転送先の役員を選んで、送信するだけ。ママLINEに入店済みの方はママのチャットへ、そうでなければ会員LINEのチャットへ(自動) */
+function mailFwdSheet_(d, id) {
+  var x = d.mails.filter(function (m) { return m.id === id; })[0]; if (!x) return;
+  var ov = document.createElement('div'); ov.className = 'msheet';
+  ov.innerHTML = '<div><b style="font-size:20px">転送する</b><p style="margin:6px 0 8px;font-size:16px;line-height:1.6;word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">' + esc(mailSubj(x.subject).replace(/\s+/g, ' ').trim() || '(写真)') + '</p><div style="font-weight:800;font-size:17px;margin:4px 0 6px">転送する役員を選んでください</div><div id="fwl"><p class="small">読み込み中…</p></div>' +
+    '<button type="button" class="btn" id="fwgo" disabled style="margin-top:10px;min-height:56px;font-size:20px">転送(送信)する</button><button type="button" class="o" id="fwx" style="justify-content:center;color:var(--sub);min-height:50px;font-size:17px">とじる</button></div>';
+  document.body.appendChild(ov);
+  var close = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, sel = null;
+  ov.onclick = function (e) { if (e.target === ov) close(); }; ov.querySelector('#fwx').onclick = close;
+  api('mail_officers').then(function (r) {
+    var box = ov.querySelector('#fwl');
+    box.innerHTML = r.officers.map(function (o, i) { var ma = o.via === 'mama'; return '<label class="fwo" style="display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 8px;margin:0 0 6px;border:2px solid var(--line,#d8dde3);border-radius:12px;font-size:17px;line-height:1.5"><input type="radio" name="fwo" value="' + i + '" style="width:24px;height:24px;flex:none"><span><b>' + esc(o.name) + 'さん（' + esc(o.role) + '）</b>へ転送します <span style="display:inline-block;padding:1px 10px;border-radius:99px;font-weight:800;font-size:15px;background:' + (ma ? '#ffe3ef;color:#b0245f' : '#dff5e6;color:#17803d') + '">＃' + (ma ? 'ママ' : 'LINE') + '</span></span></label>'; }).join('') || '<p class="small">転送できる役員がいません。</p>';
+    Array.prototype.forEach.call(box.querySelectorAll('input'), function (c) { c.onchange = function () { sel = r.officers[+c.value]; ov.querySelector('#fwgo').disabled = false; Array.prototype.forEach.call(box.querySelectorAll('.fwo'), function (l) { l.style.borderColor = l.contains(c) ? '#2f6fb3' : ''; l.style.background = l.contains(c) ? '#eef5ff' : ''; }); }; });
+    ov.querySelector('#fwgo').onclick = function () {
+      if (!sel) return; var go2 = ov.querySelector('#fwgo');
+      cf(sel.name + 'さん（' + sel.role + '）へ転送します(' + (sel.via === 'mama' ? 'ママのチャットへ' : 'LINEのチャットへ') + ')。よろしいですか?', function () {
+        go2.disabled = true;
+        api('mail_assign', { id: id, ref: sel.ref, via: sel.via === 'mama' ? 'mama' : 'member' }).then(function (r2) { toast(r2.pushed ? r2.name + 'さんへ転送しました(' + ((r2.via || '') === 'member' ? 'LINE' : 'ママ') + ')' : (r2.why || '転送を記録しました')); close(); }).catch(function (e) { go2.disabled = false; toast(e.message); });
+      }, '転送する');
+    };
+  }).catch(function (e) { ov.querySelector('#fwl').innerHTML = '<p class="small" style="color:var(--bad)">' + esc(e.message) + '</p>'; });
 }
 function mailMoreSheet(d, id, redraw) {
   var x = d.mails.filter(function (m) { return m.id === id; })[0]; if (!x) return;
@@ -3523,16 +3547,16 @@ function mailNewView() {
   var staff = isOfficer();
   if (MT.prefill) { MT.type = '役員'; MT.label = '役員'; MT.ready = true; return mailWriteView(); }
   if (!staff) { MT.type = '役員'; MT.label = '役員全体'; MT.picks = {}; MT.refs = {}; MT.val = ''; MT.ready = true; return mailWriteView(); }   // 一般会員の宛先は「役員全体」だけ
-  MT.ready = false; MT.picks = {}; MT.refs = {}; MT.val = '';
+  MT.ready = false; MT.full = false; MT.picks = {}; MT.refs = {}; MT.val = ''; if (staff) MT.type = '';   /* まちがって全員に送らないよう、最初は何も選ばない */
   sub(staff ? '宛先を選ぶ' : '役員に送る', '<div class="skel" style="height:300px"></div>', 'mail');
   (staff ? api('mail_targets') : api('mail_officers')).then(function (tg) { drawMailTo(tg, staff); }).catch(function (e) { offErr('宛先を選ぶ', e, 'mail'); });
 }
 function drawMailTo(tg, staff) {
   var types = staff ? [['個人', 'LINE会員個別'], ['役員', '役員全員'], ['イベント', 'イベント別'], ['回覧元全体', '回覧元全体'], ['回覧元', '回覧元個別'], ['全員', 'LINE会員全体']] : [['役員', '役員全員'], ['個人', '役員を選ぶ']];
   if (!staff && MT.type !== '個人') MT.type = '役員';
-  var h = '<div class="card"><div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">宛先</span><div class="chips" id="mtype" style="margin-bottom:6px">' +
+  var h = '<div class="card mtbig">' + (staff ? '<div style="font-weight:800;font-size:21px;line-height:1.6;margin-bottom:8px">誰に送りますか？<br><span style="font-size:17px;font-weight:700">選択してください</span></div>' : '') + '<div class="field"><span class="l" style="display:' + (staff ? 'none' : 'block') + ';font-weight:700;margin-bottom:6px">宛先</span><div class="chips" id="mtype" style="margin-bottom:6px">' +
     types.map(function (t) { return '<button data-t="' + t[0] + '" aria-pressed="' + (MT.type === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="msub"></div></div>' +
-    '<button class="btn" id="mnext">次へ(メッセージを書く)</button></div>';
+    '<button class="btn" id="mnext"' + (staff ? ' style="min-height:58px;font-size:21px"' : '') + '>' + (staff ? '決定' : '次へ(メッセージを書く)') + '</button></div>';
   sub(staff ? '宛先を選ぶ' : '役員に送る', h, 'mail');
   function drawSub() {
     var t = MT.type, el = $('#msub'); if (!el) return;
@@ -3552,12 +3576,12 @@ function drawMailTo(tg, staff) {
       var cnt = function () { $('#pcnt').textContent = (Object.keys(MT.refs).length ? Object.keys(MT.refs).length + '人を選択中(最大5人)。' : '') + '管理者にも、念のためコピーが届きます(あなたの画面には出ません)。'; };
       Array.prototype.forEach.call(document.querySelectorAll('#plist input'), function (c) { c.onchange = function () { if (c.checked) MT.refs[c.dataset.ref] = 1; else delete MT.refs[c.dataset.ref]; cnt(); }; });
       cnt();
-    } else el.innerHTML = '<p class="hint">' + (t === '全員' ? 'LINE登録済みの全会員に届きます。' : t === '回覧元全体' ? '各班の回覧元の全員に届きます。' : '役員・管理者の全員に届きます。') + '</p>';
+    } else if (!t) el.innerHTML = '<p class="hint">いずれかを、押して選んでください。</p>'; else el.innerHTML = '<p class="hint">' + (t === '全員' ? 'LINE登録済みの全会員に届きます。' : t === '回覧元全体' ? '各班の回覧元の全員に届きます。' : '役員・管理者の全員に届きます。') + '</p>';
   }
   drawSub();
   Array.prototype.forEach.call(document.querySelectorAll('#mtype button'), function (b) { b.onclick = function () { MT.type = b.dataset.t; Array.prototype.forEach.call(document.querySelectorAll('#mtype button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawSub(); }; });
   $('#mnext').onclick = function () {
-    var t = MT.type, v = $('#mval') ? $('#mval').value : '';
+    var t = MT.type, v = $('#mval') ? $('#mval').value : ''; if (!t) return toast('送り先を選んでください');
     if (t === '個人' && staff && !Object.keys(MT.picks).length) return toast('宛先の方を選んでください');
     if (t === '個人' && !staff && !Object.keys(MT.refs).length) return toast('宛先の役員を選んでください');
     if (t === '個人' && !staff && Object.keys(MT.refs).length > 5) return toast('選べるのは5人までです');
@@ -3567,9 +3591,38 @@ function drawMailTo(tg, staff) {
     MT.ready = true; mailWriteView();
   };
 }
+/* 役員の新規作成(2): 操作質問!と同じ、大きな入力欄 + 送信。写真・重要・タグは、下の「くわしい画面」から */
+function mailWriteSimple_() {
+  var pre = MT.prefill ? MT.prefill.subject + '\n' + MT.prefill.body : ''; MT.prefill = null;
+  var h = '<div class="card" style="margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><span class="small">宛先</span><div style="font-weight:800;font-size:19px;line-height:1.5;word-break:break-all">' + esc(MT.label) + '</div></div><button type="button" class="sbtn" id="mchg" style="min-height:44px;padding:4px 16px;font-size:16px">変更</button></div>' +
+    '<div class="card"><textarea id="mws" class="inp" rows="8" maxlength="3000" placeholder="ここに書いてください" aria-label="メッセージを入力" style="width:100%;box-sizing:border-box;font-size:19px;line-height:1.6"></textarea>' +
+    '<label class="ndrow" style="font-size:17px;min-height:48px;margin-top:6px"><input type="checkbox" id="ndchk" style="width:22px;height:22px"' + (MT.nd === false ? '' : ' checked') + '> 返信がほしい</label>' +
+    '<button type="button" class="btn" id="mwgo" style="margin-top:8px;font-size:20px;min-height:58px">送信</button></div>' +
+    '<p style="text-align:center;margin:10px 0"><button type="button" class="sbtn" id="mwfull" style="min-height:42px;padding:4px 16px;font-size:15px">写真・重要・タグをつける(くわしい画面)</button></p>';
+  sub('新しいチャット', h, 'mail'); document.body.classList.remove('bchat');
+  if (pre) $('#mws').value = pre;
+  $('#mchg').onclick = function () { MT.ready = false; mailNewViewKeep(); };
+  $('#mwfull').onclick = function () { MT.prefill = { subject: $('#mws').value, body: '' }; MT.full = true; mailWriteView(); };
+  $('#mwgo').onclick = function () {
+    var t = $('#mws').value.trim(), b = $('#mwgo'); if (!t) { toast('メッセージを書いてください'); return; }
+    var req = { body: t, photos: [], cat: MT.cat || '', important: !!MT.imp, needReply: $('#ndchk').checked, targetType: MT.type };
+    if (MT.type === '班' || MT.type === '回覧元' || MT.type === 'イベント') req.targetValue = MT.val;
+    if (MT.type === '個人') req.targetIds = Object.keys(MT.picks);
+    var send = function () {
+      b.disabled = true;
+      api('mail_send', req).then(function () {
+        MT.cat = ''; MT.imp = ''; MT.ready = false; delete MEM.mail_list; MB.pane = 'inbox';
+        sub('新しいチャット', '<div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:22px;font-weight:800;line-height:1.8">送信しました。</div><div style="font-size:18px;line-height:1.8;margin-top:6px">宛先: ' + esc(MT.label) + '</div><button type="button" class="btn" id="mwback" style="font-size:19px;min-height:54px;margin-top:16px">チャットにもどる</button></div>', 'mail');
+        $('#mwback').onclick = function () { go('mail'); };
+      }).catch(function (e) { b.disabled = false; toast(e.message); });
+    };
+    if (MT.type === '全員') cf('全員に送ります。よろしいですか?', send, '送る'); else send();
+  };
+}
 function mailWriteView() {
   var staff = isOfficer();
   if (!MT.ready) return go('mailnew');
+  if (staff && !MT.full) return mailWriteSimple_();
   var h = '<div class="card" style="padding:6px 10px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><span class="muted" style="font-size:11px">宛先 </span><b id="mto" style="font-size:15px">' + esc(MT.label) + '</b></div>' + (staff ? '<button class="sbtn" id="mchg" style="min-height:28px;padding:0 10px;font-size:12.5px;border-radius:9px">変更</button>' : '') + '</div>' +
     '<div class="bnote" style="margin:0 4px 4px;font-size:11.5px;line-height:1.45">下の欄に書いて送ります。「＋」で写真・重要・タグをつけられます。30日で自動で消えます。</div><div id="blist"></div>' +
     bdComposer('メッセージを書く', { groups: mailGroups(), max: 3000, note: 'タグは、相手にわかりやすいように件名の頭に【 】で付きます。', pre: '<label class="ndrow"><input type="checkbox" id="ndchk"' + (MT.nd === false ? '' : ' checked') + '> 返信がほしい(返信要)<span class="small" style="font-weight:500"> 不要なら外して送信</span></label>' });
@@ -6687,7 +6740,8 @@ function helpViewOld() {
 var HM = { d: null, scr: 'home', kind: '', sel: [], mid: '', tm: 0, helpers: null };
 function hmStop_() { if (HM.tm) { clearInterval(HM.tm); HM.tm = 0; } }
 function helpView() {
-  if (S.demo) return demoHelpView_();
+  if (S.demo) { demoHelpView_(); trainNote_(); return; }
+  if (S.me && S.me.drill) setTimeout(trainNote_, 50);
   hmStop_(); HM.scr = 'home'; HM.helpers = null; hmDraw_(true);
 }
 function hmDraw_(load) {
@@ -7369,6 +7423,18 @@ function faEdit(f) {
 
 /* ---------- ルーティング ---------- */
 /* ---- デモ画面(一般会員の見え方)用の見本データ。実際には何も送られません ---- */
+/* 訓練モードのお知らせ(背景をグレーにして、カードで出す) */
+function trainNote_() {
+  if (document.querySelector('.trnov')) return;
+  var ov = document.createElement('div'); ov.className = 'trnov';
+  ov.innerHTML = '<div class="trnc"><div style="font-weight:800;font-size:23px;line-height:1.5;color:#7c3aed">今は訓練モードです</div><div style="font-weight:800;font-size:19px;line-height:1.7;margin:4px 0 10px">誰にも投稿も何もされません！<br>自由に操作してみてください。</div><div style="font-size:16px;line-height:1.7;margin-bottom:12px">助けに行くで出てきた案件は訓練用の架空のものです。一連の流れを体感するものとなってます。</div>' +
+    '<div style="background:#fff5f5;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:15.5px;line-height:1.7"><b style="font-size:17px;color:#dc2626">助けて</b><br>災害時に何か助けが必要、人手が必要などの場合。見知らぬボランティアは少し怖い。そんな時には町会員に手を差し伸べてみましょう。<br>マッチングするまで氏名や住所は相手に通知しません。連絡もLINE内だけです。(訓練中はどこにも通知しません)</div>' +
+    '<div style="background:#f0fbf3;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15.5px;line-height:1.7"><b style="font-size:17px;color:#16a34a">助け行く</b><br>町会員同士でのボランティア活動です。災害がもし起きた時、助け合いながら浜田山を復興させましょう。ぜひ、積極的に手をあげてください(訓練中はどこにも通知しません)</div>' +
+    '<button type="button" class="btn" id="trn-go" style="min-height:58px;font-size:20px">訓練操作してみる</button><button type="button" class="btn ghost" id="trn-home" style="min-height:54px;font-size:18px;margin-top:8px">メニュー画面に戻る</button></div>';
+  document.body.appendChild(ov);
+  var cl = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+  ov.querySelector('#trn-go').onclick = cl; ov.querySelector('#trn-home').onclick = function () { cl(); go('home'); };
+}
 /* ---- デモ画面の「助け合い」: 助けて投稿 → 行けます → マッチング → チャット → 状況 → 完了 → 評価 まで、すべて この端末の中だけで練習できる(実際の投稿・送信は一切されません) ---- */
 var DEMO_HP_ = null;
 var DEMO_PPL_ = { U1: { n: '山田', sex: '男性', age: '60代', avg: 4.5, cnt: 6 }, U2: { n: '田中', sex: '女性', age: '50代', avg: 5, cnt: 3 }, U3: { n: '佐藤', sex: '男性', age: '70代', avg: 0, cnt: 0 }, U4: { n: '金子', sex: '女性', age: '40代', avg: 4, cnt: 2 },
@@ -7392,7 +7458,7 @@ function demoCandMail_(p, uid) {
 }
 /* 助けに来てくれる方が、時間をおいて手を挙げる(練習用の自動の動き) */
 function demoArrive_(p, ids) {
-  ids.forEach(function (uid, i) { setTimeout(function () { if (!DEMO_HP_ || p.status !== '公開' || p.cands.indexOf(uid) >= 0) return; p.cands.push(uid); demoCandMail_(p, uid); toast('(デモ)' + DEMO_PPL_[uid].n + '様から「行けますよ」が届きました。受信BOX!を見てください'); if (location.hash === '#help') helpView(); }, 1800 + i * 2200); });
+  ids.forEach(function (uid, i) { setTimeout(function () { if (!DEMO_HP_ || p.status !== '公開' || p.cands.indexOf(uid) >= 0) return; p.cands.push(uid); demoCandMail_(p, uid); toast('(デモ)' + DEMO_PPL_[uid].n + '様から「行けますよ」が届きました。受信BOX!を見てください'); if (location.hash === '#help') demoHelpView_(); }, 1800 + i * 2200); });
 }
 /* お相手(架空)が、自動で返事をする */
 function demoSay_(mid, body, delay) {
