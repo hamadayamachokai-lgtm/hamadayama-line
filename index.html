@@ -1426,7 +1426,12 @@ function memoDraw_() {
   };
   q('[data-medit]', function (b) { MEMO_EDIT_ = b.dataset.medit; memoDraw_(); });
   q('[data-mdel]', function (b) { cf('このメモを削除します。よろしいですか?', function () { memoSet_(memoGet_().filter(function (m) { return m.id !== b.dataset.mdel; })); memoDraw_(); }, '削除する'); });
-  q('[data-mshare]', function (b) { b.onchange = function () { var v = b.value, m = memoGet_().filter(function (x) { return x.id === b.dataset.mshare; })[0]; b.value = ''; if (!m || !v) return; if (v === 't') { TD.tab = '届け出'; TD.pre = m.t; go('o_circlog'); } else { MT.prefill = { subject: m.t, body: '' }; MT.full = false; go('mailnew'); } }; });
+  q('[data-mshare]', function (b) { b.onchange = function () {
+    var v = b.value, m = memoGet_().filter(function (x) { return x.id === b.dataset.mshare; })[0]; b.value = ''; if (!m || !v) return;
+    b.disabled = true;
+    var p = v === 't' ? api('todoke_send', { type: 'その他', body: m.t }) : api('mail_send', { body: m.t, photos: [], cat: '', important: false, needReply: false, targetType: '役員' });
+    p.then(function () { b.disabled = false; MEM.mail_list = null; toast(v === 't' ? '田辺に共有しました(「田辺に依頼」の「状況」で確認できます)' : '役員に共有しました'); }).catch(function (er) { b.disabled = false; toast(er.message || '送れませんでした'); });
+  }; });
   q('[data-msend]', function (b) { var m = memoGet_().filter(function (x) { return x.id === b.dataset.msend; })[0]; if (!m) return; MT.prefill = { subject: m.t, body: '' }; MT.full = false; go('mailnew'); });
 }
 function homeView() {
@@ -1445,7 +1450,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-29 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-30 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
