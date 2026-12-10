@@ -226,6 +226,7 @@ body.hasnav #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .mrow .cad{font-size:21px;font-weight:800;color:var(--navy);margin-left:10px;display:inline-block;letter-spacing:.01em}.mrow .cad.none{font-size:14px;font-weight:600;color:var(--sub)}
 .mrow.done .nm{opacity:.55}
 .mrow .acts{display:flex;flex-wrap:wrap;gap:8px}
+.rc .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .sbtn{all:unset;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--navy);color:var(--navy);font-weight:700;font-size:14.5px;cursor:pointer;box-sizing:border-box}
 .sbtn.fill{background:var(--navy);color:#fff}
 .sbtn.blue{background:#1b5fc4;border-color:#1b5fc4;color:#fff}
@@ -678,6 +679,8 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 .bq{all:unset;cursor:pointer;font-size:10.5px;color:#a39d90;padding:6px 2px;min-height:16px}.bq:disabled{opacity:.6;cursor:default}
 .bb .rxrow{margin-top:6px}.bb .rxp{height:24px;font-size:12px;padding:0 8px 0 6px;border-width:1px}.bb .rxp .e{font-size:13px}.bb .rxadd{height:24px;width:28px;border-width:1px}.bb .rxt{grid-template-columns:repeat(5,1fr)}
 .acts.r2,.acts.r3{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px}.acts.r2>*,.acts.r3>*{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px;font-size:14px;justify-content:center}
+.qwrap{position:relative}.qx{all:unset;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#e5e7eb;color:#374151;text-align:center;line-height:34px;font-size:16px;cursor:pointer}
+.upb{position:fixed;inset:0;background:rgba(255,255,255,.82);z-index:9999;display:flex;align-items:center;justify-content:center}.upbox{background:#fff;border:2px solid var(--line);border-radius:16px;padding:22px 26px;text-align:center;width:min(84vw,340px);box-shadow:0 6px 24px rgba(0,0,0,.15)}.upgauge{height:14px;background:#eef0f3;border-radius:8px;overflow:hidden;position:relative}.upgauge i{position:absolute;top:0;bottom:0;width:40%;background:#06c755;border-radius:8px;animation:upg 1.2s ease-in-out infinite}@keyframes upg{0%{left:-40%}100%{left:100%}}
 .sbtn.doc{font-size:14px;min-height:40px;padding:6px 10px}.rc.rhl{outline:3px solid #f5a623;background:#fff8e6}
 .mls.mlsb{display:flex;align-items:center;gap:4px;margin:14px 4px 10px}.mls .mbulk{background:none;padding:0;margin:0 0 0 auto;display:inline-flex;gap:6px}.mbulk button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);background:#fff}.mbulk button:last-child{color:#b4261c;border-color:#e9a7a0}
 .lastmk{text-align:center;font-size:14px;font-weight:800;color:#b4261c;margin:12px 0 8px;display:flex;align-items:center;gap:8px}.lastmk:before,.lastmk:after{content:'';flex:1;border-top:2px solid #e9a7a0}
@@ -1434,7 +1437,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-12 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1895,6 +1898,23 @@ var R = { data: null, q: '', dist: '', grps: [], all: false, unpaid: false, gift
 function rNorm(t) {
   return String(t || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }).replace(/[ー\-‐−]/g, '').replace(/\s+/g, '');
 }
+/** 検索欄の ✕ ボタン: 押すと、文字を一気に消す。fn(値, すぐ実行するか) */
+function qClear_(inSel, xSel, fn) {
+  var inp = $(inSel), x = $(xSel); if (!inp || !x) return;
+  var upd = function () { x.hidden = !inp.value; };
+  inp.oninput = function () { upd(); fn(inp.value, false); };
+  x.onclick = function () { inp.value = ''; upd(); fn('', true); inp.focus(); };
+  upd();
+}
+/** 更新中の表示(ゲージ)。会員状況などを書き換えているあいだ、画面を押せないようにする */
+function upBusy_(on) {
+  var el = $('#upbusy');
+  if (!on) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+  if (el) return;
+  el = document.createElement('div'); el.id = 'upbusy'; el.className = 'upb'; el.setAttribute('role', 'alert');
+  el.innerHTML = '<div class="upbox"><div style="font-size:21px;font-weight:800">現在更新中です</div><div style="font-size:17px;margin:6px 0 14px">しばらくお待ちください</div><div class="upgauge"><i></i></div></div>';
+  document.body.appendChild(el);
+}
 function rosterView() {
   var from = R.pre ? 'o_circ' : 'officer'; R.from = from;
   sub('会員名簿', '<div class="skel" style="height:300px"></div>', from);
@@ -1904,8 +1924,8 @@ function rosterView() {
     d.members.forEach(function (m) { m._k = [m.name, m.kana, m.address, m.no, m.district + m.group + '班'].map(rNorm).join('|'); });
     var ds = []; d.members.forEach(function (m) { if (m.district && ds.indexOf(m.district) < 0) ds.push(m.district); });
     sub('会員名簿', '<div class="card"><p class="muted" style="margin:0 0 8px">見るだけの名簿です。お名前・ふりがな・住所・会員番号の一部で探せます(空白で区切ると、すべてを含む方)。</p>' +
-      '<input id="rq" autocomplete="off" placeholder="例: 田中 / たなか / 浜田山1" aria-label="検索" style="width:100%;font-size:20px;padding:12px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px">' +
-      '<div class="seg" id="rst" style="margin-top:10px">' + ['在籍', '休会', '退会'].map(function (x) { return '<button data-st="' + x + '" aria-pressed="' + (R.st === x) + '">' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="qwrap"><input id="rq" autocomplete="off" placeholder="例: 田中 / たなか / 浜田山1" aria-label="検索" style="width:100%;font-size:20px;padding:12px 44px 12px 12px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px"><button type="button" class="qx" id="rqx" aria-label="検索の文字を、すべて消す" hidden>✕</button></div>' +
+      '<div class="seg" id="rst" style="margin-top:10px">' + ['在籍', '休会', '退会', '全体'].map(function (x) { return '<button data-st="' + x + '" aria-pressed="' + (R.st === x) + '">' + x + '</button>'; }).join('') + '</div>' +
       '<p class="small" style="margin:8px 2px 0">カードを <b>右から左</b>へスライド → 在籍・休会・退会の切り替え / <b>左から右</b>へスライド → 同じ班の方</p>' +
       '<button type="button" id="rfold" class="rfold" aria-expanded="true"></button><div id="rflt">' +
       '<div class="chips one" id="rdist" style="margin-top:10px"><button data-d="" aria-pressed="' + (!R.dist) + '">すべて</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="' + (R.dist === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
@@ -1915,7 +1935,7 @@ function rosterView() {
       rSel('method', '町会費納入方法', [['', '町会費納入方法: すべて']].concat(rOpts(d.members, 'method').map(function (x) { return [x, x]; }))) + '</div>' +
       '<div class="chips" id="ropt" style="margin-top:6px"><button data-o="unpaid" aria-pressed="false">未納の方だけ</button></div></div></div>' +
       '<div id="rcnt" class="muted" style="margin:4px 4px 8px"></div><div id="rlist"></div>', R.from);
-    var rqT = 0; $('#rq').oninput = function () { var v = this.value; clearTimeout(rqT); rqT = setTimeout(function () { R.q = v; R.n = 40; drawRoster(); }, 150); };
+    var rqT = 0; qClear_('#rq', '#rqx', function (v, now) { clearTimeout(rqT); rqT = setTimeout(function () { R.q = v; R.n = 40; drawRoster(); }, now ? 0 : 150); });
     Array.prototype.forEach.call(document.querySelectorAll('#rdist button'), function (b) {
       b.onclick = function () { R.dist = b.dataset.d; R.grps = []; R.n = 40; Array.prototype.forEach.call(document.querySelectorAll('#rdist button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawRoster(); };
     });
@@ -1936,7 +1956,7 @@ function rSel(k, label, opts) {
 /** 絞り込みの部分をたたむ。たたんでいる間は、いま選んでいる条件を1行で見せる */
 function rFoldDraw() {
   var b = $('#rfold'); if (!b) return;
-  var t = [R.dist, R.grps.length ? R.grps.map(function (g) { var m = R.data.members.filter(function (x) { return x.district === R.dist && x.group === g && x.head; })[0]; return m ? m.head : g + '班'; }).join('・') : '', R.unpaid ? '未納のみ' : '', R.gift ? '商品券' + R.gift : '', R.kind, R.method, R.st !== '在籍' ? R.st : ''].filter(Boolean).join(' / ');
+  var t = [R.dist, R.grps.length ? R.grps.map(function (g) { var m = R.data.members.filter(function (x) { return x.district === R.dist && x.group === g && x.head; })[0]; return m ? m.head : g + '班'; }).join('・') : '', R.unpaid ? '未納のみ' : '', R.gift ? '商品券' + R.gift : '', R.kind, R.method, R.st !== '在籍' ? (R.st === '全体' ? '在籍・休会・退会すべて' : R.st) : ''].filter(Boolean).join(' / ');
   $('#rflt').hidden = !!R.fold; b.setAttribute('aria-expanded', String(!R.fold));
   b.innerHTML = '<span>' + (R.fold ? '絞り込み: ' + esc(t || 'なし') : '絞り込みを閉じる') + '</span><span aria-hidden="true">' + (R.fold ? '▾' : '▴') + '</span>';
 }
@@ -1947,7 +1967,7 @@ function drawRoster() {
   if (R.dist) d.members.forEach(function (m) { if (m.district === R.dist && m.group && gs.indexOf(m.group) < 0) { gs.push(m.group); } if (m.district === R.dist && m.group && m.head && !gh[m.group]) gh[m.group] = m.head; });
   (function () { var seen = {}, o = '<option value="">回覧元名で探す(すべて)</option>', cur = R.grps.length === 1 ? R.dist + '|' + R.grps[0] : ''; d.members.forEach(function (m) { if (!m.group || !m.head || (R.dist && m.district !== R.dist)) return; var k = m.district + '|' + m.group; if (seen[k]) return; seen[k] = 1; o += '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(m.head + '(' + m.district + ' ' + m.group + '班)') + '</option>'; }); $('#rhead').innerHTML = o; })();
   var hit = d.members.filter(function (m) {
-    if ((m.status === '休会' ? '休会' : m.status === '退会' ? '退会' : '在籍') !== R.st) return false;
+    if (R.st !== '全体' && (m.status === '休会' ? '休会' : m.status === '退会' ? '退会' : '在籍') !== R.st) return false;
     if (R.dist && m.district !== R.dist) return false;
     if (R.grps.length && R.grps.indexOf(m.group) < 0) return false;
     if (R.unpaid && m.fee !== 'unpaid') return false;
@@ -1992,7 +2012,7 @@ function rChange_(m) {
   var opts = st === '在籍' ? ['休会にする', '退会にする'] : st === '休会' ? ['在籍に戻す', '退会にする'] : ['在籍に戻す'];
   askChoice(m.name + ' 様(いま「' + st + '」)', opts, '切り替える状態を選んでください。').then(function (c) {
     if (!c) return;
-    var run = function (req, to) { api(req[0], req[1]).then(function () { m.status = to; var y = window.scrollY; drawRoster(); window.scrollTo(0, y); toast(m.name + ' 様を「' + (to === '在籍中' ? '在籍' : to) + '」にしました'); }).catch(function (e) { toast(e.message); }); };
+    var run = function (req, to) { upBusy_(true); api(req[0], req[1]).then(function () { upBusy_(false); m.status = to; var y = window.scrollY; drawRoster(); window.scrollTo(0, y); toast(m.name + ' 様を「' + (to === '在籍中' ? '在籍' : to) + '」にしました'); }).catch(function (e) { upBusy_(false); toast(e.message); }); };
     if (c === '退会にする') askChoice(m.name + ' 様を「退会」にします', LEAVE, '退会の理由を選んでください。回覧元の方は、先に管理画面で交代が必要です。').then(function (r) { if (r) run(['o_setstatus', { memberNo: m.no, status: '退会', reason: r }], '退会'); });
     else if (c === '休会にする') cf(m.name + ' 様を「休会」にします。よろしいですか?', function () { run(['o_setstatus', { memberNo: m.no, status: '休会', reason: '' }], '休会'); }, '休会にする');
     else cf(m.name + ' 様を「在籍」にもどします。よろしいですか?(町会費の済・未は、変わりません)', function () { run(['o_restore', { memberNo: m.no }], '在籍中'); }, '在籍にもどす');
@@ -2010,7 +2030,7 @@ function rGroupSheet_(m) {
   $('#rgx', ov).onclick = close;
   Array.prototype.forEach.call(ov.querySelectorAll('[data-i]'), function (b) { b.onclick = function () {
     var x = L[+b.dataset.i]; close();
-    R.q = ''; $('#rq').value = ''; R.dist = x.district; R.grps = [x.group]; R.st = x.status === '休会' ? '休会' : x.status === '退会' ? '退会' : '在籍'; R.unpaid = false; R.gift = ''; R.kind = ''; R.method = ''; R.n = 9999; R.focus = x.no;
+    R.q = ''; $('#rq').value = ''; $('#rqx').hidden = true; R.dist = x.district; R.grps = [x.group]; R.st = x.status === '休会' ? '休会' : x.status === '退会' ? '退会' : '在籍'; R.unpaid = false; R.gift = ''; R.kind = ''; R.method = ''; R.n = 9999; R.focus = x.no;
     Array.prototype.forEach.call(document.querySelectorAll('select[data-rs]'), function (s) { s.value = ''; });
     Array.prototype.forEach.call(document.querySelectorAll('#rdist button'), function (d) { d.setAttribute('aria-pressed', d.dataset.d === R.dist ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('#rst button'), function (d) { d.setAttribute('aria-pressed', d.dataset.st === R.st ? 'true' : 'false'); });
@@ -2029,12 +2049,12 @@ function unpaidView() {
     var ds = []; d.groups.forEach(function (g) { if (ds.indexOf(g.district) < 0) ds.push(g.district); });
     var left = 0, all = 0; d.groups.forEach(function (g) { all += g.members.length; left += g.members.length - g.paid; });
     sub('未納者', '<div class="card"><h2>' + d.year + '年度 現金回収</h2><div class="big" id="ucnt"></div><p class="muted" style="margin:4px 0 0">現金回収の方のうち、未納の方です(対象外の方は含みません)</p></div>' +
-      '<div class="card" style="padding:10px"><input id="uq" class="inp" type="search" autocomplete="off" placeholder="🔍 名前・住所で探す" aria-label="名前・住所で探す" style="width:100%;box-sizing:border-box"></div>' +
+      '<div class="card" style="padding:10px"><div class="qwrap"><input id="uq" class="inp" type="text" autocomplete="off" placeholder="🔍 名前・住所で探す" aria-label="名前・住所で探す" style="width:100%;box-sizing:border-box;padding-right:44px"><button type="button" class="qx" id="uqx" aria-label="検索の文字を、すべて消す" hidden>✕</button></div></div>' +
       '<div class="seg" id="useg"><button data-s="unpaid" aria-pressed="true">未納のみ</button>' + (U.onlyNow ? '' : '<button data-s="all" aria-pressed="false">納入済みも表示</button>') + '<button data-s="leave" aria-pressed="false">休会・退会者</button></div>' +
       '<div class="chips one" id="uchips"><button data-d="" aria-pressed="' + (!U.dist) + '">すべて</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="' + (U.dist === x) + '">' + esc(x) + '</button>'; }).join('') + '</div><select id="uhead" class="hsel" aria-label="回覧元名で探す"></select><div id="ugrp"></div><div id="ulist"></div>', U.from);
     Array.prototype.forEach.call(document.querySelectorAll('#useg button'), function (b) { b.onclick = function () { U.show = b.dataset.s; Array.prototype.forEach.call(document.querySelectorAll('#useg button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawUnpaid(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (b) { b.onclick = function () { U.dist = b.dataset.d; U.grp = ''; Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawUnpaid(); }; });
-    var uqT = 0; $('#uq').oninput = function () { var v = this.value; clearTimeout(uqT); uqT = setTimeout(function () { U.q = v; drawUnpaid(); }, 150); };
+    var uqT = 0; qClear_('#uq', '#uqx', function (v, now) { clearTimeout(uqT); uqT = setTimeout(function () { U.q = v; drawUnpaid(); }, now ? 0 : 150); });
     $('#uhead').onchange = function () { var v = this.value; if (!v) U.grp = ''; else { var p = v.split('|'); U.dist = p[0]; U.grp = p[1]; Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (x) { x.setAttribute('aria-pressed', x.dataset.d === U.dist ? 'true' : 'false'); }); } drawUnpaid(); };
     drawUnpaid();
   }).catch(function (e) { offErr('未納者', e, U.from); });
@@ -2053,8 +2073,8 @@ function drawLeave_() {
     b.onclick = function () {
       var p = b.dataset.rs.split('|'), m = L[+p[0]], paid = p[1] === '1';
       cf(m.name + ' さんを、「' + m.status + '」から在籍中にもどし、町会費を「' + (paid ? '納入済' : '未納') + '」にします。よろしいですか?', function () {
-        b.disabled = true;
-        api('o_restore', { memberNo: m.no, paid: paid }).then(function () { return api('o_unpaid', U.onlyNow ? {} : {}); }).then(function (nd) { var y = window.scrollY; U.data = nd; drawUnpaid(); window.scrollTo(0, y); toast(m.name + ' さんを、在籍中の「' + (paid ? '納入済' : '未納') + '」にしました'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+        b.disabled = true; upBusy_(true);
+        api('o_restore', { memberNo: m.no, paid: paid }).then(function () { return api('o_unpaid', U.onlyNow ? {} : {}); }).then(function (nd) { upBusy_(false); var y = window.scrollY; U.data = nd; drawUnpaid(); window.scrollTo(0, y); toast(m.name + ' さんを、在籍中の「' + (paid ? '納入済' : '未納') + '」にしました'); }).catch(function (e) { upBusy_(false); b.disabled = false; toast(e.message); });
       }, 'もどす');
     };
   });
@@ -2182,11 +2202,11 @@ function changeStatus(g, m, status, btn) {
   var p = status === '退会' ? askChoice(m.name + ' 様を「退会」にします', LEAVE, '退会の理由を選んでください。回覧元の方は、先に管理画面で交代が必要です。') : askChoice(m.name + ' 様を「休会」にします', ['休会にする'], 'お休みの扱いになり、未納者の一覧から外れます。戻すときは管理画面で行います。');
   p.then(function (c) {
     if (!c) return;
-    btn.disabled = true;
+    btn.disabled = true; upBusy_(true);
     api('o_setstatus', { memberNo: m.no, status: status, reason: status === '退会' ? c : '' }).then(function () {
-      g.members = g.members.filter(function (x) { return x !== m; }); if (m.paid) g.paid--;
+      upBusy_(false); g.members = g.members.filter(function (x) { return x !== m; }); if (m.paid) g.paid--;
       var y = window.scrollY; drawUnpaid(); window.scrollTo(0, y); toast(m.name + ' 様を「' + status + '」にしました');
-    }).catch(function (e) { btn.disabled = false; toast(e.message); });
+    }).catch(function (e) { upBusy_(false); btn.disabled = false; toast(e.message); });
   });
 }
 var C = { data: null, dist: [], month: 'cur', near: null, find: null };
