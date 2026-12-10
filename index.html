@@ -1466,7 +1466,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-34 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-36 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1641,9 +1641,9 @@ function cardView() {
       '<div class="cacts"><button type="button" id="cedit" aria-label="編集">' + ICO_EDIT_ + '編集</button><button type="button" id="cdel" aria-label="削除(LINE会員登録の解除)">' + ICO_TRASH_ + '削除</button></div>' +
       '<p class="muted" style="text-align:center">受付では、この画面を見せてください。<br>画面の明るさを上げると読み取りやすくなります。</p>');
     $('#cedit').onclick = function () {
-      askChoice('編集するもの', ['会員登録の内容', '防災登録(世帯ごと)', '祭礼菓子配布の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) {
+      askChoice('編集するもの', ['会員登録の内容', '性別・年代', '防災登録(世帯ごと)', '祭礼菓子配布の対象者登録', '演芸会(お土産引換)の対象者登録']).then(function (v) {
         if (!v) return;
-        go(v === '会員登録の内容' ? 'profile' : v.indexOf('防災') === 0 ? 'bosai' : v.indexOf('祭礼') === 0 ? 'evreg/' + encodeURIComponent('祭礼') : 'evreg/' + encodeURIComponent('演芸会'));
+        go(v === '会員登録の内容' ? 'profile' : v === '性別・年代' ? 'sexage' : v.indexOf('防災') === 0 ? 'bosai' : v.indexOf('祭礼') === 0 ? 'evreg/' + encodeURIComponent('祭礼') : 'evreg/' + encodeURIComponent('演芸会'));
       });
     };
     $('#cdel').onclick = function () {
@@ -1694,16 +1694,34 @@ var ICO_TRASH_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 function profileView() {
   var me = S.me, f = me.profile || {};
   var relHtml = me.relations.map(function (r) { return '<label class="opt"><input type="radio" name="rel" value="' + esc(r) + '"' + (f.relation === r ? ' checked' : '') + '><span>' + esc(r) + '</span></label>'; }).join('');
-  sub('会員登録の内容', '<div class="card"><div class="field"><label class="l" for="pf1">LINE会員氏名<span class="req">必須</span></label><input class="inp" id="pf1" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"></div>' +
+  var rad = function (nm, list, cur) { return '<div class="opts" role="radiogroup">' + list.map(function (a) { return '<label class="opt"><input type="radio" name="' + nm + '" value="' + esc(a) + '"' + (cur === a ? ' checked' : '') + '><span>' + esc(a) + '</span></label>'; }).join('') + '</div>'; };
+  var lb = function (t, req) { return '<span class="l" style="display:block;font-weight:700;margin-bottom:6px">' + t + (req ? '<span class="req">必須</span>' : '<span class="opt2">(任意)</span>') + '</span>'; };
+  FI.v = me.iconSet ? me.icon : '';
+  sub('会員登録の内容', '<div class="card"><p class="small" style="margin:0 0 10px;line-height:1.6">最初の登録と同じ内容を、直せます。</p>' +
+    '<div class="field"><label class="l" for="pf1">LINE会員氏名<span class="req">必須</span></label><input class="inp" id="pf1" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"></div>' +
+    '<div class="field"><label class="l" for="pf2">本会員氏名<span class="req">必須</span></label><p class="hint">町会費をお支払いいただいている方(世帯主など)のお名前です。</p><input class="inp" id="pf2" maxlength="60" value="' + esc(f.payerName || '') + '"></div>' +
+    '<div class="field"><label class="l" for="pf3">本会員住所<span class="req">必須</span></label><input class="inp" id="pf3" maxlength="100" value="' + esc(f.payerAddress || '') + '"><p class="small" style="margin:4px 0 0;line-height:1.6">※ 本会員氏名・住所を変えたときは、役員が確認してから反映します(会員名簿とのつながりが変わるため)。</p></div>' +
+    '<div class="field">' + lb('LINE登録者の年代', true) + '<p class="hint">70代以上の方は、演芸会の対象者に自動で登録されます。</p>' + rad('page', ['〜10代', '20代〜30代', '40代〜60代', '70代以上'], f.age) + '</div>' +
+    '<div class="field">' + lb('性別', true) + '<p class="hint">助け合いで、相手にだけ表示されます。</p>' + rad('psex', ['男性', '女性', 'その他'], f.sex) + '</div>' +
+    '<div class="field">' + lb('アイコン', false) + '<p class="hint">つぶやきやチャットの吹き出しに出る絵です。</p>' + iconGrid(FI.v) + '</div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">納入者との関係<span class="req">必須</span></span><div class="opts" id="rels" role="radiogroup">' + relHtml + '</div>' +
     '<div id="relnote" style="display:none;margin-top:10px"><textarea class="inp" id="pf4" maxlength="100" placeholder="状況を教えてください">' + esc(f.relationNote || '') + '</textarea></div></div>' +
-    '<dl class="kv" style="margin:6px 0 10px"><dt>納入者</dt><dd>' + esc(f.payerName) + '</dd><dt>住所</dt><dd>' + esc(f.payerAddress) + '</dd></dl><p class="small" style="margin:0 0 12px">納入者・住所を変えたいときは、役員へご連絡ください。</p>' +
-    '<button class="btn" id="pfsv">保存する</button></div>', 'card');
+    '<button class="btn" id="pfsv">この内容で保存する</button></div>', 'card');
   function syncNote() { var r = document.querySelector('input[name=rel]:checked'); $('#relnote').style.display = r && r.value === 'どれにしたらいいかわからない' ? 'block' : 'none'; }
   Array.prototype.forEach.call(document.querySelectorAll('input[name=rel]'), function (i) { i.onchange = syncNote; }); syncNote();
+  Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (b) { b.onclick = function () { FI.v = FI.v === b.dataset.i ? '' : b.dataset.i; Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (x) { var on = x.dataset.i === FI.v; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); }; });
   $('#pfsv').onclick = function () {
-    var r = document.querySelector('input[name=rel]:checked'), b = $('#pfsv'); b.disabled = true;
-    api('profile_save', { form: { lineName: $('#pf1').value.trim(), relation: r ? r.value : '', relationNote: $('#pf4').value.trim() } }).then(function (m2) { S.me = m2; toast('保存しました'); go('card'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    var r = document.querySelector('input[name=rel]:checked'), ag = document.querySelector('input[name=page]:checked'), sx = document.querySelector('input[name=psex]:checked'), b = $('#pfsv');
+    var nm = $('#pf1').value.trim(), pn = $('#pf2').value.trim(), pa = $('#pf3').value.trim();
+    if (!nm) return toast('お名前を入力してください'); if (!pn) return toast('本会員氏名を入力してください'); if (!pa) return toast('本会員住所を入力してください');
+    if (!ag) return toast('年代を選んでください'); if (!sx) return toast('性別を選んでください'); if (!r) return toast('関係を選んでください');
+    b.disabled = true;
+    var form = { lineName: nm, payerName: pn, payerAddress: pa, age: ag.value, sex: sx.value, relation: r.value, relationNote: $('#pf4').value.trim() };
+    var cur = me.iconSet ? me.icon : '';
+    api('profile_save', { form: form }).then(function (m2) {
+      var wish = m2 && m2.wishSent; var iconP = FI.v !== cur ? api('icon_set', { icon: FI.v }).then(function (ri) { m2.icon = ri.icon; m2.iconSet = ri.iconSet; }) : Promise.resolve();
+      return iconP.then(function () { S.me = m2; try { HM.d = null; } catch (e) { } toast(wish ? '保存しました。本会員氏名・住所は、役員が確認して反映します' : '保存しました'); go('card'); });
+    }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
 }
 var BO = { state: null };
