@@ -1433,7 +1433,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-9 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1906,7 +1906,7 @@ function rosterView() {
       '<input id="rq" autocomplete="off" placeholder="例: 田中 / たなか / 浜田山1" aria-label="検索" style="width:100%;font-size:20px;padding:12px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px">' +
       '<button type="button" id="rfold" class="rfold" aria-expanded="true"></button><div id="rflt">' +
       '<div class="chips one" id="rdist" style="margin-top:10px"><button data-d="" aria-pressed="' + (!R.dist) + '">すべて</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="' + (R.dist === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
-      '<select id="rhead" class="hsel" aria-label="回覧元名で探す"></select><div class="chips" id="rgrp" style="margin-top:6px"></div>' +
+      '<select id="rhead" class="hsel" aria-label="回覧元名で探す" style="margin-bottom:12px"></select>' +
       '<div style="display:grid;gap:8px;margin-top:10px">' + rSel('gift', '商品券', ['', 'あり', 'なし'].map(function (x) { return [x, x ? '商品券 ' + x : '商品券: すべて']; })) +
       rSel('kind', '住居種別', [['', '住居種別: すべて']].concat(rOpts(d.members, 'kind').map(function (x) { return [x, x]; }))) +
       rSel('method', '町会費納入方法', [['', '町会費納入方法: すべて']].concat(rOpts(d.members, 'method').map(function (x) { return [x, x]; }))) + '</div>' +
@@ -1941,8 +1941,6 @@ function drawRoster() {
   var gs = [], gh = {};
   if (R.dist) d.members.forEach(function (m) { if (m.district === R.dist && m.group && gs.indexOf(m.group) < 0) { gs.push(m.group); } if (m.district === R.dist && m.group && m.head && !gh[m.group]) gh[m.group] = m.head; });
   (function () { var seen = {}, o = '<option value="">回覧元名で探す(すべて)</option>', cur = R.grps.length === 1 ? R.dist + '|' + R.grps[0] : ''; d.members.forEach(function (m) { if (!m.group || !m.head || (R.dist && m.district !== R.dist)) return; var k = m.district + '|' + m.group; if (seen[k]) return; seen[k] = 1; o += '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(m.head + '(' + m.district + ' ' + m.group + '班)') + '</option>'; }); $('#rhead').innerHTML = o; })();
-  $('#rgrp').innerHTML = gs.length ? '<button data-g="" aria-pressed="' + (!R.grps.length) + '">全部の班</button>' + gs.map(function (x) { return '<button data-g="' + esc(x) + '" aria-pressed="' + (R.grps.indexOf(x) >= 0) + '" title="' + esc(x) + '班">' + esc(gh[x] || x + '班') + '</button>'; }).join('') : '';
-  Array.prototype.forEach.call(document.querySelectorAll('#rgrp button'), function (b) { b.onclick = function () { var g = b.dataset.g; if (!g) R.grps = []; else { var i = R.grps.indexOf(g); if (i >= 0) R.grps.splice(i, 1); else R.grps.push(g); } R.n = 40; drawRoster(); }; });
   var hit = d.members.filter(function (m) {
     if (!R.all && (m.status === '退会' || m.status === '休会')) return false;
     if (R.dist && m.district !== R.dist) return false;
