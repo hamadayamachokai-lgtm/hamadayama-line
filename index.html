@@ -1494,7 +1494,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-37 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-38 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1727,20 +1727,21 @@ function profileView() {
   FI.v = me.iconSet ? me.icon : '';
   sub('会員登録の内容', '<div class="card"><p class="small" style="margin:0 0 10px;line-height:1.6">最初の登録と同じ内容を、直せます。</p>' +
     '<div class="field"><label class="l" for="pf1">LINE会員氏名<span class="req">必須</span></label><input class="inp" id="pf1" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"></div>' +
+    '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">納入者との関係<span class="req">必須</span></span><div class="opts" id="rels" role="radiogroup">' + relHtml + '</div>' +
+    '<div id="relnote" style="display:none;margin-top:10px"><textarea class="inp" id="pf4" maxlength="100" placeholder="状況を教えてください">' + esc(f.relationNote || '') + '</textarea></div></div>' +
     '<div class="field"><label class="l" for="pf2">本会員氏名<span class="req">必須</span></label><p class="hint">町会費をお支払いいただいている方(世帯主など)のお名前です。</p><input class="inp" id="pf2" maxlength="60" value="' + esc(f.payerName || '') + '"></div>' +
     '<div class="field"><label class="l" for="pf3">本会員住所<span class="req">必須</span></label>' + bldgHtml_('pf3', f.payerAddress) + '<p class="small" style="margin:4px 0 0;line-height:1.6">※ 本会員氏名・住所を変えたときは、役員が確認してから反映します(会員名簿とのつながりが変わるため)。</p></div>' +
     '<div class="field">' + lb('LINE登録者の年代', true) + '<p class="hint">70代以上の方は、演芸会の対象者に自動で登録されます。</p>' + rad('page', ['〜10代', '20代〜30代', '40代〜60代', '70代以上'], f.age) + '</div>' +
     '<div class="field">' + lb('性別', true) + '<p class="hint">助け合いで、相手にだけ表示されます。</p>' + rad('psex', ['男性', '女性', 'その他'], f.sex) + '</div>' +
     '<div class="field">' + lb('アイコン', false) + '<p class="hint">つぶやきやチャットの吹き出しに出る絵です。</p>' + iconGrid(FI.v) + '</div>' +
-    '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">納入者との関係<span class="req">必須</span></span><div class="opts" id="rels" role="radiogroup">' + relHtml + '</div>' +
-    '<div id="relnote" style="display:none;margin-top:10px"><textarea class="inp" id="pf4" maxlength="100" placeholder="状況を教えてください">' + esc(f.relationNote || '') + '</textarea></div></div>' +
     '<button class="btn" id="pfsv">この内容で保存する</button></div>', 'card');
   function syncNote() { var r = document.querySelector('input[name=rel]:checked'); $('#relnote').style.display = r && r.value === 'どれにしたらいいかわからない' ? 'block' : 'none'; }
   Array.prototype.forEach.call(document.querySelectorAll('input[name=rel]'), function (i) { i.onchange = syncNote; }); syncNote(); bldgBind_('pf3');
   Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (b) { b.onclick = function () { FI.v = FI.v === b.dataset.i ? '' : b.dataset.i; Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (x) { var on = x.dataset.i === FI.v; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); }; });
   $('#pfsv').onclick = function () {
     var r = document.querySelector('input[name=rel]:checked'), ag = document.querySelector('input[name=page]:checked'), sx = document.querySelector('input[name=psex]:checked'), b = $('#pfsv');
-    var nm = $('#pf1').value.trim(), pn = $('#pf2').value.trim(), ba = bldgVal_('pf3'), pa = ba.v || '';
+    var nm = $('#pf1').value.trim(), pn = $('#pf2').value.trim(), ba = bldgVal_('pf3'), pa = ba.v || '', orig = String(f.payerAddress || '');
+    if (!ba.err && orig && orig.replace(/[\s　]+/g, '') === pa.replace(/[\s　]+/g, '')) pa = orig;   // 空白だけのちがいなら、もとの住所のまま(変更希望にしない)
     if (!nm) return toast('お名前を入力してください'); if (!pn) return toast('本会員氏名を入力してください'); if (ba.err) return toast(ba.err);
     if (!ag) return toast('年代を選んでください'); if (!sx) return toast('性別を選んでください'); if (!r) return toast('関係を選んでください');
     b.disabled = true;
