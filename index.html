@@ -1438,7 +1438,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-21 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-22 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6728,6 +6728,8 @@ function ctcView() {
 /* ---------- 届け出(自分で変更できない方のために、役員が代わりに届け出る。管理者のチャットに届く) ---------- */
 var TD_TYPES_ = ['回覧元変更', '回覧板交換', '入会のお知らせ', '退会のお知らせ', '休会のお知らせ', 'イベント関連', '総会関連', 'その他'];
 var TD_PH_ = { '回覧元変更': '例) 3丁目5班の回覧元を、田中さんから山田さんに変えたい', '回覧板交換': '例) 2丁目3班の回覧板を、交換してほしい', '入会のお知らせ': '例) 新しく引っ越してきた高橋さん(○丁目○-○)が、入会したい', '退会のお知らせ': '例) 伊藤さんが、退会したい', '休会のお知らせ': '例) 渡辺さんが、半年休会したい', 'イベント関連': '例) 秋祭りのお手伝いについて', '総会関連': '例) 総会の資料について', 'その他': '例) 住所が変わりました' };
+var TD_OPT_ = ['その他', '回覧元変更', '回覧板交換', '入会のお知らせ', '退会のお知らせ', '休会のお知らせ', 'イベント関連', '総会関連'];
+function tdLbl_(t) { return t === 'その他' ? '選択なし' : t; }
 var TD_ST_ = ['未対応', '確認中', '変更済'];
 var TD = { tab: '届け出', ed: null };
 function todokeView() {
@@ -6739,12 +6741,12 @@ function todokeView() {
     var openN = items.filter(function (z) { return z.status !== '変更済'; }).length;
     sub('田辺に依頼', '<div class="seg" id="tdseg">' + ['届け出', '状況', '変更済'].map(function (x) { return '<button type="button" data-t="' + x + '" aria-pressed="' + (tb === x) + '" style="font-size:17px;padding:12px 4px">' + x + (x === '状況' && openN ? ' ' + openN : '') + '</button>'; }).join('') + '</div>' +
       (tb === '届け出' ? '<div class="card"><p style="margin:0 0 10px;font-size:17px;line-height:1.7">田辺が入力や変更の対応をしますので、項目を選んで、内容を書いてください。</p>' +
-      '<label style="font-weight:800;font-size:17px">① 何の届け出ですか?</label><select id="tdt" class="hsel" style="font-size:19px;margin:6px 0 12px"><option value="">えらんでください</option>' + TD_TYPES_.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x === 'その他' ? 'カテゴリ選択なし(その他)' : x) + '</option>'; }).join('') + '</select>' +
-      '<div id="tdb" hidden><label style="font-weight:800;font-size:17px">② 内容を、書いてください</label><textarea id="tdx" class="inp" rows="6" maxlength="1000" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6;margin-top:6px"></textarea>' +
+      '<label style="font-weight:800;font-size:17px">① 何の届け出ですか?</label><select id="tdt" class="hsel" style="font-size:19px;margin:6px 0 12px">' + TD_OPT_.map(function (x) { return '<option value="' + esc(x) + '">' + esc(tdLbl_(x)) + '</option>'; }).join('') + '</select>' +
+      '<div id="tdb"><label style="font-weight:800;font-size:17px">② 内容を、書いてください</label><textarea id="tdx" class="inp" rows="6" maxlength="1000" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6;margin-top:6px"></textarea>' +
       '<button type="button" class="btn" id="tds" style="margin-top:10px;font-size:19px;min-height:54px">届け出を送る</button></div></div>' : '') +
       (tb === '状況' ? '<div class="card"><h2>出した届け出の状況</h2>' + (items.length ? items.map(function (x) {
-        return '<div class="mrow td" data-id="' + esc(x.id) + '" style="display:block;padding:10px 0;border-top:1px solid #e3e6ea"><div class="nm" style="font-size:17px;font-weight:800">' + esc(x.type || '届け出') + (x.by ? ' <span class="small">(' + esc(x.by) + (x.mine ? '・自分' : '') + ')</span>' : '') + '</div>' +
-          (TD.ed && TD.ed.id === x.id && TD.ed.m === 'edit' ? '<select class="hsel tdet" style="font-size:17px;margin:4px 0">' + TD_TYPES_.map(function (t) { return '<option value="' + esc(t) + '"' + (t === x.type ? ' selected' : '') + '>' + esc(t === 'その他' ? 'カテゴリ選択なし(その他)' : t) + '</option>'; }).join('') + '</select><textarea class="inp tdex" rows="5" maxlength="1000" style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6">' + esc(x.text) + '</textarea><div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="btn tdok" style="flex:1;min-height:44px;margin:0;font-size:16px">保存</button><button type="button" class="btn ghost tdno" style="flex:1;min-height:44px;margin:0;font-size:16px">やめる</button></div>' : '<div class="ad" style="white-space:pre-wrap;font-size:16px;margin:2px 0">' + esc(x.text) + '</div>') + '<div class="ad">' + esc(String(x.at).slice(5, 16).replace('-', '/')) + '</div>' +
+        return '<div class="mrow td" data-id="' + esc(x.id) + '" style="display:block;padding:10px 0;border-top:1px solid #e3e6ea"><div class="nm" style="font-size:17px;font-weight:800">' + esc(tdLbl_(x.type) || '届け出') + (x.by ? ' <span class="small">(' + esc(x.by) + (x.mine ? '・自分' : '') + ')</span>' : '') + '</div>' +
+          (TD.ed && TD.ed.id === x.id && TD.ed.m === 'edit' ? '<select class="hsel tdet" style="font-size:17px;margin:4px 0">' + TD_OPT_.map(function (t) { return '<option value="' + esc(t) + '"' + (t === x.type ? ' selected' : '') + '>' + esc(tdLbl_(t)) + '</option>'; }).join('') + '</select><textarea class="inp tdex" rows="5" maxlength="1000" style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6">' + esc(x.text) + '</textarea><div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="btn tdok" style="flex:1;min-height:44px;margin:0;font-size:16px">保存</button><button type="button" class="btn ghost tdno" style="flex:1;min-height:44px;margin:0;font-size:16px">やめる</button></div>' : '<div class="ad" style="white-space:pre-wrap;font-size:16px;margin:2px 0">' + esc(x.text) + '</div>') + '<div class="ad">' + esc(String(x.at).slice(5, 16).replace('-', '/')) + '</div>' +
           (TD.ed && TD.ed.id === x.id && TD.ed.m === 'cm' ? '<textarea class="inp tdcx" rows="3" maxlength="500" placeholder="管理者コメント(空で保存すると消えます)" style="width:100%;box-sizing:border-box;font-size:16px;margin-top:6px">' + esc(x.comment || '') + '</textarea><div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="btn tdok" style="flex:1;min-height:44px;margin:0;font-size:16px">コメントを保存</button><button type="button" class="btn ghost tdno" style="flex:1;min-height:44px;margin:0;font-size:16px">やめる</button></div>' : (x.comment ? '<div style="background:#e8f4ee;border-radius:10px;padding:7px 10px;margin-top:6px;font-size:15px;line-height:1.6;white-space:pre-wrap"><b>管理者コメント</b><br>' + esc(x.comment) + '</div>' : '')) +
           '<div class="tdst" style="display:flex;gap:6px;margin-top:6px">' + TD_ST_.map(function (t) {
             var on = t === x.status, col = t === '変更済' ? '#3b8f86' : t === '確認中' ? '#e0a030' : '#d9534f';
@@ -6754,7 +6756,8 @@ function todokeView() {
       (tb === '変更済' ? '<div id="tdc"></div>' : ''), 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('#tdseg [data-t]'), function (b) { b.onclick = function () { TD.tab = b.dataset.t; draw(d); }; });
     if (tb === '届け出') {
-    $('#tdt').onchange = function () { var v = this.value; $('#tdb').hidden = !v; if (v) $('#tdx').placeholder = TD_PH_[v] || ''; };
+    $('#tdt').onchange = function () { $('#tdx').placeholder = TD_PH_[this.value] || ''; };
+    $('#tdx').placeholder = TD_PH_[$('#tdt').value] || '';
     }
     Array.prototype.forEach.call(document.querySelectorAll('.tdst [data-st]'), function (b) {
       b.onclick = function () {
