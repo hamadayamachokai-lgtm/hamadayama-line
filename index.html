@@ -1402,14 +1402,14 @@ function memoSet_(a) { try { localStorage.setItem('hmd_memo', JSON.stringify(a.s
 var MEMO_EDIT_ = null;   // null=閉じる / ''=新規 / id=編集
 function memoDraw_() {
   var box = $('#memobox'); if (!box) return;
-  var L = memoGet_(), h = '<div class="memot">📝メモ帳 <span class="small" style="font-weight:400">(この端末でのみ保存。役員に送信も可)</span></div>';
+  var L = memoGet_(), h = '<div class="memot">📝メモ帳 <span class="small" style="font-weight:400">(この端末でのみ保存。役員・田辺に共有も可)</span></div>';
   h += L.length ? L.map(function (m) {
-    return '<div class="memoi"><div class="memotx">' + esc(m.t).replace(/\n/g, '<br>') + '</div><div class="inrow" style="gap:6px;margin-top:6px"><button type="button" class="sbtn fill" data-msend="' + esc(m.id) + '" style="min-height:44px;flex:2 1 0;font-size:15px">この内容 役員へ送信</button><button type="button" class="sbtn" data-medit="' + esc(m.id) + '" style="min-height:44px;flex:1 1 0;font-size:15px">なおす</button><button type="button" class="sbtn dg" data-mdel="' + esc(m.id) + '" style="min-height:44px;flex:1 1 0;font-size:15px">削除</button></div><div class="inrow" style="margin-top:6px"><button type="button" class="sbtn" data-mtd="' + esc(m.id) + '" style="min-height:44px;flex:1 1 0;font-size:15px;background:#e3f4e3;border-color:#a9d8a9;color:#1e5e22">この内容 田辺に依頼</button></div></div>';
+    return '<div class="memoi"><div class="memotx">' + esc(m.t).replace(/\n/g, '<br>') + '</div><div class="inrow" style="gap:6px;margin-top:6px;align-items:center"><select class="hsel" data-mshare="' + esc(m.id) + '" style="flex:3 1 0;min-width:0;min-height:34px;height:34px;padding:0 6px;font-size:13px;margin:0"><option value="">共有する…</option><option value="o">役員に共有</option><option value="t">田辺に共有(田辺が記載内容に沿って変更します)</option></select><button type="button" class="sbtn" data-medit="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">編集</button><button type="button" class="sbtn dg" data-mdel="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">削除</button></div></div>';
   }).join('') : '<div class="small" style="margin:2px 0 6px">お好きなことをメモ書してください<br>例) 田中さんから山田さん　1-1-1</div>';
   if (MEMO_EDIT_ !== null) {
     var cur = MEMO_EDIT_ ? (L.filter(function (m) { return m.id === MEMO_EDIT_; })[0] || { t: '' }).t : '';
     h += '<textarea id="memota" class="inp" rows="3" maxlength="500" placeholder="お好きなことをメモ書してください 例) 田中さんから山田さん　1-1-1" style="width:100%;box-sizing:border-box;font-size:17px;margin-top:4px">' + esc(cur) + '</textarea><div class="inrow" style="gap:8px;margin-top:6px"><button type="button" class="btn" id="memosv" style="min-height:48px;flex:2 1 0">保存</button><button type="button" class="sbtn" id="memocx" style="min-height:48px;flex:1 1 0">やめる</button></div>';
-  } else h += '<button type="button" class="sbtn" id="memoadd" style="min-height:46px;width:100%;margin-top:4px;font-size:16px">＋ メモ追加</button>';
+  } else h += '<button type="button" class="sbtn" id="memoadd" style="min-height:36px;padding:0 14px;margin-top:4px;font-size:14px">＋ メモ追加</button>';
   box.innerHTML = h;
   var q = function (sel, f) { Array.prototype.forEach.call(box.querySelectorAll(sel), function (b) { b.onclick = function () { f(b); }; }); };
   var ad = $('#memoadd'); if (ad) ad.onclick = function () { MEMO_EDIT_ = ''; memoDraw_(); var t = $('#memota'); if (t) t.focus(); };
@@ -1421,7 +1421,7 @@ function memoDraw_() {
   };
   q('[data-medit]', function (b) { MEMO_EDIT_ = b.dataset.medit; memoDraw_(); });
   q('[data-mdel]', function (b) { cf('このメモを削除します。よろしいですか?', function () { memoSet_(memoGet_().filter(function (m) { return m.id !== b.dataset.mdel; })); memoDraw_(); }, '削除する'); });
-  q('[data-mtd]', function (b) { var m = memoGet_().filter(function (x) { return x.id === b.dataset.mtd; })[0]; if (!m) return; TD.tab = '届け出'; TD.pre = m.t; go('o_circlog'); });
+  q('[data-mshare]', function (b) { b.onchange = function () { var v = b.value, m = memoGet_().filter(function (x) { return x.id === b.dataset.mshare; })[0]; b.value = ''; if (!m || !v) return; if (v === 't') { TD.tab = '届け出'; TD.pre = m.t; go('o_circlog'); } else { MT.prefill = { subject: m.t, body: '' }; MT.full = false; go('mailnew'); } }; });
   q('[data-msend]', function (b) { var m = memoGet_().filter(function (x) { return x.id === b.dataset.msend; })[0]; if (!m) return; MT.prefill = { subject: m.t, body: '' }; MT.full = false; go('mailnew'); });
 }
 function homeView() {
@@ -1440,7 +1440,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-24 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-25 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
