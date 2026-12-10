@@ -209,6 +209,7 @@ body.hasnav #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chips button{all:unset;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+[hidden]{display:none!important}
 .rc,.cc{position:relative;touch-action:pan-y;will-change:transform}#rlist,#clist{overflow-x:clip}.rc.swL,.cc.swL{box-shadow:0 0 0 3px #f0a3a3}.rc.swR,.cc.swR{box-shadow:0 0 0 3px #7fb4f0}.rc::after,.cc::after{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:800;color:var(--navy);opacity:0;transition:opacity .12s;pointer-events:none;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px}.rc.swL::after,.cc.swL::after{content:attr(data-swl);right:8px;opacity:1}.rc.swR::after,.cc.swR::after{content:attr(data-swr);left:8px;opacity:1}
 .tile .tag.tdn{background:#d9534f;color:#fff;font-weight:800;font-size:13px;line-height:1.4;border-radius:12px;padding:0 8px;min-width:22px;text-align:center;border:2px solid #fff}.tile .tag.chg{background:#e3f0fd;color:#1e3a8a;font-weight:800;border:1px solid #9bbcf0}
 .tile .tag.ev{background:#f5b301;color:#3b2a00;font-weight:800;font-size:11px;line-height:1.5;border-radius:10px;padding:1px 8px;left:50%;right:auto;top:4px;transform:translateX(-50%);white-space:nowrap;text-align:center}.tile .tag.rcv{background:#d9363e;color:#fff;font-weight:800;font-size:11px;padding:0 8px;left:50%;right:auto;top:4px;transform:translateX(-50%);white-space:nowrap}.tile .tag.drl{background:#7c3aed;color:#fff;font-weight:800;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}.trnov{position:fixed;inset:0;z-index:9998;background:rgba(40,40,45,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}.trnc{background:#fff;border-radius:20px;padding:18px 16px;width:100%;max-width:400px;max-height:94vh;overflow-y:auto}
@@ -1140,6 +1141,33 @@ function fatal(e) {
 }
 
 /* ---------- 登録フォーム ---------- */
+/* ---------- 住所(番地)+ 集合住宅(プルダウン)+ 部屋番号 ---------- */
+var BLDG_ = ['ハーモニーテラス浜田山', '東急ドエルプレステージ浜田山ガーデンズ', 'ハイコート浜田山壱丁目', 'グランクラスタ浜田山', 'プラウド浜田山', 'パークハイム浜田山ヴィクレア-ル', '西永福タウンホーム', 'フォンテーヌ浜田山', 'パークサイドヒルズ', 'プレステージ浜田山ジヴェルニー', 'leSudα', 'パークホームズ浜田山グラフィオ', 'ハイコート浜田山', 'イトーピア浜田山アーバンデュオ', 'グローリオ浜田山', 'フォルム浜田山', 'プラウド浜田山３丁目', 'パークハイム浜田山ヴィプレジール', 'パークホーム浜田山レヴェイユ', 'Hamadayama＋', 'ライブタウン浜田山', 'メゾネット浜田山', '浜田山ダイカンプラザ', 'ライオンズ浜田山セントマークス', 'ライオンズヴィアーレ浜田山', '浜田山リッツハウス', 'ルネ・イズム浜田山プロフォルト', 'パークホームズ浜田山四丁目', '浜田山タウンホームⅡ', 'アリュール浜田山', 'パークコート浜田山'];
+function bldgParse_(addr) {
+  addr = String(addr || '').trim(); var best = null;
+  BLDG_.forEach(function (b) { var i = addr.indexOf(b); if (i >= 0 && (!best || b.length > best.b.length)) best = { b: b, i: i }; });
+  if (best) return { a: addr.slice(0, best.i).trim(), b: best.b, other: '', r: addr.slice(best.i + best.b.length).trim() };
+  return { a: addr, b: '', other: '', r: '' };
+}
+function bldgHtml_(id, addr) {
+  var p = bldgParse_(addr), inp = 'style="width:100%;box-sizing:border-box;margin-top:6px"';
+  return '<input class="inp" id="' + id + '" maxlength="60" autocomplete="street-address" placeholder="例) 浜田山3-2-1 または 3-2-1" value="' + esc(p.a) + '">' +
+    '<div class="l" style="font-weight:700;margin-top:10px">集合住宅(マンションなど)</div><select class="hsel" id="' + id + 'b" style="font-size:17px"><option value="">なし(一戸建てなど)</option>' + BLDG_.map(function (b) { return '<option value="' + esc(b) + '"' + (b === p.b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '<option value="__other">この中にない(文字で入力)</option></select>' +
+    '<input class="inp" id="' + id + 't" maxlength="60" placeholder="集合住宅の名前を入力" ' + inp + ' hidden>' +
+    '<input class="inp" id="' + id + 'r" maxlength="20" placeholder="部屋番号 例) 1120" value="' + esc(p.r) + '" ' + inp + (p.b ? '' : ' hidden') + '>';
+}
+function bldgBind_(id) {
+  var sel = document.getElementById(id + 'b'); if (!sel) return;
+  sel.onchange = function () { document.getElementById(id + 't').hidden = sel.value !== '__other'; document.getElementById(id + 'r').hidden = !sel.value; };
+}
+/** 住所のひと続きの文字にして返す(足りないときは、msg を返す) */
+function bldgVal_(id) {
+  var a = document.getElementById(id).value.trim(), sv = document.getElementById(id + 'b').value, b = sv === '__other' ? document.getElementById(id + 't').value.trim() : sv, r = document.getElementById(id + 'r').value.trim();
+  if (!a) return { err: '住所(番地)を入力してください' };
+  if (sv === '__other' && !b) return { err: '集合住宅の名前を入力してください' };
+  if (b && !r) return { err: '部屋番号を入力してください' };
+  return { v: [a, b, r].filter(Boolean).join(' ') };
+}
 var FI = { v: '' };
 function formView(prefill, isEdit) {
   welMark_();
@@ -1153,7 +1181,7 @@ function formView(prefill, isEdit) {
     '<form id="rf" novalidate>' +
     '<div class="field"><label class="l" for="f1">LINE会員氏名<span class="req">必須</span></label><p class="hint">LINEの表示名(あだ名など)ではなく、ご本人のフルネームをご入力ください。</p><input class="inp" id="f1" autocomplete="name" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"><div class="err" id="e1"></div></div>' +
     '<div class="field"><label class="l" for="f2">本会員氏名<span class="req">必須</span></label><p class="hint">町会費をお支払いいただいている方(世帯主など)のお名前です。<b>管理組合で加入している場合は、建物名(マンション名)</b>をご入力ください。</p><input class="inp" id="f2" maxlength="60" placeholder="町会費納代表者のフルネーム" value="' + esc(f.payerName || '') + '"><div class="err" id="e2"></div></div>' +
-    '<div class="field"><label class="l" for="f3">本会員住所<span class="req">必須</span></label><p class="hint">例えば、<br><b>3-1-1 浜田山町会マンション1120</b><br>のように、町会費納入者の住所を全部記載してください(半角・全角は問いません)。<br>※会員様が管理組合加入者の場合は、こちらに記載していただいた住所が判定基準になります。<br><b>※町会費を管理組合支払いの場合は建物名が必須です</b></p><input class="inp" id="f3" maxlength="100" autocomplete="street-address" placeholder="町会費納代表者のご住所" value="' + esc(f.payerAddress || '') + '"><div class="err" id="e3"></div></div>' +
+    '<div class="field"><label class="l" for="f3">本会員住所<span class="req">必須</span></label><p class="hint">例えば、<b>浜田山3-2-1</b> または <b>3-2-1</b> のように、町会費納入者の住所(番地)を書いてください。マンションなどの場合は、下で集合住宅と部屋番号を選んでください。<br>※会員様が管理組合加入者の場合は、こちらに記載していただいた住所が判定基準になります。<br><b>※町会費を管理組合支払いの場合は建物名が必須です</b></p>' + bldgHtml_('f3', f.payerAddress) + '<div class="err" id="e3"></div></div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">LINE登録者の年代<span class="req">必須</span></span><p class="hint">70代以上の方は、演芸会の対象者に自動で登録されます。</p><div class="opts" id="ages" role="radiogroup">' + ['〜10代', '20代〜30代', '40代〜60代', '70代以上'].map(function (a) { return '<label class="opt"><input type="radio" name="age" value="' + a + '"' + (f.age === a ? ' checked' : '') + '><span>' + a + '</span></label>'; }).join('') + '</div><div class="err" id="e5"></div></div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">性別<span class="req">必須</span></span><p class="hint">助け合いで、相手にだけ表示されます。</p><div class="opts" id="sexs" role="radiogroup">' + ['男性', '女性', 'その他'].map(function (a) { return '<label class="opt"><input type="radio" name="sex" value="' + a + '"' + (f.sex === a ? ' checked' : '') + '><span>' + a + '</span></label>'; }).join('') + '</div><div class="err" id="e6"></div></div>' +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">アイコン<span class="opt2">(任意)</span></span><p class="hint">つぶやきやチャットの吹き出しに出る絵です。あとから変えられます。決めなければ 👥 になります。</p>' + iconGrid(FI.v) + '</div>' +
@@ -1165,11 +1193,11 @@ function formView(prefill, isEdit) {
   Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (b) { b.onclick = function () { FI.v = FI.v === b.dataset.i ? '' : b.dataset.i; Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (x) { var on = x.dataset.i === FI.v; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); }; });
   function syncNote() { var r = document.querySelector('input[name=rel]:checked'); $('#relnote').style.display = r && r.value === 'どれにしたらいいかわからない' ? 'block' : 'none'; }
   Array.prototype.forEach.call(document.querySelectorAll('input[name=rel]'), function (i) { i.onchange = syncNote; });
-  syncNote();
+  syncNote(); bldgBind_('f3');
   if (isEdit) $('#cn').onclick = function () { statusView(); };
   $('#rf').onsubmit = function (ev) {
     ev.preventDefault();
-    var v = { lineName: $('#f1').value.trim(), payerName: $('#f2').value.trim(), payerAddress: $('#f3').value.trim(), relation: '', relationNote: $('#f4').value.trim(), icon: FI.v, age: '', sex: '' };
+    var v = { lineName: $('#f1').value.trim(), payerName: $('#f2').value.trim(), payerAddress: '', relation: '', relationNote: $('#f4').value.trim(), icon: FI.v, age: '', sex: '' };
     var r = document.querySelector('input[name=rel]:checked'); if (r) v.relation = r.value;
     var ag = document.querySelector('input[name=age]:checked'); if (ag) v.age = ag.value;
     var sx = document.querySelector('input[name=sex]:checked'); if (sx) v.sex = sx.value;
@@ -1177,7 +1205,7 @@ function formView(prefill, isEdit) {
     function chk(id, cond, msg) { $('#' + id).textContent = cond ? '' : msg; if (!cond) ok = false; }
     chk('e1', v.lineName, 'お名前を入力してください');
     chk('e2', v.payerName, '町会費納入者のお名前を入力してください');
-    chk('e3', v.payerAddress, '住所を入力してください');
+    var ba = bldgVal_('f3'); v.payerAddress = ba.v || ''; chk('e3', !ba.err, ba.err);
     chk('e5', v.age, '年代を選んでください');
     chk('e6', v.sex, '性別を選んでください');
     chk('e4', v.relation && (v.relation !== 'どれにしたらいいかわからない' || v.relationNote), v.relation ? '状況をご記入ください' : '関係を選んでください');
@@ -1466,7 +1494,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-36 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-37 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1700,7 +1728,7 @@ function profileView() {
   sub('会員登録の内容', '<div class="card"><p class="small" style="margin:0 0 10px;line-height:1.6">最初の登録と同じ内容を、直せます。</p>' +
     '<div class="field"><label class="l" for="pf1">LINE会員氏名<span class="req">必須</span></label><input class="inp" id="pf1" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"></div>' +
     '<div class="field"><label class="l" for="pf2">本会員氏名<span class="req">必須</span></label><p class="hint">町会費をお支払いいただいている方(世帯主など)のお名前です。</p><input class="inp" id="pf2" maxlength="60" value="' + esc(f.payerName || '') + '"></div>' +
-    '<div class="field"><label class="l" for="pf3">本会員住所<span class="req">必須</span></label><input class="inp" id="pf3" maxlength="100" value="' + esc(f.payerAddress || '') + '"><p class="small" style="margin:4px 0 0;line-height:1.6">※ 本会員氏名・住所を変えたときは、役員が確認してから反映します(会員名簿とのつながりが変わるため)。</p></div>' +
+    '<div class="field"><label class="l" for="pf3">本会員住所<span class="req">必須</span></label>' + bldgHtml_('pf3', f.payerAddress) + '<p class="small" style="margin:4px 0 0;line-height:1.6">※ 本会員氏名・住所を変えたときは、役員が確認してから反映します(会員名簿とのつながりが変わるため)。</p></div>' +
     '<div class="field">' + lb('LINE登録者の年代', true) + '<p class="hint">70代以上の方は、演芸会の対象者に自動で登録されます。</p>' + rad('page', ['〜10代', '20代〜30代', '40代〜60代', '70代以上'], f.age) + '</div>' +
     '<div class="field">' + lb('性別', true) + '<p class="hint">助け合いで、相手にだけ表示されます。</p>' + rad('psex', ['男性', '女性', 'その他'], f.sex) + '</div>' +
     '<div class="field">' + lb('アイコン', false) + '<p class="hint">つぶやきやチャットの吹き出しに出る絵です。</p>' + iconGrid(FI.v) + '</div>' +
@@ -1708,12 +1736,12 @@ function profileView() {
     '<div id="relnote" style="display:none;margin-top:10px"><textarea class="inp" id="pf4" maxlength="100" placeholder="状況を教えてください">' + esc(f.relationNote || '') + '</textarea></div></div>' +
     '<button class="btn" id="pfsv">この内容で保存する</button></div>', 'card');
   function syncNote() { var r = document.querySelector('input[name=rel]:checked'); $('#relnote').style.display = r && r.value === 'どれにしたらいいかわからない' ? 'block' : 'none'; }
-  Array.prototype.forEach.call(document.querySelectorAll('input[name=rel]'), function (i) { i.onchange = syncNote; }); syncNote();
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=rel]'), function (i) { i.onchange = syncNote; }); syncNote(); bldgBind_('pf3');
   Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (b) { b.onclick = function () { FI.v = FI.v === b.dataset.i ? '' : b.dataset.i; Array.prototype.forEach.call(document.querySelectorAll('#icg button'), function (x) { var on = x.dataset.i === FI.v; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); }; });
   $('#pfsv').onclick = function () {
     var r = document.querySelector('input[name=rel]:checked'), ag = document.querySelector('input[name=page]:checked'), sx = document.querySelector('input[name=psex]:checked'), b = $('#pfsv');
-    var nm = $('#pf1').value.trim(), pn = $('#pf2').value.trim(), pa = $('#pf3').value.trim();
-    if (!nm) return toast('お名前を入力してください'); if (!pn) return toast('本会員氏名を入力してください'); if (!pa) return toast('本会員住所を入力してください');
+    var nm = $('#pf1').value.trim(), pn = $('#pf2').value.trim(), ba = bldgVal_('pf3'), pa = ba.v || '';
+    if (!nm) return toast('お名前を入力してください'); if (!pn) return toast('本会員氏名を入力してください'); if (ba.err) return toast(ba.err);
     if (!ag) return toast('年代を選んでください'); if (!sx) return toast('性別を選んでください'); if (!r) return toast('関係を選んでください');
     b.disabled = true;
     var form = { lineName: nm, payerName: pn, payerAddress: pa, age: ag.value, sex: sx.value, relation: r.value, relationNote: $('#pf4').value.trim() };
