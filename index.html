@@ -822,6 +822,9 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 var CFG = window.APP_CONFIG || {};
 var S = { me: null, tab: '' };
 var $ = function (s, el) { return (el || document).querySelector(s); };
+/* 日本語入力(かな変換)の途中で、検索が走って文字が壊れる(「ううみたい」になる)のを防ぐ共通処理。変換中の input は、各画面に渡さず、確定したときに1回だけ渡します。 */
+document.addEventListener('input', function (e) { if (e.isComposing && !e.__hmdRe) e.stopImmediatePropagation(); }, true);
+document.addEventListener('compositionend', function (e) { var t = e.target; if (!t || !t.dispatchEvent) return; setTimeout(function () { try { var ev = new Event('input', { bubbles: true }); ev.__hmdRe = true; t.dispatchEvent(ev); } catch (x) { /* 無視 */ } }, 0); }, true);
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function linkify(s) { return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
 var toastT;
@@ -1430,7 +1433,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-7 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-8 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1909,7 +1912,7 @@ function rosterView() {
       rSel('method', '町会費納入方法', [['', '町会費納入方法: すべて']].concat(rOpts(d.members, 'method').map(function (x) { return [x, x]; }))) + '</div>' +
       '<div class="chips" id="ropt" style="margin-top:6px"><button data-o="unpaid" aria-pressed="false">未納の方だけ</button><button data-o="all" aria-pressed="false">退会・休会も表示</button></div></div></div>' +
       '<div id="rcnt" class="muted" style="margin:4px 4px 8px"></div><div id="rlist"></div>', R.from);
-    $('#rq').oninput = function () { R.q = this.value; R.n = 40; drawRoster(); };
+    var rqT = 0; $('#rq').oninput = function () { var v = this.value; clearTimeout(rqT); rqT = setTimeout(function () { R.q = v; R.n = 40; drawRoster(); }, 150); };
     Array.prototype.forEach.call(document.querySelectorAll('#rdist button'), function (b) {
       b.onclick = function () { R.dist = b.dataset.d; R.grps = []; R.n = 40; Array.prototype.forEach.call(document.querySelectorAll('#rdist button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawRoster(); };
     });
@@ -1985,7 +1988,7 @@ function unpaidView() {
       '<div class="chips one" id="uchips"><button data-d="" aria-pressed="' + (!U.dist) + '">すべて</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="' + (U.dist === x) + '">' + esc(x) + '</button>'; }).join('') + '</div><select id="uhead" class="hsel" aria-label="回覧元名で探す"></select><div id="ugrp"></div><div id="ulist"></div>', U.from);
     Array.prototype.forEach.call(document.querySelectorAll('#useg button'), function (b) { b.onclick = function () { U.show = b.dataset.s; Array.prototype.forEach.call(document.querySelectorAll('#useg button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawUnpaid(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (b) { b.onclick = function () { U.dist = b.dataset.d; U.grp = ''; Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawUnpaid(); }; });
-    $('#uq').oninput = function () { U.q = this.value; drawUnpaid(); };
+    var uqT = 0; $('#uq').oninput = function () { var v = this.value; clearTimeout(uqT); uqT = setTimeout(function () { U.q = v; drawUnpaid(); }, 150); };
     $('#uhead').onchange = function () { var v = this.value; if (!v) U.grp = ''; else { var p = v.split('|'); U.dist = p[0]; U.grp = p[1]; Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (x) { x.setAttribute('aria-pressed', x.dataset.d === U.dist ? 'true' : 'false'); }); } drawUnpaid(); };
     drawUnpaid();
   }).catch(function (e) { offErr('未納者', e, U.from); });
