@@ -1400,39 +1400,54 @@ function quickList_() { var mu = mustKeys_(); return mu.concat(tpGet_('quick', [
 function memoGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_memo') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function memoSet_(a) { try { localStorage.setItem('hmd_memo', JSON.stringify(a.slice(0, 50))); } catch (e) { toast('この端末では、メモを保存できませんでした'); } }
 var MEMO_MORE_ = false;
-var MEMO_EDIT_ = '';   // ''=新規(いつも開いています) / id=編集
-function memoDraw_() {
-  var box = $('#memobox'); if (!box) return;
-  var L = memoGet_(), h = '<div class="memot">📝メモ帳 <span class="small" style="font-weight:400">(この端末でのみ保存。役員・田辺に共有も可)</span></div>';
+var MEMO_EDIT_ = '';   // ''=新規(いつも開いています。書くと自動で保存) / id=編集
+var MEMO_CUR_ = null;  // いま自動保存している新規メモのID
+var MEMO_TM_ = null;
+function memoAuto_() {   // 書くたびに自動保存(新規メモのみ)
+  clearTimeout(MEMO_TM_); var ta = $('#memota'); if (!ta || MEMO_EDIT_) return;
+  var t = ta.value.trim(), a = memoGet_();
+  if (!t) { if (MEMO_CUR_) { a = a.filter(function (m) { return m.id !== MEMO_CUR_; }); MEMO_CUR_ = null; memoSet_(a); memoList_(); } return; }
+  var hit = MEMO_CUR_ ? a.filter(function (m) { return m.id === MEMO_CUR_; })[0] : null;
+  if (hit) hit.t = t; else { MEMO_CUR_ = 'm' + Date.now(); a.unshift({ id: MEMO_CUR_, t: t }); }
+  memoSet_(a); memoList_();
+}
+function memoList_() {
+  var box = $('#memolist'); if (!box) return;
+  var L = memoGet_();
   var one_ = function (m) {
     return '<div class="memoi"><div class="memotx">' + esc(m.t).replace(/\n/g, '<br>') + '</div><div class="inrow" style="gap:6px;margin-top:6px;align-items:center"><select class="hsel" data-mshare="' + esc(m.id) + '" style="flex:3 1 0;min-width:0;min-height:34px;height:34px;padding:0 6px;font-size:13px;margin:0"><option value="">共有する…</option><option value="o">役員に共有</option><option value="t">田辺に共有(田辺が記載内容に沿って変更します)</option></select><button type="button" class="sbtn" data-medit="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">編集</button><button type="button" class="sbtn dg" data-mdel="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">削除</button></div></div>';
   };
-  var lh = L.length ? L.slice(0, 7).map(one_).join('') + (L.length > 7 ? '<details id="memomore"' + (MEMO_MORE_ ? ' open' : '') + ' style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;padding:8px 4px;color:var(--navy)">それ以前のメモ ' + (L.length - 7) + '件(まとめてあります)</summary>' + L.slice(7).map(one_).join('') + '</details>' : '') : '<div class="small" style="margin:2px 0 6px">お好きなことをメモ書してください<br>例) 田中さんから山田さん　1-1-1</div>';
-  var ah = '';
-  if (true) {
-    var oldTa = $('#memota'), cur = MEMO_EDIT_ ? (L.filter(function (m) { return m.id === MEMO_EDIT_; })[0] || { t: '' }).t : (oldTa ? oldTa.value : '');   // 新規は、書きかけを残す
-    ah += '<textarea id="memota" class="inp" rows="2" maxlength="500" placeholder="お好きなことをメモ書してください 例) 田中さんから山田さん　1-1-1" style="width:100%;box-sizing:border-box;font-size:17px;margin-top:4px">' + esc(cur) + '</textarea><div class="inrow" style="gap:8px;margin-top:6px"><button type="button" class="btn" id="memosv" style="min-height:44px;flex:2 1 0;font-size:16px">' + (MEMO_EDIT_ ? '保存' : '＋ 次のメモ') + '</button>' + (MEMO_EDIT_ ? '<button type="button" class="sbtn" id="memocx" style="min-height:44px;flex:1 1 0">やめる</button>' : '') + '</div>';
-  }
-  h += ah + (ah ? '<div style="height:8px"></div>' : '') + lh;
-  box.innerHTML = h;
+  box.innerHTML = L.length ? L.slice(0, 7).map(one_).join('') + (L.length > 7 ? '<details id="memomore"' + (MEMO_MORE_ ? ' open' : '') + ' style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;padding:8px 4px;color:var(--navy)">それ以前のメモ ' + (L.length - 7) + '件(まとめてあります)</summary>' + L.slice(7).map(one_).join('') + '</details>' : '') : '<div class="small" style="margin:2px 0 6px">お好きなことをメモ書してください<br>例) 田中さんから山田さん　1-1-1</div>';
   var mm = $('#memomore'); if (mm) mm.ontoggle = function () { MEMO_MORE_ = mm.open; };
   var q = function (sel, f) { Array.prototype.forEach.call(box.querySelectorAll(sel), function (b) { b.onclick = function () { f(b); }; }); };
-  var ad = $('#memoadd'); if (ad) ad.onclick = function () { MEMO_EDIT_ = ''; memoDraw_(); var t = $('#memota'); if (t) t.focus(); };
-  var cx = $('#memocx'); if (cx) cx.onclick = function () { MEMO_EDIT_ = ''; var ta = $('#memota'); if (ta) ta.value = ''; memoDraw_(); };
-  var sv = $('#memosv'); if (sv) sv.onclick = function () {
-    var t = $('#memota').value.trim(); if (!t) return toast('メモを書いてください');
-    var a = memoGet_(); if (MEMO_EDIT_) a.forEach(function (m) { if (m.id === MEMO_EDIT_) m.t = t; }); else a.unshift({ id: 'm' + Date.now(), t: t });
-    memoSet_(a); MEMO_EDIT_ = ''; $('#memota').value = ''; memoDraw_(); toast('保存しました');
-  };
-  q('[data-medit]', function (b) { MEMO_EDIT_ = b.dataset.medit; memoDraw_(); });
-  q('[data-mdel]', function (b) { cf('このメモを削除します。よろしいですか?', function () { memoSet_(memoGet_().filter(function (m) { return m.id !== b.dataset.mdel; })); memoDraw_(); }, '削除する'); });
+  q('[data-medit]', function (b) { MEMO_EDIT_ = b.dataset.medit; MEMO_CUR_ = null; memoDraw_(); });
+  q('[data-mdel]', function (b) { cf('このメモを削除します。よろしいですか?', function () { if (MEMO_CUR_ === b.dataset.mdel) { MEMO_CUR_ = null; var ta = $('#memota'); if (ta && !MEMO_EDIT_) ta.value = ''; } memoSet_(memoGet_().filter(function (m) { return m.id !== b.dataset.mdel; })); memoList_(); }, '削除する'); });
   q('[data-mshare]', function (b) { b.onchange = function () {
     var v = b.value, m = memoGet_().filter(function (x) { return x.id === b.dataset.mshare; })[0]; b.value = ''; if (!m || !v) return;
     b.disabled = true;
     var p = v === 't' ? api('todoke_send', { type: 'その他', body: m.t }) : api('mail_send', { body: m.t, photos: [], cat: '', important: false, needReply: false, targetType: '役員' });
     p.then(function () { b.disabled = false; MEM.mail_list = null; toast(v === 't' ? '田辺に共有しました(「田辺に依頼」の「状況」で確認できます)' : '役員に共有しました'); }).catch(function (er) { b.disabled = false; toast(er.message || '送れませんでした'); });
   }; });
-  q('[data-msend]', function (b) { var m = memoGet_().filter(function (x) { return x.id === b.dataset.msend; })[0]; if (!m) return; MT.prefill = { subject: m.t, body: '' }; MT.full = false; go('mailnew'); });
+}
+function memoDraw_() {
+  var box = $('#memobox'); if (!box) return;
+  var L = memoGet_(), h = '<div class="memot">📝メモ帳 <span class="small" style="font-weight:400">(この端末でのみ保存。書くと自動で保存。役員・田辺に共有も可)</span></div>';
+  var oldTa = $('#memota'); if (!oldTa && !MEMO_EDIT_) MEMO_CUR_ = null;
+  var cur = MEMO_EDIT_ ? (L.filter(function (m) { return m.id === MEMO_EDIT_; })[0] || { t: '' }).t : (oldTa ? oldTa.value : '');   // 新規は、書きかけを残す
+  h += '<textarea id="memota" class="inp" rows="2" maxlength="500" placeholder="お好きなことをメモ書してください 例) 田中さんから山田さん　1-1-1" style="width:100%;box-sizing:border-box;font-size:17px;margin-top:4px">' + esc(cur) + '</textarea><div class="inrow" style="gap:8px;margin-top:6px">' +
+    (MEMO_EDIT_ ? '<button type="button" class="btn" id="memosv" style="min-height:44px;flex:2 1 0;font-size:16px">保存</button><button type="button" class="sbtn" id="memocx" style="min-height:44px;flex:1 1 0">やめる</button>' : '<button type="button" class="btn" id="memonx" style="min-height:44px;flex:1 1 0;font-size:16px">＋ 次のメモ</button>') + '</div><div style="height:8px"></div><div id="memolist"></div>';
+  box.innerHTML = h;
+  var ta = $('#memota');
+  ta.oninput = function () { if (MEMO_EDIT_) return; clearTimeout(MEMO_TM_); MEMO_TM_ = setTimeout(memoAuto_, 500); };
+  ta.onblur = function () { memoAuto_(); };
+  var nx = $('#memonx'); if (nx) nx.onclick = function () { memoAuto_(); MEMO_CUR_ = null; ta.value = ''; ta.focus(); toast('つぎのメモを書けます'); };
+  var cx = $('#memocx'); if (cx) cx.onclick = function () { MEMO_EDIT_ = ''; MEMO_CUR_ = null; $('#memota').value = ''; memoDraw_(); };
+  var sv = $('#memosv'); if (sv) sv.onclick = function () {
+    var t = $('#memota').value.trim(); if (!t) return toast('メモを書いてください');
+    var a = memoGet_(); a.forEach(function (m) { if (m.id === MEMO_EDIT_) m.t = t; });
+    memoSet_(a); MEMO_EDIT_ = ''; MEMO_CUR_ = null; $('#memota').value = ''; memoDraw_(); toast('保存しました');
+  };
+  memoList_();
 }
 function homeView() {
   var keepY = document.querySelector('#app .tile') ? window.scrollY : (S.homeY || 0);   // 同じ画面の描きなおしなら今の位置、ほかの画面から戻ったなら前の位置
@@ -1450,7 +1465,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-30 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-31 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
