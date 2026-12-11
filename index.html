@@ -1524,7 +1524,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-02 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-03 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6561,7 +6561,7 @@ document.addEventListener('click', function (e) {
 var TRK_LASTG_ = '';
 function trkSetup_() { try { var k = gSetupKey_(); if (k && k !== 'gcards' && !CNAME_[k]) { if (k !== TRK_LASTG_) { TRK_LASTG_ = k; trk_('g', k); } } else if (!k) TRK_LASTG_ = ''; } catch (e) { /* 無視 */ } }
 /* ---------- 管理者: LINEの分析 ---------- */
-var AN = { days: 30, tab: 'sum', d: null, open: '', q: '', gm: 'g' };
+var AN = { days: 30, tab: 'acc', cal: '', day: '', rng: 14, d: null, open: '', q: '', gm: 'g' };
 function analyticsView() {
   sub('LINEの分析', '<div class="skel" style="height:240px"></div>', 'officer');
   api('a_analytics', { days: AN.days }).then(function (d) { AN.d = d; anDraw(); }).catch(function (e) { sub('LINEの分析', '<div class="card">' + esc(e.message || '読み込めませんでした') + '</div>', 'officer'); });
@@ -6583,12 +6583,52 @@ function anSumHtml_(d) {
   return h + '</div>';
 }
 function anRankHtml_(d) {
-  var rk = d.rank || { all: [], access: [], btn: [] }, med = ['🥇', '🥈', '🥉', '4位', '5位'];
-  var tbl = function (list, unit) { return list.length ? list.map(function (x, i) { return '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #eef0f3;align-items:flex-start"><b style="min-width:34px">' + med[i] + '</b><span style="flex:1;min-width:0">' + esc(x.nm) + '<br><span class="small">' + esc(x.st) + '</span></span><b style="white-space:nowrap">' + x.n + unit + '</b></div>'; }).join('') : '<p class="muted">まだ記録がありません。</p>'; };
-  var h = '<div class="card"><h2>総合利用 ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">すべてのボタンの利用回数の合計です(これまでの記録)。</p>' + tbl(rk.all, '回') + '</div>' +
-    '<div class="card"><h2>ログイン回数 ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">LINEを開いた回数です(記録は、この機能を入れた日からです)。</p>' + tbl(rk.access, '回') + '</div>' +
-    '<div class="card"><h2>各ボタンの ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">ボタンは、よく使われている順です。</p>';
-  rk.btn.forEach(function (b) { h += '<div style="margin:10px 0 2px"><b>' + esc(anName_('画面', b.k)) + '</b> <span class="small">(合計 ' + b.n + '回 ・ ' + b.users + '人)</span></div>' + tbl(b.list, '回'); });
+  var med = ['🥇', '🥈', '🥉', '4位', '5位'];
+  var tbl = function (list, unit) { return list.length ? list.map(function (x, i) { return '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #eef0f3;align-items:flex-start"><b style="min-width:34px">' + med[i] + '</b><span style="flex:1;min-width:0">' + esc(x.nm) + '<br><span class="small">' + esc(x.st || '') + '</span></span><b>' + x.n + unit + '</b></div>'; }).join('') : '<p class="muted" style="margin:0">まだ記録がありません。</p>'; };
+  var all = (d.members || []).filter(function (m) { return m.n > 0; }).slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 5).map(function (m) { return { nm: m.nm, st: m.ar, n: m.n }; });
+  var h = '<div class="card"><h2>総合利用 ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">LINE会員ごとの、直近 ' + d.days + '日の利用回数です(管理者は除きます)。</p>' + tbl(all, '回') + '</div>' +
+    '<div class="card"><h2>各ボタンの ナンバーワン〜5位</h2><p class="muted" style="margin:0 0 6px">ボタンは、よく使われている順です(LINE会員ごと)。</p>';
+  (d.views || []).slice(0, 12).forEach(function (b) { h += '<div style="margin:10px 0 2px"><b>' + esc(anName_('画面', b.k)) + '</b> <span class="small">(合計 ' + b.n + '回 ・ ' + b.users + '人)</span></div>' + tbl((b.list || []).slice(0, 5).map(function (x) { return { nm: x.nm, st: x.ar, n: x.n }; }), '回'); });
+  return h + '</div>';
+}
+/* ---- アクセス: 今日・今週・今月の数とグラフ、いちばん需要があった機能、カレンダー(LINE会員ごと・管理者は除く) ---- */
+function anYmd_(dt) { return dt.getUTCFullYear() + '-' + ('0' + (dt.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + dt.getUTCDate()).slice(-2); }
+function anD_(k) { var p = k.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+function anAdd_(k, n) { var d = anD_(k); d.setUTCDate(d.getUTCDate() + n); return anYmd_(d); }
+function anSum_(dl, a, b) {   // a〜b の日ごとを足す: 回数・延べ人数・機能ごと
+  var n = 0, u = 0, by = {}, k = a; while (k <= b) { var x = dl[k]; if (x) { n += x.n; u += x.u; x.top.forEach(function (t) { var id = t[0] + '|' + t[1]; by[id] = (by[id] || 0) + t[2]; }); } k = anAdd_(k, 1); }
+  var top = Object.keys(by).map(function (id) { var q = id.split('|'); return [q[0], q[1], by[id]]; }).sort(function (x, y) { return y[2] - x[2]; });
+  return { n: n, u: u, top: top };
+}
+function anTopName_(t) { return t ? esc(anName_(t[0], t[1])) + ' ' + t[2] + '回' : 'なし'; }
+function anAccHtml_(d) {
+  var dl = d.daily || {}, td = d.todayKey || anYmd_(new Date(Date.now() + 9 * 3600000)), wd = (anD_(td).getUTCDay() + 6) % 7, ws = anAdd_(td, -wd), ms = td.slice(0, 8) + '01';
+  var P = [['今日', td, td], ['今週(月〜)', ws, td], ['今月', ms, td]].map(function (x) { var r = anSum_(dl, x[1], x[2]); r.l = x[0]; return r; });
+  var h = '<div class="card"><h2>アクセス数</h2><p class="muted" style="margin:0 0 6px">LINE会員ごとの、画面・ゲームを開いた回数です(管理者は除きます)。人数は、その期間に使った日ごとの人数の合計です。</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    P.map(function (r) { return anCard_(r.l, r.n + '回', r.u + '人 ・ 1位 ' + anTopName_(r.top[0])); }).join('') + '</div></div>';
+  // グラフ(棒): 日ごと(14日/30日)・週ごと(12週)
+  var bars = [], rng = AN.rng;
+  if (rng === 12) { for (var i = 11; i >= 0; i--) { var a = anAdd_(ws, -7 * i), r = anSum_(dl, a, anAdd_(a, 6)); bars.push([a.slice(5).replace('-', '/'), r.n]); } }
+  else { for (var j = rng - 1; j >= 0; j--) { var k = anAdd_(td, -j); bars.push([k.slice(5).replace('-', '/'), dl[k] ? dl[k].n : 0]); } }
+  var mx = 1; bars.forEach(function (b) { if (b[1] > mx) mx = b[1]; });
+  var W = 320, H = 130, bw = W / bars.length;
+  var svgb = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" style="width:100%;display:block" role="img" aria-label="アクセス数のグラフ">' + bars.map(function (b, i) { var bh = Math.round(b[1] / mx * H); return '<rect x="' + (i * bw + 1) + '" y="' + (H - bh) + '" width="' + Math.max(1, bw - 2) + '" height="' + bh + '" rx="2" fill="#06c755"/>' + (b[1] && bars.length <= 14 ? '<text x="' + (i * bw + bw / 2) + '" y="' + (H - bh - 2) + '" font-size="8" text-anchor="middle" fill="#555">' + b[1] + '</text>' : '') + ((i % (rng === 30 ? 5 : (rng === 12 ? 2 : 2)) === 0) ? '<text x="' + (i * bw + bw / 2) + '" y="' + (H + 14) + '" font-size="8" text-anchor="middle" fill="#777">' + b[0] + '</text>' : ''); }).join('') + '</svg>';
+  h += '<div class="card"><h2>グラフ</h2><div style="display:flex;gap:6px;margin-bottom:6px">' + [[14, '14日'], [30, '30日'], [12, '12週']].map(function (x) { return '<button type="button" class="ch' + (AN.rng === x[0] ? ' on' : '') + '" data-rng="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + svgb + '</div>';
+  // いちばん需要があった機能
+  var tp = function (r) { return r.top.slice(0, 3).map(function (t, i) { return ['🥇', '🥈', '🥉'][i] + ' ' + anTopName_(t); }).join('<br>') || 'なし'; };
+  h += '<div class="card"><h2>いちばん需要があった機能</h2>' + P.map(function (r) { return '<div style="padding:6px 0;border-bottom:1px solid #eef0f3"><b>' + r.l + '</b><br><span class="small">' + tp(r) + '</span></div>'; }).join('') + '</div>';
+  // カレンダー
+  var cm = AN.cal || td.slice(0, 7), y = +cm.slice(0, 4), mo = +cm.slice(5), first = new Date(Date.UTC(y, mo - 1, 1)), lead = first.getUTCDay(), dim = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  var mxd = 1; for (var q = 1; q <= dim; q++) { var kk = cm + '-' + ('0' + q).slice(-2); if (dl[kk] && dl[kk].n > mxd) mxd = dl[kk].n; }
+  var cells = ''; for (var e = 0; e < lead; e++) cells += '<div></div>';
+  for (var dd = 1; dd <= dim; dd++) {
+    var key = cm + '-' + ('0' + dd).slice(-2), x = dl[key], a2 = x ? Math.max(.12, x.n / mxd) : 0;
+    cells += '<button type="button" data-cd="' + key + '" style="all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:8px;padding:4px 0;min-height:44px;background:' + (x ? 'rgba(6,199,85,' + a2.toFixed(2) + ')' : '#f3f4f6') + ';' + (key === AN.day ? 'outline:3px solid #2f6f4f;' : '') + (key === td ? 'font-weight:800;' : '') + '"><div style="font-size:13px">' + dd + '</div><div style="font-size:11px;color:#333">' + (x ? x.n : '') + '</div></button>';
+  }
+  h += '<div class="card"><h2>カレンダー</h2><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button type="button" class="ch" data-cm="-1">‹ 前</button><b style="flex:1;text-align:center">' + y + '年' + mo + '月</b><button type="button" class="ch" data-cm="1">次 ›</button></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px;text-align:center;color:#777;margin-bottom:3px">' + ['日', '月', '火', '水', '木', '金', '土'].map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">' + cells + '</div><p class="small" style="margin:6px 0 0">日を押すと、その日の中身が出ます。濃い緑ほど、アクセスが多い日です。</p>';
+  if (AN.day) { var dx = dl[AN.day]; h += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb"><b>' + esc(AN.day.replace(/-/g, '/')) + '</b>' + (dx ? '<span class="small"> ・ ' + dx.n + '回 ・ ' + dx.u + '人</span>' + dx.top.map(function (t, i) { return '<div style="display:flex;gap:8px;padding:3px 0"><span style="min-width:28px">' + (i + 1) + '位</span><span style="flex:1">' + esc(anName_(t[0], t[1])) + '</span><b>' + t[2] + '回</b></div>'; }).join('') : '<p class="muted" style="margin:4px 0 0">この日のアクセスはありません。</p>') + '</div>'; }
   return h + '</div>';
 }
 function anMonthsHtml_(d) {
@@ -6609,12 +6649,13 @@ function anBars_(rows, kind) {
   }).join('') : '<p class="muted" style="margin:0">まだ記録がありません。</p>';
 }
 function anDraw() {
-  var d = AN.d, tabs = [['sum', '登録状況'], ['rank', '利用ランキング'], ['btn', 'ボタン順位'], ['game', 'ゲーム順位'], ['mem', '会員ごと']];
+  var d = AN.d, tabs = [['acc', 'アクセス'], ['sum', '登録状況'], ['rank', '利用ランキング'], ['btn', 'ボタン順位'], ['game', 'ゲーム順位'], ['mem', '会員ごと']];
   var head = '<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + [[30, '30日'], [90, '90日'], [365, '1年']].map(function (x) { return '<button type="button" class="ch' + (AN.days === x[0] ? ' on' : '') + '" data-days="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     '<div class="small">直近 ' + d.days + '日 ・ 記録 ' + d.logs + '件 ・ 使った会員 ' + d.active + '人 / 承認済み ' + d.approved + '人' + (d.since ? '<br>記録は ' + esc(d.since) + ' から たまっています。それより前の分は ありません。' : '<br>まだ記録がありません。会員が使うと、ここにたまります。') + '</div></div>' +
-    '<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">' + tabs.map(function (x) { return '<button type="button" class="ch' + (AN.tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" style="flex:1 1 30%">' + x[1] + '</button>'; }).join('') + '</div>';
+    '<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">' + tabs.map(function (x) { return '<button type="button" class="ch' + (AN.tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" style="flex:1 1 22%">' + x[1] + '</button>'; }).join('') + '</div>';
   var body = '';
-  if (AN.tab === 'sum') body = anSumHtml_(d);
+  if (AN.tab === 'acc') body = anAccHtml_(d);
+  else if (AN.tab === 'sum') body = anSumHtml_(d);
   else if (AN.tab === 'rank') body = anRankHtml_(d);
   else if (AN.tab === 'btn') {
     var by = {}; d.views.forEach(function (v) { by[v.k] = v; });
@@ -6632,16 +6673,19 @@ function anDraw() {
       '<div class="card"><h2>カードゲームの中の順位</h2><p class="muted" style="margin:0 0 6px">ポーカー・ソリティアなど、カードゲームだけの順位です。</p>' + anBars_(cards, 'カード') + '</div>' +
       '<div class="card"><h2>カード以外のゲーム</h2>' + anBars_(others, 'その他') + '</div>';
   } else {
-    var q = (AN.q || '').trim(), ml = (d.memuse || []).filter(function (m) { return !q || (m.nm + m.st).indexOf(q) >= 0; });
+    var q = (AN.q || '').trim(), ml = (d.members || []).map(function (m) { return { nm: m.nm, st: m.ar, n: m.n, acc: 0, last: m.last ? m.last[1] : '', at: m.at, top: (m.top || []).map(function (t) { return [t[1], t[2]]; }) }; }).filter(function (m) { return !q || (m.nm + m.st).indexOf(q) >= 0; });
     body = '<div class="card"><h2>会員ごとの利用</h2><p class="muted" style="margin:0 0 6px">LINE会員名(本会員名)と、最後に使った機能・いちばん使っている機能です(新しく使った順)。名前・町・班で探せます。</p><input class="inp" id="anq" placeholder="名前・町・班で探す" value="' + esc(AN.q) + '" style="margin-bottom:8px">' +
       (ml.length ? ml.slice(0, 200).map(function (m) {
         var nm = '<b>' + esc(m.nm) + '</b><br><span class="small">' + esc(m.st) + '</span>';
         if (!m.n && !m.acc) return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb">' + nm + '<br><span class="small" style="color:#9ca3af">まだ使っていません</span></div>';
-        return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb">' + nm + '<br><span class="small">合計 ' + m.n + '回 ・ ログイン ' + m.acc + '回</span><br>' +
+        return '<div style="padding:8px 0;border-bottom:1px solid #e5e7eb">' + nm + '<br><span class="small">合計 ' + m.n + '回</span><br>' +
           '<span class="small">最後: <b>' + esc(anName_('画面', m.last)) + '</b>(' + esc(String(m.at).slice(0, 16)) + ')</span><br><span class="small">いちばん: <b>' + (m.top[0] ? esc(anName_('画面', m.top[0][0])) + '</b> ' + m.top[0][1] + '回' + (m.top[1] ? ' ・ 次に ' + m.top.slice(1).map(function (x) { return esc(anName_('画面', x[0])) + ' ' + x[1] + '回'; }).join('、') : '') : '</b>') + '</span></div>';
       }).join('') + (ml.length > 200 ? '<p class="small">ほか ' + (ml.length - 200) + '人(探す欄で しぼってください)</p>' : '') : '<p class="muted">見つかりません。</p>') + '</div>';
   }
   sub('LINEの分析', head + body, 'officer');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rng]'), function (b) { b.onclick = function () { AN.rng = +b.dataset.rng; anDraw(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cd]'), function (b) { b.onclick = function () { AN.day = AN.day === b.dataset.cd ? '' : b.dataset.cd; var y = window.scrollY; anDraw(); window.scrollTo(0, y); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cm]'), function (b) { b.onclick = function () { var c = AN.cal || (AN.d.todayKey || '').slice(0, 7), y = +c.slice(0, 4), m = +c.slice(5) + (+b.dataset.cm); if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } AN.cal = y + '-' + ('0' + m).slice(-2); AN.day = ''; var sy = window.scrollY; anDraw(); window.scrollTo(0, sy); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-days]'), function (b) { b.onclick = function () { AN.days = +b.dataset.days; analyticsView(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { AN.tab = b.dataset.tab; AN.open = ''; anDraw(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('.anr'), function (r) { r.onclick = function () { AN.open = AN.open === r.dataset.id ? '' : r.dataset.id; var y = window.scrollY; anDraw(); window.scrollTo(0, y); }; });
