@@ -1525,7 +1525,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -3754,15 +3754,17 @@ function drawMail(m) {
   if (hc && !m.watch && !m.canDetail && !m.stopped) hn += (hWent ? '<div style="margin:6px 0;text-align:right"><button type="button" class="sbtn xs" id="hd-quit">やっぱり対応できません</button></div>' : '<button type="button" id="hd-quit" hidden></button>');
   if (hc && !m.watch && !m.canDetail && !m.stopped && !hDet) hn += '<div class="card" style="margin:10px 0;text-align:center;font-size:17px;font-weight:800;line-height:1.7">お相手からの詳細が届くまで、<br>お待ちください</div>';
   if (hc && m.canDetail && !m.stopped && hDet && !hWent) hn += '<div class="card" style="margin:10px 0;text-align:center;font-size:17px;font-weight:800;line-height:1.7">詳細を送りました。<br>お相手の返事を、お待ちください</div>';
-  if (hc && m.canDetail && !m.stopped && !hDet) hn += '<div class="card hdet" id="hdet" style="margin:0 0 10px"><div style="font-weight:800;font-size:16px;margin:0 0 6px">お名前を、どれで伝えますか?</div>' +
-    '<label style="display:flex;gap:8px;align-items:center;min-height:42px"><input type="radio" name="hd-nm" value="line" checked style="width:20px;height:20px"> LINE会員名を通知</label>' +
-    '<label style="display:flex;gap:8px;align-items:center;min-height:42px"><input type="radio" name="hd-nm" value="ai" style="width:20px;height:20px"> ランダムでAIが決める <span class="small" id="hd-ai">(あいさん・ゆうさん など)</span></label>' +
-    '<label style="display:flex;gap:8px;align-items:center;min-height:42px"><input type="radio" name="hd-nm" value="txt" style="width:20px;height:20px"> テキスト入力(ニックネーム)</label><input class="inp" id="hd-nick" maxlength="30" placeholder="例: 田中" style="width:100%;box-sizing:border-box;display:none">' +
-    '<div style="font-weight:800;font-size:16px;margin:14px 0 4px">相手に伝えておきたいこと</div>' +
-    '<label class="small" for="hd-place">場所の目印</label><div class="inrow"><input class="inp" id="hd-place" maxlength="100" placeholder="例: 3丁目のパン屋の前" style="flex:1;min-width:0"><button type="button" class="sbtn" id="hd-loc" style="min-height:44px">📍 現在地</button></div><div class="small" id="hd-lt" style="margin:2px 0 0">現在地を使うか、場所を文字で入れてください</div>' +
-    '<label class="small" for="hd-note" style="display:block;margin-top:8px">具体的な内容</label><textarea class="inp" id="hd-note" maxlength="300" rows="2" placeholder="例: 米10kgを2階まで" style="width:100%;box-sizing:border-box"></textarea>' +
-    '<label class="small" for="hd-house" style="display:block;margin-top:8px">現在の家屋の状態</label><textarea class="inp" id="hd-house" maxlength="300" rows="2" placeholder="例: 1階は浸水、2階は無事" style="width:100%;box-sizing:border-box"></textarea>' +
-    '<p class="small" style="margin:6px 0 8px">電話番号は書かないでください。</p><button type="button" class="btn" id="hd-send">相手に送る</button></div>';
+  if (hc && m.canDetail && !m.stopped && !hDet) hn += '<div class="card hdet" id="hdet" style="margin:0 0 10px">' +
+    '<div id="hd-q1"><div style="font-weight:800;font-size:17px;margin:0 0 6px">最初に、お名前を通知します<span class="small">(質問 1/3)</span></div>' +
+    '<label style="display:flex;gap:10px;align-items:center;min-height:46px;font-size:16px"><input type="radio" name="hd-nm" value="line" style="width:22px;height:22px"> LINE会員氏名</label>' +
+    '<label style="display:flex;gap:10px;align-items:center;min-height:46px;font-size:16px"><input type="radio" name="hd-nm" value="ai" style="width:22px;height:22px"> ランダム <span class="small" id="hd-ai"></span></label>' +
+    '<label style="display:flex;gap:10px;align-items:center;min-height:46px;font-size:16px"><input type="radio" name="hd-nm" value="txt" style="width:22px;height:22px"> 自分で決める</label><input class="inp" id="hd-nick" maxlength="30" placeholder="例: 田中" style="width:100%;box-sizing:border-box;display:none"></div>' +
+    '<div id="hd-q2" hidden style="margin-top:14px"><div style="font-weight:800;font-size:17px;margin:0 0 6px">ご住所の詳細<span class="small">(質問 2/3)</span></div>' +
+    '<label style="display:flex;gap:10px;align-items:center;min-height:46px;font-size:16px"><input type="radio" name="hd-ad" value="loc" style="width:22px;height:22px"> 📍現在地を通知</label><div class="small" id="hd-lt" style="margin:0 0 4px 32px"></div>' +
+    '<label style="display:flex;gap:10px;align-items:center;min-height:46px;font-size:16px"><input type="radio" name="hd-ad" value="txt" style="width:22px;height:22px"> 自分で記入</label><input class="inp" id="hd-place" maxlength="100" placeholder="例: 3丁目のパン屋の前" style="width:100%;box-sizing:border-box;display:none"></div>' +
+    '<div id="hd-q3" hidden style="margin-top:14px"><div style="font-weight:800;font-size:17px;margin:0 0 6px">具体的な内容<span class="small">(質問 3/3)</span></div>' +
+    '<textarea class="inp" id="hd-note" maxlength="300" rows="4" placeholder="例)目印は〇〇パン屋さんですが、倒壊してます&#10;小さな子供がいて、お水を取りにいけません&#10;力仕事になりますが、お手伝いお願いします" style="width:100%;box-sizing:border-box"></textarea>' +
+    '<p class="small" style="margin:6px 0 8px">電話番号は書かないでください。</p><button type="button" class="btn" id="hd-send" style="min-height:52px;font-size:17px">相手に送る</button></div></div>';
   if (m.canStatus && !m.watch && m.status) {   // 役員: クローズする / 〇〇さんに返信依頼する
     h += '<div class="dact"><button type="button" class="asg" id="masg">返信者を指名</button>' + (m.mine && m.canDelete ? '<button type="button" class="cdl" id="mrootdel">🗑 チャットを削除</button>' : '') + '</div><div id="asgp" class="asgp" hidden></div>' +
       (m.assigned && m.assigned.length ? '<p class="small" style="margin:-4px 6px 8px">返信依頼: ' + m.assigned.map(function (x) { return esc(x.name) + 'さん(' + esc(x.by) + 'さんが依頼 ' + esc(fmtMd(x.at)) + ')'; }).join('、') + '</p>' : '');
@@ -3839,23 +3841,29 @@ function drawMail(m) {
     });
   };
   var hdn2 = $('#hd-done'); if (hdn2) hdn2.onclick = function () { cf('お手伝い完了で、このチャットをクローズします。お相手との連絡は、できなくなります。よろしいですか?', function () { hdn2.disabled = true; api('help_close', { id: m.helpId }).then(function () { MEM.help_list = null; delete MEM.mail_list; toast('完了しました。ありがとうございました'); mailDetailView(m.id); }).catch(function (e) { hdn2.disabled = false; toast(e.message); }); }, 'クローズする'); };
-  var hd = $('#hdet'); if (hd) {   // 場所・呼び名をチャットに送る(依頼する方)
+  var hd = $('#hdet'); if (hd) {   // 3つの質問に、順番に答えて、チャットに送る(依頼する方)
     var HL = { lat: null, lng: null };
-    $('#hd-loc').onclick = function () {
-      var lb = this; if (!navigator.geolocation) return toast('この端末では、現在地を取得できません。場所を文字で入れてください');
-      lb.disabled = true; toast('現在地を取得しています…');
-      navigator.geolocation.getCurrentPosition(function (p) { lb.disabled = false; HL.lat = p.coords.latitude; HL.lng = p.coords.longitude; $('#hd-lt').textContent = '✅ 現在地を入れました'; }, function () { lb.disabled = false; toast('現在地を取得できませんでした。場所を文字で入れてください'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
-    };
     var AI_NM = ['あいさん', 'ゆうさん', 'はるさん', 'そらさん', 'みおさん', 'りくさん', 'ことさん', 'なぎさん'], aiPick = AI_NM[Math.floor(Math.random() * AI_NM.length)];
-    var aiEl = $('#hd-ai'); if (aiEl) aiEl.textContent = '(今回は「' + aiPick + '」になります)';
-    Array.prototype.forEach.call(document.querySelectorAll('input[name=hd-nm]'), function (r) { r.onchange = function () { $('#hd-nick').style.display = r.value === 'txt' && r.checked ? 'block' : 'none'; }; });
+    var aiEl = $('#hd-ai'); if (aiEl) aiEl.textContent = '(今回は「' + aiPick + '」)';
+    var show = function (id) { var e = $(id); if (e && e.hidden) { e.hidden = false; try { e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) { /* 無視 */ } } };
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=hd-nm]'), function (r) { r.onchange = function () { $('#hd-nick').style.display = r.value === 'txt' ? 'block' : 'none'; show('#hd-q2'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=hd-ad]'), function (r) { r.onchange = function () {
+      $('#hd-place').style.display = r.value === 'txt' ? 'block' : 'none';
+      if (r.value === 'loc') {
+        HL.lat = null; $('#hd-lt').textContent = '現在地を取得しています…';
+        if (!navigator.geolocation) { $('#hd-lt').textContent = 'この端末では取得できません。「自分で記入」を選んでください'; return; }
+        navigator.geolocation.getCurrentPosition(function (p) { HL.lat = p.coords.latitude; HL.lng = p.coords.longitude; $('#hd-lt').textContent = '✅ 現在地を入れました'; }, function () { $('#hd-lt').textContent = '取得できませんでした。「自分で記入」を選んでください'; }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+      } else $('#hd-lt').textContent = '';
+      show('#hd-q3');
+    }; });
     $('#hd-send').onclick = function () {
-      var b = this, place = $('#hd-place').value.trim(), mode = (document.querySelector('input[name=hd-nm]:checked') || {}).value, nick = '';
+      var b = this, mode = (document.querySelector('input[name=hd-nm]:checked') || {}).value, ad = (document.querySelector('input[name=hd-ad]:checked') || {}).value, nick = '', place = ad === 'txt' ? $('#hd-place').value.trim() : '';
       if (mode === 'line') nick = String((S.me && ((S.me.profile && S.me.profile.lineName) || S.me.name || S.me.displayName)) || '').replace(/\s*[(（].*$/, '').trim() || '依頼者';
-      else if (mode === 'ai') nick = aiPick; else nick = $('#hd-nick').value.trim();
-      if (!nick) return toast('ニックネームを入力してください'); if (!place && HL.lat === null) return toast('場所の目印を、現在地か文字で入れてください');
-      var note = $('#hd-note').value.trim(), house = $('#hd-house').value.trim();
-      var req = { id: m.helpId, place: place, nick: nick, note: (note || '') + (house ? (note ? '\n' : '') + '現在の家屋の状態: ' + house : '') }; if (HL.lat !== null) { req.lat = HL.lat; req.lng = HL.lng; }
+      else if (mode === 'ai') nick = aiPick; else if (mode === 'txt') nick = $('#hd-nick').value.trim();
+      if (!mode) return toast('質問 1 に答えてください'); if (!nick) return toast('お名前(ニックネーム)を入れてください');
+      if (!ad) return toast('質問 2 に答えてください'); if (ad === 'txt' && !place) return toast('ご住所の詳細を記入してください'); if (ad === 'loc' && HL.lat === null) return toast('現在地を取得中です。少し待つか、「自分で記入」を選んでください');
+      var note = $('#hd-note').value.trim(); if (!note) return toast('具体的な内容を書いてください');
+      var req = { id: m.helpId, place: place, nick: nick, note: note }; if (ad === 'loc' && HL.lat !== null) { req.lat = HL.lat; req.lng = HL.lng; }
       b.disabled = true; api('help_detail', req).then(function () { toast('チャットに送りました'); mailDetailView(m.id); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
   }
