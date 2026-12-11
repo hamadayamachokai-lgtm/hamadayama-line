@@ -918,7 +918,7 @@ var LABEL = {
   card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   hmchat: 'マッチング連絡', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
-  a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: 'LINE管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
+  a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
 var TAGS_ = {
@@ -1087,7 +1087,7 @@ var HUBS_ = {
   o_scan: { tabs: [['o_desk', '受付'], ['o_scanrun', 'スキャン'], ['o_search', '検索'], ['o_recvlist', '読込済み一覧']] },
   a_tally: { admin: 1, tabs: [['o_sum', '集計結果'], ['a_num', '数値管理'], ['o_kuchi', '各種口コミ'], ['a_analytics', 'LINEの分析']] },
   a_keep: { admin: 1, tabs: [['a_store', '書類の格納'], ['a_paper', '演芸会紙申込登録'], ['a_img', '画像アップ']] },
-  a_line: { admin: 1, tabs: [['a_mama', 'ママLINE'], ['a_approve', '会員承認申請'], ['a_cal', 'カレンダー管理'], ['o_kanban', '捨て看板依頼'], ['a_flyer', 'イベントチラシ']] }
+  a_line: { admin: 1, tabs: [['a_mama', 'ママLINE'], ['a_approve', '会員申請'], ['a_cal', 'カレンダー管理'], ['o_kanban', '捨て看板依頼'], ['a_flyer', 'イベントチラシ']] }
 };
 var HUBALIAS_ = { a_event: 'a_cal', a_sched: 'a_cal', o_recv: 'o_recvlist' };
 var HUBMAP_ = (function () { var m = {}; Object.keys(HUBS_).forEach(function (g) { HUBS_[g].tabs.forEach(function (t) { m[t[0]] = g; }); }); Object.keys(HUBALIAS_).forEach(function (k) { m[k] = m[HUBALIAS_[k]]; }); return m; })();
@@ -1474,7 +1474,7 @@ function memoList_() {
   var box = $('#memolist'); if (!box) return;
   var L = memoGet_();
   var one_ = function (m) {
-    return '<div class="memoi"><div class="memotx">' + esc(m.t).replace(/\n/g, '<br>') + '</div><div class="inrow" style="gap:6px;margin-top:6px;align-items:center"><select class="hsel" data-mshare="' + esc(m.id) + '" style="flex:3 1 0;min-width:0;min-height:34px;height:34px;padding:0 6px;font-size:13px;margin:0"><option value="">共有する…</option><option value="o">役員に共有</option><option value="t">田辺に共有(田辺が記載内容に沿って変更します)</option></select><button type="button" class="sbtn" data-medit="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">編集</button><button type="button" class="sbtn dg" data-mdel="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">削除</button></div></div>';
+    return '<div class="memoi"><div class="memotx">' + esc(m.t).replace(/\n/g, '<br>') + '</div><div class="inrow" style="gap:6px;margin-top:6px;align-items:center"><select class="hsel" data-mshare="' + esc(m.id) + '" style="flex:3 1 0;min-width:0;min-height:34px;height:34px;padding:0 6px;font-size:13px;margin:0"><option value="">このメモ共有もできます(宛先を選んでください)</option><option value="o">役員に共有</option><option value="t">田辺に共有(田辺が記載内容に沿って変更します)</option></select><button type="button" class="sbtn" data-medit="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">編集</button><button type="button" class="sbtn dg" data-mdel="' + esc(m.id) + '" style="min-height:34px;padding:0 10px;flex:0 0 auto;font-size:13px">削除</button></div></div>';
   };
   box.innerHTML = L.length ? L.slice(0, 7).map(one_).join('') + (L.length > 7 ? '<details id="memomore"' + (MEMO_MORE_ ? ' open' : '') + ' style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;padding:8px 4px;color:var(--navy)">それ以前のメモ ' + (L.length - 7) + '件(まとめてあります)</summary>' + L.slice(7).map(one_).join('') + '</details>' : '') : '<div class="small" style="margin:2px 0 6px">お好きなことをメモ書してください<br>例) 田中さんから山田さん　1-1-1</div>';
   var mm = $('#memomore'); if (mm) mm.ontoggle = function () { MEMO_MORE_ = mm.open; };
@@ -1524,7 +1524,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-05 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-07 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2552,7 +2552,23 @@ function hubView_(title, items) {
   sub(title, h, 'home');
   Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { go(b.dataset.k); }; });
 }
-function lineHubView() { hubRedirect_('a_line'); }
+/* ---------- 申請・管理(トップ): ボタンの一覧と、速報レポート(申請・問い合わせの新しい7件) ---------- */
+function lineHubView() {
+  var me = S.me || {}, T = [['a_mama', 'ママLINE'], ['a_approve', '会員申請'], ['a_cal', 'カレンダー管理'], ['o_kanban', '捨て看板依頼'], ['a_flyer', 'イベントチラシ']];
+  var tile = function (t) { var n = t[0] === 'a_approve' ? (+me.notifN || 0) : 0; return '<button type="button" data-lh="' + t[0] + '" style="all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(16,24,40,.12);padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-height:104px;justify-content:center">' + (n ? '<b style="position:absolute;top:6px;right:8px;background:#d9534f;color:#fff;border-radius:11px;min-width:22px;padding:0 6px;font-size:13px;line-height:22px">' + n + '</b>' : '') + '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#b5322d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[t[0]] + '</svg><span style="font-size:14px;font-weight:800;line-height:1.3;color:#333">' + esc(LABEL[t[0]] || t[1]) + '</span></button>'; };
+  sub('申請・管理', '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 14px">' + T.map(tile).join('') + '</div>' +
+    '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><h2 style="margin:0;flex:1;text-align:center;font-size:17px;padding-left:64px">速報レポート</h2><button type="button" id="lhmore" style="all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid #cbd5e1;color:#475569;white-space:nowrap">これ以上見る ›</button></div><div id="lhrep"><p class="muted" style="margin:0">読み込み中…</p></div></div>', 'home');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lh]'), function (b) { b.onclick = function () { go(b.dataset.lh); }; });
+  $('#lhmore').onclick = function () { go('a_notify'); };
+  api('a_line_recent').then(function (d) {
+    var box = $('#lhrep'); if (!box) return;
+    box.innerHTML = d.items.length ? d.items.map(function (x) {
+      var kind = x.kind === 'approve' ? '申請' : x.kind === 'todoke' ? '届け出' : 'チャット';
+      return '<button type="button" data-lhg="' + x.kind + '" data-id="' + esc(x.id) + '" style="all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:9px 0;border-bottom:1px solid #eef0f3"><div style="display:flex;gap:6px;align-items:center"><span class="tag" style="position:static;font-size:11px">' + kind + '</span><b style="flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.title) + '</b><span class="small" style="white-space:nowrap">' + esc(String(x.at).slice(5, 16)) + '</span></div><div class="small" style="margin-top:2px">' + esc(x.by) + ' ・ ' + esc(x.status) + '</div></button>';
+    }).join('') : '<p class="muted" style="margin:0;text-align:center">新しい申請・問い合わせはありません 👍</p>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-lhg]'), function (b) { b.onclick = function () { var k = b.dataset.lhg; go(k === 'approve' ? 'a_approve' : k === 'todoke' ? 'o_circlog' : 'mail/' + b.dataset.id); }; });
+  }).catch(function (e) { var b = $('#lhrep'); if (b) b.innerHTML = '<p class="muted" style="margin:0">' + esc(e.message || '読み込めませんでした') + '</p>'; });
+}
 function calHubView() { hubView_('カレンダー管理', [['a_event', 'イベント登録', '祭礼・演芸会などの日付と、予約の受付期間', 0], ['a_sched', '予定の登録', '役員の予定(会議・行事)を登録・直します', 0]]); }
 /* ---------- 田辺へ通知(管理者の受け箱): 管理者宛に届いた未対応のものを、ここで返信・対応完了 ---------- */
 var NT = { d: null };
@@ -7786,55 +7802,53 @@ function mamaEnterView() {
 var MM_DEMOS = [['kanban', '捨て看板の発注'], ['pending', '承認待ちが溜まった'], ['circ', '回覧元の変更'], ['chat', '会員からのチャット'], ['pendold', '承認待ち2日以上(管理者宛)'], ['noticeAll', '役員全員宛の連絡'], ['noticeMe', '個人宛の連絡'], ['test', 'テスト']];
 var MM_NOTIF = ['承認', '問い合わせ', '祭礼', '演芸会'];
 function mamaAdminView() {
-  sub('ママ管理', '<div class="skel" style="height:240px"></div>', 'officer');
+  sub('ママLINE', '<div class="skel" style="height:240px"></div>', 'a_line');
   api('a_mama_list').then(function (d) {
-    if (document.getElementById('mmk')) MM.kind = $('#mmk').value;
     var act = d.users.filter(function (u) { return u.status === '有効'; }).length;
+    var sw = function (cls, attrs, label, on, small) { return '<button type="button" class="lsw ' + cls + '" role="switch" ' + attrs + ' aria-checked="' + (on ? 'true' : 'false') + '"><span>' + label + (small ? '<small class="small" style="display:block;font-weight:400">' + small + '</small>' : '') + '</span><i></i></button>'; };
     var rows = d.users.map(function (u, i) {
-      var b = (u.status === '申請中' || u.status === '名前待ち') ? '<button class="btn" data-i="' + i + '" data-v="approve">承認する</button><div style="height:6px"></div><button class="btn ghost" data-i="' + i + '" data-v="reject">却下</button>'
-        : u.status === '有効' ? '<button class="btn ghost" data-i="' + i + '" data-v="demo">この人にデモ送信</button><div style="height:6px"></div><button class="btn ghost" data-i="' + i + '" data-v="stop">停止</button>'
-        : '<button class="btn ghost" data-i="' + i + '" data-v="resume">有効にする</button>';
-      return '<div class="card"><div class="sj">' + esc(u.name || '(名前未入力)') + ' <span class="small">' + esc(u.status) + '</span></div><div class="small" style="margin:4px 0 10px">役員名簿: ' + (u.officer ? '○' : 'なし(LINE会員の役員・管理者に、お名前が見つかりません)') + (u.used ? ' ・ 最終 ' + esc(String(u.used).slice(0, 16)) : '') + '</div>' + (u.status === '有効' ? '<div class="small" style="margin:0 0 6px">担当丁(何も選ばない=全丁): ' + MM_AREAS.map(function (a) { return '<label style="white-space:nowrap;margin-right:8px"><input type="checkbox" class="mmar" data-i="' + i + '" value="' + a + '"' + ((u.areas || []).indexOf(a) >= 0 ? ' checked' : '') + '> ' + a + '</label>'; }).join('') + ' <button class="btn ghost" data-i="' + i + '" data-v="areas" style="margin-top:6px">担当丁を保存</button></div>' + '<div class="small" style="margin:0 0 6px">呼び方(あだ名): <input class="inp mmnk" data-i="' + i + '" maxlength="12" value="' + esc(u.nick || '') + '" placeholder="空=ふつうの呼び方" style="width:9em;display:inline-block;min-height:36px"> <select class="inp mmsf" data-i="' + i + '" style="width:5.5em;display:inline-block;min-height:36px">' + ['さん', 'ちゃん', 'くん', '様', 'なし'].map(function (x) { return '<option' + (x === (u.suf || 'さん') ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select> <button class="btn ghost" data-i="' + i + '" data-v="nick" style="margin-top:6px">呼び方を保存</button></div>' +
-        '<div class="small" style="margin:0 0 6px">ママLINEで受け取る通知: ' + MM_NOTIF.map(function (k) { return '<label style="white-space:nowrap;margin-right:8px"><input type="checkbox" class="mmnt" data-i="' + i + '" value="' + k + '"' + ((u.notif || []).indexOf(k) >= 0 ? ' checked' : '') + '> ' + k + '</label>'; }).join('') + ' <button class="btn ghost" data-i="' + i + '" data-v="notif" style="margin-top:6px">通知を保存</button></div>' : '') + b + '</div>';
+      var on = u.status === '有効', pend = u.status === '申請中' || u.status === '名前待ち';
+      var h = '<div class="card" data-u="' + i + '"><div style="display:flex;gap:8px;align-items:center"><div class="sj" style="flex:1;min-width:0">' + esc(u.name || '(名前未入力)') + '</div><span class="tag" style="position:static;background:' + (on ? '#16a34a' : pend ? '#d9534f' : '#9ca3af') + ';color:#fff">' + esc(u.status) + '</span></div>' +
+        '<div class="small" style="margin:2px 0 6px">役員名簿: ' + (u.officer ? '○' : 'なし(お名前が見つかりません)') + (u.used ? ' ・ 最終 ' + esc(String(u.used).slice(0, 16)) : '') + '</div>' +
+        sw('mmok', 'data-i="' + i + '"', 'ママLINEに入れる(承認)', on, pend ? 'ONにすると承認します' : on ? 'OFFにすると停止します' : 'ONにすると、また使えます');
+      if (pend) h += '<div style="text-align:right"><button type="button" class="sbtn mmrj" data-i="' + i + '" style="min-height:32px;padding:0 12px;font-size:13px">却下</button></div>';
+      if (on) {
+        h += '<div class="small" style="font-weight:700;margin:8px 0 2px">受け取る通知</div>' + MM_NOTIF.map(function (k) { return sw('mmnt', 'data-i="' + i + '" data-k="' + k + '"', k, (u.notif || []).indexOf(k) >= 0); }).join('') +
+          '<details style="margin-top:6px"><summary class="small" style="cursor:pointer">担当丁・呼び方</summary><div class="small" style="font-weight:700;margin:8px 0 2px">担当丁(全部OFF=全丁)</div>' + MM_AREAS.map(function (a) { return sw('mmar', 'data-i="' + i + '" data-k="' + a + '"', a, (u.areas || []).indexOf(a) >= 0); }).join('') +
+          '<div class="small" style="margin:10px 0 6px">呼び方: <input class="inp mmnk" data-i="' + i + '" maxlength="12" value="' + esc(u.nick || '') + '" placeholder="空=ふつう" style="width:8em;display:inline-block;min-height:36px"> <select class="inp mmsf" data-i="' + i + '" style="width:5.5em;display:inline-block;min-height:36px">' + ['さん', 'ちゃん', 'くん', '様', 'なし'].map(function (x) { return '<option' + (x === (u.suf || 'さん') ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select> <button type="button" class="sbtn mmnkb" data-i="' + i + '" style="min-height:34px;padding:0 12px">保存</button></div></details>';
+      }
+      return h + '</div>';
     }).join('');
-    sub('ママ管理', '<div class="card"><p style="margin:0">使える人 <b>' + act + ' / ' + d.max + '</b>名<br>今月のプッシュ通知 <b>' + d.pushUsed + ' / ' + d.pushLimit + '</b>通</p><p class="small" style="margin:6px 0 0">LINE無料枠は月200通(1人に送ると1通)</p></div>' + (rows || '<div class="card"><p class="muted" style="margin:0">まだ誰も申し込んでいません。LINEで「ママ」に話しかけてもらってください。</p></div>') +
-      '<div class="card"><div class="sj">ママから送る(本番)</div><p class="small" style="margin:4px 0 10px">未クローズのタスクを選んで送る/メッセージを添える/文章だけ送る、のどれもできます。<b>本当に届きます</b>(通数を使います)。</p><select class="inp" id="mmtk"><option value="">(選ばない = 文章だけ送る)</option>' + (d.tasks || []).map(function (t) { return '<option value="' + esc(t.id) + '">【' + esc(t.label) + '】' + esc(String(t.title).slice(0, 36)) + '</option>'; }).join('') + '</select><div style="height:8px"></div><textarea class="inp" id="mmt" maxlength="1000" style="min-height:90px" placeholder="メッセージ(タスクを選んだときは、空でもそのまま送れます)"></textarea><label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="mms" checked> ママの口調の前置きをつける</label>' +
-      '<div class="chips" id="mmw"><button data-w="all" aria-pressed="true">使える人全員</button><button data-w="pick" aria-pressed="false">指定する</button></div><div id="mmp" style="display:none;margin:8px 0">' + d.users.filter(function (u) { return u.status === '有効'; }).map(function (u) { return '<label class="small" style="display:block;margin:4px 0"><input type="checkbox" class="mmpk" value="' + esc(u.id) + '"> ' + esc(u.name) + '</label>'; }).join('') + '</div><div style="height:10px"></div><button class="btn" id="mmsend">この内容で送る</button></div>' +
-      '<div class="card"><div class="sj">デモ送信(プッシュ通知)</div><p class="small" style="margin:4px 0 10px">文頭に【デモです】が付きます。全員に送ると、人数ぶん通数を使います。</p><select class="inp" id="mmk">' + MM_DEMOS.map(function (k) { return '<option value="' + k[0] + '"' + (MM.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select><div style="height:10px"></div><button class="btn" id="mmall">全員にデモ送信</button></div>', 'officer');
-    var done = function (p) { return p.then(function (r) { toast(r.message || (r.ok ? '完了しました' : '失敗しました')); mamaAdminView(); }).catch(function (e) { toast(e.message || '失敗しました'); mamaAdminView(); }); };
-    Array.prototype.forEach.call(document.querySelectorAll('button[data-v]'), function (b) {
-      b.onclick = function () {
-        var u = d.users[+b.dataset.i], v = b.dataset.v; MM.kind = $('#mmk').value;
-        if (v === 'areas') return done(api('a_mama_areas', { uid: u.id, areas: [].slice.call(document.querySelectorAll('.mmar')).filter(function (x) { return +x.dataset.i === +b.dataset.i && x.checked; }).map(function (x) { return x.value; }) }));
-        if (v === 'nick') return done(api('a_mama_nick', { uid: u.id, nick: document.querySelector('.mmnk[data-i="' + b.dataset.i + '"]').value, suf: document.querySelector('.mmsf[data-i="' + b.dataset.i + '"]').value }));
-        if (v === 'notif') return done(api('a_mama_notif', { uid: u.id, kinds: [].slice.call(document.querySelectorAll('.mmnt')).filter(function (x) { return +x.dataset.i === +b.dataset.i && x.checked; }).map(function (x) { return x.value; }) }));
-        if (v === 'demo') return done(api('a_mama_demo', { kind: MM.kind, uid: u.id }));
-        if (v === 'stop' || v === 'reject') return askChoice(v === 'stop' ? u.name + ' さんを停止します' : '申請を却下します', [v === 'stop' ? '停止する' : '却下する'], v === 'stop' ? 'ママのプッシュ通知も止まります。' : '').then(function (x) { if (x) done(api('a_mama_decide', { uid: u.id, act: v })); });
-        done(api('a_mama_decide', { uid: u.id, act: v }));
-      };
-    });
-    var mmWho = 'all';
-    Array.prototype.forEach.call(document.querySelectorAll('#mmw button'), function (b) { b.onclick = function () { mmWho = b.dataset.w; Array.prototype.forEach.call(document.querySelectorAll('#mmw button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#mmp').style.display = mmWho === 'pick' ? 'block' : 'none'; }; });
-    $('#mmsend').onclick = function () {
-      var tx = $('#mmt').value.trim(), ids = mmWho === 'pick' ? [].slice.call(document.querySelectorAll('.mmpk:checked')).map(function (x) { return x.value; }) : [];
-      var tk = $('#mmtk').value; if (!tx && !tk) return toast('タスクを選ぶか、送る文章を入れてください'); if (mmWho === 'pick' && !ids.length) return toast('送る人を選んでください');
-      askChoice((mmWho === 'pick' ? '選んだ' + ids.length + '名' : '使える人全員') + 'に、本当に送ります', ['送る'], tx.slice(0, 120)).then(function (x) { if (x) done(api('a_mama_send', { text: tx, taskId: tk, to: ids, style: $('#mms').checked })); });
-    };
-    $('#mmall').onclick = function () { MM.kind = $('#mmk').value; askChoice('使える人全員に、デモの通知を送ります', ['送る'], '通数を使います。').then(function (x) { if (x) done(api('a_mama_demo', { kind: MM.kind, uid: '' })); }); };
-  }).catch(function (e) { offErr('ママ管理', e, 'officer'); });
+    sub('ママLINE', '<div class="card"><p style="margin:0">使える人 <b>' + act + ' / ' + d.max + '</b>名 ・ 今月のプッシュ通知 <b>' + d.pushUsed + ' / ' + d.pushLimit + '</b>通</p><p class="small" style="margin:4px 0 0">ここは、ママへの入店の承認と、入っている人の管理です。LINE無料枠は月200通です。</p></div>' + (rows || '<div class="card"><p class="muted" style="margin:0">まだ誰も申し込んでいません。</p></div>'), 'a_line');
+    var done = function (p, msg) { return p.then(function (r) { toast(r.message || msg || '保存しました'); }).catch(function (e) { toast(e.message || '失敗しました'); mamaAdminView(); }); };
+    var tg = function (b) { b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); };
+    var picked = function (cls, i) { return [].slice.call(document.querySelectorAll('.' + cls + '[data-i="' + i + '"]')).filter(function (x) { return x.getAttribute('aria-checked') === 'true'; }).map(function (x) { return x.dataset.k; }); };
+    Array.prototype.forEach.call(document.querySelectorAll('.mmok'), function (b) { b.onclick = function () {
+      var u = d.users[+b.dataset.i], on = b.getAttribute('aria-checked') === 'true', pend = u.status === '申請中' || u.status === '名前待ち';
+      if (on) return askChoice(u.name + ' さんを停止します', ['停止する'], 'ママのプッシュ通知も止まります。').then(function (x) { if (x) api('a_mama_decide', { uid: u.id, act: 'stop' }).then(function (r) { toast(r.message || '停止しました'); mamaAdminView(); }).catch(function (e) { toast(e.message); }); });
+      b.disabled = true; api('a_mama_decide', { uid: u.id, act: pend ? 'approve' : 'resume' }).then(function (r) { toast(r.message || '承認しました'); mamaAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message || '失敗しました'); });
+    }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.mmrj'), function (b) { b.onclick = function () { var u = d.users[+b.dataset.i]; askChoice('申請を却下します', ['却下する'], u.name + ' さん').then(function (x) { if (x) api('a_mama_decide', { uid: u.id, act: 'reject' }).then(function (r) { toast(r.message || '却下しました'); mamaAdminView(); }).catch(function (e) { toast(e.message); }); }); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.mmnt'), function (b) { b.onclick = function () { tg(b); var i = +b.dataset.i; done(api('a_mama_notif', { uid: d.users[i].id, kinds: picked('mmnt', i) }), '通知の設定を保存しました'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.mmar'), function (b) { b.onclick = function () { tg(b); var i = +b.dataset.i; done(api('a_mama_areas', { uid: d.users[i].id, areas: picked('mmar', i) }), '担当丁を保存しました'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.mmnkb'), function (b) { b.onclick = function () { var i = b.dataset.i; done(api('a_mama_nick', { uid: d.users[+i].id, nick: document.querySelector('.mmnk[data-i="' + i + '"]').value, suf: document.querySelector('.mmsf[data-i="' + i + '"]').value }), '呼び方を保存しました'); }; });
+  }).catch(function (e) { offErr('ママLINE', e, 'a_line'); });
 }
 
 
 /* ---------- 管理者メニュー: 承認申請 / 書類の格納 / イベントチラシ(管理システムと同じ機能) ---------- */
 var AP = { d: null, sel: {} };
 function apSel_(it) { return AP.sel[it.id] || (AP.sel[it.id] = { no: it.preNo || '', roles: String(it.role || '会員(一般)').split('+'), jobs: [] }); }
+var LU = { tab: 'req', d: null, q: '', edit: '', add: null, st: null };
+function apTabs_() { return '<div class="seg" style="display:flex;margin:0 0 10px">' + [['req', '申請'], ['mem', '会員の管理']].map(function (t) { return '<button type="button" data-aptab="' + t[0] + '" aria-pressed="' + (LU.tab === t[0]) + '" style="flex:1;padding:12px 6px;font-size:15px">' + t[1] + '</button>'; }).join('') + '</div>'; }
+function apTabBind_() { Array.prototype.forEach.call(document.querySelectorAll('[data-aptab]'), function (b) { b.onclick = function () { LU.tab = b.dataset.aptab; LU.edit = ''; LU.add = null; approveView(); }; }); }
 function approveView() {
-  sub('承認申請', '<div class="skel" style="height:240px"></div>', 'officer');
-  Promise.all([api('a_approve_list'), api('a_notif_list')]).then(function (rs) { AP.d = rs[0]; AP.n = rs[1]; if (S.me) S.me.notifN = AP.n.n || 0; apDraw(); }).catch(function (e) { offErr('承認申請', e, 'officer'); });
+  if (LU.tab === 'mem') return luView();
+  sub('会員申請', apTabs_() + '<div class="skel" style="height:240px"></div>', 'a_line'); apTabBind_();
+  Promise.all([api('a_approve_list'), api('a_notif_list')]).then(function (rs) { AP.d = rs[0]; AP.n = rs[1]; if (S.me) S.me.notifN = AP.n.n || 0; apDraw(); }).catch(function (e) { offErr('会員申請', e, 'a_line'); });
 }
 function apExtra_() {
   var n = AP.n || { relink: [], other: [], mama: [], mamaErr: '' }, h = '';
-  h += '<div class="ntc' + (n.mama.length ? ' red' : '') + '"><h3>ママLINEの入店申請 ' + n.mama.length + '件</h3>' + (n.mamaErr ? '<p class="small" style="margin:0">ママに聞けませんでした(' + esc(n.mamaErr) + ')</p>' : n.mama.length ? n.mama.map(function (x, i) { return '<div class="ml"><div class="sj">' + esc(x.name) + ' さん</div><div class="mt">' + esc(x.status) + ' ・ ' + esc(String(x.at || '').slice(0, 16)) + '</div><div class="chips" style="margin-top:6px"><button class="sbtn ntm" data-a="approve" data-i="' + i + '">承認する</button><button class="sbtn ntm" data-a="reject" data-i="' + i + '">却下する</button></div></div>'; }).join('') : '<p class="small" style="margin:0">ありません。</p>') + '</div>';
   if (n.relink.length || n.other.length) {
     h += '<div class="ntc red"><h3>再連携 ' + (n.relink.length + n.other.length) + '件</h3>' + (n.relink.length ? '<p class="small" style="margin:0 0 6px">新しいLINEで開いた方を、以前の登録に結びつけます。お名前が一致した方です。</p>' + n.relink.map(function (x, i) { return '<div class="ml"><div class="sj">' + esc(x.name) + ' → ' + esc(x.oldName) + (x.no ? '(' + esc(x.no) + ')' : '') + '</div><div class="mt">最後に開いた ' + esc(String(x.last || '').slice(0, 16)) + '</div><div class="chips" style="margin-top:6px"><button class="sbtn ntrl" data-i="' + i + '">結びつける</button><button class="sbtn ntrd" data-n="' + esc(x.newId) + '">一覧から外す</button></div></div>'; }).join('') : '') + (n.other.length ? '<p class="small" style="margin:8px 0 4px">以前の登録が1人に絞れなかった方(' + n.other.length + '件)。管理システムの「再連携」で結びつけてください。</p>' + n.other.map(function (x) { return '<div class="ml"><div class="sj">' + esc(x.name) + '</div><div class="mt">最後に開いた ' + esc(String(x.last || '').slice(0, 16)) + '</div><div class="chips" style="margin-top:6px"><button class="sbtn ntrd" data-n="' + esc(x.newId) + '">一覧から外す</button></div></div>'; }).join('') : '') + '</div>';
   }
@@ -7858,8 +7872,8 @@ function apDraw() {
       (off ? '<div class="small" style="font-weight:700;margin:10px 0 4px">職務(役員は必須・兼部は複数)</div><div class="chips">' + d.jobs.map(function (j) { return '<button type="button" class="apj" data-j="' + esc(j) + '" aria-pressed="' + (st.jobs.indexOf(j) >= 0) + '">' + esc(j) + '</button>'; }).join('') + '</div>' : '') +
       '<div style="height:12px"></div><button class="btn apok" type="button">承認する</button><div style="height:8px"></div><button class="btn ghost aprj" type="button">否決する</button></div>';
   }).join('') : '<div class="card"><p class="muted" style="margin:0">承認待ちの申請は、ありません。</p></div>';
-  sub('承認申請', apExtra_() + h + '<p class="small" style="margin:8px 4px">管理システムの「承認待ち」(LINE登録・再連携・ママ入店)と同じ承認・否決です。</p>', 'officer');
-  apBindExtra_();
+  sub('会員申請', apTabs_() + apExtra_() + h + '<p class="small" style="margin:8px 4px">LINEからの登録申請と、再連携(以前の登録との紐づけ)です。ママLINEの入店は、「ママLINE」で承認します。</p>', 'a_line');
+  apTabBind_(); apBindExtra_();
   Array.prototype.forEach.call(document.querySelectorAll('.card[data-i]'), function (box) {
     var it = d.items[+box.dataset.i], st = apSel_(it);
     Array.prototype.forEach.call(box.querySelectorAll('.apc'), function (r) { r.onchange = function () { st.no = r.value; }; });
@@ -7876,6 +7890,64 @@ function apDraw() {
     };
     box.querySelector('.aprj').onclick = function () { askText('否決の理由(申請者の画面に表示されます)', '例: 名簿に見つかりません').then(function (v) { if (!v || !v.trim()) return; api('a_approve_do', { id: it.id, act: 'reject', reason: v.trim() }).then(function (r) { toast(r.message); approveView(); }).catch(function (e) { toast(e.message); }); }); };
   });
+}
+
+/* ---------- 会員申請 > 会員の管理: 編集・停止・再開・削除・追加(管理者) ---------- */
+function luMemName_(d, no) { var f = (d.members || []).filter(function (m) { return m.no === no; })[0]; return f ? f.name + '(' + f.no + ')' : (no ? no : '紐づけなし'); }
+function luForm_(d, st, pre) {
+  var q = st.q || '', hits = q ? d.members.filter(function (m) { return (m.name + m.addr + m.no).indexOf(q) >= 0; }).slice(0, 8) : [];
+  return '<div class="small" style="font-weight:700;margin:8px 0 4px">LINEの名前</div><input class="inp" id="' + pre + 'nm" value="' + esc(st.name || '') + '" maxlength="60">' +
+    '<div class="small" style="font-weight:700;margin:10px 0 4px">名簿の会員(紐づけ): <b>' + esc(luMemName_(d, st.no)) + '</b>' + (st.no ? ' <button type="button" class="sbtn" id="' + pre + 'noclr" style="min-height:28px;padding:0 10px;font-size:12px">外す</button>' : '') + '</div>' +
+    '<input class="inp" id="' + pre + 'q" placeholder="名前・住所・会員番号で探す" value="' + esc(q) + '" autocomplete="off">' + hits.map(function (m) { return '<button type="button" class="ml" data-' + pre + 'pick="' + esc(m.no) + '" style="display:block;width:100%;text-align:left"><b>' + esc(m.name) + '</b>(' + esc(m.no) + ') <span class="small">' + esc(m.dist) + ' ' + esc(m.group) + '班 ' + esc(m.addr) + '</span></button>'; }).join('') +
+    '<div class="small" style="font-weight:700;margin:10px 0 4px">ステータス</div><div class="chips">' + d.roles.map(function (r) { return '<button type="button" data-' + pre + 'r="' + esc(r) + '" aria-pressed="' + (st.roles.indexOf(r) >= 0) + '">' + esc(r) + '</button>'; }).join('') + '</div>' +
+    ((st.roles.indexOf('役員') >= 0 || st.roles.indexOf('管理者') >= 0) ? '<div class="small" style="font-weight:700;margin:10px 0 4px">職務</div><div class="chips">' + d.jobs.map(function (j) { return '<button type="button" data-' + pre + 'j="' + esc(j) + '" aria-pressed="' + (st.jobs.indexOf(j) >= 0) + '">' + esc(j) + '</button>'; }).join('') + '</div>' : '');
+}
+function luBindForm_(d, st, pre, redraw) {
+  var g = function (id) { return document.getElementById(pre + id); };
+  var nm = g('nm'); if (nm) nm.oninput = function () { st.name = nm.value; };
+  var q = g('q'); if (q) q.oninput = function () { st.name = nm ? nm.value : st.name; st.q = q.value; redraw(true); };
+  var c = g('noclr'); if (c) c.onclick = function () { st.no = ''; redraw(); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-' + pre + 'pick]'), function (b) { b.onclick = function () { st.no = b.getAttribute('data-' + pre + 'pick'); st.q = ''; redraw(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-' + pre + 'r]'), function (b) { b.onclick = function () {
+    var r = b.getAttribute('data-' + pre + 'r'), on = st.roles.indexOf(r) < 0;
+    if (on) { if (r === '会員(一般)' || r === '会員(家族)') st.roles = [r]; else { st.roles = st.roles.filter(function (x) { return x !== '会員(一般)' && x !== '会員(家族)' && !(r === '管理者' && x === '役員') && !(r === '役員' && x === '管理者'); }); st.roles.push(r); } } else st.roles = st.roles.filter(function (x) { return x !== r; });
+    redraw(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-' + pre + 'j]'), function (b) { b.onclick = function () { var j = b.getAttribute('data-' + pre + 'j'), k = st.jobs.indexOf(j); if (k >= 0) st.jobs.splice(k, 1); else st.jobs.push(j); redraw(); }; });
+}
+function luView(keep) {
+  if (!keep || !LU.d) { sub('会員申請', apTabs_() + '<div class="skel" style="height:240px"></div>', 'a_line'); apTabBind_(); return api('a_lu_list').then(function (d) { LU.d = d; luDraw(); }).catch(function (e) { offErr('会員の管理', e, 'a_line'); }); }
+  luDraw();
+}
+function luDraw() {
+  var d = LU.d, q = (LU.q || '').trim(), L = d.items.filter(function (x) { return !q || (x.name + x.mname + x.no + x.role).indexOf(q) >= 0; });
+  var done = function (p) { return p.then(function (r) { toast(r.message || '完了しました'); LU.edit = ''; LU.add = null; LU.d = null; luView(); }).catch(function (e) { toast(e.message || '失敗しました'); }); };
+  var h = apTabs_() + '<div style="display:flex;gap:8px;margin:0 0 8px"><input class="inp" id="luq" placeholder="名前・会員番号で探す" value="' + esc(LU.q) + '" style="flex:1;margin:0"><button type="button" class="btn" id="luadd" style="width:auto;padding:0 16px">＋追加</button></div>';
+  if (LU.add) h += '<div class="card" id="luaddbox"><h2 style="margin:0 0 6px">LINE会員を追加</h2>' + (LU.add.list ? (LU.add.list.length ? '<div class="small" style="margin-bottom:4px">アプリを開いたが、登録していない方から選びます</div>' + LU.add.list.map(function (x) { return '<label class="ml" style="display:block;cursor:pointer"><input type="radio" name="luaid" value="' + esc(x.id) + '"' + (LU.add.id === x.id ? ' checked' : '') + '> <b>' + esc(x.disp || '(名前なし)') + '</b> <span class="small">' + esc(x.last) + '</span></label>'; }).join('') + luForm_(d, LU.add, 'la') + '<div style="height:10px"></div><button class="btn" id="luaddgo" type="button">追加する</button> ' : '<p class="muted">追加できる方がいません。LINEでアプリを開いてもらってください。</p>') : '<div class="skel" style="height:60px"></div>') + '<button class="btn ghost" id="luaddx" type="button" style="margin-top:8px">閉じる</button></div>';
+  h += L.length ? L.map(function (x) {
+    var stop = x.status === '停止', ed = LU.edit === x.id;
+    return '<div class="card" data-lu="' + esc(x.id) + '" style="' + (stop ? 'opacity:.75' : '') + '"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0">' + esc(x.name) + '</b>' + (stop ? '<span class="tag" style="position:static;background:#9ca3af;color:#fff">停止中</span>' : '') + '</div>' +
+      '<div class="small" style="margin:2px 0 6px">' + (x.mname ? '本会員: ' + esc(x.mname) + '(' + esc(x.no) + ')' : '紐づけなし') + ' ・ ' + esc(x.role || '-') + (x.job ? '(' + esc(x.job) + ')' : '') + (x.last ? ' ・ 最終 ' + esc(x.last) : '') + '</div>' +
+      (ed ? '<div style="border-top:1px solid #e5e7eb;padding-top:6px">' + luForm_(d, LU.st, 'le') + '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="lusave" type="button" style="flex:1">保存</button><button class="btn ghost" id="lucancel" type="button" style="flex:1">キャンセル</button></div></div>'
+        : '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="sbtn luedit" data-id="' + esc(x.id) + '" style="min-height:34px;padding:0 14px">編集</button><button type="button" class="sbtn lustop" data-id="' + esc(x.id) + '" data-a="' + (stop ? 'resume' : 'stop') + '" style="min-height:34px;padding:0 14px">' + (stop ? '再開' : '停止') + '</button><button type="button" class="sbtn ludel" data-id="' + esc(x.id) + '" style="min-height:34px;padding:0 14px;color:#c0322b">削除</button></div>') + '</div>';
+  }).join('') : '<div class="card"><p class="muted" style="margin:0">該当する会員はいません。</p></div>';
+  sub('会員申請', h + '<p class="small" style="margin:8px 4px">削除は、LINEの登録を解除します(町会の退会ではありません)。名簿のデータは消えません。</p>', 'a_line');
+  apTabBind_();
+  var qi = $('#luq'); if (qi) qi.oninput = function () { LU.q = qi.value; var p = qi.selectionStart; luDraw(); var n = $('#luq'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (e) { /* 無視 */ } } };
+  $('#luadd').onclick = function () { LU.add = { list: null, id: '', name: '', no: '', roles: ['会員(一般)'], jobs: [], q: '' }; luDraw(); api('a_lu_unlinked').then(function (r) { if (LU.add) { LU.add.list = r.items; luDraw(); } }).catch(function (e) { toast(e.message); LU.add = null; luDraw(); }); };
+  if (LU.add) {
+    var A = LU.add; luBindForm_(d, A, 'la', function (keepFocus) { luDraw(); if (keepFocus) { var n = $('#laq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=luaid]'), function (r) { r.onchange = function () { A.id = r.value; var x = A.list.filter(function (y) { return y.id === r.value; })[0]; if (x && !A.name) { A.name = x.disp; var n = $('#lanm'); if (n) n.value = A.name; } }; });
+    $('#luaddx').onclick = function () { LU.add = null; luDraw(); };
+    var go_ = $('#luaddgo'); if (go_) go_.onclick = function () { if (!A.id) return toast('追加する方を選んでください'); if (!A.roles.length) return toast('ステータスを選んでください'); go_.disabled = true; done(api('a_lu_add', { id: A.id, name: A.name, memberNo: A.no, role: A.roles.join('+'), job: A.jobs.join(',') })).then(function () { go_.disabled = false; }); };
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.luedit'), function (b) { b.onclick = function () { var x = d.items.filter(function (y) { return y.id === b.dataset.id; })[0]; LU.edit = x.id; LU.st = { name: x.name, no: String(x.no || '').split(/[・,、\s]+/).filter(Boolean)[0] || '', roles: String(x.role || '会員(一般)').split('+'), jobs: String(x.job || '').split(',').filter(Boolean), q: '' }; luDraw(); }; });
+  if (LU.edit) {
+    luBindForm_(d, LU.st, 'le', function (keepFocus) { luDraw(); if (keepFocus) { var n = $('#leq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } });
+    $('#lucancel').onclick = function () { LU.edit = ''; luDraw(); };
+    $('#lusave').onclick = function () { var S_ = LU.st; if (!S_.roles.length) return toast('ステータスを選んでください'); done(api('a_lu_edit', { id: LU.edit, name: S_.name, memberNo: S_.no, role: S_.roles.join('+'), job: S_.jobs.join(',') })); };
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.lustop'), function (b) { b.onclick = function () { var x = d.items.filter(function (y) { return y.id === b.dataset.id; })[0], a = b.dataset.a; if (a === 'resume') return done(api('a_lu_status', { id: x.id, act: 'resume' })); askChoice(x.name + ' さんを停止します', ['停止する'], '会員証・メニューが使えなくなります。「再開」でもどせます。').then(function (y) { if (y) done(api('a_lu_status', { id: x.id, act: 'stop' })); }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.ludel'), function (b) { b.onclick = function () { var x = d.items.filter(function (y) { return y.id === b.dataset.id; })[0]; askChoice(x.name + ' さんを削除します', ['削除する'], 'LINEの登録を解除します(町会の退会ではありません)。もう一度使うには、新しく登録の申請が必要です。').then(function (y) { if (y) done(api('a_lu_status', { id: x.id, act: 'delete' })); }); }; });
 }
 var ST = { d: null, mode: 'group', gi: -1, nos: [], q: '' };
 function storeView() {
