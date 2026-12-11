@@ -916,7 +916,7 @@ var LABEL = {
   card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   hmchat: 'マッチング連絡', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
-  a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_line: 'LINE管理', a_cal: 'カレンダー管理', a_tally: '町会集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
+  a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_line: 'LINE管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
 var TAGS_ = {
@@ -940,7 +940,7 @@ var TAGS_ = {
   o_mama: '別のLINE スナック まま ママ 入店',
   ctc: '役員へ連絡 役員 連絡 問い合わせ 相談 ちゃっと 質問', o_chat: 'ちゃっと チャット 連絡 返信 転送 操作質問 役員へ連絡 受信',
   o_kuchi: '口コミ クチコミ 各種口コミ 感想 ご意見 ★ 星 評価 投稿BOX 祭礼 演芸会 コンサート ヒーローショー ピラティス 全体',
-  a_line: 'LINE管理 ママ スナック 管理 入店 承認 承認申請 会員承認申請 申請', a_cal: 'カレンダー管理 カレンダー イベント登録 予定 予定の登録 イベント日 予約 受付', a_tally: '町会集計 数値 数値管理 集計結果 各種口コミ 口コミ 数字 人数 集計',
+  a_line: 'LINE管理 ママ スナック 管理 入店 承認 承認申請 会員承認申請 申請 カレンダー管理 捨て看板依頼 イベントチラシ', a_cal: 'カレンダー管理 カレンダー イベント登録 予定 予定の登録 イベント日 予約 受付', a_tally: '町会集計 数値 数値管理 集計結果 各種口コミ 口コミ 数字 人数 集計',
   a_disaster: '災害 災害モード 訓練 デモ 助け合い 防災', a_demo: 'デモ 画面 一般会員 見え方 確認 テスト', a_mama: 'ママ スナック 管理 入店', a_admin: '管理システム 管理 パソコン 設定', a_approve: '承認 申請 登録 新規 会員証 承認待ち', a_store: '書類 格納 保管 写真 申込書 引換券 祭礼', a_image: '画像 写真 アップ 画像アップ', a_flyer: 'チラシ イベント 祭礼 演芸会 イベントチラシ 告知', a_sched: '予定 カレンダー 登録 イベント日',
   a_num: '数値 数値管理 数字 集計 人数 追加 編集', a_analytics: '分析 利用 順位 人気 ランキング 使われている 最後に使った 一番使っている ゲーム 削除 リニューアル', a_paper: '紙申込 演芸会 申込書 写真 班 格納書類 申込登録 引換券', a_event: 'イベント登録 LINEカレンダー イベント日 予約 受付 設定 祭礼 演芸会 カレンダー'
 };
@@ -1079,9 +1079,32 @@ function navBind_() {
     };
   });
 }
+/* ---------- まとめボタン(町会費・QR・集計・LINE管理): 上の「選択」で中の画面を切りかえる ---------- */
+var HUBS_ = {
+  a_fee: { admin: 1, tabs: [['a_feescan', 'スキャン読み込み'], ['o_unpaid', '未納一覧'], ['a_feepdf', '未納PDF']] },
+  o_scan: { tabs: [['o_desk', '受付'], ['o_scanrun', 'スキャン'], ['o_search', '検索'], ['o_recvlist', '読込済み一覧']] },
+  a_tally: { admin: 1, tabs: [['o_sum', '集計結果'], ['a_num', '数値管理'], ['o_kuchi', '各種口コミ'], ['a_analytics', 'LINEの分析']] },
+  a_line: { admin: 1, tabs: [['a_mama', 'ママLINE'], ['a_approve', '会員承認申請'], ['a_cal', 'カレンダー管理'], ['o_kanban', '捨て看板依頼'], ['a_flyer', 'イベントチラシ']] }
+};
+var HUBALIAS_ = { a_event: 'a_cal', a_sched: 'a_cal', o_recv: 'o_recvlist' };
+var HUBMAP_ = (function () { var m = {}; Object.keys(HUBS_).forEach(function (g) { HUBS_[g].tabs.forEach(function (t) { m[t[0]] = g; }); }); Object.keys(HUBALIAS_).forEach(function (k) { m[k] = m[HUBALIAS_[k]]; }); return m; })();
+var HUBG_ = null, HIDE_MERGED_ = { a_cal: 1, a_flyer: 1, a_analytics: 1 };   // 「LINE管理」「集計」にまとめたボタンは、ホームには出さない
+function hubRedirect_(g) {   // まとめボタンを押したら、さいごに開いた(はじめは1つめ)の画面へ
+  var tabs = HUBS_[g].tabs, last = ''; try { last = localStorage.getItem('hmtHub_' + g) || ''; } catch (e) { /* なくても動く */ }
+  var t = tabs.some(function (x) { return x[0] === last && last !== 'o_desk'; }) ? last : (g === 'o_scan' ? 'o_scanrun' : tabs[0][0]);   // 受付は画面いっぱいなので、はじめに開くのは「スキャン」 if (g === 'a_fee' && t === 'o_unpaid') U.only = true;
+  location.replace(location.href.split('#')[0] + '#' + t);
+}
+function hubStrip_() {
+  if (!HUBG_) return; var g = HUBS_[HUBG_], h = (location.hash || '').replace('#', '').split('/')[0], act = HUBALIAS_[h] || h, me = S.me || {}, bd = { a_approve: +me.notifN || 0, o_kuchi: badgeOf('o_kuchi') || 0 };
+  var top = document.querySelector('#app .top'); if (!top) return;
+  top.insertAdjacentHTML('afterend', '<div class="seg" id="hubseg" style="display:flex;overflow-x:auto;margin:10px 16px 0">' + g.tabs.map(function (t) { return '<button type="button" data-hub="' + t[0] + '" aria-pressed="' + (t[0] === act) + '" style="flex:1 0 auto;padding:12px 14px;white-space:nowrap;font-size:15px">' + esc(t[1]) + (bd[t[0]] > 0 ? ' <span style="display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#d9363e;color:#fff;font-size:12px;line-height:18px;text-align:center">' + bd[t[0]] + '</span>' : '') + '</button>'; }).join('') + '</div>');
+  Array.prototype.forEach.call(document.querySelectorAll('#hubseg [data-hub]'), function (b) { b.onclick = function () { var k = b.dataset.hub; if (HUBG_ === 'a_fee') U.only = k === 'o_unpaid'; go(k); }; });
+  var on = document.querySelector('#hubseg [aria-pressed=true]'); if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* 無視 */ } }
+}
 function sub(title, body, backTo) {
   setView('<div class="top"><button class="back" id="bk" aria-label="戻る">' + svg('back').replace('<svg', '<svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"') + '</button><h1>' + esc(title) + '</h1><span class="pad-r"></span></div><div class="pad">' + body + '</div>');
   $('#bk').onclick = function () { go(backTo || 'home'); };
+  try { hubStrip_(); } catch (e) { console.error(e); }
 }
 function isOfficer() { return !!(S.me && S.me.menu && S.me.menu.some(function (m) { return m.section === 'officer'; })); }
 function isAdmin() { return !!(S.me && S.me.menu && S.me.menu.some(function (m) { return m.section === 'admin'; })); }
@@ -1419,7 +1442,7 @@ var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter',
   'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics'];
 var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
-function tpOrdered_(list) { var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
+function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key]; }); var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
   if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
 function mustKeys_() { var me = S.me, a = ((me && me.must) || []).concat(['o_chat', 'o_mama', 'o_join']).filter(function (k, i, z) { return z.indexOf(k) === i; }); return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }   // チャット・スナックママ・町会加入は、役員メニューからはずして、いつもブックマークに置く
@@ -1494,7 +1517,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261210-38 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2512,11 +2535,7 @@ function findDraw(d) {
   bindRecv(box, all, '検索', function () { findDraw(d); });
 }
 /* ---------- QR(ボタン1つから、受付・スキャン・検索を選ぶ) ---------- */
-function qrHubView() {
-  var btn = function (k, t, d) { return '<button class="btn" data-k="' + k + '" style="text-align:left;margin-bottom:12px"><div style="font-size:19px">' + t + '</div><div style="font-size:13px;font-weight:400;opacity:.85;margin-top:2px">' + d + '</div></button>'; };
-  sub('QR', btn('o_desk', '① 受付', '大きな画面。受付待ちの方を、順番に「受け取りました」で進めます') + btn('o_scanrun', '② スキャン', '会員証・フォームのQRを読む(祭礼・演芸会・防災)。祭礼・演芸会は、読んだ順に受付待ちへ') + btn('o_search', '③ 検索', '会員氏名・住所・メールアドレス・申込者名などの一部で探して、受付待ちへ') + btn('o_recvlist', '④ 読込済み一覧', '受け取り済みの方を新しい順に並べます。間違えたときは「受取を取り消す」で直せます'), 'officer');
-  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { go(b.dataset.k); }; });
-}
+function qrHubView() { hubRedirect_('o_scan'); }
 /* ---------- 町会費(管理者): スキャン読み込み・納入チェック/未納一覧・未納PDFの送信 ---------- */
 /** 管理者のまとめボタン(追加89): LINE管理 / カレンダー管理 / 町会集計。中のボタンは、これまでの画面にそのままつながります */
 function hubView_(title, items) {
@@ -2526,14 +2545,10 @@ function hubView_(title, items) {
   sub(title, h, 'home');
   Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { go(b.dataset.k); }; });
 }
-function lineHubView() { var me = S.me || {}; hubView_('LINE管理', [['a_mama', 'ママLINE', 'スナックママの利用者(入店の承認・停止・担当丁・デモ送信)', 0], ['a_approve', '会員承認申請', '会員LINEの登録申請を、承認・否決します', +me.notifN || 0]]); }
+function lineHubView() { hubRedirect_('a_line'); }
 function calHubView() { hubView_('カレンダー管理', [['a_event', 'イベント登録', '祭礼・演芸会などの日付と、予約の受付期間', 0], ['a_sched', '予定の登録', '役員の予定(会議・行事)を登録・直します', 0]]); }
-function tallyHubView() { hubView_('町会集計', [['a_num', '数値管理', '町会の数字(人数・件数など)の追加・編集', 0], ['o_sum', '集計結果', '会員数・納入・祭礼・演芸会などの集計', 0], ['o_kuchi', '各種口コミ', 'イベントの口コミ・ご意見(投稿BOX)', badgeOf('o_kuchi') || 0]]); }
-function feeHubView() {
-  var btn = function (k, t, d) { return '<button class="btn" data-k="' + k + '" style="text-align:left;margin-bottom:12px"><div style="font-size:19px">' + t + '</div><div style="font-size:13px;font-weight:400;opacity:.85;margin-top:2px">' + d + '</div></button>'; };
-  sub('町会費', btn('a_feescan', '① スキャン読み込み', 'カメラで、集金メモ・名簿の文字を読んで、会員の候補を出し、納入済みにします') + btn('o_unpaid', '② 未納一覧', '未納の方の一覧です。名前・住所で探して、「納入済にする」も押せます') + btn('a_feepdf', '③ 未納PDFを送る', '未納者一覧(QR付きPDF)を、メール・ママ・公式LINEチャットへ送ります'), 'officer');
-  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { U.only = b.dataset.k === 'o_unpaid'; go(b.dataset.k); }; });
-}
+function tallyHubView() { hubRedirect_('a_tally'); }
+function feeHubView() { hubRedirect_('a_fee'); }
 var FS = { d: null, text: '', busy: false, img: null, sel: {}, nj: false, njl: [], q: '', dist: '', year: '', nf: { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 } };
 function loadTess_() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -8027,6 +8042,7 @@ function route() {
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
   if ((officerOnly && !isOfficer()) || (/^(a_img|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
+  HUBG_ = HUBMAP_[h] && (!HUBS_[HUBMAP_[h]].admin || isAdmin()) ? HUBMAP_[h] : null; if (HUBG_) { try { localStorage.setItem('hmtHub_' + HUBG_, HUBALIAS_[h] || h); } catch (e) { /* なくても動く */ } }
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
   if (h && h !== 'home' && h !== 'o_chg') { if (S.lastH && S.lastH !== full && S.lastH.split('/')[0] !== h) { S.prevH = S.lastH; lsSet_('hmtPrev', S.prevH); } S.lastH = full; try { localStorage.setItem('hmtLast', full); } catch (e) { /* なくても動く */ } }   // 「前回画面」ボタン用(ホーム以外で、最後に開いていた画面)
   var seg = full.split('/')[1];
