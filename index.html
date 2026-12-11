@@ -1524,7 +1524,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-04 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-05 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6561,7 +6561,7 @@ document.addEventListener('click', function (e) {
 var TRK_LASTG_ = '';
 function trkSetup_() { try { var k = gSetupKey_(); if (k && k !== 'gcards' && !CNAME_[k]) { if (k !== TRK_LASTG_) { TRK_LASTG_ = k; trk_('g', k); } } else if (!k) TRK_LASTG_ = ''; } catch (e) { /* 無視 */ } }
 /* ---------- 管理者: LINEの分析 ---------- */
-var AN = { days: 30, tab: 'acc', cal: '', day: '', rng: 14, d: null, open: '', q: '', gm: 'g' };
+var AN = { days: 30, per: '', tab: 'acc', cal: '', day: '', rng: 14, d: null, open: '', q: '', gm: 'g' };
 function analyticsView() {
   sub('LINEの分析', '<div class="skel" style="height:240px"></div>', 'officer');
   api('a_analytics', { days: AN.days }).then(function (d) { AN.d = d; anDraw(); }).catch(function (e) { sub('LINEの分析', '<div class="card">' + esc(e.message || '読み込めませんでした') + '</div>', 'officer'); });
@@ -6643,10 +6643,18 @@ function anBars_(rows, kind) {
   var mx = 0; rows.forEach(function (r) { if (r.n > mx) mx = r.n; });
   return rows.length ? rows.map(function (r) {
     var id = kind + ':' + r.k, op = AN.open === id, w = mx ? Math.max(r.n ? 3 : 0, Math.round(r.n / mx * 100)) : 0;
-    return '<div class="anr" data-id="' + esc(id) + '" style="padding:7px 0;border-bottom:1px solid #eef0f3;cursor:pointer"><div style="display:flex;gap:8px;align-items:baseline"><span style="flex:1;min-width:0;font-weight:700">' + esc(r.nm) + '</span><span class="small" style="white-space:nowrap">' + (r.n ? r.n + '回 ・ ' + r.users + '人' : '<span style="color:#9ca3af">使われていません</span>') + '</span></div>' +
+    return '<div class="anr" data-id="' + esc(id) + '" style="padding:7px 0;border-bottom:1px solid #eef0f3;cursor:pointer"><div style="display:flex;gap:8px;align-items:baseline"><span style="flex:1;min-width:0;font-weight:700">' + esc(r.nm) + '</span><span class="small" style="white-space:nowrap">' + (r.n ? r.n + '回 ・ ' + r.users + '人' : '<span style="color:#9ca3af">' + (r.pv ? '0回' : '使われていません') + '</span>') + (r.pv != null ? anTrend_(r.n, r.pv) : '') + '</span></div>' +
       '<div style="height:8px;background:#eef0f3;border-radius:5px;overflow:hidden;margin-top:4px"><div style="height:100%;width:' + w + '%;background:#06c755"></div></div>' +
       (op ? (r.list && r.list.length ? r.list.map(function (u) { return '<div style="display:flex;gap:8px;padding:3px 0 3px 10px"><span style="flex:1;min-width:0">' + esc(u.nm) + ' <span class="small">' + esc(u.ar || '') + '</span></span><span class="small">' + u.n + '回 ・ ' + esc(u.at || '') + '</span></div>'; }).join('') : '<div class="small" style="padding:4px 0 2px 10px">使った会員は、まだいません。</div>') : '') + '</div>';
   }).join('') : '<p class="muted" style="margin:0">まだ記録がありません。</p>';
+}
+function anTrend_(n, pv) { var df = n - pv; return ' <b style="color:' + (df > 0 ? '#1a7f4b' : df < 0 ? '#c0392b' : '#777') + '">' + (df > 0 ? '▲+' : df < 0 ? '▼' : '±') + df + '</b><span class="small">(前' + pv + ')</span>'; }
+function anPerBar_(d) {
+  var P = [['', '直近' + d.days + '日'], ['today', '今日'], ['week', '今週'], ['month', '今月'], ['last', '先月'], ['last2', '先々月']];
+  var h = '<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap">' + P.map(function (x) { return '<button type="button" class="ch' + (AN.per === x[0] ? ' on' : '') + '" data-per="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  var src = AN.per && d.periods ? d.periods[AN.per] : null;
+  if (src) { var df = src.n - src.pn, pc = src.pn ? Math.round(df / src.pn * 100) : null; h += '<div style="margin-top:8px"><b style="font-size:20px">' + src.n + '回</b> <span class="small">・ ' + src.active + '人 ・ ' + src.prevLabel + ' ' + src.pn + '回 → <b style="color:' + (df > 0 ? '#1a7f4b' : df < 0 ? '#c0392b' : '#777') + '">' + (df > 0 ? '+' : '') + df + '回' + (pc != null ? '(' + (pc > 0 ? '+' : '') + pc + '%)' : '') + '</b></span><br><span class="small">各行の「▲▼」は、' + src.prevLabel + 'との増減です。' + (AN.per === 'today' || AN.per === 'week' || AN.per === 'month' ? 'まだ途中の期間なので、増減は、目安です。' : '') + '</span></div>'; }
+  return h + '</div>';
 }
 function anDraw() {
   var d = AN.d, tabs = [['acc', 'アクセス'], ['sum', '登録状況'], ['rank', '利用ランキング'], ['btn', 'ボタン順位'], ['game', 'ゲーム順位'], ['mem', '会員ごと']];
@@ -6654,19 +6662,20 @@ function anDraw() {
     '<div class="small">直近 ' + d.days + '日 ・ 記録 ' + d.logs + '件 ・ 使った会員 ' + d.active + '人 / 承認済み ' + d.approved + '人' + (d.since ? '<br>記録は ' + esc(d.since) + ' から たまっています。それより前の分は ありません。' : '<br>まだ記録がありません。会員が使うと、ここにたまります。') + '</div></div>' +
     '<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">' + tabs.map(function (x) { return '<button type="button" class="ch' + (AN.tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '" style="flex:1 1 22%">' + x[1] + '</button>'; }).join('') + '</div>';
   var body = '';
+  var src = AN.per && d.periods && d.periods[AN.per] ? d.periods[AN.per] : d, pbar = (AN.tab === 'rank' || AN.tab === 'btn' || AN.tab === 'game') ? anPerBar_(d) : '';
   if (AN.tab === 'acc') body = anAccHtml_(d);
   else if (AN.tab === 'sum') body = anSumHtml_(d);
-  else if (AN.tab === 'rank') body = anRankHtml_(d);
+  else if (AN.tab === 'rank') body = anRankHtml_(AN.per ? { days: src.label, members: src.members, views: src.views } : d);
   else if (AN.tab === 'btn') {
-    var by = {}; d.views.forEach(function (v) { by[v.k] = v; });
-    var keys = DEF_ORD_.filter(function (k) { return !/^a_/.test(k); }),   /* 管理者のボタンは、利用を記録しないので、順位に入れない(「使われていません」と誤解しないように) */ rows = keys.map(function (k) { var v = by[k]; return { k: k, nm: anName_('画面', k), n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [] }; });
-    d.views.forEach(function (v) { if (keys.indexOf(v.k) < 0 && LABEL[v.k]) rows.push({ k: v.k, nm: anName_('画面', v.k), n: v.n, users: v.users, list: v.list }); });
+    var by = {}; src.views.forEach(function (v) { by[v.k] = v; });
+    var keys = DEF_ORD_.filter(function (k) { return !/^a_/.test(k); }),   /* 管理者のボタンは、利用を記録しないので、順位に入れない(「使われていません」と誤解しないように) */ rows = keys.map(function (k) { var v = by[k]; return { k: k, nm: anName_('画面', k), n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [], pv: v ? v.pv : null }; });
+    src.views.forEach(function (v) { if (keys.indexOf(v.k) < 0 && LABEL[v.k]) rows.push({ k: v.k, nm: anName_('画面', v.k), n: v.n, users: v.users, list: v.list, pv: v.pv }); });
     rows.sort(function (a, b) { return b.n - a.n || b.users - a.users; });
     var arows = Object.keys(ANX_).map(function (k) { var v = by[k]; return { k: k, nm: ANX_[k], n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [] }; }).sort(function (a, b) { return b.n - a.n; });
     body = '<div class="card"><h2>ボタンの利用順位</h2><p class="muted" style="margin:0 0 6px">ホームのボタンごとの、開いた回数です。押すと、使った会員がわかります。「使われていません」は、削除・リニューアルの候補です。</p>' + anBars_(rows, '画面') + '<p class="small" style="margin:8px 0 0">※ 管理者のボタンは、記録していないので、入っていません。</p></div>' + '<div class="card"><h2>助け合い・チャットの使われ方</h2><p class="muted" style="margin:0 0 6px">投稿・手あげ・完了・評価など、実際にやりとりされた回数です(会員・役員の操作のみ。訓練モードは含みません)。</p>' + anBars_(arows, '画面') + '</div>' + anMonthsHtml_(d);
   } else if (AN.tab === 'game') {
-    var gb = {}; d.games.forEach(function (v) { gb[v.k] = v; });
-    var mk = function (k) { var v = gb[k]; return { k: k, nm: anName_('ゲーム', k), n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [] }; };
+    var gb = {}; src.games.forEach(function (v) { gb[v.k] = v; });
+    var mk = function (k) { var v = gb[k]; return { k: k, nm: anName_('ゲーム', k), n: v ? v.n : 0, users: v ? v.users : 0, list: v ? v.list : [], pv: v ? v.pv : null }; };
     var cards = Object.keys(CNAME_).map(mk).sort(function (a, b) { return b.n - a.n; }), others = Object.keys(GNAME_).filter(function (k) { return k !== 'gcards'; }).map(mk).sort(function (a, b) { return b.n - a.n; });
     var all = cards.concat(others).sort(function (a, b) { return b.n - a.n || b.users - a.users; });
     body = '<div class="card"><h2>ゲーム全体の順位</h2><p class="muted" style="margin:0 0 6px">すべてのゲームを合わせた順位です。押すと、遊んだ会員がわかります。</p>' + anBars_(all, 'ゲーム') + '</div>' +
@@ -6682,7 +6691,8 @@ function anDraw() {
           '<span class="small">最後: <b>' + esc(anName_('画面', m.last)) + '</b>(' + esc(String(m.at).slice(0, 16)) + ')</span><br><span class="small">いちばん: <b>' + (m.top[0] ? esc(anName_('画面', m.top[0][0])) + '</b> ' + m.top[0][1] + '回' + (m.top[1] ? ' ・ 次に ' + m.top.slice(1).map(function (x) { return esc(anName_('画面', x[0])) + ' ' + x[1] + '回'; }).join('、') : '') : '</b>') + '</span></div>';
       }).join('') + (ml.length > 200 ? '<p class="small">ほか ' + (ml.length - 200) + '人(探す欄で しぼってください)</p>' : '') : '<p class="muted">見つかりません。</p>') + '</div>';
   }
-  sub('LINEの分析', head + body, 'officer');
+  sub('LINEの分析', head + pbar + body, 'officer');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-per]'), function (b) { b.onclick = function () { AN.per = b.dataset.per; AN.open = ''; var y = window.scrollY; anDraw(); window.scrollTo(0, y); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-rng]'), function (b) { b.onclick = function () { AN.rng = +b.dataset.rng; anDraw(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-cd]'), function (b) { b.onclick = function () { AN.day = AN.day === b.dataset.cd ? '' : b.dataset.cd; var y = window.scrollY; anDraw(); window.scrollTo(0, y); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-cm]'), function (b) { b.onclick = function () { var c = AN.cal || (AN.d.todayKey || '').slice(0, 7), y = +c.slice(0, 4), m = +c.slice(5) + (+b.dataset.cm); if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } AN.cal = y + '-' + ('0' + m).slice(-2); AN.day = ''; var sy = window.scrollY; anDraw(); window.scrollTo(0, sy); }; });
