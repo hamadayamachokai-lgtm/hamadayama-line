@@ -1388,7 +1388,7 @@ function glowSig_(m) { if (!m) return null; var k = m.key;
 function kcGlow(m) {
   if (!m) return ''; var k = m.key;
   if (k === 'help' && (S.demo || (S.me && S.me.drill))) return '';   // 訓練モード中は、助け合いのボタンを光らせない
-  if (k === 'a_notify') return badgeOf('a_notify') > 0 ? ' glow' : '';
+  if (k === 'a_notify') return (badgeOf('a_notify') > 0 || (S.me.badges && +S.me.badges.a_notify_open > 0)) ? ' glow gb' : '';   // 対応できていないものがある=青く光る(赤い数字=まだ読んでいない件数)
   if (isAdmin()) return '';   // 管理者は、ほかのボタンは光らせない
   if (k === 'o_kuchi') return badgeOf('o_kuchi') > 0 ? ' glow' : '';
   if (k === 'flyer') return (m.hot || (m.glow && kcSeen() !== m.glow)) ? ' glow' : '';
@@ -1452,8 +1452,9 @@ var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginam
 function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key]; }); var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
   if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
-function mustKeys_() { var me = S.me, a = ((me && me.must) || []).concat(['o_chat', 'o_mama', 'o_join']).filter(function (k, i, z) { return z.indexOf(k) === i; }); return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }   // チャット・スナックママ・町会加入は、役員メニューからはずして、いつもブックマークに置く
-var QK_COL_ = { o_chat: ' qr', o_mama: ' qr', o_join: ' qb' };
+function mustKeys_() { var me = S.me; if (isAdmin()) return ['a_notify', 'a_line', 'a_admin'].filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); });   // 管理者の必須ブックマーク: 田辺へ通知・申請・管理・管理システム
+  var a = ((me && me.must) || []).concat(['o_chat', 'o_mama', 'o_join']).filter(function (k, i, z) { return z.indexOf(k) === i; }); return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }   // チャット・スナックママ・町会加入は、役員メニューからはずして、いつもブックマークに置く
+var QK_COL_ = { o_chat: ' qr', o_mama: ' qr', o_join: ' qb', a_notify: ' qr', a_line: ' qb', a_admin: ' qb' };
 function quickList_() { var mu = mustKeys_(); return mu.concat(tpGet_('quick', []).filter(function (k) { return mu.indexOf(k) < 0; })); }
 /* 役員のメモ帳(この端末だけに保存。「役員へ送信」でチャットに書き写せる) */
 function memoGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_memo') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -1524,7 +1525,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-09 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2571,33 +2572,50 @@ function lineHubView() {
 }
 function calHubView() { hubView_('カレンダー管理', [['a_event', 'イベント登録', '祭礼・演芸会などの日付と、予約の受付期間', 0], ['a_sched', '予定の登録', '役員の予定(会議・行事)を登録・直します', 0]]); }
 /* ---------- 田辺へ通知(管理者の受け箱): 管理者宛に届いた未対応のものを、ここで返信・対応完了 ---------- */
-var NT = { d: null };
+var NT = { d: null, ap: null, f: 'all' };
 function notifyView() {
-  sub('田辺へ通知', '<p class="muted" style="margin:0 0 10px;font-size:14px">管理者に届いたチャット・依頼・届け出・申請のうち、まだ対応していないものです。返信したり「対応完了」にすると、ここから消えます。ほかのボタンには数字や光りは出ません。</p><div id="ntb"><p class="muted">読み込み中…</p></div>');
+  sub('田辺へ通知', '<p class="muted" style="margin:0 0 8px;font-size:13px">管理者宛・田辺宛に届いたものを、ここに集めています。管理システムと連動しています(どちらかで既読・対応すると、もう一方にも反映されます)。<b style="color:#d9534f">赤</b>=まだ読んでいない / <b style="color:#e0a020">黄</b>=読んだが未対応</p><div id="ntb"><div class="skel" style="height:160px"></div></div>');
   var draw = function () {
     var d = NT.d, box = $('#ntb'); if (!box || !d) return;
-    var h = '';
-    if (d.approvals > 0) h += '<button type="button" class="card" data-ntgo="a_approve" style="display:block;width:100%;text-align:left;border-left:6px solid #d9534f;margin:0 0 10px"><b>会員承認申請など ' + d.approvals + '件</b><br><span class="muted" style="font-size:13px">承認待ちの登録・再連携・ママ入店 ›</span></button>';
-    h += d.items.map(function (x) {
-      var kind = x.kind === 'todoke' ? '届け出' : (x.type === '操作質問' ? '操作質問' : 'チャット');
-      return '<div class="card" style="margin:0 0 10px;border-left:6px solid ' + (x.seen ? '#e0b34a' : '#d9534f') + '"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag" style="position:static">' + esc(kind) + '</span><b style="flex:1;min-width:0">' + esc(x.title) + '</b><span class="muted" style="font-size:12px">' + esc(String(x.at).slice(5, 16)) + '</span></div>' +
-        '<div class="muted" style="font-size:13px;margin:4px 0">' + esc(x.by) + ' ・ ' + esc(x.status) + (x.seen ? ' ・ 既読' : '') + '</div>' + (x.body ? '<div style="font-size:14px;margin:2px 0 8px">' + esc(x.body) + '</div>' : '') +
-        '<div style="display:flex;gap:8px"><button type="button" class="btn" data-ntrep="' + esc(x.id) + '" data-k="' + x.kind + '" style="flex:1">' + (x.kind === 'todoke' ? '状況を開く' : '返信する') + '</button><button type="button" class="btn ghost" data-ntdone="' + esc(x.id) + '" style="flex:1">対応完了</button></div></div>';
+    var ap = (NT.ap && NT.ap.items) || [], items = d.items, nu = items.filter(function (x) { return !x.seen; }).length + ap.length, no = items.length + ap.length;
+    var bar = '<div class="seg" style="display:flex;margin:0 0 10px">' + [['all', '未対応 ' + no], ['unread', '未読 ' + nu]].map(function (t) { return '<button type="button" data-ntf="' + t[0] + '" aria-pressed="' + (NT.f === t[0]) + '" style="flex:1;padding:11px 6px;font-size:15px">' + t[1] + '</button>'; }).join('') + '</div>';
+    var h = bar;
+    if (NT.f === 'all' || NT.f === 'unread') h += ap.map(function (it, i) {
+      return '<div class="card" style="margin:0 0 10px;border-left:6px solid #d9534f"><div style="display:flex;gap:8px;align-items:center"><span class="tag" style="position:static;background:#d9534f;color:#fff">申請</span><b style="flex:1;min-width:0">' + esc(it.name) + ' さん</b><span class="small">' + esc(String(it.at || '').slice(5, 16)) + '</span></div>' +
+        '<div class="small" style="margin:4px 0">' + esc(it.payer || '') + ' ・ ' + esc(it.address || '') + ' ・ ' + esc(it.rel || '') + '</div>' + (it.preNo ? '<div class="small">名簿の候補: <b>' + esc((it.cands && it.cands[0] && it.cands[0].name) || '') + '(' + esc(it.preNo) + ')</b></div>' : '<div class="small" style="color:#c0392b">名簿の候補が見つかっていません(詳細で紐づけてください)</div>') +
+        '<div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="btn" data-ntok="' + i + '" style="flex:2">承認</button><button type="button" class="btn ghost" data-ntng="' + i + '" style="flex:1">否決</button><button type="button" class="btn ghost" data-ntgo="a_approve" style="flex:1">詳細</button></div></div>';
     }).join('');
-    if (!d.items.length && !(d.approvals > 0)) h = '<p class="muted" style="text-align:center;padding:30px 0">未対応のものはありません 👍</p>';
+    var L = items.filter(function (x) { return NT.f !== 'unread' || !x.seen; });
+    h += L.map(function (x) {
+      var kind = x.kind === 'todoke' ? '届け出' : (x.type === '操作質問' ? '操作質問' : 'チャット');
+      return '<div class="card" style="margin:0 0 10px;border-left:6px solid ' + (x.seen ? '#e0b34a' : '#d9534f') + '"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag" style="position:static">' + esc(kind) + '</span><b style="flex:1;min-width:0">' + esc(x.by || '(不明)') + '</b><span class="small">' + esc(String(x.at).slice(5, 16)) + '</span></div>' +
+        '<div style="font-size:14px;font-weight:700;margin:4px 0">' + esc(x.title) + '</div>' + (x.body && x.body !== x.title ? '<div style="font-size:13px;margin:0 0 4px;color:#555">' + esc(x.body) + '</div>' : '') + '<div class="small" style="margin:0 0 8px">' + esc(x.status) + (x.seen ? ' ・ 既読' : ' ・ 未読') + '</div>' +
+        '<div style="display:flex;gap:6px"><button type="button" class="btn" data-ntrep="' + esc(x.id) + '" data-k="' + x.kind + '" style="flex:2">' + (x.kind === 'todoke' ? '状況・編集' : '返信') + '</button><button type="button" class="btn ghost" data-ntdone="' + esc(x.id) + '" style="flex:2">対応完了</button><button type="button" class="btn ghost" data-ntdel="' + esc(x.id) + '" style="flex:1;color:#c0322b">削除</button></div></div>';
+    }).join('');
+    if (!L.length && !(ap.length && NT.f !== 'none')) h += '<p class="muted" style="text-align:center;padding:30px 0">' + (NT.f === 'unread' ? '未読のものはありません 👍' : '未対応のものはありません 👍') + '</p>';
     box.innerHTML = h;
+    var recount = function () { var u = NT.d.items.filter(function (x) { return !x.seen; }).length + ((NT.ap && NT.ap.items) || []).length, o = NT.d.items.length + ((NT.ap && NT.ap.items) || []).length; if (S.me && S.me.badges) { S.me.badges.a_notify = u; S.me.badges.a_notify_open = o; } };
+    var after = function (msg) { recount(); toast(msg); draw(); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ntf]'), function (b) { b.onclick = function () { NT.f = b.dataset.ntf; draw(); }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntgo]'), function (b) { b.onclick = function () { go(b.dataset.ntgo); }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntrep]'), function (b) { b.onclick = function () { go(b.dataset.k === 'todoke' ? 'o_circlog' : 'mail/' + b.dataset.ntrep); }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntdone]'), function (b) { b.onclick = function () {
-      b.disabled = true;
-      api('mail_status', { id: b.dataset.ntdone, status: 'クローズ' }).then(function () {
-        NT.d.items = NT.d.items.filter(function (x) { return x.id !== b.dataset.ntdone; });
-        if (S.me && S.me.badges) S.me.badges.a_notify = NT.d.items.length + (NT.d.approvals > 0 ? NT.d.approvals : 0);
-        delete MEM.mail_list; toast('対応完了にしました'); draw();
-      }).catch(function (e) { b.disabled = false; toast(e && e.message || '失敗しました'); });
+      b.disabled = true; api('mail_status', { id: b.dataset.ntdone, status: 'クローズ' }).then(function () { NT.d.items = NT.d.items.filter(function (x) { return x.id !== b.dataset.ntdone; }); delete MEM.mail_list; after('対応完了にしました'); }).catch(function (e) { b.disabled = false; toast(e && e.message || '失敗しました'); });
     }; });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ntdel]'), function (b) { b.onclick = function () {
+      cf('このやりとりを削除します(返信も消えます)。もとには戻せません。よろしいですか?', function () { b.disabled = true; api('mail_delete', { id: b.dataset.ntdel }).then(function () { NT.d.items = NT.d.items.filter(function (x) { return x.id !== b.dataset.ntdel; }); delete MEM.mail_list; after('削除しました'); }).catch(function (e) { b.disabled = false; toast(e && e.message || '失敗しました'); }); }, '削除する');
+    }; });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ntok]'), function (b) { b.onclick = function () {
+      var it = NT.ap.items[+b.dataset.ntok];
+      cf(it.name + ' さんを承認します(' + (it.role || '会員(一般)') + (it.preNo ? '・会員番号 ' + it.preNo : '・名簿への紐づけなし') + ')。よろしいですか?', function () { b.disabled = true; api('a_approve_do', { id: it.id, act: 'approve', memberNo: it.preNo || '', role: it.role || '会員(一般)', job: '' }).then(function (r) { NT.ap.items.splice(+b.dataset.ntok, 1); after(r.message || '承認しました'); }).catch(function (e) { b.disabled = false; toast(e.message || '失敗しました'); }); }, '承認する');
+    }; });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ntng]'), function (b) { b.onclick = function () {
+      var it = NT.ap.items[+b.dataset.ntng];
+      askText('否決の理由(申請者の画面に表示されます)', '例: 名簿に見つかりません').then(function (v) { if (!v || !v.trim()) return; api('a_approve_do', { id: it.id, act: 'reject', reason: v.trim() }).then(function (r) { NT.ap.items.splice(+b.dataset.ntng, 1); after(r.message || '否決しました'); }).catch(function (e) { toast(e.message || '失敗しました'); }); });
+    }; });
+    recount();
   };
-  api('a_notify_list').then(function (d) { NT.d = d; if (S.me && S.me.badges) S.me.badges.a_notify = d.total || 0; draw(); }).catch(function (e) { var b = $('#ntb'); if (b) b.innerHTML = '<p class="muted">' + esc(e && e.message || '読み込めませんでした') + '</p>'; });
+  Promise.all([api('a_notify_list'), api('a_approve_list').catch(function () { return { items: [] }; })]).then(function (rs) { NT.d = rs[0]; NT.ap = rs[1]; draw(); }).catch(function (e) { var b = $('#ntb'); if (b) b.innerHTML = '<p class="muted">' + esc(e && e.message || '読み込めませんでした') + '</p>'; });
 }
 function keepHubView() { hubRedirect_('a_keep'); }
 function tallyHubView() { hubRedirect_('a_tally'); }
@@ -3734,8 +3752,15 @@ function drawMail(m) {
       '<div id="hst-ex"></div><button type="button" class="btn" id="hst-send" style="margin-top:8px;min-height:48px">現在の状況を確定する</button></div>';
   }
   if (hc && !m.watch && !m.canDetail && !m.stopped) h += '<div style="margin:0 0 10px;text-align:right"><button type="button" class="sbtn xs" id="hd-quit">やっぱり対応できません</button></div>';
-  if (hc && m.canDetail && !m.stopped && m.helpId) h += '<div class="card" style="margin:0 0 10px;background:#f1faf3"><div style="font-weight:800;font-size:16px">お手伝いが終わったら</div><div class="small" style="margin:2px 0 8px;line-height:1.7">どちらからでも、完了にできます。完了すると、双方にお礼が届き、このチャットはクローズします。</div><button type="button" class="btn" id="hd-done" style="min-height:48px">お手伝い完了しました</button></div>';
-  if (hc && m.canDetail) h += '<details class="hdet" id="hdet"><summary>場所・呼び名を送る(依頼する方)</summary><div class="hdf"><label class="small" for="hd-place">対象の場所</label><div class="inrow"><input class="inp" id="hd-place" maxlength="100" placeholder="例: 3丁目のパン屋の前" style="flex:1;min-width:0"><button type="button" class="sbtn" id="hd-loc" style="min-height:44px">📍 現在地</button></div><div class="small" id="hd-lt" style="margin:2px 0 0">現在地を使うか、場所を文字で入れてください</div><label class="small" for="hd-nick" style="display:block;margin-top:8px">呼び名(苗字でもニックネームでもOK)</label><input class="inp" id="hd-nick" maxlength="30" placeholder="例: 田中" style="width:100%;box-sizing:border-box"><label class="small" for="hd-note" style="display:block;margin-top:8px">具体的な内容(任意)</label><textarea class="inp" id="hd-note" maxlength="300" rows="2" placeholder="例: 米10kgを2階まで" style="width:100%;box-sizing:border-box"></textarea><p class="small" style="margin:6px 0 8px">電話番号は書かないでください。</p><button type="button" class="btn" id="hd-send">チャットに送る</button></div></details>';
+  if (hc && m.canDetail && !m.stopped) h += '<div class="card hdet" id="hdet" style="margin:0 0 10px"><div style="font-weight:800;font-size:16px;margin:0 0 6px">あなたのお名前を相手に通知します</div><div class="small" style="margin:0 0 6px">どれがいいか選んでください</div>' +
+    '<label style="display:flex;gap:8px;align-items:center;min-height:42px"><input type="radio" name="hd-nm" value="line" checked style="width:20px;height:20px"> LINE会員名を通知</label>' +
+    '<label style="display:flex;gap:8px;align-items:center;min-height:42px"><input type="radio" name="hd-nm" value="ai" style="width:20px;height:20px"> ランダムでAIが決める <span class="small" id="hd-ai">(あいさん・ゆうさん など)</span></label>' +
+    '<label style="display:flex;gap:8px;align-items:center;min-height:42px"><input type="radio" name="hd-nm" value="txt" style="width:20px;height:20px"> テキスト入力(ニックネーム)</label><input class="inp" id="hd-nick" maxlength="30" placeholder="例: 田中" style="width:100%;box-sizing:border-box;display:none">' +
+    '<div style="font-weight:800;font-size:16px;margin:14px 0 4px">相手に伝えておきたいこと</div>' +
+    '<label class="small" for="hd-place">場所の目印</label><div class="inrow"><input class="inp" id="hd-place" maxlength="100" placeholder="例: 3丁目のパン屋の前" style="flex:1;min-width:0"><button type="button" class="sbtn" id="hd-loc" style="min-height:44px">📍 現在地</button></div><div class="small" id="hd-lt" style="margin:2px 0 0">現在地を使うか、場所を文字で入れてください</div>' +
+    '<label class="small" for="hd-note" style="display:block;margin-top:8px">具体的な内容</label><textarea class="inp" id="hd-note" maxlength="300" rows="2" placeholder="例: 米10kgを2階まで" style="width:100%;box-sizing:border-box"></textarea>' +
+    '<label class="small" for="hd-house" style="display:block;margin-top:8px">現在の家屋の状態</label><textarea class="inp" id="hd-house" maxlength="300" rows="2" placeholder="例: 1階は浸水、2階は無事" style="width:100%;box-sizing:border-box"></textarea>' +
+    '<p class="small" style="margin:6px 0 8px">電話番号は書かないでください。送ると、お相手に「詳細が届きました」とお知らせします。</p><button type="button" class="btn" id="hd-send">相手に送る</button></div>';
   if (m.canStatus && !m.watch && m.status) {   // 役員: クローズする / 〇〇さんに返信依頼する
     h += '<div class="dact"><button type="button" class="asg" id="masg">返信者を指名</button>' + (m.mine && m.canDelete ? '<button type="button" class="cdl" id="mrootdel">🗑 チャットを削除</button>' : '') + '</div><div id="asgp" class="asgp" hidden></div>' +
       (m.assigned && m.assigned.length ? '<p class="small" style="margin:-4px 6px 8px">返信依頼: ' + m.assigned.map(function (x) { return esc(x.name) + 'さん(' + esc(x.by) + 'さんが依頼 ' + esc(fmtMd(x.at)) + ')'; }).join('、') + '</p>' : '');
@@ -3753,6 +3778,8 @@ function drawMail(m) {
     var hdn = hpcGet_()[m.id];
     h += '<div class="card hpc" style="margin:10px 0">' + (hdn ? '<b>お返事ずみ: ' + esc(hdn) + '</b>' + (hdn === 'お願いしました' ? '<button type="button" class="btn" id="hpc-open" style="margin-top:8px;min-height:50px">💬 マッチングのチャットを開く(文章を送れます)</button>' : '') : '<b>どうしますか?</b><button type="button" class="btn" id="hpc-ok" style="margin-top:8px;min-height:50px">お願いします</button><button type="button" class="btn ghost" id="hpc-pass" style="margin-top:8px;min-height:50px">すでに他の方に決まりました!ありがとうございます!</button><button type="button" class="btn ghost" id="hpc-cancel" style="margin-top:8px;min-height:50px">この案件はキャンセルします(案件を削除)</button>') + '</div>';
   }
+  if (hc && !m.watch && !m.canDetail && !m.stopped && m.helpId && m.replies.some(function (r) { return /^【場所などの連絡】/.test(String(r.body || '')); }) && !hstGet_(m.id)) h += '<div class="card" id="hgo" style="margin:10px 0;background:#fff8e6"><div style="font-weight:800;font-size:17px;line-height:1.6">あなたに応募者様から詳細が届きました</div><div style="font-weight:800;font-size:16px;margin:4px 0 8px">いけますか?</div><button type="button" class="btn" id="hgo-yes" style="min-height:48px">はい、向かいます</button><button type="button" class="btn ghost" id="hgo-no" style="min-height:48px;margin-top:8px">いいえ、できません</button><div class="small" style="margin-top:6px">「できません」を選ぶと、募集者に知らせて、募集は続きます。</div></div>';
+  if (hc && !m.stopped && m.helpId && !m.watch) h += '<div class="card" style="margin:10px 0;background:#f1faf3"><div style="font-weight:800;font-size:16px">お手伝いが終わったら</div><div class="small" style="margin:2px 0 8px;line-height:1.7">どちらからでも、完了にできます。完了すると、双方にお礼が届き、このチャットはクローズします。</div><button type="button" class="btn" id="hd-done" style="min-height:48px">お手伝い完了しました</button></div>';
   if (m.stopped) h += '<p class="small" style="text-align:center;margin:10px 0;color:var(--bad)">この助け合いマッチングは終了しました。これ以上、書き込めません。</p>';
   var QRS = ['よろしくお願いします', 'ありがとうございます', '承知しました', 'OKです！'];
   if (m.canReply !== false && !hpc && !hpr) h += bdComposer('返信を書く', { max: 2000, pre: '<div class="qrs" id="qrs" hidden>' + QRS.map(function (t) { return '<button type="button" class="qrq" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' });
@@ -3800,6 +3827,8 @@ function drawMail(m) {
       if (HST_[v] === 'お手伝い完了しました') cf('お手伝い完了で、このチャットをクローズします。お相手との連絡は、できなくなります。(グループのときも、全員分がクローズします)よろしいですか?', run, 'クローズする'); else run();
     };
   }
+  var hgy = $('#hgo-yes'); if (hgy) hgy.onclick = function () { hgy.disabled = true; api('mail_reply', { id: m.id, body: '【状況】今から向かいます', photos: [] }).then(function () { hstSet_(m.id, '今から向かいます'); toast('向かうことをお知らせしました'); mailDetailView(m.id); }).catch(function (e) { hgy.disabled = false; toast(e.message); }); };
+  var hgn = $('#hgo-no'); if (hgn) hgn.onclick = function () { var q = $('#hd-quit'); if (q) q.click(); else toast('下の「やっぱり対応できません」を押してください'); };
   var hq = $('#hd-quit'); if (hq) hq.onclick = function () {
     cf('この助け合いから外れます(チャットからも抜けます)。よろしいですか?', function () {
       api('help_list').then(function (d) { var it = d.items.filter(function (i) { return i.chatId === m.id && i.raised; })[0]; if (!it) throw new Error('この助け合いが見つかりません。画面を更新してください'); return api('help_unraise', { id: it.id }); })
@@ -3814,10 +3843,16 @@ function drawMail(m) {
       lb.disabled = true; toast('現在地を取得しています…');
       navigator.geolocation.getCurrentPosition(function (p) { lb.disabled = false; HL.lat = p.coords.latitude; HL.lng = p.coords.longitude; $('#hd-lt').textContent = '✅ 現在地を入れました'; }, function () { lb.disabled = false; toast('現在地を取得できませんでした。場所を文字で入れてください'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
     };
+    var AI_NM = ['あいさん', 'ゆうさん', 'はるさん', 'そらさん', 'みおさん', 'りくさん', 'ことさん', 'なぎさん'], aiPick = AI_NM[Math.floor(Math.random() * AI_NM.length)];
+    var aiEl = $('#hd-ai'); if (aiEl) aiEl.textContent = '(今回は「' + aiPick + '」になります)';
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=hd-nm]'), function (r) { r.onchange = function () { $('#hd-nick').style.display = r.value === 'txt' && r.checked ? 'block' : 'none'; }; });
     $('#hd-send').onclick = function () {
-      var b = this, place = $('#hd-place').value.trim(), nick = $('#hd-nick').value.trim();
-      if (!nick) return toast('呼び名を入力してください'); if (!place && HL.lat === null) return toast('対象の場所を、現在地か文字で入れてください');
-      var req = { id: m.helpId, place: place, nick: nick, note: $('#hd-note').value }; if (HL.lat !== null) { req.lat = HL.lat; req.lng = HL.lng; }
+      var b = this, place = $('#hd-place').value.trim(), mode = (document.querySelector('input[name=hd-nm]:checked') || {}).value, nick = '';
+      if (mode === 'line') nick = String((S.me && ((S.me.profile && S.me.profile.lineName) || S.me.name || S.me.displayName)) || '').replace(/\s*[(（].*$/, '').trim() || '依頼者';
+      else if (mode === 'ai') nick = aiPick; else nick = $('#hd-nick').value.trim();
+      if (!nick) return toast('ニックネームを入力してください'); if (!place && HL.lat === null) return toast('場所の目印を、現在地か文字で入れてください');
+      var note = $('#hd-note').value.trim(), house = $('#hd-house').value.trim();
+      var req = { id: m.helpId, place: place, nick: nick, note: (note || '') + (house ? (note ? '\n' : '') + '現在の家屋の状態: ' + house : '') }; if (HL.lat !== null) { req.lat = HL.lat; req.lng = HL.lng; }
       b.disabled = true; api('help_detail', req).then(function () { toast('チャットに送りました'); mailDetailView(m.id); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
   }
