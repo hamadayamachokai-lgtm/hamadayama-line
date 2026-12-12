@@ -1105,7 +1105,7 @@ function hubStrip_() {
 }
 function sub(title, body, backTo) {
   setView('<div class="top"><button class="back" id="bk" aria-label="戻る">' + svg('back').replace('<svg', '<svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"') + '</button><h1>' + esc(title) + '</h1><span class="pad-r"></span></div><div class="pad">' + body + '</div>');
-  var h0 = (location.hash || '').replace('#', '').split('/')[0]; if (/^(a_mama|a_approve|a_sched|a_event|o_kanban)$/.test(h0) && (!backTo || backTo === 'officer' || backTo === 'home')) backTo = 'a_line';   // 申請・管理の中の画面は、戻るで「申請・管理」へ
+  var h0 = (location.hash || '').replace('#', '').split('/')[0]; if (/^(a_mama|a_approve|a_sched|a_event|o_kanban|a_evapp)$/.test(h0) && (!backTo || backTo === 'officer' || backTo === 'home')) backTo = 'a_line';   // 申請・管理の中の画面は、戻るで「申請・管理」へ
   $('#bk').onclick = function () { go(backTo || 'home'); };
   try { hubStrip_(); } catch (e) { console.error(e); }
 }
@@ -1525,7 +1525,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-02 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2555,7 +2555,7 @@ function hubView_(title, items) {
 }
 /* ---------- 申請・管理(トップ): ボタンの一覧と、速報レポート(申請・問い合わせの新しい7件) ---------- */
 function lineHubView() {
-  var me = S.me || {}, T = [['a_mama', 'ママ入店', 'a_mama'], ['a_approve', '承認申請', 'a_approve'], ['a_sched', '予定表登録', 'a_sched'], ['a_event', 'イベント日', 'a_event'], ['o_kanban', '捨て看板', 'o_kanban']];
+  var me = S.me || {}, T = [['a_mama', 'ママ入店', 'a_mama'], ['a_approve', '承認申請', 'a_approve'], ['a_sched', '予定表登録', 'a_sched'], ['a_event', 'イベント日', 'a_event'], ['o_kanban', '捨て看板', 'o_kanban'], ['a_evapp', '申込管理', 'a_paper']];
   var tile = function (t) { var n = t[0] === 'a_approve' ? (+me.notifN || 0) : 0; return '<button type="button" data-lh="' + t[0] + '" style="all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(16,24,40,.12);padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-height:104px;justify-content:center">' + (n ? '<b style="position:absolute;top:6px;right:8px;background:#d9534f;color:#fff;border-radius:11px;min-width:22px;padding:0 6px;font-size:13px;line-height:22px">' + n + '</b>' : '') + '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#b5322d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[t[2]] + '</svg><span style="font-size:14px;font-weight:800;line-height:1.3;color:#333">' + esc(t[1]) + '</span></button>'; };
   sub('申請・管理', '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 14px">' + T.map(tile).join('') + '</div>' +
     '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><h2 style="margin:0;flex:1;text-align:center;font-size:17px;padding-left:64px">速報レポート</h2><button type="button" id="lhmore" style="all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid #cbd5e1;color:#475569;white-space:nowrap">これ以上見る ›</button></div><div id="lhrep"><p class="muted" style="margin:0">読み込み中…</p></div></div>', 'home');
@@ -2569,6 +2569,111 @@ function lineHubView() {
     }).join('') : '<p class="muted" style="margin:0;text-align:center">新しい申請・問い合わせはありません 👍</p>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-lhg]'), function (b) { b.onclick = function () { var k = b.dataset.lhg; go(k === 'approve' ? 'a_approve' : k === 'todoke' ? 'o_circlog' : 'mail/' + b.dataset.id); }; });
   }).catch(function (e) { var b = $('#lhrep'); if (b) b.innerHTML = '<p class="muted" style="margin:0">' + esc(e.message || '読み込めませんでした') + '</p>'; });
+}
+/* ---------- 申込の管理(祭礼・演芸会): 一覧・編集・削除・手動登録。編集したら、変更のお知らせメールを(確認してから)送れる ---------- */
+var EA = { ev: '祭礼', year: 0, d: null, q: '', mode: 'list', f: null, mail: null };
+function evAppsView() {
+  EA.mode = 'list'; EA.f = null; EA.mail = null; EA.q = '';
+  sub('申込の管理', '<div id="eab"><div class="skel" style="height:240px"></div></div>', 'a_line');
+  eaLoad();
+}
+function eaLoad(then) {
+  api('a_evapp_list', { event: EA.ev, year: EA.year || undefined }).then(function (d) { EA.d = d; EA.year = d.year; (then || eaDraw)(); })
+    .catch(function (e) { var b = $('#eab'); if (b) b.innerHTML = '<div class="card"><p style="margin:0">' + esc(e.message || '読み込めませんでした') + '</p></div>'; });
+}
+function eaDraw() {
+  var box = $('#eab'), d = EA.d; if (!box || !d) return;
+  if (EA.mode === 'form') return eaForm(); if (EA.mode === 'mail') return eaMail();
+  var yrs = [d.cur, d.cur - 1, d.cur - 2];
+  box.innerHTML = '<div class="seg" style="margin:0 0 8px">' + ['祭礼', '演芸会'].map(function (n) { return '<button type="button" data-eev="' + n + '" aria-pressed="' + (n === EA.ev) + '">' + n + '</button>'; }).join('') + '</div>' +
+    '<div style="display:flex;gap:8px;margin:0 0 8px"><select class="inp" id="eay" style="flex:0 0 110px">' + yrs.map(function (y) { return '<option value="' + y + '"' + (y === d.year ? ' selected' : '') + '>' + y + '年度</option>'; }).join('') + '</select><input class="inp" id="eaq" type="search" placeholder="🔍 名前・会員番号で探す" value="' + esc(EA.q) + '" style="flex:1;min-width:0"></div>' +
+    '<button type="button" class="btn" id="eaadd" style="margin:0 0 10px">＋ 手動で申込を登録する</button><div id="eal"></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-eev]'), function (b) { b.onclick = function () { EA.ev = b.dataset.eev; EA.q = ''; eaLoad(); }; });
+  $('#eay').onchange = function () { EA.year = +this.value; eaLoad(); };
+  $('#eaq').oninput = function () { EA.q = this.value; eaList(); };
+  $('#eaadd').onclick = function () { EA.f = { isNew: true, ev: EA.ev, no: '', name: '', way: EA.d.ways[EA.d.ways.length - 1], units: '1', people: [{ n: '', g: '' }], guardian: '', email: '', note: '', cands: null }; EA.mode = 'form'; eaDraw(); };
+  eaList();
+}
+function eaList() {
+  var d = EA.d, el = $('#eal'); if (!el) return;
+  var q = EA.q.replace(/[\s　]/g, '').toLowerCase(), rows = [];
+  d.items.forEach(function (x, i) { var hay = (x.name + x.no + x.guardian + x.people.map(function (p) { return p.n; }).join('')).replace(/[\s　]/g, '').toLowerCase(); if (!q || hay.indexOf(q) >= 0) rows.push(i); });
+  el.innerHTML = '<p class="small" style="margin:0 0 6px">' + d.year + '年度 ' + esc(d.event) + ' の申込 ' + d.total + '件' + (q ? '(' + rows.length + '件を表示)' : '') + '</p>' + (rows.length ? rows.map(function (i) {
+    var x = d.items[i];
+    return '<div class="card" style="margin:0 0 8px;padding:12px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">' + esc(x.name || '(名前なし)') + '</b><span class="small">' + esc(x.no) + '</span><span class="tag" style="position:static;font-size:11px">' + esc(x.way) + '</span>' + (x.recv ? '<span class="tag" style="position:static;font-size:11px;background:#e3f4e8;color:#1c6b3a">受取済</span>' : '') + '</div>' +
+      '<div style="font-size:14px;margin:4px 0">' + x.units + '個' + (x.people.length ? ' ・ ' + esc(x.people.map(function (p) { return p.n + (p.g ? '(' + p.g + ')' : ''); }).join('、')) : '') + '</div>' +
+      (x.email ? '<div class="small">' + esc((x.guardian ? x.guardian + ' ' : '') + x.email) + '</div>' : '') + (x.note ? '<div class="small">備考: ' + esc(x.note) + '</div>' : '') +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="sbtn" data-eed="' + i + '" style="flex:1;min-height:44px">編集</button><button type="button" class="sbtn" data-edl="' + i + '" style="flex:1;min-height:44px;color:#b5322d">削除</button></div></div>';
+  }).join('') : '<div class="card"><p class="muted" style="margin:0">申込はありません。</p></div>');
+  Array.prototype.forEach.call(el.querySelectorAll('[data-eed]'), function (b) { b.onclick = function () {
+    var x = d.items[+b.dataset.eed]; EA.f = { isNew: false, id: x.id, ev: x.event, no: x.no, name: x.name, way: x.way, units: String(x.units), people: x.people.length ? x.people.map(function (p) { return { n: p.n, g: p.g }; }) : [{ n: '', g: '' }], guardian: x.guardian, email: x.email, note: x.note }; EA.mode = 'form'; eaDraw(); }; });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-edl]'), function (b) { b.onclick = function () {
+    var x = d.items[+b.dataset.edl];
+    cf('「' + (x.name || '') + '」さんの' + x.event + 'の申込(' + x.units + '個)を削除します。元に戻せません。' + (x.recv ? '\n※お菓子は、受け取り済みになっています。' : '') + '\nよろしいですか?', function () {
+      api('a_evapp_delete', { id: x.id }).then(function () { toast('削除しました'); eaLoad(); }).catch(function (e) { toast(e.message); }); }, '削除する'); }; });
+}
+function eaRead() {
+  var f = EA.f; if (!f) return;
+  var u = $('#eau'); if (u) f.units = u.value; var g = $('#eag'); if (g) f.guardian = g.value; var m = $('#eam'); if (m) f.email = m.value; var n = $('#ean'); if (n) f.note = n.value; var w = $('#eaw'); if (w) f.way = w.value;
+  f.people.forEach(function (p, i) { var a = $('#eap' + i), b = $('#eag' + i); if (a) p.n = a.value; if (b) p.g = b.value; });
+}
+function eaForm() {
+  var box = $('#eab'), f = EA.f, fes = f.ev === '祭礼';
+  if (f.isNew && !f.no) {   // 手動登録の1番目: 会員を探す
+    box.innerHTML = '<div class="card"><h2 style="margin:0 0 8px">' + esc(f.ev) + 'の申込を、手動で登録</h2><p class="sq" style="margin:0 0 8px">① どなたの申込ですか?(会員の名前を入れて探します)</p><div style="display:flex;gap:8px"><input class="inp" id="eamq" maxlength="30" placeholder="名前(一部でOK)" style="flex:1;min-width:0"><button type="button" class="btn" id="eamb" style="margin:0;flex:0 0 auto">探す</button></div><div id="eamr" style="margin-top:8px"></div><button type="button" class="sbtn" id="eaback" style="margin-top:10px">やめる</button></div>';
+    $('#eaback').onclick = function () { EA.mode = 'list'; EA.f = null; eaDraw(); };
+    var go2 = function () {
+      var q = $('#eamq').value.trim(); if (!q) return;
+      api('a_evapp_member', { q: q }).then(function (r) {
+        $('#eamr').innerHTML = r.cands.length ? r.cands.map(function (c, i) { return '<button type="button" class="sbtn" data-eac="' + i + '" style="display:block;width:100%;text-align:left;margin:0 0 6px;min-height:48px">' + esc(c.name) + ' <span class="small">(' + esc(c.no) + ' ・ ' + esc(c.district) + ' ' + esc(c.group) + ')</span></button>'; }).join('') : '<p class="muted" style="margin:0">見つかりませんでした</p>';
+        Array.prototype.forEach.call(box.querySelectorAll('[data-eac]'), function (b) { b.onclick = function () { var c = r.cands[+b.dataset.eac]; f.no = c.no; f.name = c.name; eaForm(); }; });
+      }).catch(function (e) { toast(e.message); });
+    };
+    $('#eamb').onclick = go2; $('#eamq').onkeydown = function (e) { if (e.key === 'Enter') go2(); };
+    return;
+  }
+  var ppl = f.people.map(function (p, i) {
+    return '<div style="display:flex;gap:6px;margin:0 0 6px"><input class="inp" id="eap' + i + '" maxlength="30" placeholder="参加者の名前" value="' + esc(p.n) + '" style="flex:2;min-width:0">' + (fes ? '<input class="inp" id="eag' + i + '" maxlength="20" placeholder="学年" value="' + esc(p.g) + '" style="flex:1;min-width:0">' : '') + '<button type="button" class="sbtn" data-eapx="' + i + '" aria-label="この参加者を外す" style="flex:0 0 44px">×</button></div>';
+  }).join('');
+  box.innerHTML = '<div class="card"><h2 style="margin:0 0 4px">' + esc(f.ev) + 'の申込を' + (f.isNew ? '登録' : '編集') + '</h2><p style="margin:0 0 10px"><b>' + esc(f.name) + '</b> <span class="small">(' + esc(f.no) + ')</span></p>' +
+    (f.isNew ? '<label class="small">申し込みの経路</label><select class="inp" id="eaw" style="margin:0 0 10px">' + EA.d.ways.map(function (w) { return '<option' + (w === f.way ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select>' : '') +
+    '<label class="small">申込の個数</label><input class="inp" id="eau" type="tel" inputmode="numeric" maxlength="3" value="' + esc(f.units) + '" style="margin:0 0 10px">' +
+    '<label class="small">参加者' + (fes ? '(名前と学年)' : '') + '</label>' + ppl + '<button type="button" class="sbtn" id="eapadd" style="margin:0 0 10px">＋ 参加者を追加</button>' +
+    (fes ? '<label class="small">保護者のお名前</label><input class="inp" id="eag" maxlength="40" value="' + esc(f.guardian) + '" style="margin:0 0 10px"><label class="small">連絡先メールアドレス</label><input class="inp" id="eam" type="email" maxlength="100" value="' + esc(f.email) + '" style="margin:0 0 10px">' : '') +
+    '<label class="small">備考</label><input class="inp" id="ean" maxlength="200" value="' + esc(f.note) + '" style="margin:0 0 12px">' +
+    '<button type="button" class="btn" id="easave">' + (f.isNew ? '登録する' : '保存する') + '</button><button type="button" class="sbtn" id="eaback" style="margin-top:8px;width:100%">やめる</button>' + (f.isNew ? '' : '<p class="small" style="margin:8px 0 0">保存したあと、変更をお知らせするメールを送るかどうか、確認の画面が出ます。</p>') + '</div>';
+  $('#eaback').onclick = function () { EA.mode = 'list'; EA.f = null; eaDraw(); };
+  $('#eapadd').onclick = function () { eaRead(); if (f.people.length >= 10) return toast('10人までです'); f.people.push({ n: '', g: '' }); eaForm(); };
+  Array.prototype.forEach.call(box.querySelectorAll('[data-eapx]'), function (b) { b.onclick = function () { eaRead(); f.people.splice(+b.dataset.eapx, 1); if (!f.people.length) f.people.push({ n: '', g: '' }); eaForm(); }; });
+  var save = function (force) {
+    eaRead(); var sb = $('#easave'); sb.disabled = true;
+    api('a_evapp_save', { id: f.isNew ? '' : f.id, event: f.ev, year: EA.d.year, memberNo: f.no, way: f.way, units: f.units, people: f.people, guardian: f.guardian, email: f.email, note: f.note, force: force ? 1 : 0 }).then(function (r) {
+      if (r.duplicate) { sb.disabled = false; return cf(r.message + 'それでも、追加で登録しますか?', function () { save(true); }, '追加で登録する'); }
+      if (f.isNew) { toast('登録しました'); EA.mode = 'list'; EA.f = null; return eaLoad(); }
+      EA.mail = r.draft; EA.mailTouched = false; EA.mode = 'mail'; EA.f = null; toast('保存しました'); eaLoad(function () { eaDraw(); });
+    }).catch(function (e) { sb.disabled = false; toast(e.message); });
+  };
+  $('#easave').onclick = function () { save(false); };
+}
+function eaMail() {
+  var box = $('#eab'), m = EA.mail, noTo = !m.to;
+  box.innerHTML = '<div class="card"><h2 style="margin:0 0 4px">変更のお知らせメール</h2><p class="small" style="margin:0 0 10px">申込を保存しました。お申込みの方に、変更をお知らせするメールを送りますか?<br>内容を確認して、下のボタンを選んでください。</p>' +
+    (noTo ? '<p style="margin:0 0 8px;color:#b5322d;font-size:14px">連絡先のメールアドレスが登録されていません。送る場合は、「編集」で宛先を入れてください。</p>' : '') +
+    '<label class="small">宛先</label><input class="inp" id="emto" type="email" value="' + esc(m.to) + '" disabled style="margin:0 0 8px"><label class="small">件名</label><input class="inp" id="emsj" value="' + esc(m.subject) + '" disabled style="margin:0 0 8px">' +
+    '<label class="small">本文</label><textarea class="inp" id="embd" rows="14" disabled style="width:100%;box-sizing:border-box;line-height:1.6">' + esc(m.body) + '</textarea>' +
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" id="emsend" style="flex:2 1 150px;margin:0">送信する</button><button type="button" class="sbtn" id="emedit" style="flex:1 1 90px;min-height:48px">編集</button><button type="button" class="sbtn" id="emno" style="flex:1 1 110px;min-height:48px">送信しない</button></div></div>';
+  var unlock = function () { ['#emto', '#emsj', '#embd'].forEach(function (q) { $(q).disabled = false; }); $('#emedit').style.display = 'none'; $('#embd').focus(); };
+  if (noTo) unlock();
+  $('#emedit').onclick = unlock;
+  $('#emno').onclick = function () { toast('メールは送らず、編集だけ保存しました'); EA.mode = 'list'; EA.mail = null; eaDraw(); };
+  $('#emsend').onclick = function () {
+    var to = $('#emto').value.trim(), sj = $('#emsj').value.trim(), bd = $('#embd').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { unlock(); return toast('宛先のメールアドレスを入れてください'); }
+    cf(to + ' に、このメールを送ります。よろしいですか?', function () {
+      var b = $('#emsend'); b.disabled = true;
+      api('a_evapp_mail', { to: to, subject: sj, body: bd }).then(function () { toast('メールを送りました'); EA.mode = 'list'; EA.mail = null; eaDraw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    }, '送信する');
+  };
 }
 function calHubView() { hubView_('カレンダー管理', [['a_event', 'イベント登録', '祭礼・演芸会などの日付と、予約の受付期間', 0], ['a_sched', '予定の登録', '役員の予定(会議・行事)を登録・直します', 0]]); }
 /* ---------- 田辺へ通知(管理者の受け箱): 管理者宛に届いた未対応のものを、ここで返信・対応完了 ---------- */
@@ -8265,7 +8370,7 @@ function route() {
   try { profAsk_(); } catch (e) { /* 無視 */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
-  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
+  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
   HUBG_ = HUBMAP_[h] && (!HUBS_[HUBMAP_[h]].admin || isAdmin()) ? HUBMAP_[h] : null; if (HUBG_) { try { localStorage.setItem('hmtHub_' + HUBG_, HUBALIAS_[h] || h); } catch (e) { /* なくても動く */ } }
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
@@ -8283,7 +8388,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
