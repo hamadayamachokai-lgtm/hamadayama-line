@@ -1528,7 +1528,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-09 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2328,7 +2328,7 @@ function docFileView(id, no, label) {
 function askChoice(title, options, note) {
   return new Promise(function (ok) {
     var el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = '<div class="box"><h3>' + esc(title) + '</h3>' + (note ? '<p class="muted" style="margin:0 0 10px">' + esc(note) + '</p>' : '') + options.map(function (o, i) { return '<button class="sbtn" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') + '<button class="sbtn" data-i="-1" style="border-color:var(--line);color:var(--sub)">やめる</button></div>';
+    el.innerHTML = '<div class="box"><h3>' + esc(title) + '</h3>' + (note ? '<p class="muted" style="margin:0 0 10px;white-space:pre-line">' + esc(note) + '</p>' : '') + options.map(function (o, i) { return '<button class="sbtn" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') + '<button class="sbtn" data-i="-1" style="border-color:var(--line);color:var(--sub)">やめる</button></div>';
     document.body.appendChild(el);
     function done(v) { document.body.removeChild(el); ok(v); }
     el.onclick = function (e) { if (e.target === el) done(null); };
@@ -2574,7 +2574,16 @@ function lineHubView() {
   }).catch(function (e) { var b = $('#lhrep'); if (b) b.innerHTML = '<p class="muted" style="margin:0">' + esc(e.message || '読み込めませんでした') + '</p>'; });
 }
 /* ---------- 区提出予定表(管理者): 日付をまとめて選んで登録・LINE表示カレンダーと共有・並びは日付順・非表示・メール/PDF ---------- */
-var KU = { d: null, desc: false, hid: false, past: false, mail: false, f: null };
+/* ---- 似た予定(重複かも)の確認。サーバーが「似ている」と返したら、出すか・除くか・やめるかを聞く ---- */
+function dupAsk_(dups, multi) {
+  var note = dups.slice(0, 4).map(function (d) { return '・' + d.label + '\n  ← すでにある: ' + d.like[0]; }).join('\n') + (dups.length > 4 ? '\n…ほか' + (dups.length - 4) + '件' : '');
+  var opts = multi ? ['似ているものを除いて進める', 'そのまま全部進める', 'やめる'] : ['そのまま進める', 'やめる'];
+  return askChoice('すでに登録のあるこの予定と似ています(重複かもしれません)。進めますか?', opts, note).then(function (c) { return c === opts[0] && multi ? 'skip' : c === opts[multi ? 1 : 0] ? 'all' : null; });
+}
+function dupRun_(fn, multi) { return fn('').then(function (r) { return r && r.dups ? dupAsk_(r.dups, multi).then(function (m) { return m ? fn(m) : null; }) : r; }); }
+function simKey(v) { return String(v == null ? '' : v).normalize('NFKC').replace(/[\s　・,、。\-()\[\]【】「」]/g, '').toLowerCase(); }
+function simEv(x, y) { var a = simKey(x.title), b = simKey(y.title); return x.date === y.date && ((a && b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) || (!!x.start && x.start === y.start && !!x.place && simKey(x.place) === simKey(y.place))); }
+var KU = { d: null, desc: false, hid: false, past: false, mail: false, f: null, sel: {}, pick: false, addLine: false, off: {} };
 var KU_TIMES = [['18:00', '21:00'], ['10:00', '17:00'], ['09:00', '12:00']];
 function kuMd_(e) { return (+e.date.slice(5, 7)) + '/' + (+e.date.slice(8)) + '(' + e.dow + ')'; }
 function kuView() {
@@ -2586,15 +2595,27 @@ function kuDraw_() {
   var list = all.filter(function (e) { return (KU.hid || !e.hidden) && (KU.past || e.date >= td); }); if (KU.desc) list = list.slice().reverse();
   var tg = function (k, lab, on) { return '<button type="button" data-kt="' + k + '" aria-pressed="' + !!on + '">' + lab + '</button>'; };
   var h = '<button type="button" class="btn" id="kuadd" style="margin:0 0 10px">＋ 予定を追加(日付をまとめて選べます)</button>' +
-    '<div class="chips" style="margin-bottom:8px">' + tg('desc', KU.desc ? '並び: 新しい順 ↓' : '並び: 古い順 ↑', true) + tg('past', '過去も見る', KU.past) + tg('hid', '非表示も見る(' + nh + ')', KU.hid) + tg('mail', '✉ メール・PDFで送る', KU.mail) + '</div>';
+    '<div class="chips" style="margin-bottom:8px">' + tg('desc', KU.desc ? '並び: 新しい順 ↓' : '並び: 古い順 ↑', true) + tg('past', '過去も見る', KU.past) + tg('hid', '非表示も見る(' + nh + ')', KU.hid) + tg('pick', '☑ まとめて選ぶ', KU.pick) + tg('mail', '✉ メール・PDFで送る', KU.mail) + '</div>';
+  if (KU.pick) h += '<div class="card" style="padding:10px;position:sticky;top:0;z-index:5"><div class="small" style="margin:0 0 6px"><b id="kucnt">' + Object.keys(KU.sel).length + '件 選択中</b>(下の□で選びます)</div><div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="sbtn" id="kuall" style="flex:1 1 40%;min-height:44px;font-size:13px">表示中を全部選ぶ</button><button type="button" class="sbtn" id="kunone" style="flex:1 1 40%;min-height:44px;font-size:13px">選びなおす</button><button type="button" class="btn" id="kuon" style="margin:0;flex:1 1 45%;min-height:44px;font-size:13px">選んだものをLINEにも出す</button><button type="button" class="sbtn" id="kuoff" style="flex:1 1 45%;min-height:44px;font-size:13px">LINEからはずす</button></div></div>';
   if (KU.mail) {
     var ml = ''; try { ml = localStorage.getItem('kuMail') || ''; } catch (e) { ml = ''; }
-    h += '<div class="card" style="padding:12px"><div class="small" style="font-weight:700;margin:0 0 6px">区への提出予定表を、メールで送る(今日以降・非表示を除く)</div><input class="inp" id="kumail" type="email" inputmode="email" placeholder="送り先メールアドレス" value="' + esc(ml || 'masato.andokikaku@gmail.com') + '" style="width:100%;box-sizing:border-box;margin:0 0 6px"><label style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="kupdf" checked> PDFも添付する</label><button type="button" class="btn" id="kusend" style="margin:0">送る</button></div>';
+    var mk = all.filter(function (e) { return !e.hidden && e.date >= td; }).map(function (e) { return { k: 'k' + e.id, e: e, src: '区' }; });
+    if (KU.addLine) mk = mk.concat((d.line || []).map(function (e) { return { k: 'l' + e.id, e: e, src: 'LINE' }; }));
+    mk.sort(function (a, b2) { return (a.e.date + (a.e.start || '')) < (b2.e.date + (b2.e.start || '')) ? -1 : 1; });
+    var seen = [];
+    h += '<div class="card" style="padding:12px"><div class="small" style="font-weight:700;margin:0 0 6px">区への提出予定表を、メールで送る(日付順)</div>' +
+      '<button type="button" class="sbtn" id="kuaddl" style="min-height:44px;margin:0 0 8px;width:100%">' + (KU.addLine ? '✓ LINEでの予定表を追記しています(押すとはずす)' : '＋ LINEでの予定表を追記する') + '</button>' +
+      '<div class="small" style="margin:0 0 4px">□をはずした予定は、メール・PDFに出しません(重複は自動で1つにまとめます)</div><div style="max-height:260px;overflow:auto;border:1px solid #eef0f3;border-radius:8px;padding:4px 8px;margin:0 0 8px">' +
+      (mk.length ? mk.map(function (x) {
+        var dup = seen.some(function (y) { return simEv(y, x.e); }); seen.push(x.e);
+        return '<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #f3f4f6;font-size:13px"><input type="checkbox" data-mk="' + esc(x.k) + '"' + (KU.off[x.k] ? '' : ' checked') + ' style="margin-top:3px"><span style="flex:1;min-width:0"><b>' + kuMd_(x.e) + '</b> ' + esc(x.e.start ? x.e.start + (x.e.end ? '〜' + x.e.end : '') : '') + ' ' + esc(x.e.title) + (x.e.place ? ' <span class="muted">' + esc(x.e.place) + '</span>' : '') + ' <span class="tag" style="position:static;font-size:10px">' + x.src + '</span>' + (dup ? ' <span class="tag" style="position:static;font-size:10px;background:#fde8e8;color:#b5322d">重複</span>' : '') + '</span></label>';
+      }).join('') : '<p class="muted" style="margin:6px 0">送る予定がありません</p>') + '</div>' +
+      '<input class="inp" id="kumail" type="email" inputmode="email" placeholder="送り先メールアドレス" value="' + esc(ml || 'masato.andokikaku@gmail.com') + '" style="width:100%;box-sizing:border-box;margin:0 0 6px"><label style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="kupdf" checked> PDFも添付する</label><button type="button" class="btn" id="kusend" style="margin:0">送る</button></div>';
   }
   var last = '';
   h += list.length ? list.map(function (e) {
     var m = e.date.slice(0, 7), hd = m !== last ? '<h2 style="margin:12px 4px 6px;font-size:16px">' + (+m.slice(0, 4)) + '年' + (+m.slice(5)) + '月</h2>' : ''; last = m;
-    return hd + '<div class="card" style="margin:0 0 8px;padding:12px;' + (e.hidden || e.date < td ? 'opacity:.62' : '') + '"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">' + kuMd_(e) + '</b><span class="small">' + esc(e.start ? e.start + (e.end ? '〜' + e.end : '') : '時間未定') + '</span>' +
+    return hd + '<div class="card" style="margin:0 0 8px;padding:12px;' + (e.hidden || e.date < td ? 'opacity:.62' : '') + '"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + (KU.pick ? '<input type="checkbox" data-kc="' + esc(e.id) + '"' + (KU.sel[e.id] ? ' checked' : '') + ' style="width:22px;height:22px">' : '') + '<b style="font-size:16px">' + kuMd_(e) + '</b><span class="small">' + esc(e.start ? e.start + (e.end ? '〜' + e.end : '') : '時間未定') + '</span>' +
       (e.share ? '<span class="tag" style="position:static;font-size:11px;background:#e3f4e8;color:#1c6b3a">LINE共有</span>' : '') + (e.hidden ? '<span class="tag" style="position:static;font-size:11px">非表示</span>' : '') + '</div>' +
       '<div style="font-size:15px;margin:4px 0">' + esc(e.title) + '</div>' + (e.place ? '<div class="small">会場: ' + esc(e.place) + '</div>' : '') + (e.memo ? '<div class="small" style="white-space:pre-wrap">備考: ' + esc(e.memo) + '</div>' : '') +
       '<div style="display:flex;gap:5px;margin-top:8px"><button type="button" class="sbtn" data-ke="' + esc(e.id) + '" style="flex:1;min-height:44px;padding:0 2px;font-size:13px">編集</button><button type="button" class="sbtn" data-ks="' + esc(e.id) + '" style="flex:1.5;min-height:44px;padding:0 2px;font-size:13px">' + (e.share ? 'LINE共有をはずす' : 'LINEにも出す') + '</button><button type="button" class="sbtn" data-kh="' + esc(e.id) + '" style="flex:1.1;min-height:44px;padding:0 2px;font-size:13px">' + (e.hidden ? '表示する' : '非表示') + '</button><button type="button" class="sbtn" data-kd="' + esc(e.id) + '" style="flex:1;min-height:44px;padding:0 2px;font-size:13px;color:#b5322d">削除</button></div></div>';
@@ -2609,9 +2630,22 @@ function kuDraw_() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-ks]'), function (b) { b.onclick = function () { var e = byId[b.dataset.ks]; api('a_ku_mark', { id: e.id, share: !e.share }).then(rl(e.share ? 'LINEの予定からはずしました' : 'LINEの予定にも出しました')).catch(er); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-kh]'), function (b) { b.onclick = function () { var e = byId[b.dataset.kh]; api('a_ku_mark', { id: e.id, hidden: !e.hidden }).then(rl(e.hidden ? '表示にしました' : '非表示にしました')).catch(er); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-kd]'), function (b) { b.onclick = function () { var e = byId[b.dataset.kd]; cf('「' + kuMd_(e) + ' ' + e.title + '」を削除します。' + (e.share ? 'LINEの役員予定からも消えます。' : '') + 'よろしいですか?', function () { api('a_ku_delete', { id: e.id }).then(rl('削除しました')).catch(er); }, '削除する'); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-kc]'), function (b) { b.onchange = function () { if (b.checked) KU.sel[b.dataset.kc] = 1; else delete KU.sel[b.dataset.kc]; $('#kucnt').textContent = Object.keys(KU.sel).length + '件 選択中'; }; });
+  if ($('#kuall')) $('#kuall').onclick = function () { list.forEach(function (e) { KU.sel[e.id] = 1; }); kuDraw_(); };
+  if ($('#kunone')) $('#kunone').onclick = function () { KU.sel = {}; kuDraw_(); };
+  var many = function (share) {
+    var ids = Object.keys(KU.sel); if (!ids.length) return toast('予定を選んでください(□にチェック)');
+    dupRun_(function (dup) { return api('a_ku_mark_many', { ids: ids, share: share, dup: dup }); }, true).then(function (r) { if (!r) return; KU.sel = {}; toast((share ? 'LINEにも出しました' : 'LINEからはずしました') + '(' + r.done + '件' + (r.skipped ? '・似ている ' + r.skipped + '件は飛ばしました' : '') + ')'); kuView(); }).catch(er);
+  };
+  if ($('#kuon')) $('#kuon').onclick = function () { many(true); };
+  if ($('#kuoff')) $('#kuoff').onclick = function () { many(false); };
+  if ($('#kuaddl')) $('#kuaddl').onclick = function () { KU.addLine = !KU.addLine; kuDraw_(); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mk]'), function (b) { b.onchange = function () { if (b.checked) delete KU.off[b.dataset.mk]; else KU.off[b.dataset.mk] = 1; }; });
   if ($('#kusend')) $('#kusend').onclick = function () {
     var to = $('#kumail').value.trim(), pdf = $('#kupdf').checked; if (!to) return toast('送り先のメールアドレスを入れてください');
-    cf(to + ' に、区への提出予定表を送ります' + (pdf ? '(PDF付き)' : '') + '。よろしいですか?', function () { try { localStorage.setItem('kuMail', to); } catch (e) { /* 記憶できなくてもよい */ } api('a_ku_mail', { to: to, pdf: pdf, note: '' }).then(function (r) { toast('送りました(' + r.n + '件)'); }).catch(er); }, '送る');
+    var ids = [], lids = []; Array.prototype.forEach.call(document.querySelectorAll('[data-mk]'), function (b) { if (!b.checked) return; var k = b.dataset.mk; (k.charAt(0) === 'k' ? ids : lids).push(k.slice(1)); });
+    if (!ids.length && !lids.length) return toast('送る予定を選んでください');
+    cf(to + ' に、区への提出予定表(' + (ids.length + lids.length) + '件・日付順)を送ります' + (pdf ? '(PDF付き)' : '') + '。よろしいですか?', function () { try { localStorage.setItem('kuMail', to); } catch (e) { /* 記憶できなくてもよい */ } api('a_ku_mail', { to: to, pdf: pdf, note: '', ids: ids, lineIds: lids }).then(function (r) { toast('送りました(' + r.n + '件' + (r.dup ? '・重複 ' + r.dup + '件は1つにまとめました' : '') + ')'); }).catch(er); }, '送る');
   };
 }
 /* 登録・編集: ①項目 ②時間 ③会場 ④日付(何日でも) ⑤備考 ⑥LINE共有(初期はON) */
@@ -2657,7 +2691,7 @@ function kuFormDraw_() {
     if (f.ts === 'o') { st = f.st; en = f.en; } else if (f.ts !== 'n') { var q = f.ts.split('|'); st = q[0]; en = q[1]; }
     var pls = f.places.slice(); if (f.po.trim()) pls.push(f.po.trim());
     var req = { id: f.id, start: st, end: en, title: title, place: pls.join('・'), memo: f.memo.trim(), share: f.share }; if (f.id) req.date = dates[0]; else req.dates = dates;
-    api('a_ku_save', req).then(function (r) { toast(f.id ? '直しました' : (r.added + '日分を登録しました' + (r.skipped ? '(同じ予定 ' + r.skipped + '件は飛ばしました)' : ''))); kuView(); }).catch(function (x) { toast(x.message || '失敗しました'); });
+    dupRun_(function (dup) { req.dup = dup; return api('a_ku_save', req); }, !f.id).then(function (r) { if (!r) return; toast(f.id ? '直しました' : (r.added + '日分を登録しました' + (r.skipped ? '(同じ予定 ' + r.skipped + '件は飛ばしました)' : ''))); kuView(); }).catch(function (x) { toast(x.message || '失敗しました'); });
   };
 }
 /* ---------- 申込の管理(祭礼・演芸会): 一覧・編集・削除・手動登録。編集したら、変更のお知らせメールを(確認してから)送れる ---------- */
@@ -4779,8 +4813,8 @@ function schedAdminView(keep) {
       sfRead(); if (!SF.date) return toast('「いつですか?」の日付を選んでください'); if (!SF.title.trim()) return toast('「内容」を入れてください');
       var b = $('#sfsave'); b.disabled = true;
       var body = { date: SF.date, start: SF.start, end: SF.end, title: SF.title.trim(), place: SF.place.trim(), memo: SF.memo.trim(), tags: SF.tags };
-      var pr = SF.id ? api('a_sched_update', Object.assign({ id: SF.id }, body)).then(function () { toast('直しました'); }) : api('a_sched_save', { items: [body] }).then(function (r) { toast(r.added ? '登録しました' : '同じ予定がすでにあります(新しくは作っていません)'); });
-      pr.then(function () { schedAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+      var pr = SF.id ? dupRun_(function (dup) { return api('a_sched_update', Object.assign({ id: SF.id, dup: dup }, body)); }, false) : dupRun_(function (dup) { return api('a_sched_save', { items: [body], dup: dup }); }, false);
+      pr.then(function (r) { if (!r) { b.disabled = false; return; } toast(SF.id ? '直しました' : r.added ? '登録しました' : '同じ予定がすでにあります(新しくは作っていません)'); schedAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
     if ($('#sfcancel')) $('#sfcancel').onclick = function () { schedAdminView(); };
     function drawPv(bad) {
@@ -4791,7 +4825,7 @@ function schedAdminView(keep) {
       Array.prototype.forEach.call($('#spv').querySelectorAll('.x'), function (b) { b.onclick = function () { items.splice(+b.dataset.i, 1); drawPv(bad); }; });
       if ($('#ssave')) $('#ssave').onclick = function () {
         var b = $('#ssave'); b.disabled = true;
-        api('a_sched_save', { items: items }).then(function (r) { toast(r.added + '件を登録しました' + (r.skipped ? '(同じ予定' + r.skipped + '件は新しく作らず)' : '') + (r.noted ? ' 備考' + r.noted + '件を追記' : '')); schedAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+        dupRun_(function (dup) { return api('a_sched_save', { items: items, dup: dup }); }, true).then(function (r) { if (!r) { b.disabled = false; return; } toast(r.added + '件を登録しました' + (r.skipped ? '(同じ予定' + r.skipped + '件は新しく作らず)' : '') + (r.noted ? ' 備考' + r.noted + '件を追記' : '')); schedAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
       };
     }
     $('#sparse').onclick = function () {
