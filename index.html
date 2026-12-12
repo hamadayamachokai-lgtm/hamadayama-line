@@ -1084,7 +1084,7 @@ function navBind_() {
 /* ---------- まとめボタン(町会費・QR・集計・LINE管理): 上の「選択」で中の画面を切りかえる ---------- */
 var HUBS_ = {
   a_fee: { admin: 1, tabs: [['a_feescan', 'スキャン読み込み'], ['o_unpaid', '未納一覧'], ['a_feepdf', '未納PDF']] },
-  o_scan: { tabs: [['o_desk', '受付'], ['o_scanrun', 'スキャン'], ['o_search', '検索'], ['o_recvlist', '読込済み一覧']] },
+  o_scan: { tabs: [['o_desk', '受付'], ['o_scanrun', 'スキャン'], ['o_search', '検索'], ['o_recvlist', '読込済み一覧'], ['q_fee', '町会費', 1], ['q_paper', '演芸会申込書', 1]] },   // 3つめの 1 は、管理者だけ。町会費・演芸会申込書のボタンは、そのまま残す(QRからも開ける)
   a_tally: { admin: 1, tabs: [['o_sum', '集計結果'], ['a_num', '数値管理'], ['o_kuchi', '各種口コミ'], ['a_analytics', 'LINEの分析']] },
   a_keep: { admin: 1, tabs: [['a_flyer', 'イベントチラシ'], ['a_img', '画像格納'], ['a_store', '書類格納']] }
 };
@@ -1093,19 +1093,20 @@ var HUBMAP_ = (function () { var m = {}; Object.keys(HUBS_).forEach(function (g)
 var HUBG_ = null, HIDE_MERGED_ = { a_cal: 1, a_flyer: 1, a_analytics: 1, a_store: 1, a_image: 1 };   // 「LINE管理」「集計」にまとめたボタンは、ホームには出さない
 function hubRedirect_(g) {   // まとめボタンを押したら、さいごに開いた(はじめは1つめ)の画面へ
   var tabs = HUBS_[g].tabs, last = ''; try { last = localStorage.getItem('hmtHub_' + g) || ''; } catch (e) { /* なくても動く */ }
-  var t = tabs.some(function (x) { return x[0] === last && last !== 'o_desk'; }) ? last : (g === 'o_scan' ? 'o_scanrun' : tabs[0][0]);   // 受付は画面いっぱいなので、はじめに開くのは「スキャン」 if (g === 'a_fee' && t === 'o_unpaid') U.only = true;
+  var t = tabs.some(function (x) { return x[0] === last && last !== 'o_desk' && (!x[2] || isAdmin()); }) ? last : (g === 'o_scan' ? 'o_scanrun' : tabs[0][0]);   // 受付は画面いっぱいなので、はじめに開くのは「スキャン」 if (g === 'a_fee' && t === 'o_unpaid') U.only = true;
   location.replace(location.href.split('#')[0] + '#' + t);
 }
 function hubStrip_() {
   if (!HUBG_) return; var g = HUBS_[HUBG_], h = (location.hash || '').replace('#', '').split('/')[0], act = HUBALIAS_[h] || h, me = S.me || {}, bd = { a_approve: +me.notifN || 0, o_kuchi: badgeOf('o_kuchi') || 0 };
   var top = document.querySelector('#app .top'); if (!top) return;
-  top.insertAdjacentHTML('afterend', '<div class="seg" id="hubseg" style="display:flex;overflow-x:auto;margin:10px 16px 0">' + g.tabs.map(function (t) { return '<button type="button" data-hub="' + t[0] + '" aria-pressed="' + (t[0] === act) + '" style="flex:1 0 auto;padding:12px 14px;white-space:nowrap;font-size:15px">' + esc(t[1]) + (bd[t[0]] > 0 ? ' <span style="display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#d9363e;color:#fff;font-size:12px;line-height:18px;text-align:center">' + bd[t[0]] + '</span>' : '') + '</button>'; }).join('') + '</div>');
+  top.insertAdjacentHTML('afterend', '<div class="seg" id="hubseg" style="display:flex;overflow-x:auto;margin:10px 16px 0">' + g.tabs.filter(function (t) { return !t[2] || isAdmin(); }).map(function (t) { return '<button type="button" data-hub="' + t[0] + '" aria-pressed="' + (t[0] === act) + '" style="flex:1 0 auto;padding:12px 14px;white-space:nowrap;font-size:15px">' + esc(t[1]) + (bd[t[0]] > 0 ? ' <span style="display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#d9363e;color:#fff;font-size:12px;line-height:18px;text-align:center">' + bd[t[0]] + '</span>' : '') + '</button>'; }).join('') + '</div>');
   Array.prototype.forEach.call(document.querySelectorAll('#hubseg [data-hub]'), function (b) { b.onclick = function () { var k = b.dataset.hub; if (HUBG_ === 'a_fee') U.only = k === 'o_unpaid'; go(k); }; });
   var on = document.querySelector('#hubseg [aria-pressed=true]'); if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* 無視 */ } }
 }
 function sub(title, body, backTo) {
   setView('<div class="top"><button class="back" id="bk" aria-label="戻る">' + svg('back').replace('<svg', '<svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"') + '</button><h1>' + esc(title) + '</h1><span class="pad-r"></span></div><div class="pad">' + body + '</div>');
   var h0 = (location.hash || '').replace('#', '').split('/')[0]; if (/^(a_mama|a_approve|a_sched|a_event|o_kanban|a_evapp)$/.test(h0) && (!backTo || backTo === 'officer' || backTo === 'home')) backTo = 'a_line';   // 申請・管理の中の画面は、戻るで「申請・管理」へ
+  if (/^(q_fee|q_paper)$/.test(h0)) backTo = 'home';   // QRの中の「町会費」「演芸会申込書」は、戻るでホームへ
   $('#bk').onclick = function () { go(backTo || 'home'); };
   try { hubStrip_(); } catch (e) { console.error(e); }
 }
@@ -1449,7 +1450,8 @@ var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter',
   'a_notify', 'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_keep', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics'];
 var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
-function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key]; }); var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
+function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key] && !(m.key === 'o_kanban' && isAdmin()); });   // 管理者の捨て看板は「申請・管理」に入れたので、ホームには出さない
+  var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
   if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
 function mustKeys_() { var me = S.me; if (isAdmin()) return ['a_notify', 'a_line', 'a_admin'].filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); });   // 管理者の必須ブックマーク: 田辺へ通知・申請・管理・管理システム
@@ -1525,7 +1527,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-05 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-07 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -4496,6 +4498,7 @@ function schedPut(box, ev) {
   var open = box.querySelector('details').open, tmp = document.createElement('div'); tmp.innerHTML = schedCard(ev, true); var nb = tmp.firstChild;
   if (open) nb.querySelector('details').open = true;
   var par = box.parentNode; par.replaceChild(nb, box); schedBind(par);
+  try { calSync_(ev); Array.prototype.forEach.call(document.querySelectorAll('.sch[data-eid="' + ev.id + '"]'), function (o) { if (o !== nb && o.querySelector('details')) { var op = o.querySelector('details').open, t2 = document.createElement('div'); t2.innerHTML = schedCard(ev, true); var n2 = t2.firstChild; if (op) n2.querySelector('details').open = true; o.parentNode.replaceChild(n2, o); schedBind(n2.parentNode); } }); } catch (e) { console.error(e); }   // 同じ予定のカード(カレンダーの下・予定の一覧)も、そろえる
 }
 function readFileData(f) {
   if (/^image\//.test(f.type)) return shrinkImage(f, 1600);
@@ -4545,13 +4548,66 @@ function schedBind(root) {
     };
   });
 }
+/* ---------- 役員の予定: 1週間のカレンダー(左右にスライドで前後の週)。「開く」で月間(前の月・翌月へ)。日をタップで、その日の予定 ---------- */
+var CAL = { mode: 'week', ws: null, y: 0, m: 0, sel: '', map: {} };
+function calYmd_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function calInit_(d) {
+  CAL.map = {}; (d.past || []).concat(d.events || []).forEach(function (e) { (CAL.map[e.date] = CAL.map[e.date] || []).push(e); });
+  var t = new Date(); t.setHours(0, 0, 0, 0); CAL.ws = new Date(t.getFullYear(), t.getMonth(), t.getDate() - t.getDay()); CAL.y = t.getFullYear(); CAL.m = t.getMonth() + 1; CAL.mode = 'week'; CAL.sel = '';
+}
+function calSync_(ev) {   // 回答などで予定が変わったら、カレンダーの持ち分も、画面にある同じ予定のカードも、そろえる
+  Object.keys(CAL.map).forEach(function (k) { CAL.map[k] = CAL.map[k].map(function (e) { return e.id === ev.id ? ev : e; }); });
+}
+function calCell_(ds, dow, big) {
+  var evs = CAL.map[ds] || [], n = evs.length, dots = '', today = ds === sfToday(), on = CAL.sel === ds;
+  for (var i = 0; i < Math.min(n, 3); i++) dots += '<i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 1px;background:' + (evs[i].days < 0 ? '#9ca3af' : '#2563eb') + '"></i>';
+  return '<button type="button" data-cd="' + ds + '" aria-pressed="' + on + '" aria-label="' + (+ds.slice(5, 7)) + '月' + (+ds.slice(8)) + '日' + (n ? ' 予定' + n + '件' : '') + '" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:' + (big ? 70 : 50) + 'px;border-radius:12px;background:' + (today ? '#fde047' : 'transparent') + ';box-shadow:' + (on ? 'inset 0 0 0 2px #2563eb' : 'none') + ';color:' + (dow === 0 ? '#c62828' : dow === 6 ? '#1d4ed8' : '#222') + '">' +
+    (big ? '<span style="font-size:11px;opacity:.75">' + '日月火水木金土'.charAt(dow) + '</span>' : '') + '<b style="font-size:' + (big ? 20 : 16) + 'px;line-height:1">' + (+ds.slice(8)) + '</b><span style="height:8px;line-height:8px">' + dots + '</span></button>';
+}
+function calDraw_() {
+  var box = $('#wk'); if (!box) return;
+  var head, grid = '', c;
+  if (CAL.mode === 'week') {
+    var a = CAL.ws, b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
+    head = (a.getMonth() + 1) + '/' + a.getDate() + ' 〜 ' + (b.getMonth() + 1) + '/' + b.getDate();
+    for (c = 0; c < 7; c++) { var d = new Date(a.getFullYear(), a.getMonth(), a.getDate() + c); grid += calCell_(calYmd_(d), c, true); }
+  } else {
+    head = CAL.y + '年' + CAL.m + '月';
+    var first = new Date(CAL.y, CAL.m - 1, 1).getDay(), n = new Date(CAL.y, CAL.m, 0).getDate();
+    '日月火水木金土'.split('').forEach(function (w, i) { grid += '<span style="text-align:center;font-size:11px;opacity:.75;color:' + (i === 0 ? '#c62828' : i === 6 ? '#1d4ed8' : '#222') + '">' + w + '</span>'; });
+    for (c = 0; c < first; c++) grid += '<span></span>';
+    for (var k = 1; k <= n; k++) grid += calCell_(CAL.y + '-' + ('0' + CAL.m).slice(-2) + '-' + ('0' + k).slice(-2), (first + k - 1) % 7, false);
+  }
+  box.innerHTML = '<div class="card" style="padding:10px 8px;margin:0 0 10px"><div style="display:flex;align-items:center;gap:6px;margin:0 0 8px"><button type="button" class="sbtn" id="calpv" aria-label="前" style="min-height:44px;min-width:44px">‹</button><b style="flex:1;text-align:center;font-size:17px">' + head + '</b><button type="button" class="sbtn" id="calnx" aria-label="次" style="min-height:44px;min-width:44px">›</button><button type="button" class="sbtn" id="calmode" aria-expanded="' + (CAL.mode === 'month') + '" style="min-height:44px;padding:0 12px">' + (CAL.mode === 'week' ? '開く' : '閉じる') + '</button></div>' +
+    '<div id="calg" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;touch-action:pan-y">' + grid + '</div></div>';
+  var step = function (dir) {
+    if (CAL.mode === 'week') CAL.ws = new Date(CAL.ws.getFullYear(), CAL.ws.getMonth(), CAL.ws.getDate() + 7 * dir);
+    else { CAL.m += dir; if (CAL.m > 12) { CAL.m = 1; CAL.y++; } if (CAL.m < 1) { CAL.m = 12; CAL.y--; } }
+    calDraw_();
+  };
+  $('#calpv').onclick = function () { step(-1); }; $('#calnx').onclick = function () { step(1); };
+  $('#calmode').onclick = function () { if (CAL.mode === 'week') { CAL.y = CAL.ws.getFullYear(); CAL.m = CAL.ws.getMonth() + 1 + (CAL.ws.getDate() > 24 ? 1 : 0); if (CAL.m > 12) { CAL.m = 1; CAL.y++; } CAL.mode = 'month'; } else { var t = new Date(); t.setHours(0, 0, 0, 0); CAL.ws = new Date(t.getFullYear(), t.getMonth(), t.getDate() - t.getDay()); CAL.mode = 'week'; } calDraw_(); };
+  var g = $('#calg'), x0 = 0, y0 = 0;   // 右から左へスライド=次、左から右へスライド=前
+  g.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+  g.addEventListener('touchend', function (e) { var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1); }, { passive: true });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-cd]'), function (b) { b.onclick = function () { CAL.sel = CAL.sel === b.dataset.cd ? '' : b.dataset.cd; calDraw_(); }; });
+  calDetail_();
+}
+function calDetail_() {
+  var box = $('#wkd'); if (!box) return; if (!CAL.sel) { box.innerHTML = ''; return; }
+  var evs = CAL.map[CAL.sel] || [], dt = new Date(+CAL.sel.slice(0, 4), +CAL.sel.slice(5, 7) - 1, +CAL.sel.slice(8));
+  box.innerHTML = '<h2 style="margin:0 4px 6px;font-size:17px">' + (+CAL.sel.slice(5, 7)) + '月' + (+CAL.sel.slice(8)) + '日(' + '日月火水木金土'.charAt(dt.getDay()) + ')</h2>' + (evs.length ? evs.map(function (e) {
+    return e.days >= 0 ? schedCard(e, true) : '<div class="sch"><div class="hd"><span>' + esc(e.start ? e.start + (e.end ? '〜' + e.end : '') : '時間未定') + '</span></div><div class="tt">' + esc(e.title) + '</div>' + (e.place ? '<div class="pl">' + esc(e.place) + '</div>' : '') + '</div>';
+  }).join('') : '<p class="muted" style="margin:0 4px 8px">予定はありません</p>');
+  schedBind(box);
+}
 function schedView() {
   sub('役員の予定', '<div class="skel" style="height:220px"></div>', 'officer');
   api('o_sched_list').then(function (d) {
-    var h = '<p class="muted" style="margin:0 4px 8px">役員・管理者だけに表示されます。3日以内の予定は、色つきのバッジでお知らせします(緑=3日前・黄=2日前・赤=前日と当日)。</p>';
+    var h = '<div id="wk"></div><div id="wkd"></div>';
     h += d.events.length ? d.events.map(function (e) { return schedCard(e, true); }).join('') : '<div class="card"><p class="muted" style="margin:0">これからの予定は、まだ登録されていません。</p></div>';
     if (d.admin) h += '<button class="sbtn" id="sgo" style="margin-top:8px">予定を登録・削除する</button>';
-    sub('役員の予定', h, 'officer'); schedBind(document);
+    sub('役員の予定', h, 'officer'); schedBind(document); calInit_(d); calDraw_();
     if (d.admin) $('#sgo').onclick = function () { go('a_sched'); };
   }).catch(function (e) { sub('役員の予定', errCard(e), 'officer'); });
 }
@@ -8382,7 +8438,7 @@ function route() {
   try { profAsk_(); } catch (e) { /* 無視 */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
-  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
+  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
   HUBG_ = HUBMAP_[h] && (!HUBS_[HUBMAP_[h]].admin || isAdmin()) ? HUBMAP_[h] : null; if (HUBG_) { try { localStorage.setItem('hmtHub_' + HUBG_, HUBALIAS_[h] || h); } catch (e) { /* なくても動く */ } }
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
@@ -8400,7 +8456,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
