@@ -1525,7 +1525,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261211-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -4363,7 +4363,7 @@ function schedCard(e, withWho) {
     '<div class="tt">' + esc(e.title) + '</div>' + (e.place ? '<div class="pl">' + esc(e.place) + '</div>' : '') + notesHtml(e) +
     '<div class="ans">' + SANS.map(function (a, i) { return '<button type="button" class="a' + i + (e.mine === a ? ' on' : '') + '" data-a="' + a + '" aria-pressed="' + (e.mine === a) + '">' + a + '</button>'; }).join('') + '</div>' +
     '<div class="cn">参加 ' + e.counts['参加'] + '・不参加 ' + e.counts['不参加'] + '・対象外 ' + e.counts['対象外'] + '・未回答 ' + e.counts['未回答'] + '</div>';
-  h += '<details' + (withWho ? '' : '') + '><summary>だれが参加?</summary>' + ['参加', '不参加', '対象外', '未回答'].map(function (k) { return '<div class="nm"><b>' + k + '</b> ' + (e.names[k].length ? esc(e.names[k].join('、')) : '<span class="muted">なし</span>') + '</div>'; }).join('') + '</details>' + (isAdmin() ? '<button type="button" class="sbtn nadd" style="margin-top:8px">追記・ファイルを付ける</button>' : '') + '</div>';
+  h += '<details' + (withWho ? '' : '') + '><summary>だれが参加?</summary>' + (isAdmin() && e.who ? '<p class="small" style="margin:6px 0">管理者は、ここから代わりに入れられます。(🟢連携OK 🟡しばらく未使用 ⚪未連携)</p>' + e.who.map(function (w) { return '<div class="nm" data-uid="' + esc(w.id) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0"><span style="flex:1 1 130px;min-width:0">' + (w.lk === 'ok' ? '🟢 ' : w.lk === 'old' ? '🟡 ' : '⚪ ') + '<b>' + esc(w.name) + '</b>' + (w.rl ? '<small class="muted"> 再連携済</small>' : '') + '</span>' + [['参加', '出席'], ['対象外', '対象外'], ['不参加', '欠席']].map(function (x) { return '<button type="button" class="sbtn rfb" data-ra="' + x[0] + '" aria-pressed="' + (w.a === x[0]) + '" style="min-height:38px;padding:2px 12px;' + (w.a === x[0] ? 'background:var(--brand,#1f7a4d);color:#fff' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'; }).join('') : ['参加', '不参加', '対象外', '未回答'].map(function (k) { return '<div class="nm"><b>' + k + '</b> ' + (e.names[k].length ? esc(e.names[k].join('、')) : '<span class="muted">なし</span>') + '</div>'; }).join('')) + '</details>' + (isAdmin() ? '<button type="button" class="sbtn nadd" style="margin-top:8px">追記・ファイルを付ける</button>' : '') + '</div>';
   return h;
 }
 function notesHtml(e) {
@@ -4411,6 +4411,13 @@ function schedBind(root) {
       };
     };
   });
+  Array.prototype.forEach.call(root.querySelectorAll('.sch .rfb'), function (b) {
+    b.onclick = function () {
+      var box = b.closest('.sch'), row = b.closest('.nm'), on = b.getAttribute('aria-pressed') === 'true';
+      if (box.dataset.busy) return; box.dataset.busy = '1';
+      api('a_sched_answer_for', { id: box.dataset.eid, uid: row.dataset.uid, answer: on ? '' : b.dataset.ra }).then(function (r) { schedPut(box, r.event); refreshBadges(); toast(on ? '未回答に戻しました' : '入れました'); }).catch(function (e) { delete box.dataset.busy; toast(e.message); });
+    };
+  });
   Array.prototype.forEach.call(root.querySelectorAll('.sch .ans button'), function (b) {
     b.onclick = function () {
       var box = b.closest('.sch'), id = box.dataset.eid, was = b.classList.contains('on');
@@ -4456,7 +4463,8 @@ function sfFormHtml() {
     '<div class="sfq">③ 開催場所(待ち合わせ)はどこですか?</div><input type="text" id="sfp" maxlength="60" value="' + esc(SF.place) + '" placeholder="例: 第1・第2集会室" style="width:100%">' +
     '<div class="sfq">④ 該当する人を選んでください(またはテキスト入力)</div>' +
     '<p class="small" style="margin:0 0 6px">選んだ人には、開催の3週間前から、ホームで「出席できますか?」とたずねます。</p>' +
-    '<div class="chips" id="sfo">' + (SF.officers.length ? SF.officers.map(function (o) { return '<button type="button" class="sfo" data-id="' + esc(o.id) + '" aria-pressed="' + (SF.tags.indexOf(o.id) >= 0) + '">' + esc(o.name) + (o.job ? '<small> ' + esc(o.job) + '</small>' : '') + '</button>'; }).join('') : '<span class="small">選べる役員がいません</span>') + '</div>' +
+    '<div class="chips" id="sfo">' + (SF.officers.length ? SF.officers.map(function (o) { return '<button type="button" class="sfo" data-id="' + esc(o.id) + '" aria-pressed="' + (SF.tags.indexOf(o.id) >= 0) + '">' + (o.lk === 'ok' ? '🟢 ' : o.lk === 'old' ? '🟡 ' : '⚪ ') + esc(o.name) + (o.job ? '<small> ' + esc(o.job) + '</small>' : '') + '<small> ' + (o.lk === 'ok' ? '連携OK' : o.lk === 'old' ? 'しばらく未使用' : '未連携') + (o.rl ? '・再連携済' : '') + '</small>' + (o.wait ? '<small> 承認待ち</small>' : '') + '</button>'; }).join('') : '<span class="small">選べる役員がいません</span>') + '</div>' +
+    '<p class="small" style="margin:4px 0 0">🟢 連携OK(2週間以内に開いた) 🟡 しばらく開いていない ⚪ 未連携(新しいLINEをまだ開いていない=再連携がまだかも)</p>' +
     '<div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="sbtn" id="sfall">全員を選ぶ</button><button type="button" class="sbtn" id="sfnone">選びなおす</button></div>' +
     '<input type="text" id="sfm" maxlength="200" value="' + esc(SF.memo) + '" placeholder="文字で入れる(例: 会長・副会長・防犯部)" style="width:100%">' +
     '<div class="sfq">⑤ 写真・PDFから入れる(スクショもOK)</div><label class="sbtn" style="cursor:pointer;margin:0;display:inline-block">写真・PDFをえらぶ<input type="file" id="sfile" accept="image/*,application/pdf" hidden></label>' +
