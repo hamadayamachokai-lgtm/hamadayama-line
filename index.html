@@ -1527,7 +1527,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-07 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-08 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -8036,7 +8036,47 @@ function mamaEnterView() {
 }
 var MM_DEMOS = [['kanban', '捨て看板の発注'], ['pending', '承認待ちが溜まった'], ['circ', '回覧元の変更'], ['chat', '会員からのチャット'], ['pendold', '承認待ち2日以上(管理者宛)'], ['noticeAll', '役員全員宛の連絡'], ['noticeMe', '個人宛の連絡'], ['test', 'テスト']];
 var MM_NOTIF = ['承認', '問い合わせ', '祭礼', '演芸会'];
+var MMT = { tab: 'in', d: null, f: 'open', fw: null };
+function mmTabs_() { return '<div class="seg" style="display:flex;margin:0 0 10px">' + [['in', '入店管理'], ['push', 'ママへの通知']].map(function (t) { return '<button type="button" data-mmtab="' + t[0] + '" aria-pressed="' + (MMT.tab === t[0]) + '" style="flex:1;padding:12px 6px;font-size:15px">' + t[1] + '</button>'; }).join('') + '</div>'; }
+function mmTabBind_() { Array.prototype.forEach.call(document.querySelectorAll('[data-mmtab]'), function (b) { b.onclick = function () { MMT.tab = b.dataset.mmtab; MMT.fw = null; mamaAdminView(); }; }); }
+/** ママへの通知: だれに・何を通知したか。転送・解決済み・削除(管理システムと同じ記録) */
+function mamaPushView() {
+  sub('ママ入店', mmTabs_() + '<div class="skel" style="height:200px"></div>', 'a_line'); mmTabBind_();
+  api('a_mama_push_list').then(function (d) { MMT.d = d; mmPushDraw_(); }).catch(function (e) { offErr('ママ入店', e, 'a_line'); });
+}
+function mmPushDraw_() {
+  var d = MMT.d, f = MMT.f, md = function (at) { at = String(at || ''); return at ? (+at.slice(5, 7)) + '/' + (+at.slice(8, 10)) + ' ' + at.slice(11, 16) : ''; };
+  var items = d.items.filter(function (g) { return f === 'all' || (f === 'done') === (g.state === '解決済み'); });
+  var kindJa = { note: '連絡', task: 'タスク', test: 'テスト', kanban: '捨て看板', notice: 'お知らせ', inq: '問い合わせ', chat: 'チャット', circ: '回覧元変更', pendold: '承認の催促', fwd: '転送' };
+  var h = mmTabs_() + '<div class="seg" style="display:flex;margin:0 0 10px">' + [['open', '未対応'], ['done', '解決済み'], ['all', 'すべて']].map(function (x) { return '<button type="button" data-mmf="' + x[0] + '" aria-pressed="' + (f === x[0]) + '" style="flex:1;padding:10px 4px;font-size:14px">' + x[1] + '</button>'; }).join('') + '</div>';
+  h += items.length ? items.map(function (g, i) {
+    var done = g.state === '解決済み', ng = g.to.filter(function (t) { return !t.ok; }).length, fwOpen = MMT.fw && MMT.fw.key === g.key;
+    var c = '<div class="card" style="margin:0 0 10px;padding:12px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:0;font-size:15px">' + esc(g.title || '(件名なし)') + '</b><span class="tag" style="position:static;font-size:11px">' + esc(kindJa[g.kind] || g.kind) + '</span>' + (done ? '<span class="tag" style="position:static;font-size:11px;background:#e3f4e8;color:#1c6b3a">解決済み</span>' : '') + '</div>' +
+      '<div class="small" style="margin:3px 0">' + md(g.at) + ' ・ だれに: ' + g.to.map(function (t) { return '<span style="' + (t.ok ? '' : 'color:#d00') + '">' + esc(t.name || '-') + (t.ok ? '' : '(送れず)') + '</span>'; }).join('、') + '</div>' +
+      '<div style="font-size:14px;line-height:1.5;margin:4px 0;white-space:pre-wrap;word-break:break-all">' + esc(String(g.body || '').slice(0, 160)) + '</div>' + (g.fw ? '<div class="small">転送: ' + esc(g.fw) + '</div>' : '') +
+      '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:nowrap"><button type="button" class="sbtn" data-mmfw="' + i + '" style="flex:1;min-height:44px;padding:0 4px">転送</button><button type="button" class="sbtn" data-mmdn="' + i + '" style="flex:1.4;min-height:44px;padding:0 4px">' + (done ? '未対応に戻す' : '解決済み') + '</button><button type="button" class="sbtn" data-mmdl="' + i + '" style="flex:1;min-height:44px;padding:0 4px;color:#b5322d">削除</button></div>';
+    if (fwOpen) c += '<div style="margin-top:10px;border-top:1px solid #eef0f3;padding-top:10px"><div class="small" style="font-weight:700;margin:0 0 6px">転送する相手(いくつでも)</div><div class="chips">' +
+      '<button type="button" class="ch" data-mmall="1" aria-pressed="' + (d.people.length > 0 && d.people.every(function (p) { return MMT.fw.sel[p.id]; })) + '">役員全員</button>' + d.people.map(function (p, j) { return '<button type="button" class="ch" data-mmp="' + j + '" aria-pressed="' + !!MMT.fw.sel[p.id] + '">' + esc(p.name) + '</button>'; }).join('') + '</div>' +
+      '<input class="inp" id="mmfwn" maxlength="200" placeholder="ひとこと(なくてもOK)" style="margin:8px 0;width:100%;box-sizing:border-box"><div style="display:flex;gap:8px"><button type="button" class="btn" id="mmfwgo" style="margin:0;flex:2">ママLINEで送る</button><button type="button" class="sbtn" id="mmfwx" style="flex:1;min-height:48px">やめる</button></div></div>';
+    return c + '</div>';
+  }).join('') : '<div class="card"><p class="muted" style="margin:0">' + (f === 'open' ? '未対応の通知はありません 👍' : 'ありません') + '</p></div>';
+  sub('ママ入店', h, 'a_line'); mmTabBind_();
+  var reload = function (msg) { if (msg) toast(msg); mamaPushView(); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mmf]'), function (b) { b.onclick = function () { MMT.f = b.dataset.mmf; MMT.fw = null; mmPushDraw_(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mmfw]'), function (b) { b.onclick = function () { var g = items[+b.dataset.mmfw]; MMT.fw = MMT.fw && MMT.fw.key === g.key ? null : { key: g.key, sel: {} }; mmPushDraw_(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mmdn]'), function (b) { b.onclick = function () { var g = items[+b.dataset.mmdn]; api('a_mama_push_mark', { key: g.key, act: g.state === '解決済み' ? 'undone' : 'done' }).then(function () { reload(g.state === '解決済み' ? '未対応に戻しました' : '解決済みにしました'); }).catch(function (e) { toast(e.message); }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mmdl]'), function (b) { b.onclick = function () { var g = items[+b.dataset.mmdl]; cf('この通知を、一覧から消します。(送信の記録は残ります)よろしいですか?', function () { api('a_mama_push_mark', { key: g.key, act: 'delete' }).then(function () { reload('削除しました'); }).catch(function (e) { toast(e.message); }); }, '削除する'); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mmp]'), function (b) { b.onclick = function () { var p = d.people[+b.dataset.mmp]; MMT.fw.sel[p.id] = !MMT.fw.sel[p.id]; var n = $('#mmfwn'), v = n ? n.value : ''; mmPushDraw_(); var n2 = $('#mmfwn'); if (n2) n2.value = v; }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mmall]'), function (b) { b.onclick = function () { var all = d.people.every(function (p) { return MMT.fw.sel[p.id]; }); d.people.forEach(function (p) { MMT.fw.sel[p.id] = !all; }); var n = $('#mmfwn'), v = n ? n.value : ''; mmPushDraw_(); var n2 = $('#mmfwn'); if (n2) n2.value = v; }; });
+  if ($('#mmfwx')) $('#mmfwx').onclick = function () { MMT.fw = null; mmPushDraw_(); };
+  if ($('#mmfwgo')) $('#mmfwgo').onclick = function () {
+    var to = Object.keys(MMT.fw.sel).filter(function (k) { return MMT.fw.sel[k]; }), key = MMT.fw.key, note = $('#mmfwn').value;
+    if (!to.length) return toast('転送する相手を選んでください');
+    cf(to.length + '名に、ママLINEで、この通知を転送します。よろしいですか?(今月の通数に数えます)', function () { api('a_mama_push_forward', { key: key, to: to, note: note }).then(function (r) { MMT.fw = null; toast(r.message || '送りました'); mamaPushView(); }).catch(function (e) { toast(e.message); }); }, '送る');
+  };
+}
 function mamaAdminView() {
+  if (MMT.tab === 'push') return mamaPushView();
   sub('ママ入店', '<div class="skel" style="height:240px"></div>', 'a_line');
   api('a_mama_list').then(function (d) {
     var act = d.users.filter(function (u) { return u.status === '有効'; }).length;
@@ -8054,7 +8094,8 @@ function mamaAdminView() {
       }
       return h + '</div>';
     }).join('');
-    sub('ママ入店', '<div class="card"><p style="margin:0">使える人 <b>' + act + ' / ' + d.max + '</b>名 ・ 今月のプッシュ通知 <b>' + d.pushUsed + ' / ' + d.pushLimit + '</b>通</p><p class="small" style="margin:4px 0 0">ここは、ママへの入店の承認と、入っている人の管理です。LINE無料枠は月200通です。</p></div>' + (rows || '<div class="card"><p class="muted" style="margin:0">まだ誰も申し込んでいません。</p></div>'), 'a_line');
+    sub('ママ入店', mmTabs_() + '<div class="card"><p style="margin:0">使える人 <b>' + act + ' / ' + d.max + '</b>名 ・ 今月のプッシュ通知 <b>' + d.pushUsed + ' / ' + d.pushLimit + '</b>通</p><p class="small" style="margin:4px 0 0">ここは、ママへの入店の承認と、入っている人の管理です。LINE無料枠は月200通です。</p></div>' + (rows || '<div class="card"><p class="muted" style="margin:0">まだ誰も申し込んでいません。</p></div>'), 'a_line');
+    mmTabBind_();
     var done = function (p, msg) { return p.then(function (r) { toast(r.message || msg || '保存しました'); }).catch(function (e) { toast(e.message || '失敗しました'); mamaAdminView(); }); };
     var tg = function (b) { b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); };
     var picked = function (cls, i) { return [].slice.call(document.querySelectorAll('.' + cls + '[data-i="' + i + '"]')).filter(function (x) { return x.getAttribute('aria-checked') === 'true'; }).map(function (x) { return x.dataset.k; }); };
