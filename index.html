@@ -1528,7 +1528,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261212-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261214-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -7609,7 +7609,7 @@ function supFormDraw() {
   };
 }
 var HP = { scr: 'home', mode: 'need', d: null, av: null, pick: null, ask: null, rf: null, af: null, ap: null, ch: null, flt: { need: { tags: [], area: '', on: null }, go: { tags: [], area: '', on: null } } };
-var HPBACK = { recruit: 'top', avail: 'top', home: 'top', my: 'top' };
+var HPBACK = { recruit: 'top', avail: 'top', home: 'top', my: 'top', info: 'top' };
 function hpRf0() { return { step: 1, name: '', scale: '1人', need: '', age: '', sex: '', place: '', lat: null, lng: null, note: '' }; }
 function helpView() {
   if (S.demo) { demoHelpView_('top'); trainNote_(); return; }
@@ -7825,7 +7825,7 @@ function drawHelp() {
     var candN = items.filter(function (x) { return hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; }); }).length, tkN = items.filter(function (x) { return x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補'; }).length;
     h = demo + hp3Btn_('data-htop="need"', 'red', '助けてください(募集)', '助けが必要なとき', false) +
       '<div class="gbh">行けます(現在募集案件 ' + cases.length + '件)</div>' +
-      hp3Btn_('data-htop="go"', 'red', '募集内容から行けるものを検索', '', cases.length > 0) + hp3Btn_('data-htop="avail"', 'yel', '何かできることお手伝いします(挙手)', '', false) +
+      hp3Btn_('data-htop="go"', 'red', '募集内容から行けるものを検索', '', cases.length > 0) + hp3Btn_('data-htop="avail"', 'yel', '何かできることお手伝いします(挙手)', '', false) + hp3Btn_('data-htop="info"', 'grn', '情報を提供する', '文を書いて送るだけ', false) +
       '<div style="height:6px"></div>' + hp3Btn_('data-htop="my"', 'grn', '自分のタスク', '', candN + tkN > 0, candN + tkN);
   } else if (sc === 'my') {
     var myO = items.filter(hpIsOwn), myT = items.filter(function (x) { return x.raised && !x.mine; }), rt = d.myRate || { avg: 0, n: 0 };
@@ -7865,15 +7865,15 @@ function drawHelp() {
     var qh = {
       1: '<p class="sq">① <b>氏名</b>を教えてください</p><input class="inp" id="rw-name" maxlength="30" value="' + esc(f.name || hpMyName()) + '" placeholder="例: 浜田 太郎" style="width:100%;font-size:17px;min-height:48px;box-sizing:border-box">',
       2: '<p class="sq">② <b>募集人数</b>を選択してください</p>' + sel('rw-scale', SCL, f.scale, '選んでください'),
-      3: '<p class="sq">③ <b>手伝って欲しい内容</b>を選択してください</p>' + sel('rw-need', NEEDS, f.need, '選んでください'),
-      4: '<p class="sq">④ あなたの<b>年代</b>は?</p>' + sel('rw-age', AGES, f.age, '選んでください'),
-      5: '<p class="sq">⑤ あなたの<b>性別</b>は?</p>' + sel('rw-sex', ['男性', '女性'], f.sex, '選んでください'),
-      6: '<p class="sq">⑥ <b>訪問先</b>は?(現在地、またはテキストで入力)</p><button type="button" class="sbtn" id="rw-loc" style="min-height:46px;width:100%">📍 いまいる場所を使う</button><div class="small" style="margin:4px 0">' + (f.lat !== null ? '✅ 現在地を入れました' : '') + '</div><input class="inp" id="rw-place" maxlength="100" value="' + esc(f.place) + '" placeholder="例: 浜田山3丁目○○の倉庫" style="width:100%;font-size:17px;min-height:48px;box-sizing:border-box">',
-      7: '<p class="sq">⑦ その他、相手に伝えたい内容を記載してください(なくてもOK)</p><textarea class="inp" id="rw-note" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(f.note) + '</textarea>'
+      3: '<p class="sq">③ <b>手伝って欲しい内容</b>を選択してください</p><select class="inp" id="rw-need" style="width:100%;font-size:17px;min-height:48px"><option value="">選んでください</option>' + (d.needGroups || [['', NEEDS]]).map(function (g) { return '<optgroup label="' + esc(g[0]) + '">' + g[1].map(function (o) { return '<option' + (o === f.need ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>',
+      4: '<p class="sq">④ <b>訪問先</b>は?(現在地、またはテキストで入力)</p><button type="button" class="sbtn" id="rw-loc" style="min-height:46px;width:100%">📍 いまいる場所を使う</button><div class="small" style="margin:4px 0">' + (f.lat !== null ? '✅ 現在地を入れました' : '') + '</div><input class="inp" id="rw-place" maxlength="100" value="' + esc(f.place) + '" placeholder="例: 浜田山3丁目○○の倉庫" style="width:100%;font-size:17px;min-height:48px;box-sizing:border-box">',
+      5: '<p class="sq">⑤ その他、相手に伝えたい内容を記載してください(なくてもOK)</p><textarea class="inp" id="rw-note" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(f.note) + '</textarea>'
     };
-    h = back + '<h2 class="hph">助けてほしい</h2><div class="card hpq"><p class="small" style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#3b1f63">年齢や性別地域によって行ける人の範囲が変わるのでお答えください。<b>年代・性別</b>は募集カードに出ます。<b>氏名・訪問先</b>は、マッチング後に相手にのみ公開です。</p>' + (st <= 7 ? '<div class="small" style="margin:0 0 6px">' + st + ' / 7</div>' + qh[st] : hpSuggest(f)) +
-      '<div class="inrow" style="margin-top:14px">' + (st > 1 ? '<button type="button" class="sbtn" id="rw-prev" style="flex:1;min-height:48px">← もどる</button>' : '') + (st <= 7 ? '<button type="button" class="hmg" id="rw-next" style="flex:2;margin:0">' + (st < 7 ? '次へ' : '行ける人を さがす') + '</button>' : '<button type="button" class="hmg" id="rw-post" style="flex:2;margin:0">みんなに 募集を開始する</button>') + '</div>' +
+    h = back + '<h2 class="hph">助けてほしい</h2><div class="card hpq"><p class="small" style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#3b1f63"><b>年代・性別</b>は、会員登録のものを使います(募集カードに出ます)。<b>氏名・訪問先</b>は、マッチング後に相手にのみ公開です。</p>' + (st <= 5 ? '<div class="small" style="margin:0 0 6px">' + st + ' / 5</div>' + qh[st] : hpSuggest(f)) +
+      '<div class="inrow" style="margin-top:14px">' + (st > 1 ? '<button type="button" class="sbtn" id="rw-prev" style="flex:1;min-height:48px">← もどる</button>' : '') + (st <= 5 ? '<button type="button" class="hmg" id="rw-next" style="flex:2;margin:0">' + (st < 5 ? '次へ' : '行ける人を さがす') + '</button>' : '<button type="button" class="hmg" id="rw-post" style="flex:2;margin:0">みんなに 募集を開始する</button>') + '</div>' +
       '<p class="small" style="margin:10px 0 0">電話番号は書かないでください。募集には名前は出ません(「3丁目会員様」と出ます)。</p></div>';
+  } else if (sc === 'info') {
+    h = back + '<h2 class="hph">情報を提供する</h2><div class="card"><p class="small" style="margin:0 0 8px;font-size:14px;line-height:1.6">水・トイレ・充電・お店やガソリンスタンドの様子など、役に立つ情報を書いて送ってください。役員に届きます。(電話番号などの個人情報は書かないでください)</p><textarea class="inp" id="hi-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(HP.infoText || '') + '</textarea><button type="button" class="hmg" id="hi-send" style="margin:10px 0 0">送信する</button></div>';
   } else if (sc === 'avail') {
     var a = HP.av, af = HP.af;
     h = back + '<h2 class="hph">今お手伝い可能です</h2>' + (!a ? '<div class="skel" style="height:160px"></div>' : a.on ?
@@ -7900,7 +7900,7 @@ function drawHelp() {
   var keepText = function () { var a1 = $('#hr-text'); if (a1 && HP.rf) HP.rf.text = a1.value; var a2 = $('#hk-text'); if (a2 && HP.ask) HP.ask.text = a2.value; };
   q('[data-hgo]', function (b) { b.onclick = function () { var t = b.dataset.hgo; if (t === 'pickx') { HP.ask = null; drawHelp(); } else go2(t); }; });
   q('[data-hback]', function (b) { b.onclick = function () { go2(HPBACK[HP.scr] || 'home'); }; });
-  q('[data-htop]', function (b) { b.onclick = function () { var t = b.dataset.htop; if (t === 'need') { HP.rf = hpRf0(); go2('recruit'); } else if (t === 'go') { HP.mode = 'go'; go2('home'); } else if (t === 'avail') go2('avail'); else go2('my'); }; });
+  q('[data-htop]', function (b) { b.onclick = function () { var t = b.dataset.htop; if (t === 'need') { HP.rf = hpRf0(); go2('recruit'); } else if (t === 'go') { HP.mode = 'go'; go2('home'); } else if (t === 'avail') go2('avail'); else if (t === 'info') go2('info'); else go2('my'); }; });
   q('[data-hmail]', function (b) { b.onclick = function () { go('mail/' + b.dataset.hmail); }; });
   q('[data-htab]', function (b) { b.onclick = function () { var t = b.dataset.htab; if (t === 'chat') { MB.pane = 'inbox'; MB.filter = 'helpchat'; go('mail'); } else go2(t === 'home' ? 'start' : t); }; });
   q('[data-hstart]', function (b) { b.onclick = function () { HP.mode = b.dataset.hstart; HP.ask = null; if (HP.mode === 'need') hpLoadPick(); go2('home'); }; });
@@ -7922,22 +7922,24 @@ function drawHelp() {
   var rwRead = function () { var f = HP.rf, g = function (id) { var e = $(id); return e ? e.value : null; }, v;
     if ((v = g('#rw-name')) !== null) f.name = v.trim(); if ((v = g('#rw-scale')) !== null) f.scale = v; if ((v = g('#rw-need')) !== null) f.need = v; if ((v = g('#rw-age')) !== null) f.age = v;
     if ((v = g('#rw-sex')) !== null) f.sex = v; if ((v = g('#rw-place')) !== null) f.place = v.trim(); if ((v = g('#rw-note')) !== null) f.note = v; };
+  bt('#hi-send', function () { var t = $('#hi-text'), v = t ? t.value.trim() : ''; HP.infoText = v; if (!v) return toast('内容を書いてください'); var b = $('#hi-send'); b.disabled = true;
+    api('help_info', { body: v }).then(function () { HP.infoText = ''; toast('送りました。ありがとうございます'); go2('top'); }).catch(function (e) { b.disabled = false; toast(e.message); }); });
   bt('#rw-prev', function () { rwRead(); HP.rf.step--; drawHelp(); });
   bt('#rw-loc', function () { rwRead(); var lb = $('#rw-loc'); if (!navigator.geolocation) return toast('この端末では、現在地を取得できません。場所を文字で入れてください'); lb.disabled = true; toast('現在地を取得しています…');
     navigator.geolocation.getCurrentPosition(function (p) { HP.rf.lat = p.coords.latitude; HP.rf.lng = p.coords.longitude; drawHelp(); }, function () { lb.disabled = false; toast('現在地を取得できませんでした。場所を文字で入れてください'); }, { enableHighAccuracy: true, timeout: 10000 }); });
   bt('#rw-next', function () { rwRead(); var f = HP.rf, st = f.step || 1;
-    var need = { 1: [f.name, '氏名を入れてください'], 2: [f.scale, '募集人数を選んでください'], 3: [f.need, '手伝って欲しい内容を選んでください'], 4: [f.age, 'あなたの年代を選んでください'], 5: [f.sex, 'あなたの性別を選んでください'], 6: [f.place || f.lat !== null, '訪問先を、現在地かテキストで入れてください'] }[st];
+    var need = { 1: [f.name, '氏名を入れてください'], 2: [f.scale, '募集人数を選んでください'], 3: [f.need, '手伝って欲しい内容を選んでください'], 4: [f.place || f.lat !== null, '訪問先を、現在地かテキストで入れてください'] }[st];
     if (need && !need[0]) return toast(need[1]);
-    f.step = st + 1; window.scrollTo(0, 0); if (f.step === 8) hpLoadPick(); drawHelp(); });
+    f.step = st + 1; window.scrollTo(0, 0); if (f.step === 6) hpLoadPick(); drawHelp(); });
   bt('#rw-post', function () { var f = HP.rf;
     cf('みんなに募集を開始します。(氏名・訪問先は出ません)。よろしいですか?', function () {
       var b = $('#rw-post'); if (b) b.disabled = true;
-      var req = { kind: 'お願い', wiz: true, name: f.name, scale: f.scale, need: f.need, age: f.age, sex: f.sex, place: f.place, note: f.note }; if (f.lat !== null) { req.lat = f.lat; req.lng = f.lng; }
+      var req = { kind: 'お願い', wiz: true, name: f.name, scale: f.scale, need: f.need, place: f.place, note: f.note }; if (f.lat !== null) { req.lat = f.lat; req.lng = f.lng; }
       api('help_post', req).then(function (r) { toast('募集しました'); HP.rf = hpRf0(); HP.scr = 'my'; helpReload(); }).catch(function (e) { if (b) b.disabled = false; toast(e.message); });
     }); });
   q('[data-sg]', function (b) { b.onclick = function () { var f = HP.rf, nm = b.dataset.sgn;
     cf(nm + 'さんに、お願いを送ります。よろしいですか?', function () { b.disabled = true;
-      var body = f.need + (f.note ? '\n' + f.note : '') + '\n(お願いする方: ' + f.sex + ' ・ ' + f.age + '。場所は、つながったら チャットでお伝えします)';
+      var body = f.need + (f.note ? '\n' + f.note : '') + '\n(お願いする方: ' + [(S.me || {}).sex, (S.me || {}).age].filter(Boolean).join(' ・ ') + '。場所は、つながったら チャットでお伝えします)';
       api('help_ask', { to: b.dataset.sg, tags: [f.need], body: body }).then(function () { toast('お願いしました。お返事を待ちましょう'); HP.rf = hpRf0(); HP.scr = 'mine'; helpReload(); }).catch(function (e) { b.disabled = false; toast(e.message); if (e.code === 'gone') hpLoadPick(); });
     }); }; });
   bt('#av-on', function () { var f = HP.af, b = $('#av-on'), mi = $('#av-msg'); if (mi) f.msg = mi.value.trim(); b.disabled = true; api('help_avail_set', { on: true, sex: f.sex, age: f.age, tags: f.tags, msg: f.msg || '' }).then(function (r) { toast(r.until + 'まで、一覧に出ます'); HP.scr = 'top'; helpReload(); }).catch(function (e) { b.disabled = false; toast(e.message); }); });
