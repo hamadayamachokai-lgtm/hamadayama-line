@@ -1528,7 +1528,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261214-03 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261214-04 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -7884,11 +7884,11 @@ function drawHelp() {
     var f = HP.rf, st = f.step || 1, NEEDS = d.needs || ['力仕事全般', '荷物運び', 'その他'], AGES = ['〜10代', '20代', '30代', '40代', '50代', '60代', '70代', '80代〜'], SCL = d.scales || ['1人', '2〜3人', '4〜10人', '11人以上'];
     var sel = function (id, list, v, ph) { return '<select class="inp" id="' + id + '" style="width:100%;font-size:17px;min-height:48px"><option value="">' + ph + '</option>' + list.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; };
     var qh = {
-      1: '<p class="sq">① <b>氏名</b>を教えてください</p><input class="inp" id="rw-name" maxlength="30" value="' + esc(f.name || hpMyName()) + '" placeholder="例: 浜田 太郎" style="width:100%;font-size:17px;min-height:48px;box-sizing:border-box">',
-      2: '<p class="sq">② <b>募集人数</b>を選択してください</p>' + sel('rw-scale', SCL, f.scale, '選んでください'),
-      3: '<p class="sq">③ <b>手伝って欲しいこと</b>を、文章で書いてください</p><textarea class="inp" id="rw-need" rows="6" maxlength="300" placeholder="例: 家の中の重い家具を動かしたいです" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(f.need) + '</textarea>',
+      1: '<p class="sq"><b>氏名</b>を教えてください</p><input class="inp" id="rw-name" maxlength="30" value="' + esc(f.name || hpMyName()) + '" placeholder="例: 浜田 太郎" style="width:100%;font-size:17px;min-height:48px;box-sizing:border-box">',
+      2: '<p class="sq"><b>募集人数</b>を選択してください</p>' + sel('rw-scale', SCL, f.scale, '選んでください'),
+      3: '<p class="sq"><b>手伝って欲しいこと</b>を、文章で書いてください</p><textarea class="inp" id="rw-need" rows="6" maxlength="300" placeholder="例: 家の中の重い家具を動かしたいです" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(f.need) + '</textarea>',
     };
-    h = back + '<h2 class="hph">助けてほしい</h2><div class="card hpq">' + (st <= 3 ? '<div class="small" style="margin:0 0 6px">' + st + ' / 3</div>' + qh[st] : hpSuggest(f)) +
+    h = back + '<h2 class="hph">助けてほしい</h2><div class="card hpq">' + (st <= 3 ? qh[st] : hpSuggest(f)) +
       '<div class="inrow" style="margin-top:14px">' + (st > 1 ? '<button type="button" class="sbtn" id="rw-prev" style="flex:1;min-height:48px">← もどる</button>' : '') + (st <= 3 ? '<button type="button" class="hmg" id="rw-next" style="flex:2;margin:0">' + (st < 3 ? '次へ' : '行ける人を さがす') + '</button>' : '<button type="button" class="hmg" id="rw-post" style="flex:2;margin:0">みんなに 募集を開始する</button>') + '</div>' +
       '</div>';
   } else if (sc === 'info') {
@@ -7990,10 +7990,10 @@ function hpApplyForm(items) {
   var a = HP.ap; if (!a) return '';
   var x = items.filter(function (i) { return i.id === a.id; })[0], st = a.step, body = '', nx = '次へ';
   var ttl = x ? '「' + esc(String(x.body || '').split('\n')[0].slice(0, 20)) + '」に「行けます」' : '「行けます」';
-  if (st === 1) body = '<p class="sq">① あなたの<b>お名前</b>を、お相手に通知します。<br>ニックネームでも、ランダム名でも大丈夫です。</p>' + hpChips('data-apm', ['LINE会員名', 'ランダム', '自分で決める'], a.nm, false) + (a.nm === '自分で決める' ? '<input class="inp" id="ap-name" maxlength="30" autocomplete="off" value="' + esc(a.name) + '" placeholder="例: 田中" style="margin-top:10px">' : a.name ? '<p class="small" style="margin:10px 0 0">お相手に通知するお名前: <b>' + esc(a.name) + '</b></p>' : '');
-  else if (st === 2) body = '<p class="sq">② <b>性別</b>を選んでください。</p>' + hpChips('data-aps', ['男性', '女性'], a.sex, false);
-  else if (st === 3) body = '<p class="sq">③ <b>年齢</b>を数字で入れてください。</p><input class="inp" id="ap-age" type="tel" inputmode="numeric" maxlength="3" value="' + esc(a.age) + '" placeholder="例: 65">';
-  else { body = '<p class="sq">④ この内容で、募集した方に届けます。まちがいがなければ「送る」を押してください。</p><div class="apc"><div><span>お名前</span><b>' + esc(a.name) + '</b></div><div><span>性別</span><b>' + esc(a.sex) + '</b></div><div><span>年齢</span><b>' + esc(a.age) + '歳</b></div></div>'; nx = '送る'; }
+  if (st === 1) body = '<p class="sq">あなたの<b>お名前</b>を、お相手に通知します。<br>ニックネームでも、ランダム名でも大丈夫です。</p>' + hpChips('data-apm', ['LINE会員名', 'ランダム', '自分で決める'], a.nm, false) + (a.nm === '自分で決める' ? '<input class="inp" id="ap-name" maxlength="30" autocomplete="off" value="' + esc(a.name) + '" placeholder="例: 田中" style="margin-top:10px">' : a.name ? '<p class="small" style="margin:10px 0 0">お相手に通知するお名前: <b>' + esc(a.name) + '</b></p>' : '');
+  else if (st === 2) body = '<p class="sq"><b>性別</b>を選んでください。</p>' + hpChips('data-aps', ['男性', '女性'], a.sex, false);
+  else if (st === 3) body = '<p class="sq"><b>年齢</b>を数字で入れてください。</p><input class="inp" id="ap-age" type="tel" inputmode="numeric" maxlength="3" value="' + esc(a.age) + '" placeholder="例: 65">';
+  else { body = '<p class="sq">この内容で、募集した方に届けます。まちがいがなければ「送る」を押してください。</p><div class="apc"><div><span>お名前</span><b>' + esc(a.name) + '</b></div><div><span>性別</span><b>' + esc(a.sex) + '</b></div><div><span>年齢</span><b>' + esc(a.age) + '歳</b></div></div>'; nx = '送る'; }
   return '<div class="hdov"><div class="hdc n2"><button type="button" class="hdx" id="ap-x" aria-label="とじる">×</button><b>' + ttl + '</b><div class="apstep">' + st + ' / 4</div>' + body +
     '<div class="inrow" style="margin-top:12px;gap:8px">' + (st > 1 ? '<button type="button" class="sbtn" id="ap-back" style="flex:1 1 0;min-height:48px">もどる</button>' : '') + '<button type="button" class="btn" id="ap-next" style="flex:2 1 0;margin:0">' + nx + '</button></div></div></div>';
 }
@@ -8025,9 +8025,9 @@ function hpChooseForm(items) {
   var c = HP.ch; if (!c) return '';
   var ages = ['〜10代', '20代', '30代', '40代', '50代', '60代', '70代', '80代〜'];
   return '<div class="hdov"><div class="hdc n2"><button type="button" class="hdx" id="ch-x" aria-label="とじる">×</button><b>' + esc(c.name) + 'さんにお願いする</b>' +
-    '<p class="sq">① 作業の<b>場所</b>(現在地か、文字で住所)</p><button type="button" class="sbtn" id="ch-loc" style="min-height:46px;width:100%">📍 いまいる場所を使う</button><div class="small" id="ch-lt" style="margin:4px 0">' + (c.lat !== null ? '✅ 現在地を入れました' : '') + '</div><input class="inp" id="ch-place" maxlength="100" value="' + esc(c.place) + '" placeholder="例: 浜田山3-1-1 ○○ビル 1階">' +
-    '<p class="sq">② 作業の<b>内容</b>(くわしく。書かなくてもOK)</p><textarea class="inp" id="ch-note" rows="3" maxlength="300" placeholder="例: 倉庫の荷物を、2階へ運びます">' + esc(c.note) + '</textarea>' +
-    '<p class="sq">③ あなたの<b>性別</b>と<b>年代</b>(お願いする方に伝わります)</p>' + hpChips('data-chs', ['男性', '女性'], c.sex, false) + '<div style="height:6px"></div>' + hpChips('data-cha', ages, c.age, false) +
+    '<p class="sq">作業の<b>場所</b>(現在地か、文字で住所)</p><button type="button" class="sbtn" id="ch-loc" style="min-height:46px;width:100%">📍 いまいる場所を使う</button><div class="small" id="ch-lt" style="margin:4px 0">' + (c.lat !== null ? '✅ 現在地を入れました' : '') + '</div><input class="inp" id="ch-place" maxlength="100" value="' + esc(c.place) + '" placeholder="例: 浜田山3-1-1 ○○ビル 1階">' +
+    '<p class="sq">作業の<b>内容</b>(くわしく。書かなくてもOK)</p><textarea class="inp" id="ch-note" rows="3" maxlength="300" placeholder="例: 倉庫の荷物を、2階へ運びます">' + esc(c.note) + '</textarea>' +
+    '<p class="sq">あなたの<b>性別</b>と<b>年代</b>(お願いする方に伝わります)</p>' + hpChips('data-chs', ['男性', '女性'], c.sex, false) + '<div style="height:6px"></div>' + hpChips('data-cha', ages, c.age, false) +
     '<p class="small" style="margin:8px 0 0">以降の連絡は、チャットでします。電話番号の交換は、しないでください。</p><button type="button" class="btn" id="ch-ok" style="margin-top:10px">この方にお願いする</button></div></div>';
 }
 function hpChooseRead() { var c = HP.ch; if (!c) return; var p = $('#ch-place'), n = $('#ch-note'); if (p) c.place = p.value.trim(); if (n) c.note = n.value; }
