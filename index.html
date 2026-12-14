@@ -1528,7 +1528,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261214-02 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261214-03 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2596,16 +2596,16 @@ function kuDraw_() {
   var tg = function (k, lab, on) { return '<button type="button" data-kt="' + k + '" aria-pressed="' + !!on + '">' + lab + '</button>'; };
   var h = '<button type="button" class="btn" id="kuadd" style="margin:0 0 10px">＋ 予定を追加(日付をまとめて選べます)</button>' +
     '<div class="chips" style="margin-bottom:8px">' + tg('desc', KU.desc ? '並び: 新しい順 ↓' : '並び: 古い順 ↑', true) + tg('past', '過去も見る', KU.past) + tg('hid', '非表示も見る(' + nh + ')', KU.hid) + tg('pick', '☑ まとめて選ぶ', KU.pick) + tg('mail', '✉ メール・PDFで送る', KU.mail) + '</div>';
-  if (KU.pick) h += '<div class="card" style="padding:10px;position:sticky;top:0;z-index:5"><div class="small" style="margin:0 0 6px"><b id="kucnt">' + Object.keys(KU.sel).length + '件 選択中</b>(下の□で選びます)</div><div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="sbtn" id="kuall" style="flex:1 1 40%;min-height:44px;font-size:13px">表示中を全部選ぶ</button><button type="button" class="sbtn" id="kunone" style="flex:1 1 40%;min-height:44px;font-size:13px">選びなおす</button><button type="button" class="btn" id="kuon" style="margin:0;flex:1 1 45%;min-height:44px;font-size:13px">選んだものをLINEにも出す</button><button type="button" class="sbtn" id="kuoff" style="flex:1 1 45%;min-height:44px;font-size:13px">LINEからはずす</button></div></div>';
+  if (KU.pick) h += '<div class="card" style="padding:10px;position:sticky;top:0;z-index:5"><div class="small" style="margin:0 0 6px"><b id="kucnt">' + Object.keys(KU.sel).length + '件 選択中</b></div><div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="sbtn" id="kuall" style="flex:1 1 40%;min-height:44px;font-size:13px">表示中を全部選ぶ</button><button type="button" class="sbtn" id="kunone" style="flex:1 1 40%;min-height:44px;font-size:13px">選びなおす</button><button type="button" class="btn" id="kuon" style="margin:0;flex:1 1 45%;min-height:44px;font-size:13px">選んだものをLINEにも出す</button><button type="button" class="sbtn" id="kuoff" style="flex:1 1 45%;min-height:44px;font-size:13px">LINEからはずす</button></div></div>';
   if (KU.mail) {
     var ml = ''; try { ml = localStorage.getItem('kuMail') || ''; } catch (e) { ml = ''; }
     var mk = all.filter(function (e) { return !e.hidden && e.date >= td; }).map(function (e) { return { k: 'k' + e.id, e: e, src: '区' }; });
     if (KU.addLine) mk = mk.concat((d.line || []).map(function (e) { return { k: 'l' + e.id, e: e, src: 'LINE' }; }));
     mk.sort(function (a, b2) { return (a.e.date + (a.e.start || '')) < (b2.e.date + (b2.e.start || '')) ? -1 : 1; });
     var seen = [];
-    h += '<div class="card" style="padding:12px"><div class="small" style="font-weight:700;margin:0 0 6px">区への提出予定表を、メールで送る(日付順)</div>' +
+    h += '<div class="card" style="padding:12px"><div class="small" style="font-weight:700;margin:0 0 6px">メールで送る</div>' +
       '<button type="button" class="sbtn" id="kuaddl" style="min-height:44px;margin:0 0 8px;width:100%">' + (KU.addLine ? '✓ LINEでの予定表を追記しています(押すとはずす)' : '＋ LINEでの予定表を追記する') + '</button>' +
-      '<div class="small" style="margin:0 0 4px">□をはずした予定は、メール・PDFに出しません(重複は自動で1つにまとめます)</div><div style="max-height:260px;overflow:auto;border:1px solid #eef0f3;border-radius:8px;padding:4px 8px;margin:0 0 8px">' +
+      '<div style="max-height:260px;overflow:auto;border:1px solid #eef0f3;border-radius:8px;padding:4px 8px;margin:0 0 8px">' +
       (mk.length ? mk.map(function (x) {
         var dup = seen.some(function (y) { return simEv(y, x.e); }); seen.push(x.e);
         return '<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #f3f4f6;font-size:13px"><input type="checkbox" data-mk="' + esc(x.k) + '"' + (KU.off[x.k] ? '' : ' checked') + ' style="margin-top:3px"><span style="flex:1;min-width:0"><b>' + kuMd_(x.e) + '</b> ' + esc(x.e.start ? x.e.start + (x.e.end ? '〜' + x.e.end : '') : '') + ' ' + esc(x.e.title) + (x.e.place ? ' <span class="muted">' + esc(x.e.place) + '</span>' : '') + ' <span class="tag" style="position:static;font-size:10px">' + x.src + '</span>' + (dup ? ' <span class="tag" style="position:static;font-size:10px;background:#fde8e8;color:#b5322d">重複</span>' : '') + '</span></label>';
@@ -2620,7 +2620,6 @@ function kuDraw_() {
       '<div style="font-size:15px;margin:4px 0">' + esc(e.title) + '</div>' + (e.place ? '<div class="small">会場: ' + esc(e.place) + '</div>' : '') + (e.memo ? '<div class="small" style="white-space:pre-wrap">備考: ' + esc(e.memo) + '</div>' : '') +
       '<div style="display:flex;gap:5px;margin-top:8px"><button type="button" class="sbtn" data-ke="' + esc(e.id) + '" style="flex:1;min-height:44px;padding:0 2px;font-size:13px">編集</button><button type="button" class="sbtn" data-ks="' + esc(e.id) + '" style="flex:1.5;min-height:44px;padding:0 2px;font-size:13px">' + (e.share ? 'LINE共有をはずす' : 'LINEにも出す') + '</button><button type="button" class="sbtn" data-kh="' + esc(e.id) + '" style="flex:1.1;min-height:44px;padding:0 2px;font-size:13px">' + (e.hidden ? '表示する' : '非表示') + '</button><button type="button" class="sbtn" data-kd="' + esc(e.id) + '" style="flex:1;min-height:44px;padding:0 2px;font-size:13px;color:#b5322d">削除</button></div></div>';
   }).join('') : '<div class="card"><p class="muted" style="margin:0">この条件の予定はありません。「＋ 予定を追加」から登録できます。</p></div>';
-  h += '<p class="small" style="margin:10px 4px">「LINE共有」の予定は、役員の予定(LINE表示カレンダー)にも出ます。直したり消したりすると、両方そろいます。並びは日付順です。</p>';
   sub('区提出予定表', h, 'a_line');
   var byId = {}; all.forEach(function (e) { byId[e.id] = e; });
   var rl = function (msg) { return function () { if (msg) toast(msg); kuView(); }; }, er = function (x) { toast(x.message || '失敗しました'); };
@@ -2671,7 +2670,7 @@ function kuFormDraw_() {
     '<div class="sfq">② 時間</div><div class="chips">' + KU_TIMES.map(function (t) { return ch('data-kt2', t.join('|'), t[0].replace(/^0/, '') + '〜' + t[1].replace(/^0/, ''), f.ts === t.join('|')); }).join('') + ch('data-kt2', 'o', '自分で決める', f.ts === 'o') + ch('data-kt2', 'n', '時間なし', f.ts === 'n') + '</div>' +
     (f.ts === 'o' ? '<div class="sfrow"><label>開始<input type="time" id="kust" value="' + esc(f.st) + '"></label><label>終了<input type="time" id="kuen" value="' + esc(f.en) + '"></label></div>' : '') +
     '<div class="sfq">③ 会場(いくつでも)</div><div class="chips">' + d.places.map(function (pp) { return ch('data-kp', pp, pp, f.places.indexOf(pp) >= 0); }).join('') + '</div><input type="text" id="kupo" maxlength="40" placeholder="その他の会場(自由入力)" value="' + esc(f.po) + '" style="width:100%;box-sizing:border-box;margin:0 0 10px">' +
-    '<div class="sfq">④ 日付(押すたびに入る/外れる。何日でも)</div>' + cal + '<p class="small" style="margin:6px 2px 10px">選んだ日: <b>' + (cnt ? cnt + '日 ' + sd.slice(0, 6).map(function (x) { return (+x.slice(5, 7)) + '/' + (+x.slice(8)); }).join('、') + (cnt > 6 ? ' …' : '') : 'まだ選んでいません') + '</b></p>' +
+    '<div class="sfq">④ 日付(何日でも)</div>' + cal + '<p class="small" style="margin:6px 2px 10px">選んだ日: <b>' + (cnt ? cnt + '日 ' + sd.slice(0, 6).map(function (x) { return (+x.slice(5, 7)) + '/' + (+x.slice(8)); }).join('、') + (cnt > 6 ? ' …' : '') : 'まだ選んでいません') + '</b></p>' +
     '<div class="sfq">⑤ 備考(なくてもOK)</div><textarea id="kumemo" rows="2" maxlength="500" placeholder="例: 準備は17時から" style="width:100%;box-sizing:border-box;margin:0 0 10px">' + esc(f.memo) + '</textarea>' +
     '<div class="sfq">⑥ LINE表示カレンダー(役員の予定)</div><div class="chips">' + ch('data-ksh', '1', '共有する(LINEにも出す)', f.share) + ch('data-ksh', '0', '共有しない', !f.share) + '</div>' +
     '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn" id="kugo" style="margin:0;flex:2">' + (f.id ? '保存する' : (cnt ? cnt + '日分を登録する' : '登録する')) + '</button><button type="button" class="sbtn" id="kucx" style="flex:1;min-height:48px">やめる</button></div></div>';
@@ -7614,7 +7613,7 @@ var HPBACK = { recruit: 'top', avail: 'top', home: 'top', my: 'top', info: 'top'
 function hpPlaceAsk_(who) {
   return new Promise(function (ok) {
     var el = document.createElement('div'), pos = null; el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = '<div class="box"><h3>' + (who ? esc(who) + 'さんに' : '') + 'お願いする</h3><p class="muted" style="margin:0 0 10px;line-height:1.7;font-size:15px">あなたの住所をお相手に伝えます。<br>現在地、またはテキストで入力してください。</p>' +
+    el.innerHTML = '<div class="box"><h3>' + (who ? esc(who) + 'さんに' : '') + 'お願いする</h3><p class="muted" style="margin:0 0 10px;line-height:1.7;font-size:15px">あなたの住所をお相手に伝えます。現在地、またはテキストで入力してください。</p>' +
       '<button type="button" class="sbtn" id="pl-loc" style="min-height:50px;width:100%">📍 現在地を使う</button><div class="small" id="pl-lt" style="margin:4px 0 8px"></div>' +
       '<input class="inp" id="pl-t" maxlength="100" placeholder="例: 浜田山3丁目○○番地" aria-label="住所" style="margin-bottom:10px;width:100%;box-sizing:border-box;font-size:17px;min-height:48px">' +
       '<button type="button" class="sbtn fill" id="pl-ok" style="min-height:52px">この方にお願いする</button><button type="button" class="sbtn" id="pl-x" style="min-height:48px">やめる</button></div>';
@@ -7889,11 +7888,11 @@ function drawHelp() {
       2: '<p class="sq">② <b>募集人数</b>を選択してください</p>' + sel('rw-scale', SCL, f.scale, '選んでください'),
       3: '<p class="sq">③ <b>手伝って欲しいこと</b>を、文章で書いてください</p><textarea class="inp" id="rw-need" rows="6" maxlength="300" placeholder="例: 家の中の重い家具を動かしたいです" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(f.need) + '</textarea>',
     };
-    h = back + '<h2 class="hph">助けてほしい</h2><div class="card hpq"><p class="small" style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#3b1f63"><b>年代・性別</b>は、会員登録のものを使います(募集カードに出ます)。<b>氏名</b>は、マッチング後に相手にのみ公開です。あなたの住所は、「この方にお願いする」ときに、相手に伝えます。</p>' + (st <= 3 ? '<div class="small" style="margin:0 0 6px">' + st + ' / 3</div>' + qh[st] : hpSuggest(f)) +
+    h = back + '<h2 class="hph">助けてほしい</h2><div class="card hpq">' + (st <= 3 ? '<div class="small" style="margin:0 0 6px">' + st + ' / 3</div>' + qh[st] : hpSuggest(f)) +
       '<div class="inrow" style="margin-top:14px">' + (st > 1 ? '<button type="button" class="sbtn" id="rw-prev" style="flex:1;min-height:48px">← もどる</button>' : '') + (st <= 3 ? '<button type="button" class="hmg" id="rw-next" style="flex:2;margin:0">' + (st < 3 ? '次へ' : '行ける人を さがす') + '</button>' : '<button type="button" class="hmg" id="rw-post" style="flex:2;margin:0">みんなに 募集を開始する</button>') + '</div>' +
-      '<p class="small" style="margin:10px 0 0">電話番号は書かないでください。募集には名前は出ません(「3丁目会員様」と出ます)。</p></div>';
+      '</div>';
   } else if (sc === 'info') {
-    h = back + '<h2 class="hph">情報を提供する</h2><div class="card"><p class="small" style="margin:0 0 8px;font-size:14px;line-height:1.6">水・トイレ・充電・お店やガソリンスタンドの様子など、役に立つ情報を書いて送ってください。役員に届きます。(電話番号などの個人情報は書かないでください)</p><textarea class="inp" id="hi-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(HP.infoText || '') + '</textarea><button type="button" class="hmg" id="hi-send" style="margin:10px 0 0">送信する</button></div>';
+    h = back + '<h2 class="hph">情報を提供する</h2><div class="card"><p class="small" style="margin:0 0 8px;font-size:15px">分かったことを書いて、送ってください。</p><textarea class="inp" id="hi-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(HP.infoText || '') + '</textarea><button type="button" class="hmg" id="hi-send" style="margin:10px 0 0">送信する</button></div>';
   } else if (sc === 'avail') {
     var a = HP.av, af = HP.af;
     h = back + '<h2 class="hph">今お手伝い可能です</h2>' + (!a ? '<div class="skel" style="height:160px"></div>' : a.on ?
