@@ -215,6 +215,7 @@ body.hasnav #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .tile .tag.ev{background:#f5b301;color:#3b2a00;font-weight:800;font-size:11px;line-height:1.5;border-radius:10px;padding:1px 8px;left:50%;right:auto;top:4px;transform:translateX(-50%);white-space:nowrap;text-align:center}.tile .tag.rcv{background:#d9363e;color:#fff;font-weight:800;font-size:11px;padding:0 8px;left:50%;right:auto;top:4px;transform:translateX(-50%);white-space:nowrap}.tile .tag.drl{background:#7c3aed;color:#fff;font-weight:800;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}.trnov{position:fixed;inset:0;z-index:9998;background:rgba(40,40,45,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}.trnc{background:#fff;border-radius:20px;padding:18px 16px;width:100%;max-width:400px;max-height:94vh;overflow-y:auto}
 .gr{display:flex;align-items:center;gap:14px;position:relative;width:100%;box-sizing:border-box;min-height:80px;padding:0 14px 0 0;border:0;border-radius:14px;box-shadow:0 1px 7px rgba(0,0,0,.1);margin:0 0 12px;overflow:hidden;font:inherit;text-align:left;cursor:pointer;color:#3d3d3d}
 .gr .grb{align-self:stretch;width:13px;flex:none;background:var(--gk)}.gr svg{flex:none;color:var(--gk)}.gr .grt{flex:1;min-width:0;font-size:19px;font-weight:700;line-height:1.45;letter-spacing:.04em}.gr .grt small{display:block;font-size:14px;font-weight:600;color:#777;margin-top:1px}.gr .grc{flex:none;font-size:30px;line-height:1;color:var(--gk)}
+.sgcar{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:0;border-radius:14px}.sgcar::-webkit-scrollbar{display:none}.sgs{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;background:var(--card,#fff);border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:22px 18px;min-height:210px}.sgd{width:10px;height:10px;border-radius:50%;background:#cfd4da;display:block}.sgd.on{background:#2a7de1}
 .gr.grred{background:#fff3f3;--gk:#e0607a;--gc:239,68,68}.gr.gryel{background:#fff9e3;--gk:#f0a850;--gc:245,180,0}.gr.grgrn{background:#effaf2;--gk:#4cae72;--gc:34,160,80}
 .gb.gbg,.gr.gbg{animation:gbp 1.4s ease-in-out infinite}@keyframes gbp{0%,100%{box-shadow:0 0 0 0 rgba(var(--gc),0),0 0 6px 1px rgba(var(--gc),.4)}50%{box-shadow:0 0 0 4px rgba(var(--gc),.3),0 0 20px 6px rgba(var(--gc),.6)}}
 .gbn{position:absolute;top:8px;right:10px;background:#d92d20;color:#fff;border-radius:12px;min-width:26px;padding:0 8px;font-size:16px;line-height:26px}.gbh{font-weight:800;font-size:19px;margin:6px 4px 8px}
@@ -1528,7 +1529,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261216-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261216-02 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1877,29 +1878,85 @@ function flyerView() {
 }
 
 /* ---------- 杉並(防災) ---------- */
-function suginamiView() {
-  sub('杉並(防災)', '<div class="skel"></div><div class="skel"></div>');
-  var YT = function (id) { return 'https://www.youtube.com/watch?v=' + id; };
-  var L = function (href, gd, name, cap) { return '<a href="' + href + '" target="_blank" rel="noopener" data-gd="' + gd + '"><span>' + name + (cap ? '<small class="lcap">' + cap + '</small>' : '') + '</span></a>'; };
-  var links = '<div class="card"><h2>災害のとき、まずここ</h2><div class="links">' +
-    L('https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500', 'jma', '気象庁 防災情報(杉並区)', '警報・注意報や、防災の情報が見られます') + '</div></div>' +
-    '<div class="card" id="camcard"><h2>水害のとき: 近くの川のライブカメラ</h2><p class="muted" style="margin:0 0 8px">川の、いまの様子が見られます(杉並区・東京都の公式映像。YouTubeが開きます)</p><div class="links">' +
-    '<h3 class="lcap" style="margin:4px 2px 0;font-size:14px">神田川</h3>' +
-    L(YT('F28lNQJxJqo'), 'cam', '神田川 向陽橋(永福3丁目)') + L(YT('32xkX2_7rxA'), 'cam', '神田川 和田見橋(和田1丁目)') + L(YT('_M5UCgCo69A'), 'cam', '神田川 佃橋(高井戸東2丁目)') +
-    '<h3 class="lcap" style="margin:8px 2px 0;font-size:14px">善福寺川</h3>' +
-    L(YT('a0K0AUmRPeQ'), 'cam', '善福寺川 和田堀公園池(松ノ木1丁目)') + L(YT('YGdozzMG7yA'), 'cam', '善福寺川 相生橋(成田西3丁目)') + L(YT('fRfY9qJxlig'), 'cam', '善福寺川 白山前橋(成田東2丁目)') +
-    '<h3 class="lcap" style="margin:8px 2px 0;font-size:14px">ほかのカメラ・水位</h3>' +
-    L('https://www.city.suginami.tokyo.jp/kasenlive/index.html', 'camall', 'ほかのライブカメラ(一覧)', '杉並区の河川ライブカメラの一覧です') + L('https://www.kasen-suibo.metro.tokyo.lg.jp/im/uryosuii/tsim0102g.html', 'mizu', '雨量・川の水位(東京都)', '川の水かさの、数字とグラフが見られます') + '</div></div>' +
-    '<div class="card"><h2>くわしい情報</h2><div class="links">' +
-    L('https://www.city.suginami.tokyo.jp/', 'city', '杉並区公式ホームページ', '区からのお知らせ・避難所など') + L('https://www.bousai.metro.tokyo.lg.jp/', 'tokyo', '東京都防災ホームページ', '東京都全体の防災情報') + '</div></div>';
-  api('suginami').then(function (w) {
-    var top = w.items.length ? w.items[0].level : 'ok';
-    var head = w.items.length
-      ? '<div class="banner ' + top + '">' + svg('alert').replace('<svg', '<svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') + '<div><b>杉並区に警報・注意報が出ています</b><ul class="wlist">' +
-        w.items.map(function (i) { return '<li><span>' + esc(i.name) + '</span><span>' + esc(i.status) + '</span></li>'; }).join('') + '</ul></div></div>'
-      : '<div class="banner ok">' + svg('check').replace('<svg', '<svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"') + '<div><b>いま、杉並区に出ている警報・注意報はありません</b></div></div>';
-    sub('杉並(防災)', head + '<p class="muted" style="margin:-4px 4px 14px">' + (w.checkedAt ? '最後に確認: ' + esc(fmtDt(w.checkedAt)) + '(約10分ごとに気象庁へ確認)<br>' : '') + '気象庁の直近の発表: ' + esc(fmtDt(w.reportDatetime)) + '<br><span style="font-size:12px">※警報・注意報が出たり解除されたりしたときだけ新しくなるため、平穏が続くと日付は古いままです。</span></p>' + links);
-  }).catch(function (e) { sub('杉並(防災)', '<div class="banner advisory"><div><b>警報・注意報を取得できませんでした</b><br>' + esc(e.message) + '<br>下の気象庁のページで最新の情報をご確認ください。</div></div>' + links); });
+var SG = { scr: 'top', w: null, werr: '', posts: null };
+var SG_CAMS_ = [['神田川', '向陽橋(永福3丁目)', 'F28lNQJxJqo'], ['神田川', '和田見橋(和田1丁目)', '32xkX2_7rxA'], ['神田川', '佃橋(高井戸東2丁目)', '_M5UCgCo69A'],
+  ['善福寺川', '和田堀公園池(松ノ木1丁目)', 'a0K0AUmRPeQ'], ['善福寺川', '相生橋(成田西3丁目)', 'YGdozzMG7yA'], ['善福寺川', '白山前橋(成田東2丁目)', 'fRfY9qJxlig']];
+function sgDt_(s) { return fmtDt(String(s || '').replace(' ', 'T')); }
+function sgBtn_(c, ic, t, sub, href, attr, n) {
+  var inner = '<span class="grb"></span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic + '</svg><span class="grt">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (n ? '<span class="gbn" style="position:static;margin-right:6px">' + n + '</span>' : '') + '<span class="grc">›</span>';
+  return href ? '<a class="gr gr' + c + '" href="' + href + '" target="_blank" rel="noopener" data-gd="sg" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<button type="button" class="gr gr' + c + '" ' + attr + '>' + inner + '</button>';
+}
+function infoEdit_(it, done) {
+  var el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = '<div class="box"><h3>投稿を直す</h3><textarea class="inp" id="ie-t" rows="6" maxlength="500" style="width:100%;box-sizing:border-box;font-size:17px;margin-bottom:10px">' + esc(it.body) + '</textarea><button class="sbtn fill" data-i="1">保存する</button><button class="sbtn" data-i="0">やめる</button></div>';
+  document.body.appendChild(el);
+  var close = function () { document.body.removeChild(el); };
+  el.onclick = function (e) { if (e.target === el) close(); };
+  Array.prototype.forEach.call(el.querySelectorAll('button'), function (b) {
+    b.onclick = function () {
+      if (b.dataset.i !== '1') return close();
+      var v = $('#ie-t', el).value.trim(); if (!v) return toast('内容を書いてください'); b.disabled = true;
+      api('info_update', { id: it.id, body: v }).then(function () { close(); toast('直しました'); done(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    };
+  });
+}
+function infoList_(list) {   // 投稿の一覧(自分のものには「直す」「消す」)
+  return list.map(function (x) {
+    return '<div class="card" style="margin:0 0 10px"><div class="small" style="margin:0 0 4px">' + esc(x.by) + (x.mine ? '(あなた)' : '') + ' ・ ' + esc(sgDt_(x.at)) + (x.edited ? ' ・直しました' : '') + '</div><div style="font-size:17px;line-height:1.6;white-space:pre-wrap">' + esc(x.body) + '</div>' +
+      (x.canEdit ? '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="sbtn" data-ied="' + esc(x.id) + '" style="flex:1;min-height:44px">直す</button><button type="button" class="sbtn" data-idl="' + esc(x.id) + '" style="flex:1;min-height:44px;color:var(--bad)">消す</button></div>' : '') + '</div>';
+  }).join('');
+}
+function infoBind_(list, after) {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ied]'), function (b) { b.onclick = function () { var it = list.filter(function (x) { return x.id === b.dataset.ied; })[0]; if (it) infoEdit_(it, after); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-idl]'), function (b) { b.onclick = function () { cf('この投稿を消します。よろしいですか?', function () { api('info_delete', { id: b.dataset.idl }).then(function () { toast('消しました'); after(); }).catch(function (e) { toast(e.message); }); }, '消す'); }; });
+}
+function suginamiView() { SG.scr = 'top'; sgDraw_(); sgLoad_(); }
+function sgDraw_() {
+  var go3 = function (to) { SG.scr = to; window.scrollTo(0, 0); sgDraw_(); };
+  var back = '<button type="button" class="sbtn" id="sg-back" style="margin:0 0 10px;min-height:44px">‹ もどる</button>';
+  var sc = SG.scr, h = '', bigA = 'display:block;text-align:center;text-decoration:none;min-height:56px;line-height:56px;font-size:19px';
+  if (sc === 'cam') {
+    var slides = SG_CAMS_.map(function (c, i) { return '<div class="sgs"><div class="small">' + (i + 1) + ' / 7</div><div style="font-size:15px;color:var(--sub)">' + esc(c[0]) + '</div><div style="font-size:22px;font-weight:800;margin:4px 0 14px;line-height:1.4">' + esc(c[1]) + '</div><a class="btn" href="https://www.youtube.com/watch?v=' + c[2] + '" target="_blank" rel="noopener" data-gd="cam" style="' + bigA + '">ライブ映像を見る</a></div>'; }).join('') +
+      '<div class="sgs"><div class="small">7 / 7</div><div style="font-size:22px;font-weight:800;margin:4px 0 14px;line-height:1.4">ほかのカメラ・水位</div><a class="btn" href="https://www.city.suginami.tokyo.jp/kasenlive/index.html" target="_blank" rel="noopener" data-gd="camall" style="' + bigA + '">ライブカメラの一覧</a><div style="height:10px"></div><a class="btn ghost" href="https://www.kasen-suibo.metro.tokyo.lg.jp/im/uryosuii/tsim0102g.html" target="_blank" rel="noopener" data-gd="mizu" style="' + bigA + '">雨量・川の水位(東京都)</a></div>';
+    h = back + '<h2 class="hph">水害時ライブカメラ</h2><div class="sgcar" id="sgcar">' + slides + '</div><div style="display:flex;align-items:center;gap:10px;margin:10px 0"><button type="button" class="sbtn" id="sg-prev" style="flex:1;min-height:50px">‹ 前へ</button><div style="display:flex;gap:6px">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i class="sgd' + (i ? '' : ' on') + '"></i>'; }).join('') + '</div><button type="button" class="sbtn" id="sg-next" style="flex:1;min-height:50px">次へ ›</button></div>';
+  } else if (sc === 'posts') {
+    h = back + '<h2 class="hph">みんなの投稿</h2>' + (SG.posts && SG.posts.length ? infoList_(SG.posts) : '<div class="card"><p class="muted" style="margin:0">いま、投稿はありません。</p></div>');
+  } else if (sc === 'more') {
+    var I = '<circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/>';
+    h = back + '<h2 class="hph">詳しい情報</h2>' + sgBtn_('grn', I, '杉並区公式ホームページ', '区からのお知らせ・避難所など', 'https://www.city.suginami.tokyo.jp/') + '<div style="height:10px"></div>' + sgBtn_('grn', I, '東京都防災ホームページ', '東京都全体の防災情報', 'https://www.bousai.metro.tokyo.lg.jp/');
+  } else {
+    var w = SG.w, st = '';
+    if (!w && !SG.werr) st = '<div class="skel" style="height:120px"></div>';
+    else if (!w) st = '<div class="banner advisory"><div><b>警報・注意報を取得できませんでした</b><br>下の「災害の時まずここ」で、最新の情報をご確認ください。</div></div>';
+    else {
+      st = w.items.length ? '<div class="banner ' + w.items[0].level + '">' + svg('alert').replace('<svg', '<svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') + '<div><b>杉並区に警報・注意報が出ています</b><ul class="wlist">' + w.items.map(function (i) { return '<li><span>' + esc(i.name) + '</span><span>' + esc(i.status) + '</span></li>'; }).join('') + '</ul></div></div>'
+        : '<div class="banner ok">' + svg('check').replace('<svg', '<svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"') + '<div><b>杉並区に、警報・注意報は出ていません</b></div></div>';
+      var q = w.quake;
+      st += q ? '<div class="card" style="margin:0 0 6px;padding:12px 14px"><b style="font-size:17px">' + (q.none ? '地震: 24時間以内に、震度1以上はありません' : '直近の地震: 最大震度 ' + esc(q.max)) + '</b>' + (q.none ? '' : '<div class="small" style="margin-top:4px">' + esc(q.where) + (q.mag ? ' ・ M' + esc(q.mag) : '') + ' ・ ' + esc(fmtDt(q.at)) + (q.tokyo ? '<br>東京都の最大震度: ' + esc(q.tokyo) : '') + '</div>') + '</div>' : '';
+      st += '<p class="small" style="margin:0 4px 12px">' + (w.checkedAt ? '最後に確認: ' + esc(fmtDt(w.checkedAt)) : '') + '</p>';
+    }
+    var pn = SG.posts ? SG.posts.length : 0;
+    h = st + sgBtn_('red', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v5M12 16v.5"/>', '災害の時まずここ', '気象庁 防災情報(杉並区)', 'https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500') + '<div style="height:10px"></div>' +
+      sgBtn_('yel', '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>', '水害時ライブカメラ', '川のいまの様子', '', 'data-sg="cam"') + '<div style="height:10px"></div>' +
+      (pn ? sgBtn_('grn', '<path d="M4 5h16v11H9l-5 4z"/>', 'みんなの投稿', '', '', 'data-sg="posts"', pn) + '<div style="height:10px"></div>' : '') +
+      sgBtn_('grn', '<circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/>', '詳しい情報', '杉並区・東京都', '', 'data-sg="more"');
+  }
+  sub('杉並(防災)', h);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sg]'), function (b) { b.onclick = function () { go3(b.dataset.sg); }; });
+  var bk = $('#sg-back'); if (bk) bk.onclick = function () { go3('top'); };
+  if (sc === 'posts') infoBind_(SG.posts || [], function () { sgLoad_(); });
+  if (sc === 'cam') {
+    var car = $('#sgcar'), dots = document.querySelectorAll('.sgd'), cur = function () { return Math.max(0, Math.min(6, Math.round(car.scrollLeft / car.clientWidth))); };
+    var to = function (i) { car.scrollTo({ left: Math.max(0, Math.min(6, i)) * car.clientWidth, behavior: 'smooth' }); };
+    car.onscroll = function () { var c = cur(); Array.prototype.forEach.call(dots, function (d, i) { d.className = 'sgd' + (i === c ? ' on' : ''); }); };
+    $('#sg-prev').onclick = function () { to(cur() - 1); }; $('#sg-next').onclick = function () { to(cur() + 1); };
+  }
+}
+function sgLoad_() {
+  HP.infoMine = undefined;
+  api('suginami').then(function (w) { SG.w = w; SG.werr = ''; }).catch(function (e) { SG.werr = e.message || 'x'; })
+    .then(function () { return api('info_list').then(function (r) { SG.posts = r.items; }).catch(function () { SG.posts = SG.posts || []; }); })
+    .then(function () { if (/^#?suginami/.test(location.hash) && SG.scr !== 'cam') sgDraw_(); });
 }
 
 /* ---------- 天気 ---------- */
@@ -7895,7 +7952,9 @@ function drawHelp() {
       '<div class="inrow" style="margin-top:14px">' + (st > 1 ? '<button type="button" class="sbtn" id="rw-prev" style="flex:1;min-height:48px">← もどる</button>' : '') + (st <= 3 ? '<button type="button" class="hmg" id="rw-next" style="flex:2;margin:0">' + (st < 3 ? '次へ' : '行ける人を さがす') + '</button>' : '<button type="button" class="hmg" id="rw-post" style="flex:2;margin:0">みんなに 募集を開始する</button>') + '</div>' +
       '</div>';
   } else if (sc === 'info') {
-    h = back + '<h2 class="hph">情報投稿</h2><div class="card"><p class="small" style="margin:0 0 8px;font-size:15px">分かったことを書いて、送ってください。</p><textarea class="inp" id="hi-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(HP.infoText || '') + '</textarea><button type="button" class="hmg" id="hi-send" style="margin:10px 0 0">送信する</button></div>';
+    h = back + '<h2 class="hph">情報投稿</h2><div class="card"><p class="small" style="margin:0 0 8px;font-size:15px">分かったことを書いて、送ってください。</p><textarea class="inp" id="hi-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(HP.infoText || '') + '</textarea><button type="button" class="hmg" id="hi-send" style="margin:10px 0 0">送信する</button></div>' +
+      (HP.infoMine && HP.infoMine.length ? '<div class="hpl" style="margin-top:16px">あなたの投稿</div>' + infoList_(HP.infoMine) : '');
+    if (HP.infoMine === undefined && !HP.infoLoad) { HP.infoLoad = true; api('info_list').then(function (r) { HP.infoMine = r.mine; }).catch(function () { HP.infoMine = []; }).then(function () { HP.infoLoad = false; if (HP.scr === 'info') drawHelp(); }); }
   } else if (sc === 'avail') {
     var a = HP.av, af = HP.af;
     h = back + '<h2 class="hph">自分にできることを登録</h2>' + (!a ? '<div class="skel" style="height:160px"></div>' : a.on ?
@@ -7943,7 +8002,8 @@ function drawHelp() {
     if ((v = g('#rw-name')) !== null) f.name = v.trim(); if ((v = g('#rw-scale')) !== null) f.scale = v; if ((v = g('#rw-need')) !== null) f.need = v; if ((v = g('#rw-age')) !== null) f.age = v;
     if ((v = g('#rw-sex')) !== null) f.sex = v; if ((v = g('#rw-place')) !== null) f.place = v.trim(); if ((v = g('#rw-note')) !== null) f.note = v; };
   bt('#hi-send', function () { var t = $('#hi-text'), v = t ? t.value.trim() : ''; HP.infoText = v; if (!v) return toast('内容を書いてください'); var b = $('#hi-send'); b.disabled = true;
-    api('help_info', { body: v }).then(function () { HP.infoText = ''; toast('送りました。ありがとうございます'); go2('top'); }).catch(function (e) { b.disabled = false; toast(e.message); }); });
+    api('info_add', { body: v }).then(function () { HP.infoText = ''; HP.infoMine = undefined; SG.posts = null; toast('送りました。「杉並(防災)」の「みんなの投稿」に出ます'); go2('info'); }).catch(function (e) { b.disabled = false; toast(e.message); }); });
+  if (sc === 'info' && HP.infoMine) infoBind_(HP.infoMine, function () { HP.infoMine = undefined; SG.posts = null; drawHelp(); });
   bt('#rw-prev', function () { rwRead(); HP.rf.step--; drawHelp(); });
   bt('#rw-loc', function () { rwRead(); var lb = $('#rw-loc'); if (!navigator.geolocation) return toast('この端末では、現在地を取得できません。場所を文字で入れてください'); lb.disabled = true; toast('現在地を取得しています…');
     navigator.geolocation.getCurrentPosition(function (p) { HP.rf.lat = p.coords.latitude; HP.rf.lng = p.coords.longitude; drawHelp(); }, function () { lb.disabled = false; toast('現在地を取得できませんでした。場所を文字で入れてください'); }, { enableHighAccuracy: true, timeout: 10000 }); });
