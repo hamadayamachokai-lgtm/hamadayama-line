@@ -957,6 +957,13 @@ function tagHit_(k, words) { var hay = tagList_(k).map(tagNorm_).concat([tagNorm
 var SECTION = { common: 'みんなのメニュー', officer: '役員専用(役員だけに表示)', admin: '管理者専用' };
 
 /* ---------- 通信 ---------- */
+/** メンテナンス中: 全画面で止めて、案内を出す(管理者は、ここに来ない) */
+function maintShow_(msg) {
+  var el = document.getElementById('maintov');
+  if (!el) { el = document.createElement('div'); el.id = 'maintov'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f4f6f8;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box'; document.body.appendChild(el); }
+  el.innerHTML = '<div style="max-width:420px;width:100%;background:#fff;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.12)"><div style="font-size:44px;line-height:1">🛠</div><div style="font-size:21px;font-weight:800;line-height:1.9;margin:14px 0 18px;white-space:pre-line">' + esc(msg || '現在、システムメンテナンス中です。\n今しばらくお待ちくださいませ') + '</div><button type="button" class="btn" id="maintre" style="min-height:54px;font-size:18px">もう一度確認する</button></div>';
+  document.getElementById('maintre').onclick = function () { location.reload(); };
+}
 function api(action, extra) {
   if (S.demo) { var dr = demoApi_(action, extra || {}); if (dr) return dr; }   // デモ画面(一般会員の見え方): 受信BOX!は見本を出し、送信などは実際には行わない
   if (window.__previewApi) return window.__previewApi(action, extra || {});
@@ -966,6 +973,7 @@ function api(action, extra) {
     .then(function (j) {
       if (j && j.ok) { try { if (/^(help_(post|raise|choose|close|rate|avail_set)|mail_(send|reply))$/.test(action)) trk_('v', action.replace(/^help_/, 'hp_')); } catch (e) { /* 記録できなくても関係ない */ } return j.data; }
       var code = j && j.error;
+      if (code === 'maintenance') { maintShow_((j && j.message) || ''); throw mkErr('maintenance', 'メンテナンス中です'); }
       if ((code === 'token_expired' || code === 'token_invalid') && window.liff && !window.__previewApi && !window.__relogin) { window.__relogin = true; try { liff.logout(); liff.login({ redirectUri: location.href }); } catch (e) { /* 下で表示 */ } }
       throw mkErr(code || 'server', (j && j.message) || '処理に失敗しました。');
     });
@@ -1529,7 +1537,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練モード</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261216-04 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -7954,7 +7962,7 @@ function drawHelp() {
     var f = HP.rf, st = f.step || 1, NEEDS = d.needs || ['力仕事全般', '荷物運び', 'その他'], AGES = ['〜10代', '20代', '30代', '40代', '50代', '60代', '70代', '80代〜'], SCL = d.scales || ['1人', '2〜3人', '4〜10人', '11人以上'];
     var sel = function (id, list, v, ph) { return '<select class="inp" id="' + id + '" style="width:100%;font-size:17px;min-height:48px"><option value="">' + ph + '</option>' + list.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; };
     var qh = {
-      1: '<p class="sq"><b>氏名</b>を教えてください</p><input class="inp" id="rw-name" maxlength="30" value="' + esc(f.name || hpMyName()) + '" placeholder="例: 浜田 太郎" style="width:100%;font-size:17px;min-height:48px;box-sizing:border-box">',
+      1: '<p class="sq">マッチング時、助けてくれる相手に教える<b>名前またはあだ名(ニックネーム)</b>を入れてください</p><input class="inp" id="rw-name" maxlength="30" value="' + esc(f.name || hpMyName()) + '" placeholder="例: 浜田 太郎 / はまちゃん" style="width:100%;font-size:17px;min-height:48px;box-sizing:border-box">',
       2: '<p class="sq"><b>募集人数</b>を選択してください</p>' + sel('rw-scale', SCL, f.scale, '選んでください'),
       3: '<p class="sq"><b>手伝って欲しいこと</b>を、文章で書いてください</p><textarea class="inp" id="rw-need" rows="6" maxlength="300" placeholder="例: 家の中の重い家具を動かしたいです" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(f.need) + '</textarea>',
     };
@@ -8018,7 +8026,7 @@ function drawHelp() {
   bt('#rw-loc', function () { rwRead(); var lb = $('#rw-loc'); if (!navigator.geolocation) return toast('この端末では、現在地を取得できません。場所を文字で入れてください'); lb.disabled = true; toast('現在地を取得しています…');
     navigator.geolocation.getCurrentPosition(function (p) { HP.rf.lat = p.coords.latitude; HP.rf.lng = p.coords.longitude; drawHelp(); }, function () { lb.disabled = false; toast('現在地を取得できませんでした。場所を文字で入れてください'); }, { enableHighAccuracy: true, timeout: 10000 }); });
   bt('#rw-next', function () { rwRead(); var f = HP.rf, st = f.step || 1;
-    var need = { 1: [f.name, '氏名を入れてください'], 2: [f.scale, '募集人数を選んでください'], 3: [String(f.need || '').trim(), '手伝って欲しいことを、文章で書いてください'] }[st];
+    var need = { 1: [f.name, '名前かあだ名を入れてください'], 2: [f.scale, '募集人数を選んでください'], 3: [String(f.need || '').trim(), '手伝って欲しいことを、文章で書いてください'] }[st];
     if (need && !need[0]) return toast(need[1]);
     f.step = st + 1; window.scrollTo(0, 0); if (f.step === 4) hpLoadPick(); drawHelp(); });
   bt('#rw-post', function () { var f = HP.rf;
@@ -8605,9 +8613,17 @@ function demoClose_(p) {
 }
 /* デモ画面の「助け合い」画面: 最初は3つのボタンだけ */
 var DEMO_SCR_ = 'top';
+/** 訓練(アプリ内のデモ)で、募集が0件にならないように、手つかずの募集がなくなったら、新しく5件ならべる */
+var DEMO_POOL_ = [['電球の交換', '玄関の電球が切れました。脚立が必要です。', '浜田山3丁目 パン屋さんの前'], ['ゴミ出しのお手伝い', '重いゴミ袋を、集積所まで運んでほしいです。', '浜田山1丁目 公園の近く'], ['重い荷物を2階まで', '米10kgを、2階まで運んでほしいです。', '浜田山4丁目 コンビニの向かい'],
+  ['犬の散歩のお手伝い', '足をくじいてしまい、朝の散歩をお願いしたいです。', '浜田山2丁目 児童館の裏'], ['病院までの付き添い', '歩くのが不安なので、近くの病院まで付き添ってほしいです。', '浜田山3丁目 郵便局の近く'], ['玄関前の雪かき', '玄関前の雪を、どかしてほしいです。', '浜田山1丁目 マンション前'], ['お湯を沸かしたい', 'ガスが止まっています。お湯を分けてほしいです。', '浜田山2丁目 公園の向かい']];
+function demoTopUp_(D) {
+  if (D.posts.some(function (p) { return !p.mine && p.status === '公開' && !p.raised && !p.chat; })) return;
+  for (var i = 0; i < 5; i++) { var x = DEMO_POOL_[((D.seq || 10) + i) % DEMO_POOL_.length], id = 'H' + (++D.seq); D.posts.push({ id: id, mine: false, owner: 'R' + id.slice(1), title: x[0], note: x[1], place: x[2], cands: [], helper: '', status: '公開', chat: '', raised: false }); }
+}
 function demoHelpView_(scr) {
   if (scr) DEMO_SCR_ = scr; scr = DEMO_SCR_;
-  var D = demoHp_(), mineP = D.posts.filter(function (p) { return p.mine; }), others = D.posts.filter(function (p) { return !p.mine; });
+  var D = demoHp_(); demoTopUp_(D);
+  var mineP = D.posts.filter(function (p) { return p.mine; }), others = D.posts.filter(function (p) { return !p.mine; });
   var cd = function (t) { return '<div class="card" style="margin:0 0 10px">' + t + '</div>'; };
   var back = '<div style="margin:0 0 12px"><button type="button" class="sbtn" data-dtop="top" style="min-height:48px;padding:6px 18px;font-size:17px">← 最初の画面へ</button></div>';
   var h = '';
@@ -8773,6 +8789,13 @@ function cachedMe() {
   try { var sub = meSub(); if (!sub) return null; var c = JSON.parse(localStorage.getItem(ME_KEY + sub) || 'null'); return c && c.state === 'approved' && c.menu && c.profile ? c : null; } catch (e) { return null; }
 }
 function curHash() { return (location.hash || '').replace('#', '').split('/')[0]; }
+/** 管理者だけ: メンテナンス中のしるし(会員の方は、使えません) */
+function maintBar_(m) {
+  var el = document.getElementById('maintbar');
+  if (!m) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'maintbar'; el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9000;background:#b45309;color:#fff;font-size:13px;font-weight:700;text-align:center;padding:6px 10px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))'; document.body.appendChild(el); }
+  el.textContent = 'メンテナンス中です(管理者のあなただけ使えます。会員の方は使えません)';
+}
 function startMe() {
   var cached = cachedMe();
   if (cached) { S.me = cached; route(); }
@@ -8781,7 +8804,7 @@ function startMe() {
     if (!me) return bp;
     if (S.me && S.me.badges) me.badges = S.me.badges;   // 新しいバッジが届くまで、前の値のまま
     var same = cached && cached.state === me.state && JSON.stringify([cached.role, cached.menu, cached.disaster, cached.drill, cached.disasterKind, cached.tasks || []]) === JSON.stringify([me.role, me.menu, me.disaster, me.drill, me.disasterKind, me.tasks || []]);
-    S.me = me;
+    S.me = me; maintBar_(me.maint);
     if (!same && !(curHash() === 'help' && window.HP_LIVE)) route();   // 助け合いを操作中に、画面が最初にもどらないように
     saveMe(me);
     return bp;
