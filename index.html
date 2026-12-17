@@ -1540,7 +1540,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-07 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-08 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1902,6 +1902,7 @@ function infoApi_(a, x) {
   else if (a === 'info_list') return Promise.resolve({ items: DEMO_INFO_.slice(), mine: DEMO_INFO_.slice() });
   return Promise.resolve({});
 }
+function sgTrain_() { return !!(S.demo || (S.me && S.me.drill)); }
 function sgDt_(s) { return fmtDt(String(s || '').replace(' ', 'T')); }
 function sgBtn_(c, ic, t, sub, href, attr, n) {
   var inner = '<span class="grb"></span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic + '</svg><span class="grt">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (n ? '<span class="gbn" style="position:static;margin-right:6px">' + n + '</span>' : '') + '<span class="grc">›</span>';
@@ -1943,7 +1944,7 @@ function sgDraw_() {
       ti('k3', 'https://www.kasen-suibo.metro.tokyo.lg.jp/im/uryosuii/tsim0102g.html', '<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>', '雨量・水位', '東京都', 'mizu');
     h = back + '<h2 class="hph">水害時ライブカメラ</h2><p class="small" style="margin:0 2px 10px">押すと、ライブ映像が開きます</p><div class="cmg">' + tiles + '</div>';
   } else if (sc === 'posts') {
-    h = back + '<h2 class="hph">みんなの投稿</h2>' + (SG.posts && SG.posts.length ? infoList_(SG.posts) : '<div class="card"><p class="muted" style="margin:0">いま、投稿はありません。</p></div>');
+    h = back + '<h2 class="hph">みんなの投稿</h2>' + (sgTrain_() ? '<div class="card" style="margin:0 0 10px;background:#f3ecff;border:2px solid #b794f4"><b style="color:#7c3aed">訓練中です</b><div style="font-size:15px;line-height:1.6;margin-top:2px">自分の投稿だけが見られます。訓練投稿のため、他の方には非表示になっています。</div></div>' : '') + (SG.posts && SG.posts.length ? infoList_(SG.posts) : '<div class="card"><p class="muted" style="margin:0">いま、投稿はありません。</p></div>');
   } else if (sc === 'more') {
     var I = '<circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/>';
     h = back + '<h2 class="hph">詳しい情報</h2>' + sgBtn_('grn', I, '杉並区公式ホームページ', '区からのお知らせ・避難所など', 'https://www.city.suginami.tokyo.jp/') + '<div style="height:10px"></div>' + sgBtn_('grn', I, '東京都防災ホームページ', '東京都全体の防災情報', 'https://www.bousai.metro.tokyo.lg.jp/');
@@ -1961,7 +1962,7 @@ function sgDraw_() {
     var pn = SG.posts ? SG.posts.length : 0;
     h = st + sgBtn_('red', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v5M12 16v.5"/>', '災害の時まずここ', '気象庁 防災情報(杉並区)', 'https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500') + '<div style="height:10px"></div>' +
       sgBtn_('yel', '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>', '水害時ライブカメラ', '川のいまの様子', '', 'data-sg="cam"') + '<div style="height:10px"></div>' +
-      (pn ? sgBtn_('grn', '<path d="M4 5h16v11H9l-5 4z"/>', 'みんなの投稿', '', '', 'data-sg="posts"', pn) + '<div style="height:10px"></div>' : '') +
+      sgBtn_('grn', '<path d="M4 5h16v11H9l-5 4z"/>', 'みんなの投稿', sgTrain_() ? '訓練中は、自分の投稿だけ' : '', '', 'data-sg="posts"', pn) + '<div style="height:10px"></div>' +
       sgBtn_('grn', '<circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/>', '詳しい情報', '杉並区・東京都', '', 'data-sg="more"');
   }
   sub('杉並(防災)', h);
@@ -7994,7 +7995,7 @@ function drawHelp() {
       '</div>';
   } else if (sc === 'info') {
     h = back + '<h2 class="hph">情報投稿</h2><div class="card"><p class="small" style="margin:0 0 8px;font-size:15px">分かったことを書いて、送ってください。</p><textarea class="inp" id="hi-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(HP.infoText || '') + '</textarea><button type="button" class="hmg" id="hi-send" style="margin:10px 0 0">送信する</button></div>' +
-      (HP.infoMine && HP.infoMine.length ? '<div class="hpl" style="margin-top:16px">あなたの投稿</div>' + infoList_(HP.infoMine) : '');
+      (HP.infoMine && HP.infoMine.length ? '<div class="hpl" style="margin-top:16px">あなたの投稿</div>' + (S.me && S.me.drill ? '<p class="small" style="margin:0 0 8px;color:#7c3aed">訓練投稿のため、他の方には非表示になっています。</p>' : '') + infoList_(HP.infoMine) : '');
     if (HP.infoMine === undefined && !HP.infoLoad) { HP.infoLoad = true; infoApi_('info_list').then(function (r) { HP.infoMine = r.mine; }).catch(function () { HP.infoMine = []; }).then(function () { HP.infoLoad = false; if (HP.scr === 'info') drawHelp(); }); }
   } else if (sc === 'avail') {
     var a = HP.av, af = HP.af;
@@ -8669,7 +8670,7 @@ function demoHelpView_(scr) {
   } else if (scr === 'avail') {
     h = back + '<h2 class="hph">自分にできることを登録</h2><div class="card"><div style="font-weight:800;font-size:17px;margin-bottom:6px">あなたがお手伝いできる分野を選んでください</div>' + ['力仕事全般', '荷物運び', '掃除(家具運び出し含む)', 'お湯を沸かしたい', 'その他'].map(function (t) { return '<label style="display:flex;align-items:center;gap:10px;min-height:48px;font-size:17px"><input type="checkbox" class="dvc" value="' + esc(t) + '" style="width:24px;height:24px"> ' + esc(t) + '</label>'; }).join('') + '<div style="font-weight:800;font-size:17px;margin:10px 0 4px">備考(任意)</div><input class="inp" id="dv-msg" maxlength="100" placeholder="例: 今日午後行けます！力仕事できます！" style="width:100%;box-sizing:border-box;font-size:17px;min-height:48px"><button type="button" class="btn" id="dv-on" style="margin-top:12px;min-height:56px;font-size:19px">登録する(練習)</button></div>';
   } else if (scr === 'info') {
-    h = back + '<h2 class="hph">情報投稿</h2><div class="card"><textarea class="inp" id="di-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px"></textarea><button type="button" class="btn" id="di-send" style="margin-top:10px;min-height:56px;font-size:19px">送信する(練習)</button></div>' + (DEMO_INFO_.length ? '<div class="hpl" style="margin-top:16px">あなたの投稿(あなたにだけ見えます)</div>' + infoList_(DEMO_INFO_) : '');
+    h = back + '<h2 class="hph">情報投稿</h2><div class="card"><textarea class="inp" id="di-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px"></textarea><button type="button" class="btn" id="di-send" style="margin-top:10px;min-height:56px;font-size:19px">送信する(練習)</button></div>' + (DEMO_INFO_.length ? '<div class="hpl" style="margin-top:16px">あなたの投稿</div><p class="small" style="margin:0 0 8px;color:#7c3aed">訓練投稿のため、他の方には非表示になっています。</p>' + infoList_(DEMO_INFO_) : '');
   } else if (scr === 'new') {
     h = back + '<div class="card"><div style="font-weight:800;font-size:19px;margin-bottom:8px">どんなことで、困っていますか？</div>' + ['力仕事全般', '荷物運び', '掃除(家具運び出し含む)', 'お湯を沸かしたい', 'その他'].map(function (t, i) { return '<label style="display:flex;align-items:center;gap:10px;min-height:52px;font-size:18px"><input type="radio" name="dn" value="' + esc(t) + '"' + (i === 1 ? ' checked' : '') + ' style="width:24px;height:24px"> ' + esc(t) + '</label>'; }).join('') + '<label style="display:block;font-size:17px;margin-top:10px">くわしく(どこで・なにを)</label><textarea id="dn-note" class="inp" rows="3" maxlength="200" placeholder="例: 玄関の前の荷物を、2階まで運んでほしい" style="width:100%;box-sizing:border-box;font-size:18px"></textarea><div class="small" style="margin-top:6px">※ 訓練です。投稿はされません。</div><button type="button" class="btn" id="dn-go" style="margin-top:10px;min-height:56px;font-size:19px">この内容で募集する(練習)</button></div>';
   } else {
