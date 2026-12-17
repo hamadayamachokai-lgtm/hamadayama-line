@@ -440,6 +440,16 @@
     var G = [['gcards', 'カードゲーム'], ['gcube', 'ルービックキューブ'], ['gox', 'まるばつゲーム'], ['ghun', '100万円を死守しろ!'], ['gpuyo', 'ぽよぽよ'], ['gmys', '歴史推理'], ['gblk', 'ブロック組み立て'], ['gpaint', 'お絵描き']];
     var run = { gcards: function () { openCards(); }, gcube: openCube, gox: ox, ghun: openHundred, gpuyo: function () { openPuzzle('puyo'); }, gmys: function () { location.hash = 'mystery'; }, gblk: function () { openPuzzle('block'); }, gpaint: openPaint };
     function launch(k) { if (!run[k]) return; CURG = k; RUNF = run[k]; run[k](); }
+    var GR_ = [   /* [id, 色, 絵, 名前, ひとこと] 杉並(防災)と同じ、大きなボタン */
+      ['gcards', 'red', '<rect x="4" y="5" width="11" height="15" rx="2"/><path d="M9 3h9a2 2 0 012 2v12"/>', 'カードゲーム', 'ババ抜き・7並べ・ポーカーなど'],
+      ['gcube', 'yel', '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/>', 'ルービックキューブ', ''],
+      ['gox', 'grn', '<path d="M5 5l6 6M11 5l-6 6"/><circle cx="16.5" cy="16.5" r="3.5"/>', 'まるばつゲーム', '1人でも2人でも'],
+      ['ghun', 'red', '<circle cx="12" cy="12" r="9"/><path d="M8.5 7l3.5 5 3.5-5M12 12v5M9 13h6"/>', '100万円を死守しろ!', ''],
+      ['gpuyo', 'yel', '<circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="16" r="4"/>', 'ぽよぽよ', ''],
+      ['gmys', 'grn', '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>', '歴史推理', ''],
+      ['gblk', 'red', '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>', 'ブロック組み立て', ''],
+      ['gpaint', 'yel', '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>', 'お絵描き', '']
+    ];
     var gname0 = ''; try { gname0 = localStorage.getItem('hmt_gname') || ''; } catch (e) { /* 無視 */ } if (!gname0) gname0 = '(会員)';
     if (!document.getElementById('gcss3')) {
       var st2 = document.createElement('style'); st2.id = 'gcss3'; st2.textContent =
@@ -451,7 +461,7 @@
     }
     draw('<h2 class="hph">GAME</h2>' +
       '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div class="gbr"><button type="button" id="grank" class="gbt rk">ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button><button type="button" id="grst2" class="gbt">ゲームリセット</button></div></div>' +
-      '<div class="gtw">' + G.map(function (g) { return '<button type="button" class="gtl" id="' + g[0] + '" data-k="' + g[0] + '">' + esc(g[1]) + '</button>'; }).join('') + '</div>');
+      GR_.map(function (g) { return '<button type="button" class="gr gr' + g[1] + '" id="' + g[0] + '" data-k="' + g[0] + '"><span class="grb"></span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + g[2] + '</svg><span class="grt">' + esc(g[3]) + '<small>' + esc(g[4]) + '</small></span><span class="grc">›</span></button>'; }).join(''));
     Array.prototype.forEach.call(document.querySelectorAll('#qz .gtl'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
     $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; $('#grst2').onclick = gameResetView; syncScores();
   }
