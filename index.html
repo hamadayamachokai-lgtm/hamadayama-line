@@ -1539,7 +1539,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-04 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-06 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -7030,7 +7030,7 @@ function analyticsView() {
   sub('LINEの分析', '<div class="skel" style="height:240px"></div>', 'officer');
   api('a_analytics', { days: AN.days }).then(function (d) { AN.d = d; anDraw(); }).catch(function (e) { sub('LINEの分析', '<div class="card">' + esc(e.message || '読み込めませんでした') + '</div>', 'officer'); });
 }
-var ANX_ = { hp_post: '助け合い: 助けてを投稿', hp_raise: '助け合い: 行けますと手をあげた', hp_choose: '助け合い: お願いした(マッチング)', hp_close: '助け合い: 完了', hp_rate: '助け合い: ★評価', hp_avail_set: '助け合い: 挙手(できること)', mail_send: 'チャット: 新しく送信', mail_reply: 'チャット: 返信' };
+var ANX_ = { officer: '役員専用メニュー', home: 'ホーム(下のタブ)', manual: '説明書(下のタブ)', dashboard: 'ダッシュボード(下のタブ)', hp_post: '助け合い: 助けてを投稿', hp_raise: '助け合い: 行けますと手をあげた', hp_choose: '助け合い: お願いした(マッチング)', hp_close: '助け合い: 完了', hp_rate: '助け合い: ★評価', hp_avail_set: '助け合い: 挙手(できること)', mail_send: 'チャット: 新しく送信', mail_reply: 'チャット: 返信' };
 function anName_(kind, k) { return kind === 'ゲーム' ? (CNAME_[k] || GNAME_[k] || k) : (LABEL[k] || NAVLABEL[k] || ANX_[k] || k); }
 /* ---- 管理システムの分析と同じ内容(登録状況・利用ランキング・月別) ---- */
 function anCard_(t, v, sub) { return '<div style="flex:1 1 130px;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;background:#fff"><div class="small">' + t + '</div><div style="font-size:24px;font-weight:800;color:#2f6f4f">' + v + '</div><div class="small">' + sub + '</div></div>'; }
