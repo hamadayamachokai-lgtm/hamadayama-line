@@ -465,11 +465,11 @@
     }
     if (!document.getElementById('gcss4')) {
       var st4 = document.createElement('style'); st4.id = 'gcss4'; st4.textContent =
-        '#qz .gmg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 8px}' +
-        '#qz .gmt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:18px;background:#fff;border:2px solid #e4ddcf;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-        '#qz .gmt:active{transform:scale(.97)}#qz .gmt:focus-visible{outline:3px solid #2b7be4;outline-offset:2px}' +
-        '#qz .gmi{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;background:var(--gb);color:var(--gk);overflow:hidden}#qz .gmi img{width:100%;height:100%;object-fit:cover;display:block}' +
-        '#qz .gmn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 8px;font-size:17px;font-weight:800;line-height:1.3;color:#3d3d3d;border-top:4px solid var(--gk)}';
+        '#qz .gmg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:0 0 8px}' +
+        '#qz .gmt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:9px 9px 10px;border-radius:22px;background:#fdf1d3;border:3px solid #f3dca4;box-shadow:0 3px 0 #e9d29a,0 6px 12px rgba(120,90,20,.12);touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+        '#qz .gmt:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 #e9d29a}#qz .gmt:focus-visible{outline:4px solid #f5a623;outline-offset:2px}' +
+        '#qz .gmi{display:flex;align-items:center;justify-content:center;aspect-ratio:6/5;border-radius:14px;background:var(--gb);color:var(--gk);overflow:hidden;box-shadow:inset 0 0 0 3px #fff8e6}#qz .gmi img{width:100%;height:100%;object-fit:cover;display:block}' +
+        '#qz .gmn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;font-size:17px;font-weight:800;line-height:1.3;color:#5a4a2a}';
       document.head.appendChild(st4);
     }
     draw('<h2 class="hph">GAME</h2>' +
