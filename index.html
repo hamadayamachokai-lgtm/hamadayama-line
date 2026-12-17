@@ -1584,7 +1584,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-20 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6967,9 +6967,8 @@ function boardNewView() { go('board'); }
 var PB = { kind: 'event', ev: '', busy: false, stars: 0, ph: [], phBusy: 0, round: '', pil: [] };
 function pbFont() { if (!document.getElementById('pbfont')) { var lk = document.createElement('link'); lk.id = 'pbfont'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Kurenaido&display=swap'; document.head.appendChild(lk); } }
 function postboxView() {
-  var kinds = [['event', '🎪 イベントの口コミ'], ['opinion', '📮 町会へのご意見']];
-  var h = '<div class="pbw"><div class="pbk" role="group" aria-label="手紙の種類">' + kinds.map(function (k) { return '<button type="button" class="ch' + (PB.kind === k[0] ? ' on' : '') + '" data-pk="' + k[0] + '" aria-pressed="' + (PB.kind === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="pbk" id="pbevs"' + (PB.kind === 'event' ? '' : ' hidden') + '>' + BD_EVENTS.map(function (e) { return '<button type="button" class="ch' + (PB.ev === e ? ' on' : '') + '" data-pe="' + e + '" aria-pressed="' + (PB.ev === e) + '">' + e + '</button>'; }).join('') + '</div>' +
+  var h = '<div class="pbw"><div class="pbk" id="pbevs" role="group" aria-label="手紙の種類">' + BD_EVENTS.concat(['それ以外']).map(function (e) { return '<button type="button" class="ch' + (PB.kind === 'event' && PB.ev === e ? ' on' : '') + '" data-pe="' + e + '" aria-pressed="' + (PB.kind === 'event' && PB.ev === e) + '">' + e + '</button>'; }).join('') +
+    '<button type="button" class="ch' + (PB.kind === 'opinion' ? ' on' : '') + '" data-pk="opinion" aria-pressed="' + (PB.kind === 'opinion') + '">📮 町会へのご意見</button></div>' +
     '<div class="pbmat" id="pbpaper"><div class="pbpaper"><svg class="pbdeco" viewBox="0 0 120 50" width="96" height="40" aria-hidden="true"><g fill="none" stroke="#8aa58a" stroke-width="1.6" stroke-linecap="round"><path d="M8 40c10-18 26-26 46-28"/><path d="M22 30c-2-7 1-12 7-15M34 22c-1-7 3-11 9-12M46 16c1-6 5-9 11-9"/></g><g fill="#d98a8a"><circle cx="78" cy="14" r="5"/><circle cx="90" cy="22" r="4"/><circle cx="72" cy="28" r="3.5"/></g><g fill="#b8d4b0"><ellipse cx="100" cy="10" rx="6" ry="3" transform="rotate(-30 100 10)"/><ellipse cx="104" cy="30" rx="6" ry="3" transform="rotate(20 104 30)"/></g></svg><div class="pbto" id="pbto"></div><textarea id="pbtx" rows="7" maxlength="1500" aria-label="お手紙の内容" placeholder="ここに書いてください"></textarea><div class="pbfr" id="pbfr">町会員より</div></div></div>' +
     '<div class="pbk" id="pbrd" hidden></div>' +
     '<div class="pbstar" id="pbstar" role="group" aria-label="★の評価(なくてもOK)"><span class="pbsl">★は任意です(★5は役員の励みになります)</span><span class="pbss">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-st="' + n + '" aria-label="★' + n + '">★</button>'; }).join('') + '</span></div>' +
@@ -6981,7 +6980,6 @@ function postboxView() {
   sub('投稿BOX', h, 'dash');
   api('pb_info').then(function (r) { PB.pil = r.pilates || []; if (PB.round && !PB.pil.some(function (q) { return q.key === PB.round; })) PB.round = ''; sync(); var e = $('#pbfr'); if (e) e.textContent = r.district ? '町会員(' + r.district + ')より' : '町会員より'; }).catch(function () {});
   function sync() {
-    $('#pbevs').hidden = PB.kind !== 'event';
     $('#pbphw').hidden = !(PB.kind === 'event' && PB.ev === 'ピラティス');
     var isP = PB.kind === 'event' && PB.ev === 'ピラティス', rd = $('#pbrd'); rd.hidden = !isP;
     if (isP) {
@@ -6993,7 +6991,7 @@ function postboxView() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-pbrm]'), function (b) { b.onclick = function () { PB.ph.splice(+b.dataset.pbrm, 1); sync(); }; });
     $('#pbto').textContent = PB.kind === 'event' ? (PB.ev ? '浜田山町会 さんへ(' + PB.ev + ')' : '浜田山町会 さんへ') : '浜田山町会 さんへ';
     Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'), function (c) { var on = c.dataset.pk === PB.kind; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-pe]'), function (c) { var on = c.dataset.pe === PB.ev; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pe]'), function (c) { var on = PB.kind === 'event' && c.dataset.pe === PB.ev; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
   }
   sync();
   Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (c) { c.onclick = function () { var n = +c.dataset.st; PB.stars = PB.stars === n ? 0 : n; sync(); }; });
@@ -7004,11 +7002,11 @@ function postboxView() {
     shrinkImage(f, 1400).then(function (data) { return api('photo_up', { data: data }).then(function (x) { PB.ph.push({ id: x.id, src: data }); }); })
       .catch(function (e) { toast(e.message || '写真を送れませんでした'); }).then(function () { PB.phBusy--; sync(); });
   };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'), function (c) { c.onclick = function () { PB.kind = c.dataset.pk; sync(); }; });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-pe]'), function (c) { c.onclick = function () { PB.ev = PB.ev === c.dataset.pe ? '' : c.dataset.pe; sync(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'), function (c) { c.onclick = function () { PB.kind = 'opinion'; PB.ev = ''; sync(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pe]'), function (c) { c.onclick = function () { PB.kind = 'event'; PB.ev = PB.ev === c.dataset.pe && PB.kind === 'event' ? '' : c.dataset.pe; sync(); }; });
   $('#pbgo').onclick = function () {
     var t = $('#pbtx').value; if (PB.busy) return;
-    if (PB.kind === 'event' && !PB.ev) return toast('どのイベントか、えらんでください');
+    if (PB.kind === 'event' && !PB.ev) return toast('どのイベントか(または ご意見か)、えらんでください');
     if (PB.kind === 'event' && PB.ev === 'ピラティス' && !PB.round) return toast('どの回に参加したか、えらんでください');
     var usePh = PB.kind === 'event' && PB.ev === 'ピラティス' ? PB.ph : [];
     if (PB.phBusy) return toast('写真を送っています。少し待ってください');
