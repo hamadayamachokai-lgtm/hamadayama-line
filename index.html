@@ -967,7 +967,42 @@ function maintShow_(msg) {
   el.innerHTML = '<div style="max-width:420px;width:100%;background:#fff;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.12)"><div style="font-size:44px;line-height:1">🛠</div><div style="font-size:21px;font-weight:800;line-height:1.9;margin:14px 0 18px;white-space:pre-line">' + esc(msg || '現在、システムメンテナンス中です。\n今しばらくお待ちくださいませ') + '</div><button type="button" class="btn" id="maintre" style="min-height:54px;font-size:18px">もう一度確認する</button></div>';
   document.getElementById('maintre').onclick = function () { location.reload(); };
 }
+/* ---- どの画面でも: 通信中は、上にゲージ。時間がかかるときは「読み込み中…」「送信中…」を出す ---- */
+var LG = { n: 0, w: 0, tm: 0, bar: null, pill: null, pr: 0, fade: 0 };
+var LG_WRITE_ = /(_post|_send|_reply|_save|_set|_update|_delete|_del|_add|_raise|_choose|_close|_ask|_pass|_mark|_apply|_submit|_create|_edit|_remove|_register|_push|_forward|_cancel|_confirm|_vote|_answer|_draw|_publish|_join|_request|_react|_checkin|_rate|_extend|_done|_complete|_upload|_rsvp|_entry|_enter)/;
+var LG_QUIET_ = /^(track|me|badges|mail_unseen)$/;
+function lgEls_() {
+  if (!LG.bar) {
+    LG.bar = document.createElement('div'); LG.bar.id = 'lgbar'; LG.bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#34a574,#5bc795);z-index:99998;opacity:0;pointer-events:none;transition:width .4s ease,opacity .3s';
+    LG.pill = document.createElement('div'); LG.pill.id = 'lgpill'; LG.pill.setAttribute('aria-live', 'polite'); LG.pill.style.cssText = 'position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:12px 18px 14px;min-width:190px;text-align:center;z-index:99997;display:none;font-weight:800;font-size:16px;color:#2b3a4a';
+    LG.pill.innerHTML = '<div id="lgtx">読み込み中…</div><div style="height:8px;border-radius:999px;background:#e6ebf0;overflow:hidden;margin-top:8px"><i id="lgi" style="display:block;height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,#34a574,#5bc795);animation:lgslide 1.1s ease-in-out infinite"></i></div>';
+    var st = document.createElement('style'); st.textContent = '@keyframes lgslide{0%{margin-left:-40%}100%{margin-left:100%}}'; document.head.appendChild(st);
+    document.body.appendChild(LG.bar); document.body.appendChild(LG.pill);
+  }
+}
+function lgStart_(action) {
+  var w = LG_WRITE_.test(action), q = LG_QUIET_.test(action), t = { w: w, q: q, tm: 0 }; if (q) return t;
+  lgEls_(); LG.n++; if (w) LG.w++;
+  clearTimeout(LG.fade); LG.bar.style.transition = 'width .4s ease,opacity .2s'; LG.bar.style.opacity = '1';
+  if (LG.n === 1) { LG.bar.style.width = '8%'; clearInterval(LG.pr); LG.pr = setInterval(function () { var c = parseFloat(LG.bar.style.width) || 0; LG.bar.style.width = Math.min(90, c + (90 - c) * 0.12 + 1) + '%'; }, 350); setTimeout(function () { if (LG.n && parseFloat(LG.bar.style.width) < 30) LG.bar.style.width = '30%'; }, 60); }
+  t.tm = setTimeout(function () { t.tm = 0; lgPill_(); }, w ? 250 : 1200);
+  return t;
+}
+function lgPill_() {
+  if (!LG.pill || !LG.n || document.querySelector('.pgov')) { if (LG.pill) LG.pill.style.display = 'none'; return; }
+  document.getElementById('lgtx').textContent = LG.w ? '送信中…' : '読み込み中…'; LG.pill.style.display = 'block';
+}
+function lgEnd_(t) {
+  if (!t || t.q) return; if (t.tm) clearTimeout(t.tm);
+  LG.n = Math.max(0, LG.n - 1); if (t.w) LG.w = Math.max(0, LG.w - 1);
+  if (LG.n === 0) { clearInterval(LG.pr); LG.bar.style.width = '100%'; LG.pill.style.display = 'none'; LG.fade = setTimeout(function () { LG.bar.style.opacity = '0'; setTimeout(function () { if (!LG.n) LG.bar.style.width = '0'; }, 300); }, 250); }
+  else lgPill_();
+}
 function api(action, extra) {
+  var t = lgStart_(action);
+  return apiCore_(action, extra).then(function (r) { lgEnd_(t); return r; }, function (e) { lgEnd_(t); throw e; });
+}
+function apiCore_(action, extra) {
   if (S.demo) { var dr = demoApi_(action, extra || {}); if (dr) return dr; }   // デモ画面(一般会員の見え方): 受信BOX!は見本を出し、送信などは実際には行わない
   if (window.__previewApi) return window.__previewApi(action, extra || {});
   var body = JSON.stringify(Object.assign({ action: action, idToken: window.liff ? liff.getIDToken() : '' }, extra || {}));
@@ -986,7 +1021,7 @@ var MEM = {};
 function swrList(action, render, fail) {
   var c = MEM[action], h = location.hash, cj = c ? JSON.stringify(c) : '';
   if (c) { try { render(c); } catch (e) { console.error(e); } }
-  return api(action).then(function (d) {
+  return (c ? apiCore_ : api)(action).then(function (d) {
     MEM[action] = d;
     if (location.hash !== h) return;   // もう別の画面にいる
     if (c && JSON.stringify(d) === cj) return;   // 変わっていなければ描き直さない
@@ -999,7 +1034,7 @@ function prefetchLists() {
   if (PREF || !S.me || S.me.state !== 'approved') return; PREF = 1;
   setTimeout(function () {
     var ks = ['mail_list', 'board_list'], hp = (S.me.menu || []).filter(function (m) { return m.key === 'help'; })[0]; if (hp && hp.ready) ks.push('help_list');
-    ks.forEach(function (k, i) { setTimeout(function () { api(k).then(function (d) { MEM[k] = d; }).catch(function () {}); }, i * 400); });
+    ks.forEach(function (k, i) { setTimeout(function () { apiCore_(k).then(function (d) { MEM[k] = d; }).catch(function () {}); }, i * 400); });
   }, 1200);
 }
 function mkErr(code, msg) { var e = new Error(msg); e.code = code; return e; }
@@ -1540,7 +1575,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-08 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-09 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
