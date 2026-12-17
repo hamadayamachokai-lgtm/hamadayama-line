@@ -1584,7 +1584,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-01 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-02 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2012,7 +2012,7 @@ function sgDraw_() {
   } else {
     var w = SG.w, st = '';
     if (!w && !SG.werr) st = '<div class="skel" style="height:120px"></div>';
-    else if (!w) st = '<div class="banner advisory"><div><b>警報・注意報を取得できませんでした</b><br>下の「災害の時まずここ」で、最新の情報をご確認ください。</div></div>';
+    else if (!w) st = '<div class="banner advisory"><div><b>警報・注意報を取得できませんでした</b><br>下の「水害の時まずここ」で、最新の情報をご確認ください。</div></div>';
     else {
       st = w.items.length ? '<div class="banner ' + w.items[0].level + '">' + svg('alert').replace('<svg', '<svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') + '<div><b>杉並区に警報・注意報が出ています</b><ul class="wlist">' + w.items.map(function (i) { return '<li><span>' + esc(i.name) + '</span><span>' + esc(i.status) + '</span></li>'; }).join('') + '</ul></div></div>'
         : '<div class="banner ok">' + svg('check').replace('<svg', '<svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"') + '<div><b>杉並区に、警報・注意報は出ていません</b></div></div>';
@@ -2021,10 +2021,11 @@ function sgDraw_() {
       st += '<p class="small" style="margin:0 4px 12px">' + (w.checkedAt ? '最後に確認: ' + esc(fmtDt(w.checkedAt)) : '') + '</p>';
     }
     var pn = SG.posts ? SG.posts.length : 0;
-    h = st + sgBtn_('red', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v5M12 16v.5"/>', '災害の時まずここ', '気象庁 防災情報(杉並区)', 'https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500') + '<div style="height:10px"></div>' +
-      sgBtn_('yel', '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>', '水害時ライブカメラ', '川のいまの様子', '', 'data-sg="cam"') + '<div style="height:10px"></div>' +
-      sgBtn_('grn', '<path d="M4 5h16v11H9l-5 4z"/>', 'みんなの投稿', sgTrain_() ? '訓練中は、自分の投稿だけ' : '', '', 'data-sg="posts"', pn) + '<div style="height:10px"></div>' +
-      sgBtn_('grn', '<circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/>', '詳しい情報', '杉並区・東京都', '', 'data-sg="more"');
+    h = st + sgBtn_('red', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v5M12 16v.5"/>', '水害の時まずここ', '気象庁 防災情報(杉並区)', 'https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500') + '<div style="height:10px"></div>' +
+      sgBtn_('yel', '<path d="M3 12h4l2-6 4 12 2-6h6"/>', '地震の時まずここ', '杉並区 地震発生時の行動', 'https://www.city.suginami.tokyo.jp/s015/1531.html') + '<div style="height:10px"></div>' +
+      sgBtn_('grn', '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>', '水害時ライブカメラ', '川のいまの様子', '', 'data-sg="cam"') + '<div style="height:10px"></div>' +
+      sgBtn_('red', '<path d="M4 5h16v11H9l-5 4z"/>', 'みんなの投稿', sgTrain_() ? '訓練中は、自分の投稿だけ' : '', '', 'data-sg="posts"', pn) + '<div style="height:10px"></div>' +
+      sgBtn_('yel', '<circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/>', '詳しい情報', '杉並区・東京都', '', 'data-sg="more"');
   }
   sub('杉並(防災)', h);
   Array.prototype.forEach.call(document.querySelectorAll('[data-sg]'), function (b) { b.onclick = function () { go3(b.dataset.sg); }; });
@@ -6211,7 +6212,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=74'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=75'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
