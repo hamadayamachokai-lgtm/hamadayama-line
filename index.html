@@ -1582,7 +1582,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-11 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1898,6 +1898,19 @@ function errCard(e) { return '<div class="center"><div class="bigicon bad">' + s
 /* ---------- イベントチラシ ---------- */
 var FLY = { tab: 'now' };
 var PBENT = '<a href="#postbox" class="pbent sm" aria-label="投稿BOX 口コミ・ご意見をお手紙で出す"><span class="pes" style="right:12px;top:8px">✦</span><span class="pes" style="left:10px;bottom:46px;animation-delay:.6s">✦</span><span class="pe1">📮 イベントの感想・町会へのご意見を</span><span class="pe2">口コミ投稿を<br>お願いします</span><span class="pe3">★★★★★</span><span class="pe4">皆さまの声を、お手紙で お聞かせください</span><span class="pe5">✉️ 投稿BOXを開く</span></a>';
+var FLP = {};
+/** タグを押したとき、❤️(つけた)/💔(はずした)が ふわっと飛び出して消える */
+function flyPop_(btn, on) {
+  try {
+    if (!document.getElementById('flpst')) { var st = document.createElement('style'); st.id = 'flpst'; st.textContent = '@keyframes flypop{0%{opacity:0;transform:translate(-50%,0) scale(.4)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}.flyp{position:fixed;z-index:99996;pointer-events:none;font-size:28px;animation:flypop .9s ease-out forwards}'; document.head.appendChild(st); }
+    var r = btn.getBoundingClientRect();
+    for (var i = 0; i < (on ? 3 : 1); i++) (function (i) {
+      var e = document.createElement('div'); e.className = 'flyp'; e.textContent = on ? '❤️' : '💔';
+      e.style.left = (r.left + r.width / 2 + (i - 1) * 16) + 'px'; e.style.top = r.top + 'px'; e.style.animationDelay = (i * 0.08) + 's';
+      document.body.appendChild(e); setTimeout(function () { e.remove(); }, 1300);
+    })(i);
+  } catch (x) { /* 動きだけなので無視 */ }
+}
 function flyerView() {
   sub('イベント情報', '<div class="skel"></div><div class="skel"></div>');
   api('flyer_list').then(function (d) {
@@ -1919,8 +1932,11 @@ function flyerView() {
       sub('イベント情報', h);
       Array.prototype.forEach.call(document.querySelectorAll('.fyt button'), function (b) { b.onclick = function () { FLY.tab = b.dataset.ft; draw(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('.frb'), function (b) { b.onclick = function () {
-        var fid = b.parentNode.dataset.fid, f = d.now.concat(d.past).filter(function (x) { return String(x.id) === fid; })[0]; if (!f || b.disabled) return; b.disabled = true;
-        api('flyer_react', { id: fid, tag: b.dataset.tag }).then(function (r) { f.rx = r.rx || {}; draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+        var fid = b.parentNode.dataset.fid, tg = b.dataset.tag, f = d.now.concat(d.past).filter(function (x) { return String(x.id) === fid; })[0]; if (!f) return;
+        f.rx = f.rx || {}; var x = f.rx[tg] || { n: 0, mine: false }, on = !x.mine;   // すぐ画面に反映(通信は、うしろで)
+        f.rx[tg] = { n: Math.max(0, (x.n || 0) + (on ? 1 : -1)), mine: on };
+        flyPop_(b, on); var key = fid + '|' + tg; FLP[key] = (FLP[key] || 0) + 1; draw();
+        apiCore_('flyer_react', { id: fid, tag: tg }).then(function (r) { FLP[key]--; if (FLP[key] <= 0 && r && r.rx && JSON.stringify(r.rx) !== JSON.stringify(f.rx)) { f.rx = r.rx; draw(); } }).catch(function (e) { FLP[key]--; f.rx[tg] = x; draw(); toast(e.message); });
       }; });
       Array.prototype.forEach.call(document.querySelectorAll('.fyc img'), function (im) {
         im.onclick = function () { var z = document.createElement('div'); z.className = 'fzm'; z.innerHTML = '<img src="' + im.src + '" alt="">'; z.onclick = function () { z.remove(); }; document.body.appendChild(z); };
@@ -6931,14 +6947,14 @@ function boardView() {
       if (BSQ_) bdSearch_(BSQ_, false);
       bdComposerBind(function (t, ph) {
         var okList = false, rn = bdRain_(t);   
-        return api('board_post', { body: t, photos: ph, sex: '', age: '', cat: '' }).then(function () {   // 雲の一覧を、アニメのうしろで先に読みこみ、アニメが終わるときには もう画面に雲が出ているようにする
-          return api('board_list').then(function (d2) { okList = true; MEM.board_list = d2; if (location.hash === '#board') { var tb = $('#bin'); if (tb) { tb.value = ''; tb.style.height = 'auto'; } BC.photos = []; paint(d2, false); } }, function () { /* 読めなければ、アニメのあとで読みなおす */ });
+        return apiCore_('board_post', { body: t, photos: ph, sex: '', age: '', cat: '' }).then(function (pr) {   // 一覧は、投稿の返事と一緒に届く(なければ読みにいく)。アニメが終わるときには もう画面に雲が出ている
+          return (pr && pr.list ? Promise.resolve(pr.list) : apiCore_('board_list')).then(function (d2) { okList = true; MEM.board_list = d2; if (location.hash === '#board') { var tb = $('#bin'); if (tb) { tb.value = ''; tb.style.height = 'auto'; } BC.photos = []; paint(d2, false); } }, function () { /* 読めなければ、アニメのあとで読みなおす */ });
         }).then(function () { return rn.end(); }).then(function () { if (!okList) load(false); }, function (e) { rn.kill(); throw e; });
       });
       if (!f) window.scrollTo(0, sy);
     }
     if (had) paint(MEM.board_list, true);
-    api('board_list').then(function (d) { MEM.board_list = d; if (location.hash === '#board') paint(d, false); }).catch(function (e) { if (!had) offErr('つぶやき', e, 'home'); });
+    (had ? apiCore_ : api)('board_list').then(function (d) { MEM.board_list = d; if (location.hash === '#board') paint(d, false); }).catch(function (e) { if (!had) offErr('つぶやき', e, 'home'); });
   }
   load(true);
 }
