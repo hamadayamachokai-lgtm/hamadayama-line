@@ -443,7 +443,7 @@
         '.hsel{position:relative;border-radius:22px;padding:14px 10px 14px;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#5b2a9e 0%,#2a1260 55%,#140a33 100%);box-shadow:0 6px 18px rgba(40,10,90,.35);overflow:hidden;user-select:none;-webkit-user-select:none}' +
         '.hsel .hst{text-align:center;font-size:24px;font-weight:900;letter-spacing:.12em;color:#7dffb0;text-shadow:0 0 8px #2cff8a,0 0 18px #1bd36d;margin:2px 0 8px}' +
         '.hsel .hsc{position:relative;height:0;padding-bottom:72%;perspective:900px;touch-action:pan-y}' +
-        '.hsel .hsk{position:absolute;top:2%;left:50%;width:58%;aspect-ratio:1/1;border-radius:16px;border:4px solid #3fe08a;box-shadow:0 0 14px rgba(63,224,138,.55);overflow:hidden;background:#222;transition:transform .32s ease,opacity .32s ease,filter .32s ease;cursor:pointer}' +
+        '.hsel .hsk{position:absolute;top:2%;left:50%;width:58%;aspect-ratio:1/1;border-radius:16px;border:0;box-shadow:none;overflow:hidden;background:transparent;transition:transform .32s ease,opacity .32s ease,filter .32s ease;cursor:pointer}' +
         '.hsel .hsk .hsv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff;font-size:68px}.hsel .hsk .hsv svg{width:44%;height:44%}' +
         '.hsel .hsk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
         '.hsel .hsa{all:unset;box-sizing:border-box;position:absolute;top:38%;z-index:30;width:46px;height:46px;border-radius:50%;background:rgba(20,10,51,.75);border:3px solid #3fe08a;color:#7dffb0;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}' +
@@ -747,7 +747,7 @@
     tm = setTimeout(fail, 25000);
     document.head.appendChild(sc);
   }
-  function openCards(k) { loadGame('quiz-cards.js?v=18', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
+  function openCards(k) { loadGame('quiz-cards.js?v=19', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=8', 'HmtPuzzle', 'ブロック組み立て', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=8', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openPaint() { loadGame('quiz-paint.js?v=2', 'HmtPaint', 'お絵描き', function (M) { M.start(api()); }); }
