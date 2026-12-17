@@ -109,20 +109,19 @@
 
   /* ---------- 画面 ---------- */
   function home() {
-    stop(); var d = load();
-    var op = function (v, t, c) { return '<option value="' + v + '"' + (String(c) === String(v) ? ' selected' : '') + '>' + t + '</option>'; };
-    var rw = function (l, id, o) { return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-weight:800"><span>' + l + '</span><select id="' + id + '" style="flex:1;max-width:62%;min-height:46px;font-size:1em;font-weight:700;border:2px solid #ccd;border-radius:10px;padding:0 8px;background:#fff;color:inherit">' + o + '</select></label>'; };
-    var bst = d.best[S.level];
-    A.draw('<h2 class="hph">ルービックキューブ</h2><div class="qc">' +
-      rw('モード', 'cbMd', op('train', '特訓', S.mode) + op('battle', '対戦', S.mode) + op('cup', '大会', S.mode)) +
-      rw('レベル', 'cbLv', [1, 2, 3, 4, 5].map(function (i) { return op(i, 'レベル' + i, S.level); }).join('')) +
-      (bst ? '<div class="qm">ベスト ' + fmt(bst.ms) + '</div>' : '') +
-      '<button type="button" class="qb pri" id="cbgo" style="margin-top:10px">' + (S.mode === 'cup' ? '大会へ' : 'スタート') + '</button></div>' +
-      '<button type="button" class="qb" id="cbback">もどる</button>');
-    document.getElementById('cbMd').onchange = function () { S.mode = this.value; home(); };
-    document.getElementById('cbLv').onchange = function () { S.level = +this.value; home(); };
-    document.getElementById('cbgo').onclick = function () { S.mode === 'cup' ? cupHome() : play(null); };
-    document.getElementById('cbback').onclick = function () { A.hub(); };
+    stop();
+    var MD = [['train', '特訓', 'ひとりで じっくり れんしゅう', '🧩', '#2c9a63', '#7be0a8'], ['battle', '対戦', 'ロボットと はやさを きそう', '⚔️', '#e08a2c', '#ffd08a'], ['cup', '大会', 'みんなで 大会に ちょうせん', '🏆', '#6a4bd6', '#b9a3ea']];
+    try { localStorage.setItem('hmt_sel_cbmode', String(Math.max(0, MD.map(function (m) { return m[0]; }).indexOf(S.mode)))); } catch (e) { /* 無視 */ }
+    window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">ルービックキューブ</h2>', title: 'MODE SELECT', key: 'cbmode', onBack: function () { A.hub(); },
+      items: MD.map(function (m) { return { id: m[0], name: m[1], desc: m[2], vis: m[3], c1: m[4], c2: m[5] }; }),
+      onPick: function (id) { S.mode = id; levelPick(); } });
+  }
+  function levelPick() {
+    var d = load(), cols = [['#2c9a63', '#7be0a8'], ['#4aa3e0', '#a8dcff'], ['#e08a2c', '#ffd08a'], ['#d9382c', '#ff9a8a'], ['#6a4bd6', '#b9a3ea']];
+    try { localStorage.setItem('hmt_sel_cblv', String(Math.max(0, Math.min(4, S.level - 1)))); } catch (e) { /* 無視 */ }
+    window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">ルービックキューブ ・ ' + (S.mode === 'cup' ? '大会' : S.mode === 'battle' ? '対戦' : '特訓') + '</h2>', title: 'LEVEL SELECT', key: 'cblv', onBack: home,
+      items: [1, 2, 3, 4, 5].map(function (i) { var b = d.best[i]; return { id: i, name: 'レベル' + i, desc: b ? 'ベスト ' + fmt(b.ms) : 'まだ きろくが ありません', vis: String(i), c1: cols[i - 1][0], c2: cols[i - 1][1] }; }),
+      onPick: function (i) { S.level = +i; S.mode === 'cup' ? cupHome() : play(null); } });
   }
 
   function cupHome(info) {
