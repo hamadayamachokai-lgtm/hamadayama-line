@@ -354,15 +354,26 @@
   function hub() {
     stopT();
     var pick = function (id) { id === 'sol' ? solitaire() : setup(id); };
-    if (window.HmtSel) {   // ゆびで横にスライド(または ◀ ▶)して えらぶ
-      return window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">カードゲーム</h2>', title: 'CARD SELECT', key: 'cards', onPick: pick, onBack: function () { stopT(); A.hub(); },
-        items: [
-          { id: 'baba', name: 'ババ抜き', desc: 'ペアを捨てて、ババを持たないようにしよう', vis: '🃏', c1: '#7b4bd6', c2: '#e0607a' },
-          { id: 'sev', name: '7並べ', desc: '7から数をつないで、早く手札をなくそう', vis: '7️⃣', c1: '#2b7be4', c2: '#4cc2e0' },
-          { id: 'pk', name: 'ポーカー', desc: '5まいで役をつくって、強さをきそおう', vis: '♠', c1: '#22303c', c2: '#5a6b7b' },
-          { id: 'mem', name: '神経衰弱', desc: '同じ絵のカードを2まいめくって そろえよう', vis: '🎴', c1: '#f0a850', c2: '#f5d36b' },
-          { id: 'kar', name: 'カルタ', desc: '読まれた札を、早くとろう', vis: '🎴', c1: '#4cae72', c2: '#a8e07b' },
-          { id: 'sol', name: 'ソリティア', desc: '1人でできる、定番のカードパズル', vis: '🂡', c1: '#1f7a5a', c2: '#52c79a' }] });
+    if (window.HmtSel) {   // ゆびで横にスライド(または ◀ ▶)して えらぶ。絵は、管理システムの「画像変更」で入れられる
+      var gm = {}; try { gm = JSON.parse(localStorage.getItem('hmt_gmenu') || '{}') || {}; } catch (e) { gm = {}; }
+      var CG = [
+        { id: 'baba', name: 'ババ抜き', desc: 'ペアを捨てて、ババを持たないようにしよう', vis: '🃏', c1: '#7b4bd6', c2: '#e0607a' },
+        { id: 'sev', name: '7並べ', desc: '7から数をつないで、早く手札をなくそう', vis: '7️⃣', c1: '#2b7be4', c2: '#4cc2e0' },
+        { id: 'pk', name: 'ポーカー', desc: '5まいで役をつくって、強さをきそおう', vis: '♠', c1: '#22303c', c2: '#5a6b7b' },
+        { id: 'mem', name: '神経衰弱', desc: '同じ絵のカードを2まいめくって そろえよう', vis: '🎴', c1: '#f0a850', c2: '#f5d36b' },
+        { id: 'kar', name: 'カルタ', desc: '読まれた札を、早くとろう', vis: '🎴', c1: '#4cae72', c2: '#a8e07b' },
+        { id: 'sol', name: 'ソリティア', desc: '1人でできる、定番のカードパズル', vis: '🂡', c1: '#1f7a5a', c2: '#52c79a' }];
+      var showCG = function () { window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">カードゲーム</h2>', title: 'CARD SELECT', key: 'cards', onPick: pick, onBack: function () { stopT(); A.hub(); },
+        items: CG.map(function (c) { var o = {}; for (var k in c) o[k] = c[k]; o.img = gm[c.name] || ''; return o; }) }); };
+      showCG();
+      try {
+        A.call('game_menu', {}).then(function (r) {
+          var u = (r && r.urls) || {}; if (JSON.stringify(u) === JSON.stringify(gm)) return;
+          try { localStorage.setItem('hmt_gmenu', JSON.stringify(u)); } catch (e) { /* 無視 */ }
+          gm = u; var t = document.querySelector('#hsel .hst'); if (t && t.textContent === 'CARD SELECT') showCG();
+        }).catch(function () { /* 絵が読めなくても あそべる */ });
+      } catch (e) { /* 無視 */ }
+      return;
     }
     A.draw('<h2 class="hph">カードゲーム</h2><div class="card hpq"><div class="pcmode">' +
       '<button type="button" class="hmg wide" data-g="baba">🃏 ババ抜き</button>' +
