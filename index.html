@@ -981,7 +981,8 @@ function lgEls_() {
   }
 }
 function lgStart_(action) {
-  var w = LG_WRITE_.test(action), q = LG_QUIET_.test(action), t = { w: w, q: q, tm: 0 }; if (q) return t;
+  var w = LG_WRITE_.test(action), q = LG_QUIET_.test(action) || /^board_/.test(action) || /^#board/.test(location.hash || ''), t = { w: w, q: q, tm: 0 }; if (q) return t;   // つぶやきは、雲の動きがあるので、ゲージは出さない
+
   lgEls_(); LG.n++; if (w) LG.w++;
   clearTimeout(LG.fade); LG.bar.style.transition = 'width .4s ease,opacity .2s'; LG.bar.style.opacity = '1';
   if (LG.n === 1) { LG.bar.style.width = '8%'; clearInterval(LG.pr); LG.pr = setInterval(function () { var c = parseFloat(LG.bar.style.width) || 0; LG.bar.style.width = Math.min(90, c + (90 - c) * 0.12 + 1) + '%'; }, 350); setTimeout(function () { if (LG.n && parseFloat(LG.bar.style.width) < 30) LG.bar.style.width = '30%'; }, 60); }
@@ -999,7 +1000,7 @@ function lgEnd_(t) {
   else lgPill_();
 }
 /* 読み込みだけの処理: 待っている間に別のボタンを押したら、前の結果は捨てる(前の画面が割り込まないように) */
-var LG_READ_ = /(_list|_get|_info|_detail|_find|_near|_members|_people|_peek|_state|_summary|_recent|_targets|_helpers|_needs|_rank|_status)$|^(o_circ|o_unpaid|o_roster|o_docs|o_links|o_supply|o_mama_info|card|weather|suginami|hm_home|manual_list|tips_list|o_report_list|a_analytics)$/;
+var LG_READ_ = /(_list|_get|_info|_detail|_find|_near|_members|_people|_peek|_state|_summary|_recent|_targets|_helpers|_needs|_rank|_status)$|^(game_menu|o_circ|o_unpaid|o_roster|o_docs|o_links|o_supply|o_mama_info|card|weather|suginami|hm_home|manual_list|tips_list|o_report_list|a_analytics)$/;
 var NAVN = 0;
 function api(action, extra) {
   var t = lgStart_(action), n = NAVN, rd = LG_READ_.test(action) && !LG_QUIET_.test(action);
@@ -1582,7 +1583,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-13 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -5993,8 +5994,9 @@ function evIntro_(s) {
   $('#evhome').onclick = function () { d.remove(); go('home'); };
 }
 function eventView() {
-  sub('イベント申込', '<div class="skel" style="height:300px"></div>');
-  evLoad().then(function (s) {
+  var fr = EV.fresh; EV.fresh = null;   // 申込した直後は、返事に入っていた最新の状態をそのまま使う
+  if (!fr) sub('イベント申込', '<div class="skel" style="height:300px"></div>');
+  (fr ? Promise.resolve(fr).then(function (s) { EV.state = s; return s; }) : evLoad()).then(function (s) {
     setTimeout(function () { evIntro_(s); }, 50);
     if (s.noMember) return sub('イベント申込', '<div class="notice-box">ご自身の会員番号が確認できないため、この機能はまだ使えません。役員にお問い合わせください。</div>');
     var h = '<p class="muted" style="margin:0 0 12px">' + esc(s.year) + '年度のお申し込みです。ご家族は同じ「対象者」を共有します。</p>' +
@@ -6194,7 +6196,7 @@ function evApplyView(name) {
       var b = $('#asv'); b.disabled = true;
       if (!ids.length) { b.disabled = false; return toast('申し込む方に、チェックを入れてください'); }
       api('ev_apply', { event: name, appId: cur ? cur.id : '', personIds: ids, note: $('#an').value })
-        .then(function () { toast(cur ? '修正しました' : '申し込みました'); EV.edit = null; go('event'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+        .then(function (r) { toast(cur ? '修正しました' : '申し込みました'); EV.edit = null; EV.fresh = (r && r.state) || null; go('event'); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
   };
   evLoad().then(draw).catch(function (e) { offErr('申込', e, 'event'); });
@@ -6207,7 +6209,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=70'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=71'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
