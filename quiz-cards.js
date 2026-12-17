@@ -374,12 +374,19 @@
     A.bind('[data-g]', function (b) { pick(b.dataset.g); });
     $('#cgback').onclick = function () { stopT(); A.hub(); };
   }
-  function modes(id) { setup(id); }
+  function modes(id) { setup(id, true); }
   function opt(v, t, cur) { return '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + t + '</option>'; }
   function row(label, id, opts) { return '<label class="pcrw"><span>' + label + '</span><select class="pcsel" id="' + id + '">' + opts + '</select></label>'; }
-  function setup(id) {
+  function setup(id, skip) {
     var G = GAMES[id], st = window.__pcs = window.__pcs || {};
     var S = st[id] = st[id] || { mode: 'solo', bots: 1, pn: 2, genre: 'koto', lv: 2, size: 20, lvl: 0.75, ex: 1 };
+    if (!skip && window.HmtSel) {   // まず あそびかたを、大きなカードで えらぶ
+      var MD = [['solo', '一人モード', 'ロボットと あそぶ', '👤', '#2c9a63', '#7be0a8'], ['pass', '1台で遊ぶ', '1台のスマホを まわして あそぶ', '👥', '#e08a2c', '#ffd08a'], ['net', 'オンライン', 'べつのスマホと 4けたの番号で あそぶ', '🌐', '#6a4bd6', '#b9a3ea']];
+      try { localStorage.setItem('hmt_sel_cgmode', String(Math.max(0, MD.map(function (m) { return m[0]; }).indexOf(S.mode)))); } catch (e) { /* 無視 */ }
+      return window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">' + esc(G.title) + '</h2>', title: 'MODE SELECT', key: 'cgmode', onBack: hub,
+        items: MD.map(function (m) { return { id: m[0], name: m[1], desc: m[2], vis: m[3], c1: m[4], c2: m[5] }; }),
+        onPick: function (m) { S.mode = m; setup(id, true); } });
+    }
     function nOf() { return S.mode === 'solo' ? S.bots + 1 : S.pn; }
     function paint() {
       var h = '<h2 class="hph">' + esc(G.title) + '</h2><div class="card hpq">';
@@ -404,7 +411,7 @@
       var names = [], n = nOf();
       if (S.mode === 'solo') { names.push('あなた'); for (var i = 1; i < n; i++) names.push('ロボ' + 'ABCD'.charAt(i - 1)); }
       else { keep(); for (i = 0; i < n; i++) names.push((window.__pcn[i] || '').trim() || 'プレイヤー' + (i + 1)); }
-      var again = function () { run(G, { mode: S.mode, names: names, opts: opts, lvl: S.lvl, back: function () { setup(id); }, again: again }); };
+      var again = function () { run(G, { mode: S.mode, names: names, opts: opts, lvl: S.lvl, back: function () { setup(id, true); }, again: again }); };
       again();
     }
     paint();
