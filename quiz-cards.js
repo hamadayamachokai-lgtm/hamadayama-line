@@ -353,6 +353,17 @@
   /* ===================== メニュー ===================== */
   function hub() {
     stopT();
+    var pick = function (id) { id === 'sol' ? solitaire() : setup(id); };
+    if (window.HmtSel) {   // ゆびで横にスライド(または ◀ ▶)して えらぶ
+      return window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">カードゲーム</h2>', title: 'CARD SELECT', key: 'cards', onPick: pick, onBack: function () { stopT(); A.hub(); },
+        items: [
+          { id: 'baba', name: 'ババ抜き', desc: 'ペアを捨てて、ババを持たないようにしよう', vis: '🃏', c1: '#7b4bd6', c2: '#e0607a' },
+          { id: 'sev', name: '7並べ', desc: '7から数をつないで、早く手札をなくそう', vis: '7️⃣', c1: '#2b7be4', c2: '#4cc2e0' },
+          { id: 'pk', name: 'ポーカー', desc: '5まいで役をつくって、強さをきそおう', vis: '♠', c1: '#22303c', c2: '#5a6b7b' },
+          { id: 'mem', name: '神経衰弱', desc: '同じ絵のカードを2まいめくって そろえよう', vis: '🎴', c1: '#f0a850', c2: '#f5d36b' },
+          { id: 'kar', name: 'カルタ', desc: '読まれた札を、早くとろう', vis: '🎴', c1: '#4cae72', c2: '#a8e07b' },
+          { id: 'sol', name: 'ソリティア', desc: '1人でできる、定番のカードパズル', vis: '🂡', c1: '#1f7a5a', c2: '#52c79a' }] });
+    }
     A.draw('<h2 class="hph">カードゲーム</h2><div class="card hpq"><div class="pcmode">' +
       '<button type="button" class="hmg wide" data-g="baba">🃏 ババ抜き</button>' +
       '<button type="button" class="hmg wide" data-g="sev">7️⃣ 7並べ</button>' +
@@ -360,7 +371,7 @@
       '<button type="button" class="hmg wide" data-g="mem">🎴 神経衰弱</button>' +
       '<button type="button" class="hmg wide" data-g="kar">🎴 カルタ</button>' +
       '<button type="button" class="hmg wide" data-g="sol">🂡 ソリティア</button></div></div><button type="button" class="qb" id="cgback">もどる</button>');
-    A.bind('[data-g]', function (b) { b.dataset.g === 'sol' ? solitaire() : setup(b.dataset.g); });
+    A.bind('[data-g]', function (b) { pick(b.dataset.g); });
     $('#cgback').onclick = function () { stopT(); A.hub(); };
   }
   function modes(id) { setup(id); }
