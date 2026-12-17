@@ -6,8 +6,15 @@
   function esc(s) { return A.esc(s); }
   /* あそびかたの えらびかた。ボタンは 名前だけ(うすい いろ・ばらばら)。せつめいは ボタンを 長押しすると 出る */
   var MODES = [['solo', 'ひとりモード', '#d9f3e5', '#8fcfae'], ['hot', 'みんなでモード', '#ffe8cc', '#efbd82'], ['net', 'オンラインモード', '#e8defb', '#b9a3ea']];
+  var MV = { solo: ['👤', '#2c9a63', '#7be0a8'], hot: ['👥', '#e08a2c', '#ffd08a'], net: ['🌐', '#6a4bd6', '#b9a3ea'] };
   function pick(a, sp) {
     A = a; chatOff();
+    if (window.HmtSel) {   // 大きなカードを、スライドで えらぶ
+      var items = [];
+      MODES.forEach(function (m) { var o = sp[m[0]]; if (!o) return; items.push({ id: m[0], name: m[1], desc: o.desc || (m[0] === 'net' ? (sp.net.min + '〜' + sp.net.max + '人。たりない ところは ロボット') : ''), vis: MV[m[0]][0], c1: MV[m[0]][1], c2: MV[m[0]][2] }); });
+      return window.HmtSel.show({ draw: a.draw, top: '<h2 class="hph">' + esc(sp.title) + '</h2>', title: 'MODE SELECT', key: 'mode' + items.length, items: items,
+        onPick: function (id) { if (id === 'solo') sp.onSolo(); else if (id === 'hot') sp.onHot(); else net(sp); }, onBack: function () { chatOff(); (sp.back || a.hub)(); } });
+    }
     var h = '<h2>' + esc(sp.title) + '</h2><div class="qc"><p class="qm" style="margin:0">あそびかたを えらんでね<br><small>(ボタンを 長押しすると せつめいが 出ます)</small></p></div>', ds = {};
     MODES.forEach(function (m) {
       var o = sp[m[0]]; if (!o) return;
