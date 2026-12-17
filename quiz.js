@@ -597,18 +597,22 @@
   function oxLvLabel(i) { var z = OXS[i]; return 'レベル' + (i + 1) + ' ・ ' + z.n + '×' + z.n + '(' + z.k + 'つそろえ) ・ 1手 ' + z.sec + '秒'; }
   function ox() {
     var S = window.__oxs = window.__oxs || { mode: 'cpu', lv: 2 };
-    var op = function (v, t, c) { return '<option value="' + v + '"' + (String(c) === String(v) ? ' selected' : '') + '>' + t + '</option>'; };
-    var rw = function (l, id, o) { return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-weight:800"><span>' + l + '</span><select id="' + id + '" style="flex:1;max-width:62%;min-height:46px;font-size:1em;font-weight:700;border:2px solid #ccd;border-radius:10px;padding:0 8px;background:#fff;color:inherit">' + o + '</select></label>'; };
-    draw('<h2 class="hph">○×ゲーム</h2><div class="card hpq">' + rw('あそびかた', 'oxMode', op('cpu', '一人モード', S.mode) + op('pvp', '1台で遊ぶ', S.mode) + op('net', 'オンライン', S.mode)) + rw('レベル', 'oxLv', OXS.map(function (z, i) { return op(i, 'レベル' + (i + 1), S.lv); }).join('')) +
-      '<button type="button" class="qb pri" id="oxgo" style="margin-top:12px">' + (S.mode === 'net' ? 'へやへ' : 'スタート') + '</button>' + (S.mode === 'net' ? '<button type="button" class="qb" id="oxjoin">ともだちの へやに はいる(番号)</button>' : '') + '</div><button class="qb" id="oxb">もどる</button>');
-    $('#oxMode').onchange = function () { S.mode = this.value; ox(); }; $('#oxLv').onchange = function () { S.lv = +this.value; };
-    $('#oxb').onclick = hub;
-    $('#oxgo').onclick = function () {
-      var i = +$('#oxLv').value, z = OXS[i]; S.lv = i;
-      if (S.mode === 'net') return withRoom(function (RM) { RM.lobby(api(), oxNetSpec(i)); });
-      oxStart({ mode: S.mode, lv: z.cpu, first: 'O', n: z.n, k: z.k, sec: z.sec, level: i });
-    };
-    var jb = $('#oxjoin'); if (jb) jb.onclick = function () { withRoom(function (RM) { RM.lobby(api(), oxNetSpec(+$('#oxLv').value)); }); };
+    var MD = [['cpu', '一人モード', 'ロボットと たいせん', '👤', '#2c9a63', '#7be0a8'], ['pvp', '1台で遊ぶ', '1台のスマホを まわして あそぶ', '👥', '#e08a2c', '#ffd08a'], ['net', 'オンライン', 'べつのスマホと 4けたの番号で あそぶ', '🌐', '#6a4bd6', '#b9a3ea']];
+    function level() {
+      var cols = [['#2c9a63', '#7be0a8'], ['#e08a2c', '#ffd08a'], ['#d9382c', '#ff9a8a']];
+      try { localStorage.setItem('hmt_sel_oxlv', String(S.lv)); } catch (e) { /* 無視 */ }
+      HmtSel.show({ draw: draw, top: '<h2 class="hph">○×ゲーム ・ ' + esc(MD.filter(function (m) { return m[0] === S.mode; })[0][1]) + '</h2>', title: 'LEVEL SELECT', key: 'oxlv', onBack: ox,
+        items: OXS.map(function (z, i) { return { id: i, name: 'レベル' + (i + 1), desc: oxLvLabel(i), vis: String(i + 1), c1: cols[i][0], c2: cols[i][1] }; }),
+        onPick: function (i) {
+          i = +i; var z = OXS[i]; S.lv = i;
+          if (S.mode === 'net') return withRoom(function (RM) { RM.lobby(api(), oxNetSpec(i)); });
+          oxStart({ mode: S.mode, lv: z.cpu, first: 'O', n: z.n, k: z.k, sec: z.sec, level: i });
+        } });
+    }
+    try { localStorage.setItem('hmt_sel_oxmode', String(Math.max(0, MD.map(function (m) { return m[0]; }).indexOf(S.mode)))); } catch (e) { /* 無視 */ }
+    HmtSel.show({ draw: draw, top: '<h2 class="hph">○×ゲーム</h2>', title: 'MODE SELECT', key: 'oxmode', onBack: hub,
+      items: MD.map(function (m) { return { id: m[0], name: m[1], desc: m[2], vis: m[3], c1: m[4], c2: m[5] }; }),
+      onPick: function (id) { S.mode = id; level(); } });
   }
   function oxWhere() {
     draw('<h2 class="hph">2人以上プレイ</h2><div class="card hpq"><button type="button" class="hmg wide" id="oxsame" style="margin:0 0 10px">同じスマホで(貸し借り)</button><button type="button" class="hmg wide alt" id="oxnet" style="margin:0">べつのスマホと(4けたの番号)</button></div><button class="qb" id="oxb">← もどる</button>');
@@ -743,9 +747,9 @@
     tm = setTimeout(fail, 25000);
     document.head.appendChild(sc);
   }
-  function openCards(k) { loadGame('quiz-cards.js?v=17', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
-  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=6', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
-  function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
+  function openCards(k) { loadGame('quiz-cards.js?v=18', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
+  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=8', 'HmtPuzzle', 'ブロック組み立て', function (M) { M.start(api(), k); }); }
+  function openCube() { loadGame('quiz-cube.js?v=8', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openPaint() { loadGame('quiz-paint.js?v=2', 'HmtPaint', 'お絵描き', function (M) { M.start(api()); }); }
   function openHundred() { loadGame('quiz-hundred.js?v=12', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
   function toastMsg(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:99'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500); }
