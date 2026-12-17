@@ -998,9 +998,16 @@ function lgEnd_(t) {
   if (LG.n === 0) { clearInterval(LG.pr); LG.bar.style.width = '100%'; LG.pill.style.display = 'none'; LG.fade = setTimeout(function () { LG.bar.style.opacity = '0'; setTimeout(function () { if (!LG.n) LG.bar.style.width = '0'; }, 300); }, 250); }
   else lgPill_();
 }
+/* 読み込みだけの処理: 待っている間に別のボタンを押したら、前の結果は捨てる(前の画面が割り込まないように) */
+var LG_READ_ = /(_list|_get|_info|_detail|_find|_near|_members|_people|_peek|_state|_summary|_recent|_targets|_helpers|_needs|_rank|_status)$|^(o_circ|o_unpaid|o_roster|o_docs|o_links|o_supply|o_mama_info|card|weather|suginami|hm_home|manual_list|tips_list|o_report_list|a_analytics)$/;
+var NAVN = 0;
 function api(action, extra) {
-  var t = lgStart_(action);
-  return apiCore_(action, extra).then(function (r) { lgEnd_(t); return r; }, function (e) { lgEnd_(t); throw e; });
+  var t = lgStart_(action), n = NAVN, rd = LG_READ_.test(action) && !LG_QUIET_.test(action);
+  return apiCore_(action, extra).then(function (r) {
+    lgEnd_(t);
+    if (rd && n !== NAVN) return new Promise(function () {});   // 別の画面へ移った → 前の画面は描かない
+    return r;
+  }, function (e) { lgEnd_(t); if (rd && n !== NAVN) return new Promise(function () {}); throw e; });
 }
 function apiCore_(action, extra) {
   if (S.demo) { var dr = demoApi_(action, extra || {}); if (dr) return dr; }   // デモ画面(一般会員の見え方): 受信BOX!は見本を出し、送信などは実際には行わない
@@ -1575,7 +1582,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-09 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261217-10 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2469,16 +2476,24 @@ function changeStatus(g, m, status, btn) {
 }
 var C = { data: null, dist: [], month: 'cur', near: null, find: null };
 function circView() {
+  var hit = MEM.o_circ;
+  if (hit) {   // 前回の一覧をすぐ出して、あとから最新に差し替える
+    circBuild_(hit);
+    apiCore_('o_circ').then(function (d) { MEM.o_circ = d; if (location.hash !== '#o_circ' || !C.data || JSON.stringify(d) === JSON.stringify(C.data)) return; C.data = d; drawCirc(); }).catch(function () {});
+    return;
+  }
   sub('回覧元', '<div class="skel" style="height:300px"></div>', 'officer');
-  api('o_circ').then(function (d) {
+  api('o_circ').then(function (d) { MEM.o_circ = d; circBuild_(d); }).catch(function (e) { offErr('回覧元', e, 'officer'); });
+}
+function circBuild_(d) {
+  {
     C.data = d; C.dist = []; C.month = 'cur'; C.near = null; C.find = null;
     var ds = []; d.circs.forEach(function (c) { if (ds.indexOf(c.district) < 0) ds.push(c.district); });
     var n = d.circs.filter(function (c) { return c.gift; }).length, mo = d.months || {};
     sub('回覧元', '<div class="card"><h2>商品券</h2><div class="big">' + n + '<small style="font-size:18px"> / ' + d.circs.length + '人</small></div><p class="muted" style="margin:4px 0 0"><span class="dot2 on" style="width:14px;height:14px;vertical-align:-2px"></span> が商品券あり、<span class="dot2 off" style="width:14px;height:14px;vertical-align:-2px"></span> がなしです</p></div>' +
       '<div class="chips" id="cmon" role="group" aria-label="月"><button data-m="cur" aria-pressed="true">今月' + (mo.cur ? '(' + mo.cur + '月)' : '') + '</button><button data-m="prev" aria-pressed="false">先月' + (mo.prev ? '(' + mo.prev + '月末)' : '') + '</button></div>' +
       '<div class="chips one" id="cchips" role="group" aria-label="丁目(続けて押すと、複数選べます)"><button data-d="" aria-pressed="true">全体</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="false">' + esc(x) + '</button>'; }).join('') + '</div>' +
-      '<p class="muted" style="margin:-4px 2px 10px;font-size:12.5px">丁目は、続けて押すと複数選べます。もう一度押すと外れます。<br>カードを <b>右から左</b>へスライド → 回覧元変更 / <b>左から右</b>へスライド → 班員を見る</p>' +
-      '<div style="display:flex;gap:8px;margin-bottom:8px"><input id="cq" autocomplete="off" placeholder="🔍 会員名から検索(例: 田中)" aria-label="会員名から検索" style="flex:1;min-width:0;font-size:17px;padding:10px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px"><button class="sbtn fill" id="cqgo" type="button">検索</button></div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:8px"><input id="cq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 会員名から検索(例: 田中)" aria-label="会員名から検索" style="flex:1;min-width:0;font-size:17px;padding:10px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px"></div>' +
       '<div style="margin-bottom:12px"><button class="sbtn" id="cnear" type="button">📍現在地から検索</button> <button class="sbtn" id="cclr" type="button" style="display:none">しぼり込みをやめる</button></div>' +
       '<div class="muted" id="cinfo" style="margin:0 2px 8px" role="status"></div><div id="clist"></div>', 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('#cmon button'), function (b) { b.onclick = function () { C.month = b.dataset.m; C.near = null; Array.prototype.forEach.call(document.querySelectorAll('#cmon button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawCirc(); }; });
@@ -2488,12 +2503,16 @@ function circView() {
       Array.prototype.forEach.call(document.querySelectorAll('#cchips button'), function (x) { x.setAttribute('aria-pressed', (x.dataset.d ? C.dist.indexOf(x.dataset.d) >= 0 : !C.dist.length) ? 'true' : 'false'); });
       drawCirc();
     }; });
+    var fTm = 0, fSeq = 0, FC = {};
     function doFind() {
-      var q = ($('#cq').value || '').trim(); if (!q) { C.find = null; drawCirc(); return; }
-      var gb = $('#cqgo'); gb.disabled = true;
-      api('o_circ_find', { q: q }).then(function (r) { gb.disabled = false; C.find = { q: q, hits: r.hits || [] }; drawCirc(); }).catch(function (e) { gb.disabled = false; toast(e.message); });
+      var q = ($('#cq').value || '').trim(), my = ++fSeq;
+      if (!q) { C.find = null; drawCirc(); return; }
+      if (FC[q]) { C.find = { q: q, hits: FC[q] }; drawCirc(); return; }
+      var ci = $('#cinfo'); if (ci) ci.textContent = '「' + q + '」を探しています…';
+      apiCore_('o_circ_find', { q: q }).then(function (r) { FC[q] = r.hits || []; if (my !== fSeq || !$('#cq')) return; C.find = { q: q, hits: FC[q] }; drawCirc(); }).catch(function (e) { if (my === fSeq) toast(e.message); });
     }
-    $('#cqgo').onclick = doFind; $('#cq').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); doFind(); } };
+    $('#cq').oninput = function () { clearTimeout(fTm); fTm = setTimeout(doFind, 220); };
+    $('#cq').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(fTm); doFind(); try { this.blur(); } catch (x) { /* 無視 */ } } };
     $('#cclr').onclick = function () { C.find = null; C.near = null; $('#cq').value = ''; drawCirc(); };
     $('#cnear').onclick = function () {
       if (!navigator.geolocation) return toast('この端末では、現在地を取得できません');
@@ -2505,7 +2524,7 @@ function circView() {
     };
     swipeCards_($('#clist'), '[data-ci]', function (el) { var c = (C.rows || [])[+el.dataset.ci]; if (!c) return; if (C.prevM) return toast('回覧元の変更は、「今月」で行います'); CH.district = c.district; CH.group = c.group; go('o_chg'); }, function (el) { var c = (C.rows || [])[+el.dataset.ci]; if (!c) return; R.pre = { dist: c.district, grp: c.group }; go('o_roster'); }, '◀ 回覧元変更', '班員を見る ▶');
     drawCirc();
-  }).catch(function (e) { offErr('回覧元', e, 'officer'); });
+  }
 }
 var MI = {
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
@@ -2578,7 +2597,7 @@ function chgView() {
             if (!v || CH.busy) return;
             CH.busy = true; $('#chgo').disabled = true;
             api('o_circ_change', { memberNo: m.no, address: addr, note: note }).then(function (r) {
-              CH.busy = false; CH.group = ''; toast(r.group + '班の回覧元を ' + r.name + ' 様に変更しました'); go('o_circ');
+              CH.busy = false; CH.group = ''; delete MEM.o_circ; toast(r.group + '班の回覧元を ' + r.name + ' 様に変更しました'); go('o_circ');
             }).catch(function (e) { CH.busy = false; var g = $('#chgo'); if (g) g.disabled = false; toast(e.message); });
           });
         };
@@ -8793,6 +8812,7 @@ function demoClearLocal_() { ['hmd_hpc', 'hmd_hst', 'hmd_hpr', 'hmd_chat_hide'].
 function demoEnd_() { DEMO_M_ = null; DEMO_HP_ = null; demoClearLocal_(); delete MEM.mail_list; if (S.demoSave) { S.me = S.demoSave; S.demoSave = null; } S.demo = false; if (location.hash === '' || location.hash === '#home') route(); else go('home'); }
 function loadMe(fresh) { return api('me', fresh ? { fresh: 1 } : undefined).then(function (me) { if (S.demo && S.me) { S.demoSave = me; var dm = JSON.parse(JSON.stringify(me)); dm.role = S.me.role; dm.roles = S.me.roles; dm.menu = S.me.menu; dm.must = []; S.me = dm; return dm; } S.me = me; return me; }); }   // デモ画面のあいだは、一般会員の見え方を保つ
 function route() {
+  NAVN++;
   var me = S.me; if (!me) return;
   try { if (LV.on) liveStop_(); } catch (e) { /* 無視 */ }   // 画面を移ったら、カメラを止める
   if (document.querySelector('#app .tile')) S.homeY = window.scrollY;   // ホームを離れるとき、見ていた位置を覚える
