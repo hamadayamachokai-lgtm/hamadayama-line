@@ -433,6 +433,66 @@
     });
   }
   function syncScoresThen(fn) { var xp = 0; try { xp = Math.max(0, st().xp | 0); } catch (e) { /* 無視 */ } if (!CALL) return fn(); CALL('game_sync', { xp: xp, block: bestOf('block'), puyo: bestOf('puyo') }).then(fn, fn); }
+  /* ===== 大きなカードを、ゆびで横にスライド(または ◀ ▶)して えらぶ画面 =====
+     HmtSel.show({ draw: 描く関数, top: 上に足すHTML, title: '見出し', key: 'おぼえる名前', items: [{ id, name, desc, img, vis, c1, c2 }], onPick: fn(id), onBack: fn }) */
+  var HmtSel = window.HmtSel = (function () {
+    function e2(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function css() {
+      if (document.getElementById('gcss5')) return;
+      var s5 = document.createElement('style'); s5.id = 'gcss5'; s5.textContent =
+        '.hsel{position:relative;border-radius:22px;padding:14px 10px 14px;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#5b2a9e 0%,#2a1260 55%,#140a33 100%);box-shadow:0 6px 18px rgba(40,10,90,.35);overflow:hidden;user-select:none;-webkit-user-select:none}' +
+        '.hsel .hst{text-align:center;font-size:24px;font-weight:900;letter-spacing:.12em;color:#7dffb0;text-shadow:0 0 8px #2cff8a,0 0 18px #1bd36d;margin:2px 0 8px}' +
+        '.hsel .hsc{position:relative;height:0;padding-bottom:72%;perspective:900px;touch-action:pan-y}' +
+        '.hsel .hsk{position:absolute;top:2%;left:50%;width:58%;aspect-ratio:1/1;border-radius:16px;border:4px solid #3fe08a;box-shadow:0 0 14px rgba(63,224,138,.55);overflow:hidden;background:#222;transition:transform .32s ease,opacity .32s ease,filter .32s ease;cursor:pointer}' +
+        '.hsel .hsk .hsv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--c1),var(--c2));color:#fff;font-size:68px}.hsel .hsk .hsv svg{width:44%;height:44%}' +
+        '.hsel .hsk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
+        '.hsel .hsa{all:unset;box-sizing:border-box;position:absolute;top:38%;z-index:30;width:46px;height:46px;border-radius:50%;background:rgba(20,10,51,.75);border:3px solid #3fe08a;color:#7dffb0;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}' +
+        '.hsel .hsa.l{left:2px}.hsel .hsa.r{right:2px}.hsel .hsa:active{transform:scale(.92)}.hsel .hsa[disabled]{opacity:.25}' +
+        '.hsel .hsn{text-align:center;font-size:23px;font-weight:900;margin:8px 0 6px;text-shadow:0 0 10px rgba(255,255,255,.55)}' +
+        '.hsel .hsd{min-height:62px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(150,60,200,.55),rgba(90,40,170,.55));border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.2);font-size:15px;line-height:1.6;text-align:center}' +
+        '.hsel .hsdots{display:flex;justify-content:center;gap:7px;margin:8px 0 2px}.hsel .hsdots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3)}.hsel .hsdots i.on{background:#7dffb0;box-shadow:0 0 8px #2cff8a}' +
+        '.hsel .hsb{display:flex;gap:12px;margin-top:12px}.hsel .hsb button{all:unset;box-sizing:border-box;flex:1;min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:900;cursor:pointer;touch-action:manipulation;color:#fff}' +
+        '.hsel .hsb .hsr{background:#d9382c;box-shadow:0 3px 0 #8e1d14}.hsel .hsb .hsg{flex:1.6;background:#27c25c;box-shadow:0 3px 0 #13803a}.hsel .hsb button:active{transform:translateY(2px);box-shadow:none}' +
+        '.hsel button:focus-visible,.hsel .hsk:focus-visible{outline:4px solid #ffd54a;outline-offset:2px}';
+      document.head.appendChild(s5);
+    }
+    function show(o) {
+      css(); var items = o.items, n = items.length, cur = 0, key = 'hmt_sel_' + (o.key || 'x');
+      try { cur = Math.min(n - 1, Math.max(0, parseInt(localStorage.getItem(key), 10) || 0)); } catch (e) { cur = 0; }
+      o.draw((o.top || '') + '<div class="hsel" id="hsel"><div class="hst">' + e2(o.title) + '</div><div class="hsc" id="hsc">' + items.map(function (it, i) {
+        return '<div class="hsk" data-i="' + i + '" role="button" tabindex="0" aria-label="' + e2(it.name) + '" style="--c1:' + (it.c1 || '#7b4bd6') + ';--c2:' + (it.c2 || '#c04ad0') + '"><div class="hsv">' + (it.vis || '') + '</div>' + (it.img ? '<img src="' + e2(it.img) + '" alt="" onerror="this.style.display=\'none\'">' : '') + '</div>';
+      }).join('') + '<button type="button" class="hsa l" id="hsl" aria-label="前のカード">◀</button><button type="button" class="hsa r" id="hsr" aria-label="次のカード">▶</button></div>' +
+        '<div class="hsn" id="hsn" aria-live="polite"></div><div class="hsd" id="hsd"></div><div class="hsdots" id="hsdots">' + items.map(function () { return '<i></i>'; }).join('') + '</div>' +
+        '<div class="hsb">' + (o.onBack ? '<button type="button" class="hsr" id="hsback">戻る</button>' : '') + '<button type="button" class="hsg" id="hsgo">決定</button></div></div>');
+      var box = document.getElementById('hsel'); if (!box) return;
+      var ks = Array.prototype.slice.call(box.querySelectorAll('.hsk')), dots = box.querySelectorAll('.hsdots i');
+      function layout() {
+        ks.forEach(function (k, i) {
+          var d = i - cur, ad = Math.abs(d);
+          k.style.transform = 'translateX(-50%) translateX(' + (d * 66) + '%) scale(' + (1 - Math.min(ad, 2) * 0.2) + ') rotateY(' + (-d * 18) + 'deg)';
+          k.style.opacity = ad > 1 ? '0' : '1'; k.style.zIndex = String(10 - ad); k.style.pointerEvents = ad > 1 ? 'none' : 'auto';
+          k.style.filter = ad === 0 ? 'none' : 'brightness(.6) saturate(.8)'; k.setAttribute('aria-current', ad === 0 ? 'true' : 'false');
+        });
+        box.querySelector('#hsn').textContent = items[cur].name; box.querySelector('#hsd').textContent = items[cur].desc || '　';
+        Array.prototype.forEach.call(dots, function (d, i) { d.className = i === cur ? 'on' : ''; });
+        box.querySelector('#hsl').disabled = cur <= 0; box.querySelector('#hsr').disabled = cur >= n - 1;
+        try { localStorage.setItem(key, String(cur)); } catch (e) { /* 無視 */ }
+      }
+      function move(d) { var m = Math.min(n - 1, Math.max(0, cur + d)); if (m !== cur) { cur = m; layout(); } }
+      function pick() { if (o.onPick) o.onPick(items[cur].id); }
+      ks.forEach(function (k, i) { k.onclick = function () { if (i === cur) pick(); else { cur = i; layout(); } }; k.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); k.onclick(); } }; });
+      box.querySelector('#hsl').onclick = function () { move(-1); }; box.querySelector('#hsr').onclick = function () { move(1); };
+      box.querySelector('#hsgo').onclick = pick; var bk = box.querySelector('#hsback'); if (bk) bk.onclick = o.onBack;
+      var x0 = null, y0 = null, sw = false, c = box.querySelector('#hsc');
+      c.addEventListener('touchstart', function (ev) { var t = ev.touches[0]; x0 = t.clientX; y0 = t.clientY; sw = false; }, { passive: true });
+      c.addEventListener('touchend', function (ev) { if (x0 == null) return; var t = ev.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) { move(dx < 0 ? 1 : -1); ev.preventDefault(); } }, { passive: false });
+      var md = null; c.addEventListener('mousedown', function (ev) { md = ev.clientX; }); c.addEventListener('mouseup', function (ev) { if (md == null) return; var dx = ev.clientX - md; md = null; if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1); });
+      var kd = function (ev) { if (!document.getElementById('hsel')) { document.removeEventListener('keydown', kd); return; } if (ev.key === 'ArrowLeft') move(-1); else if (ev.key === 'ArrowRight') move(1); };
+      document.addEventListener('keydown', kd);
+      layout();
+    }
+    return { show: show };
+  })();
   function hub() {
     CURG = null; RUNF = null;
     try { if (window.HmtMode) window.HmtMode.chatOff(); } catch (e) { /* 無視 */ }
@@ -472,17 +532,20 @@
         '#qz .gmn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;font-size:17px;font-weight:800;line-height:1.3;color:#5a4a2a}';
       document.head.appendChild(st4);
     }
-    draw('<h2 class="hph">GAME</h2>' +
-      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div class="gbr"><button type="button" id="grank" class="gbt rk">ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button><button type="button" id="grst2" class="gbt">ゲームリセット</button></div></div>' +
-      '<div class="gmg" id="gmg">' + GR_.map(gmTile).join('') + '</div>');
-    Array.prototype.forEach.call(document.querySelectorAll('#qz .gmt'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
-    $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; $('#grst2').onclick = gameResetView; syncScores();
+    var GD_ = { gcards: 'ババ抜き・7並べ・ポーカー・神経衰弱・カルタ・ソリティア', gcube: 'ルービックキューブを回して、そろえよう', gox: '1人でも、2人でも あそべます', ghun: 'クイズにまちがえると、泥棒に100万円を盗まれる!', gmys: '歴史の謎を推理しよう', gblk: 'ブロックを組み立てて あそぼう', gpaint: '絵をかいて あそぼう' };
+    function showHub() {
+      var top = '<h2 class="hph">GAME</h2>' +
+      '<div class="gnm">あなたのゲーム名は <b id="gnm">' + esc(gname0) + '</b> です<div class="gbr"><button type="button" id="grank" class="gbt rk">ランキング</button><button type="button" id="gnedit" class="gbt ed">ゲーム名変更</button><button type="button" id="grst2" class="gbt">ゲームリセット</button></div></div>' + '';
+      HmtSel.show({ draw: draw, top: top, title: 'GAME SELECT', key: 'hub', onPick: launch,
+        items: GR_.map(function (g) { return { id: g[0], name: g[4], desc: GD_[g[0]] || '', img: gmc[g[4]] || '', c1: g[2], c2: g[1], vis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + g[3] + '</svg>' }; }) });
+      $('#grank').onclick = rankView; $('#gnedit').onclick = nickView; $('#grst2').onclick = gameResetView;
+    }
+    showHub(); syncScores();
     try {   /* ゲームごとの絵: 前回の分をすぐ出し、最新をうしろで読む(管理システムで変えられる) */
       CALL('game_menu', {}).then(function (r) {
         var u = (r && r.urls) || {}; if (JSON.stringify(u) === JSON.stringify(gmc)) return;
         try { localStorage.setItem('hmt_gmenu', JSON.stringify(u)); } catch (e) { /* 無視 */ }
-        gmc = u; var g = document.getElementById('gmg'); if (g) g.innerHTML = GR_.map(gmTile).join('');
-        Array.prototype.forEach.call(document.querySelectorAll('#qz .gmt'), function (b) { b.onclick = function () { launch(b.dataset.k); }; });
+        gmc = u; if (document.getElementById('hsel') && document.getElementById('gnm')) showHub();
       }).catch(function () { /* 絵が読めなくても あそべる */ });
     } catch (e) { /* 無視 */ }
   }
@@ -680,7 +743,7 @@
     tm = setTimeout(fail, 25000);
     document.head.appendChild(sc);
   }
-  function openCards(k) { loadGame('quiz-cards.js?v=16', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
+  function openCards(k) { loadGame('quiz-cards.js?v=17', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
   function openPuzzle(k) { loadGame('quiz-puzzle.js?v=6', 'HmtPuzzle', 'パズル', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=7', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openPaint() { loadGame('quiz-paint.js?v=2', 'HmtPaint', 'お絵描き', function (M) { M.start(api()); }); }
