@@ -32,11 +32,11 @@
     '#qz .pcseat .sn{display:inline-block;padding:1px 10px;border-radius:99px;background:rgba(0,0,0,.35);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qz .pcseat.turn .sn{background:#6a4bd6}#qz .pcseat.tg .sn{background:#e0a300;color:#222;text-shadow:none}#qz .pcseat.dn{opacity:.5}' +
     '#qz .pcseat .bks{display:flex;justify-content:center;margin:4px 0 2px;min-height:30px}#qz .pcseat .bks .pc{width:18px;height:27px;margin:0 -5px;border-radius:4px;border-width:1.5px;box-shadow:0 1px 3px rgba(0,0,0,.4)}#qz .pcseat .pccnt{font-size:.8em;opacity:.95}' +
     '#qz .pcdraw{background:#fff7e0;border:2px solid #e0a300;border-radius:14px;padding:8px;margin:0 0 10px;text-align:center}#qz .pcdraw .pc{width:34px;height:48px;margin:2px 1px}' +
-    '#qz .kmat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0;padding:12px 8px;border-radius:14px;background:repeating-linear-gradient(90deg,#9db97a 0 22px,#93b070 22px 24px);border:4px solid #6b4f2a;box-shadow:inset 0 0 12px rgba(0,0,0,.25)}' +
-    '#qz .kc{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:5/7;margin:0;padding:6px 3px;border-radius:7px;background:#fffaf0;border:3px solid #c0392b;box-shadow:0 3px 0 #b9a77c,0 5px 8px rgba(0,0,0,.3);font-family:inherit;font-weight:800;font-size:14px;line-height:1.25;color:#2b2118;box-sizing:border-box;cursor:pointer;min-width:0;overflow:hidden}' +
-    '#qz .kc::before{content:"";position:absolute;inset:3px;border:1px solid #e3c9a0;border-radius:4px;pointer-events:none}#qz .kc.v span{writing-mode:vertical-rl;text-orientation:upright;max-height:100%;letter-spacing:.05em}#qz .kc.h span{text-align:center;font-size:inherit}' +
+    '#qz .kmat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0;padding:12px 8px;border-radius:14px;background:radial-gradient(circle at 20% 15%,#fff7f7 0,#fbf1e2 60%,#f6e6d0 100%);border:3px solid #e6c9c9;box-shadow:inset 0 0 14px rgba(180,120,120,.2)}' +
+    '#qz .kc{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:5/7;margin:0;padding:6px 3px;border-radius:8px;background:linear-gradient(160deg,#fffdf4,#f7ecd3);border:3px solid #3d3350;box-shadow:0 3px 0 #2a2238,0 5px 8px rgba(0,0,0,.3);font-family:inherit;font-weight:800;flex-direction:column;gap:3px;padding-top:30px!important;font-size:14px;line-height:1.25;color:#2b2118;box-sizing:border-box;cursor:pointer;min-width:0;overflow:hidden}' +
+    '#qz .kc::before{content:"";position:absolute;left:0;top:0;width:46%;height:26%;background:radial-gradient(circle at 0 0,#e8c46a 0,#f3dc9b 55%,transparent 56%);opacity:.8;border-radius:5px 0 100% 0;pointer-events:none}#qz .kc::after{content:"";position:absolute;inset:3px;border:1px solid #d9c08a;border-radius:5px;pointer-events:none}#qz .kcn{position:absolute;top:4px;right:4px;width:1.9em;height:1.9em;border-radius:50%;border:2px solid #3d3350;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1em;line-height:1;z-index:1}#qz .kc.v span{writing-mode:vertical-rl;text-orientation:upright;max-height:100%;letter-spacing:.05em}#qz .kc.h span{text-align:center;font-size:inherit}' +
     '#qz .kc:active{transform:translateY(2px);box-shadow:0 1px 0 #b9a77c}#qz .kc.gone{cursor:default;background:#e9e1cc;border-color:#b3a98f;color:#9b9078;box-shadow:none;opacity:.8}#qz .kc.gone b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:#c0392b;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;white-space:nowrap;z-index:1}' +
-    '#qz .kyomi{background:#fffaf0;border:3px double #c0392b;border-radius:10px;padding:10px 12px;margin:0 0 6px;box-shadow:0 2px 6px rgba(0,0,0,.18)}';
+    '#qz .kyomi{background:linear-gradient(160deg,#fffdf4,#f7ecd3);border:3px double #3d3350;border-radius:10px;padding:10px 12px;margin:0 0 6px;box-shadow:0 2px 6px rgba(0,0,0,.18)}';
 
   /* ===================== ババ抜き ===================== */
   function dropPairs(h) {
@@ -270,7 +270,7 @@
   var KAR = {
     id: 'kar', title: 'カルタ', hidden: false, rt: true, min: 2, max: 4, bots: [1, 3],
     init: function (n, names, opts) {
-      var gn = opts && KG[opts.genre] ? opts.genre : 'koto', D = KG[gn].d;
+      var gn = 'koto', D = KG[gn].d;   // カルタは、ことわざの1種類
       var lv = opts && +opts.lv >= 1 && +opts.lv <= 3 ? +opts.lv : 2, N = Math.min(D.length, [8, 12, 16][lv - 1]);   // レベル: 1=8まい・のんびりロボ / 2=12まい / 3=16まい・はやいロボ
       var ix = []; for (var i = 0; i < D.length; i++) ix.push(i); shuf(ix); var cards = ix.slice(0, N), q = []; for (i = 0; i < N; i++) q.push(i); shuf(q);
       var sc = []; for (i = 0; i < n; i++) sc.push(0);
@@ -295,7 +295,7 @@
       var gn = S.gn || 'koto', D = KG[gn].d, both = v < 0, who = both ? (sel[0] || 0) : v, h = '<div class="pcs">' + esc(S.msg) + '</div>';
       if (!S.over) { var r = D[S.cards[S.q[S.qi]]]; h += '<div class="kyomi" style="text-align:center"><div class="qm">' + KG[gn].label + ' ・ ' + KG[gn].q + '(' + (S.qi + 1) + '/' + S.q.length + ')</div><div style="font-size:' + (gn === 'koto' ? '1.5em' : '1.2em') + ';font-weight:800;margin:6px 0">' + esc(r[0]) + (gn === 'koto' ? ' …' : '') + '</div><button type="button" class="qb sm" id="ksay">🔊 よみあげ</button></div>'; }
       if (both && !S.over) h += '<div class="qm">だれが とる?</div><div class="pcch">' + S.nm.map(function (n, i) { return '<button type="button" class="qb sm' + (i === who ? ' pri' : '') + '" data-w="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div>';
-      h += '<div class="kmat">' + S.cards.map(function (c, k) { var o = S.own[k], tx = esc(D[c][1]), cl = 'kc ' + (/^e\d$/.test(gn) ? 'h' : 'v'), L = D[c][1].length, fs = /^e\d$/.test(gn) ? (L > 9 ? 10 : L > 7 ? 11 : 13) : (L > 8 ? 12 : L > 6 ? 13 : 15), st = ' style="font-size:' + fs + 'px"'; return o === -1 ? '<button type="button" class="' + cl + '" data-k="' + k + '"' + st + '><span>' + tx + '</span></button>' : '<div class="' + cl + ' gone"' + st + '><span>' + tx + '</span><b>' + esc(S.nm[o]) + '</b></div>'; }).join('') + '</div>';
+      h += '<div class="kmat">' + S.cards.map(function (c, k) { var o = S.own[k], tx = esc(D[c][1]), cl = 'kc ' + (/^e\d$/.test(gn) ? 'h' : 'v'), L = D[c][1].length, fs = /^e\d$/.test(gn) ? (L > 9 ? 10 : L > 7 ? 11 : 13) : (L > 8 ? 12 : L > 6 ? 13 : 15), st = ' style="font-size:' + fs + 'px"'; var t1 = D[c][1], hd = '<i class="kcn">' + esc(t1.charAt(0)) + '</i>', bd = '<span>' + esc(t1.length > 1 ? t1.slice(1) : t1) + '</span>'; return o === -1 ? '<button type="button" class="' + cl + '" data-k="' + k + '"' + st + '>' + hd + bd + '</button>' : '<div class="' + cl + ' gone"' + st + '>' + hd + bd + '<b>' + esc(S.nm[o]) + '</b></div>'; }).join('') + '</div>';
       h += '<div class="qm" style="margin-top:6px">' + S.nm.map(function (n, i) { return esc(n) + ' ' + S.sc[i] + 'まい'; }).join(' / ') + '</div>';
       if (S.over) { var pw = S.win.indexOf(v) >= 0, sm = S.nm.map(function (n, i) { return esc(n) + ' ' + S.sc[i]; }).join(' / '); h += v >= 0 ? (S.win.length > 1 && pw ? resH('draw', 'ひきわけ', sm) : resH(pw ? 'win' : 'lose', pw ? '勝ち' : '負け', sm)) : resH('win', S.win.map(function (p) { return esc(S.nm[p]); }).join('・') + 'さんの 勝ち', sm); }
       return h;
@@ -391,6 +391,24 @@
   function setup(id, skip) {
     var G = GAMES[id], st = window.__pcs = window.__pcs || {};
     var S = st[id] = st[id] || { mode: 'solo', bots: 1, pn: 2, genre: 'koto', lv: 2, size: 20, lvl: 0.75, ex: 1 };
+    if (id === 'kar' && window.HmtSel) return karFlow(skip ? 'lv' : 'mode');
+    /* カルタ: あそびかた → 人数 → レベル を、順に 大きなカードで えらぶ */
+    function karFlow(step) {
+      var sel = function (o) { try { localStorage.setItem('hmt_sel_' + o.key, String(Math.max(0, o.items.map(function (m) { return String(m.id); }).indexOf(String(o.cur))))); } catch (e) { /* 無視 */ } window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">カルタ</h2>', title: o.title, key: o.key, items: o.items, onBack: o.back, onPick: o.pick }); };
+      if (step === 'mode') {
+        var MD = [['solo', '一人モード', 'ロボットと あそぶ', '👤', '#2c9a63', '#7be0a8'], ['pass', '1台で遊ぶ', '1台のスマホを まわして あそぶ', '👥', '#e08a2c', '#ffd08a'], ['net', 'オンライン', 'べつのスマホと 4けたの番号で あそぶ', '🌐', '#6a4bd6', '#b9a3ea']];
+        return sel({ key: 'cgmode', title: 'MODE SELECT', cur: S.mode, back: hub, items: MD.map(function (m) { return { id: m[0], name: m[1], desc: m[2], vis: m[3], c1: m[4], c2: m[5] }; }), pick: function (m) { S.mode = m; karFlow(m === 'net' ? 'lv' : 'cnt'); } });
+      }
+      if (step === 'cnt') {
+        var solo = S.mode === 'solo', arr = solo ? [1, 2, 3] : [2, 3, 4];
+        return sel({ key: solo ? 'karbot' : 'karpn', title: 'PLAYER SELECT', cur: solo ? S.bots : S.pn, back: function () { karFlow('mode'); },
+          items: arr.map(function (n) { return { id: n, name: solo ? 'ロボット ' + n + '人' : n + '人', desc: solo ? 'あなたと ロボット' + n + '人で たいせん' : n + '人で、スマホを まわして あそびます', vis: solo ? '🤖' : '👥', c1: '#e08a2c', c2: '#ffd08a' }; }),
+          pick: function (n) { if (solo) S.bots = +n; else S.pn = +n; karFlow('lv'); } });
+      }
+      var LV = [[1, 'やさしい', 'とりふだ 8まい・ロボは のんびり', '🌸', '#4cae72', '#a8e07b'], [2, 'ふつう', 'とりふだ 12まい・ロボは ふつう', '🎴', '#e08a2c', '#ffd08a'], [3, 'むずかしい', 'とりふだ 16まい・ロボは はやい', '🔥', '#d6455f', '#f59aa8']];
+      sel({ key: 'karlv', title: 'LEVEL SELECT', cur: S.lv, back: function () { karFlow(S.mode === 'net' ? 'mode' : 'cnt'); },
+        items: LV.map(function (m) { return { id: m[0], name: m[1], desc: m[2], vis: m[3], c1: m[4], c2: m[5] }; }), pick: function (v) { S.lv = +v; go(); } });
+    }
     if (!skip && window.HmtSel) {   // まず あそびかたを、大きなカードで えらぶ
       var MD = [['solo', '一人モード', 'ロボットと あそぶ', '👤', '#2c9a63', '#7be0a8'], ['pass', '1台で遊ぶ', '1台のスマホを まわして あそぶ', '👥', '#e08a2c', '#ffd08a'], ['net', 'オンライン', 'べつのスマホと 4けたの番号で あそぶ', '🌐', '#6a4bd6', '#b9a3ea']];
       try { localStorage.setItem('hmt_sel_cgmode', String(Math.max(0, MD.map(function (m) { return m[0]; }).indexOf(S.mode)))); } catch (e) { /* 無視 */ }
@@ -417,7 +435,7 @@
     }
     function keep() { if (S.mode !== 'pass') return; window.__pcn = []; for (var i = 0; i < 5; i++) { var e = $('#pn' + i); if (e) window.__pcn[i] = e.value; } }
     function go() {
-      var opts = id === 'mem' ? { size: S.size } : id === 'kar' ? { genre: S.genre, lv: S.lv } : id === 'pk' ? { ex: S.ex } : {};
+      var opts = id === 'mem' ? { size: S.size } : id === 'kar' ? { lv: S.lv } : id === 'pk' ? { ex: S.ex } : {};
       if (S.mode === 'net') return net(id, opts);
       var names = [], n = nOf();
       if (S.mode === 'solo') { names.push('あなた'); for (var i = 1; i < n; i++) names.push('ロボ' + 'ABCD'.charAt(i - 1)); }
