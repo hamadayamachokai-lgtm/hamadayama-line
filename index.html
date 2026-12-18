@@ -82,7 +82,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .tbd .tpl{position:absolute;top:-4px;left:50%;transform:translateX(-50%);background:#f6f1e1;color:#25492f;font-weight:900;letter-spacing:.2em;font-size:15px;padding:5px 22px;border-radius:0 0 10px 10px;border:2px solid #c9b66a;border-top:0;white-space:nowrap}
 .tbd .tin{position:relative;background:#efe9d6 repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 2px,transparent 2px 5px);border-radius:6px;padding:20px 12px 8px;box-shadow:inset 0 2px 8px rgba(0,0,0,.28);min-height:220px;overflow:hidden}
 .tbd .tin::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28) 0,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 62%,rgba(255,255,255,.16) 78%,rgba(255,255,255,0) 90%);pointer-events:none}
-.fyu.fsms{background:#1f9d57}.fyu.fsms.off{background:#9aa3ae;color:#fff!important}.fyu{display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:6px auto 2px;padding:6px 16px;border-radius:999px;background:#2b7be4;color:#fff!important;font-weight:700;font-size:14px;line-height:1.3;text-align:center;text-decoration:none!important;box-shadow:0 2px 0 #1a56a8}.fyu:active{transform:translateY(1px)}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}.swt b{font-size:18px;line-height:1.4}.swt .small{margin-top:4px;font-size:14px}.sws{all:unset;flex:none;position:relative;box-sizing:border-box;width:104px;height:52px;border-radius:26px;background:#c5ccd6;color:#fff;font-weight:800;font-size:18px;cursor:pointer;touch-action:manipulation;transition:background .2s}.sws span{position:absolute;right:14px;top:0;line-height:52px}.sws i{position:absolute;left:4px;top:4px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .2s}.sws.on{background:#1f9d57}.sws.on span{right:auto;left:16px}.sws.on i{left:56px}.sws:disabled{opacity:.6}.fyu.fsms{background:#1f9d57}.fyu.fsms.off{background:#9aa3ae;color:#fff!important}.fyu{display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:6px auto 2px;padding:6px 16px;border-radius:999px;background:#2b7be4;color:#fff!important;font-weight:700;font-size:14px;line-height:1.3;text-align:center;text-decoration:none!important;box-shadow:0 2px 0 #1a56a8}.fyu:active{transform:translateY(1px)}
 .tbd .fyc{position:relative;overflow:visible;border-radius:2px;margin:0 auto 22px;width:94%;box-shadow:0 3px 6px rgba(0,0,0,.35);transform:rotate(-1.2deg);background:#fff}
 .tbd .fyc:nth-child(even){transform:rotate(1.4deg);width:90%}.tbd .fyc:nth-child(3n){transform:rotate(-.4deg)}
 .tbd .fyc::before{content:"";position:absolute;z-index:2;top:-9px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ff9a9a 0 18%,#d32f2f 45%,#8e1b1b 100%);box-shadow:0 3px 3px rgba(0,0,0,.45)}
@@ -892,6 +892,7 @@ var IC = {
   o_checkin: '<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8"/>',
   o_desk: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M8 9h8M8 12h5"/>',
   o_join: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M19 8v6M16 11h6"/>',
+  o_sw: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>', a_sw: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="8" cy="12" r="3"/>',
   o_roster: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 9.5h5M8 12.5h3"/>',
   a_admin: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
   a_image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
@@ -924,7 +925,7 @@ var LABEL = {
   card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   hmchat: 'マッチング連絡', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', a_ku: '区提出予定表', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
-  a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
+  o_sw: '申込SMS ON/OFF', a_sw: 'ON/OFFスイッチ', a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
 var TAGS_ = {
@@ -944,6 +945,7 @@ var TAGS_ = {
   headchg: '変更 回覧 申請 回覧元 代表者変更',
   o_supporter: 'お手伝い 募集', o_sched: 'カレンダー 予定', o_report: '提出物', o_sokai: '総会 soukai そうかい', o_kanban: 'すてかん 捨て看板', o_kuchi: '口コミ くちこみ 感想 ご意見 イベント アンケート',
   o_summary: '祭礼 演芸会 会員数 納入 町会費 人数 数値 集計', o_unpaid: '未納 みのう 町会費', o_circ: '回覧元 回覧元変更 変更申請 回覧元交代申請 交代', o_circlog: '田辺に依頼 届け出 届出 困った 代わりに 回覧元変更 ステータス変更 納入 入会 退会 休会 変更済み 一覧 回覧元交代申請', hmchat: 'マッチング 助け合い 連絡 完了 辞退',
+  o_sw: 'スイッチ ON OFF オン オフ SMS 申込 ピラティス', a_sw: 'スイッチ ON OFF オン オフ SMS 申込 ピラティス 事業報告 計画 表示',
   o_roster: 'データ 検索 会員 名簿 会員検索', o_join: '町会加入 入会 加入 新規 会員登録 入りたい', a_fee: '町会費 納入 未納 回収 スキャン 未納PDF 納入チェック', o_checkin: 'イベント QR 読み込み データ 祭礼 演芸会 申込 申し込み', o_desk: 'QR 受付 イベント 祭礼 演芸会',
   o_mama: '別のLINE スナック まま ママ 入店',
   ctc: '役員へ連絡 役員 連絡 問い合わせ 相談 ちゃっと 質問', o_chat: 'ちゃっと チャット 連絡 返信 転送 操作質問 役員へ連絡 受信',
@@ -1055,7 +1057,7 @@ function lsGet_(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); retur
 function lsSet_(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* なくても動く */ } }
 var NAV_SHORT = { o_circlog: '田辺に依頼', hmchat: 'マッチ連絡', card: '会員証', mail: '受信BOX', ctc: '役員連絡', o_chat: 'チャット', opq: '操作質問', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
 var NAV_COMMON = ['card', 'mail', 'opq', 'event', 'flyer', 'help', 'hmchat', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
-var NAV_OFFICER = ['o_supporter', 'o_sched', 'o_report', 'o_sokai', 'o_kanban', 'o_kuchi', 'o_summary', 'o_unpaid', 'o_circ', 'o_circlog', 'o_roster', 'o_join', 'o_checkin', 'o_mama'];
+var NAV_OFFICER = ['o_supporter', 'o_sched', 'o_report', 'o_sokai', 'o_kanban', 'o_kuchi', 'o_summary', 'o_unpaid', 'o_circ', 'o_circlog', 'o_roster', 'o_join', 'o_checkin', 'o_mama', 'o_sw'];
 function navShort_(k) { return NAV_SHORT[k] || LABEL[k] || k; }
 function navHas_(k) { return ((S.me && S.me.menu) || []).some(function (m) { return m.key === k && m.ready; }); }
 function navRaw_() {   // 3つの場所の中身: 'prev'(前回) / 'top'(よく使う) / 画面の名前 / ''(空)
@@ -1446,7 +1448,8 @@ function glowSig_(m) { if (!m) return null; var k = m.key;
 /* チラシの「SMSで申し込む」: 町会の番号宛てのSMSを開き、本文に文面を入れる(iPhoneとAndroidで、つなぎ方が違う) */
 var SMS_TO_ = '09072607721';
 function smsMd_(t) { var m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(t || '')); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + (+m[3]) + ':' + m[4] : ''; }
-function smsHref_(body) { return 'sms:' + SMS_TO_ + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(body); }
+var SMS_BODY_ = '題名：ピラティス体験教室申込希望\n内容：\n✏️この内容に記載して返信してください\nお名前\n電話番号\nご住所\n年齢\n注意事項：定員25名となっております。申込受信順に参加受付けます。お申込み送信時に25名以上となった場合にはご参加できない場合もございますので、ご認識の程よろしくお願いいたします。';
+function smsHref_() { return 'sms:' + SMS_TO_ + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(SMS_BODY_); }
 function kcGlow(m) {
   if (!m) return ''; var k = m.key;
   if (k === 'help' && (S.demo || (S.me && S.me.drill))) return '';   // 訓練モード中は、助け合いのボタンを光らせない
@@ -1508,8 +1511,8 @@ function tpStyle_(k) { var st = tpGet_('style', {})[k]; if (!st || (!st.bg && !s
 function tpMenu_() { var me = S.me; try { var of_ = isOfficer(); LABEL.mail = of_ ? 'チャット' : '受信BOX!'; NAV_SHORT.mail = of_ ? 'チャット' : '受信BOX'; NAVLABEL.mail = of_ ? 'チャット' : '受信BOX'; } catch (e) { /* 無視 */ } return me.menu.filter(function (m) { return m.key !== 'mystery' && m.key !== 'tv' && LABEL[m.key] && !(m.key === 'help' && !m.ready); }); }   // 助け合いは、停止中(災害モードOFF)のときは、ボタンを出さない   // テレビ番組表のボタンは、やめました
 /* ボタンの初期の並び(この端末で並べ替えていないとき)。設定の「ぜんぶ もとにもどす」でも、この並びに戻ります */
 var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event', 'flyer', 'headchg', 'opq', 'ctc', 'mail', 'help', 'hmchat', 'supporter',   // 初期の並び(一般会員: 会員証/杉並/天気 → GAME/つぶやき/ブログ → イベント申込/イベント情報/回覧元変更 → 操作質問!/役員連絡!/受信BOX! → 助け合い。役員は「回覧元変更」「操作質問!」「役員連絡!」が出ず、「チャット」がイベント情報の次)
-  'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter',
-  'a_notify', 'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_keep', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics'];
+  'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter', 'o_sw',
+  'a_notify', 'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_keep', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics', 'a_sw'];
 var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
 function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key] && !(m.key === 'o_kanban' && isAdmin()); });   // 管理者の捨て看板は「申請・管理」に入れたので、ホームには出さない
   var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
@@ -1588,7 +1591,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill)) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-14 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1641,7 +1644,7 @@ function openTile(k, noRe) {
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
   if (k === 'a_demo') return demoStart_();
-  go({ ctc: 'ctc', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hmchat: 'hmchat', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', a_ku: 'a_ku', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_notify: 'a_notify', a_keep: 'a_keep', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ ctc: 'ctc', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hmchat: 'hmchat', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', a_ku: 'a_ku', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_notify: 'a_notify', a_keep: 'a_keep', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', o_sw: 'o_sw', a_sw: 'a_sw', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPG_ = '';
 var TPO_ = '';
@@ -1928,7 +1931,7 @@ function flyerView() {
       if (f.date) rows += '<div class="fr"><b>日時</b>' + esc(f.date) + (f.time ? ' ' + esc(f.time) : '') + '</div>';
       else if (f.time) rows += '<div class="fr"><b>日時</b>' + esc(f.time) + '</div>';
       if (f.place) rows += '<div class="fr"><b>場所</b>' + esc(f.place) + '</div>';
-      return '<div class="fyc' + (past ? ' past' : '') + '">' + (f.img ? '<img src="' + esc(f.img) + '" alt="チラシ" loading="lazy">' : '') + '<div class="fb"><div class="fti">' + (f.isNew ? '<span class="tg imp" style="margin:0 6px 0 0">NEW</span>' : '') + esc(f.title) + '</div>' + rows + (f.note ? '<div class="fn">' + linkify(f.note) + '</div>' : '') + (f.sms ? (f.smsSt ? '<span class="fyu fsms off">' + (f.smsSt === 'before' ? 'SMS申込は ' + smsMd_(f.smsFrom) + ' から' : 'SMS申込は 終了しました') + '</span>' : '<a class="fyu fsms" href="' + esc(smsHref_(f.sms)) + '">SMSで申し込む</a>') : '') + (f.url ? '<a class="fyu" href="' + esc(f.url) + '" target="_blank" rel="noopener">詳細はこちらから</a>' : '') +
+      return '<div class="fyc' + (past ? ' past' : '') + '">' + (f.img ? '<img src="' + esc(f.img) + '" alt="チラシ" loading="lazy">' : '') + '<div class="fb"><div class="fti">' + (f.isNew ? '<span class="tg imp" style="margin:0 6px 0 0">NEW</span>' : '') + esc(f.title) + '</div>' + rows + (f.note ? '<div class="fn">' + linkify(f.note) + '</div>' : '') + (f.sms ? (f.smsSt ? '<span class="fyu fsms off">' + (f.smsSt === 'before' ? 'SMS申込は ' + smsMd_(f.smsFrom) + ' から' : 'SMS申込は 終了しました') + '</span>' : '<a class="fyu fsms" href="' + esc(smsHref_()) + '">SMSで申し込む</a>') : '') + (f.url ? '<a class="fyu" href="' + esc(f.url) + '" target="_blank" rel="noopener">詳細はこちらから</a>' : '') +
         '<div class="frx" data-fid="' + esc(f.id) + '">' + TAGS.map(function (t) { var x = (f.rx || {})[t] || { n: 0, mine: false }; return '<button type="button" class="frb' + (x.mine ? ' on' : '') + '" data-tag="' + esc(t) + '" aria-pressed="' + (x.mine ? 'true' : 'false') + '">#' + esc(t) + (x.n ? ' <b>' + x.n + '</b>' : '') + '</button>'; }).join('') + '</div></div><div class="fhint">タグを押せます ↑</div></div>';
     };
     var draw = function (keepY) {
@@ -2055,6 +2058,23 @@ function sgLoad_() {
     .then(function () { if (/^#?suginami/.test(location.hash) && SG.scr !== 'cam') sgDraw_(); });
 }
 
+/* ---------- ON/OFFスイッチ(申込SMS・事業報告ボタン) ---------- */
+function swView() {
+  var box = function () { return $('#swb'); };
+  var draw = function (d) {
+    var row = function (k, t, note, on) { return '<div class="card swr"><div class="swt"><b>' + t + '</b><div class="small">' + note + '</div></div><button type="button" class="sws' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + t + '" data-sw="' + k + '"><i></i><span>' + (on ? 'ON' : 'OFF') + '</span></button></div>'; };
+    box().innerHTML = row('sms', 'ピラティスの申込SMS', 'ONの間だけ、イベント情報のチラシに「SMSで申し込む」が出ます。定員になったらOFFにしてください。', d.sms) +
+      (d.admin ? row('report', '役員メニューの「事業報告・計画」', 'ONにすると、役員メニューに「事業報告・計画」のボタンが出ます。いまはOFF(非表示)です。', d.report) : '');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sw]'), function (b) {
+      b.onclick = function () {
+        var on = !b.classList.contains('on'); b.disabled = true;
+        api('sw_set', { k: b.dataset.sw, on: on }).then(function (r) { toast(on ? 'ONにしました' : 'OFFにしました'); draw(r); }).catch(function (e) { toast(e.message); b.disabled = false; });
+      };
+    });
+  };
+  sub(isAdmin() ? 'ON/OFFスイッチ' : '申込SMS ON/OFF', '<div id="swb"><div class="skel" style="height:110px"></div></div>');
+  api('sw_get').then(function (d) { if (box()) draw(d); }).catch(function (e) { if (box()) box().innerHTML = '<div class="card"><p class="small">' + esc(e.message || '読み込めませんでした') + '</p></div>'; });
+}
 /* ---------- 天気 ---------- */
 var WI = {
   sun: '<circle cx="32" cy="32" r="11" fill="#f5a623"/><g stroke="#f5a623" stroke-width="4" stroke-linecap="round"><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M15 49l4-4M45 19l4-4"/></g>',
@@ -8650,7 +8670,7 @@ function faEdit(f) {
     '<div class="field"><label class="l" for="ftm">時間</label><input class="inp" id="ftm" maxlength="40" value="' + esc(f.time) + '"></div>' +
     '<div class="field"><label class="l" for="fp">場所</label><input class="inp" id="fp" maxlength="80" value="' + esc(f.place) + '"></div>' +
     '<div class="field"><label class="l" for="fn">備考</label><textarea class="inp" id="fn" maxlength="600" style="min-height:90px">' + esc(f.note) + '</textarea></div>' +
-    '<div class="field"><label class="l" for="fs">SMS申込の文面(あれば「SMSで申し込む」ボタンが出ます)</label><textarea class="inp" id="fs" maxlength="800" style="min-height:130px" placeholder="例: 題名:○○申込希望" >' + esc(f.sms || '') + '</textarea><div class="small" style="margin-top:4px">押すと、町会(' + SMS_TO_ + ')宛てのSMSが開いて、この文面が入ります。</div></div>' +
+    '<div class="field"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="fs"' + (f.sms ? ' checked' : '') + ' style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>「SMSで申し込む」ボタンを付ける</b><br><span class="small">文面は決まっています(町会 ' + SMS_TO_ + ' 宛て)。ボタンを出すかどうかは、役員メニューの「申込SMS ON/OFF」で決めます。</span></span></label></div>' +
     '<div class="field"><label class="l" for="fsf">申込の開始日時(なければ、いつでも)</label><input class="inp" type="datetime-local" id="fsf" value="' + esc((f.smsFrom || '').replace(' ', 'T')) + '"></div><div class="field"><label class="l" for="fst">申込の終了日時(なければ、いつまでも)</label><input class="inp" type="datetime-local" id="fst" value="' + esc((f.smsTo || '').replace(' ', 'T')) + '"></div>' +
     '<div class="field"><label class="l" for="fu">関連URL(押すとそのままひらきます。なくてもOK)</label><input class="inp" id="fu" type="url" inputmode="url" maxlength="300" placeholder="https://" value="' + esc(f.url || '') + '"></div>' +
     (n ? '<div class="field"><label class="l" for="ff">チラシの写真(なしでもOK)</label><input type="file" id="ff" accept="image/*"></div>' : '') +
@@ -8659,7 +8679,7 @@ function faEdit(f) {
     '<button class="btn" id="fsv" type="button">' + (n ? '登録する' : '保存する') + '</button>' + (n ? '' : '<div style="height:10px"></div><button class="btn ghost" id="fdl" type="button">このチラシを削除する</button>') + '</div>', 'a_flyer');
   Array.prototype.forEach.call(document.querySelectorAll('#fm button'), function (b) { b.onclick = function () { mode = b.dataset.m; Array.prototype.forEach.call(document.querySelectorAll('#fm button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#fa').style.display = mode === 'at' ? '' : 'none'; }; });
   $('#fsv').onclick = function () {
-    var b = $('#fsv'), req = { id: f.id, title: $('#ft').value, date: $('#fd').value, time: $('#ftm').value, place: $('#fp').value, note: $('#fn').value, url: $('#fu').value, sms: $('#fs').value, smsFrom: $('#fsf').value, smsTo: $('#fst').value, mode: mode, pubAt: $('#fa').value, notify: $('#fnt').checked }, file = n && $('#ff').files[0];
+    var b = $('#fsv'), req = { id: f.id, title: $('#ft').value, date: $('#fd').value, time: $('#ftm').value, place: $('#fp').value, note: $('#fn').value, url: $('#fu').value, sms: $('#fs').checked ? '1' : '', smsFrom: $('#fsf').value, smsTo: $('#fst').value, mode: mode, pubAt: $('#fa').value, notify: $('#fnt').checked }, file = n && $('#ff').files[0];
     b.disabled = true;
     (file ? shrinkImage(file, 1600) : Promise.resolve('')).then(function (data) { if (data) req.data = data; return api('a_flyer_save', req); }).then(function (r) { toast(r.message); FA.d = r; faDraw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
@@ -8863,8 +8883,8 @@ function route() {
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
   try { profAsk_(); } catch (e) { /* 無視 */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
-  var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter)$/.test(h);
-  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_ku|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
+  var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter|o_sw)$/.test(h);
+  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_ku|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo|a_sw)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
   HUBG_ = HUBMAP_[h] && (!HUBS_[HUBMAP_[h]].admin || isAdmin()) ? HUBMAP_[h] : null; if (HUBG_) { try { localStorage.setItem('hmtHub_' + HUBG_, HUBALIAS_[h] || h); } catch (e) { /* なくても動く */ } }
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
@@ -8882,7 +8902,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
