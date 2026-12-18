@@ -925,7 +925,7 @@ var LABEL = {
   card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   hmchat: 'マッチング連絡', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', a_ku: '区提出予定表', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
-  o_sw: '申込SMS ON/OFF', a_sw: 'ON/OFFスイッチ', a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
+  o_sw: 'SMS', a_sw: 'ON/OFFスイッチ', a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
 var TAGS_ = {
@@ -1591,7 +1591,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill)) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-15 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-16 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2072,7 +2072,7 @@ function swView() {
       };
     });
   };
-  sub(isAdmin() ? 'ON/OFFスイッチ' : '申込SMS ON/OFF', '<div id="swb"><div class="skel" style="height:110px"></div></div>');
+  sub(isAdmin() ? 'ON/OFFスイッチ' : 'SMS', '<div id="swb"><div class="skel" style="height:110px"></div></div>');
   api('sw_get').then(function (d) { if (box()) draw(d); }).catch(function (e) { if (box()) box().innerHTML = '<div class="card"><p class="small">' + esc(e.message || '読み込めませんでした') + '</p></div>'; });
 }
 /* ---------- 天気 ---------- */
@@ -8670,7 +8670,7 @@ function faEdit(f) {
     '<div class="field"><label class="l" for="ftm">時間</label><input class="inp" id="ftm" maxlength="40" value="' + esc(f.time) + '"></div>' +
     '<div class="field"><label class="l" for="fp">場所</label><input class="inp" id="fp" maxlength="80" value="' + esc(f.place) + '"></div>' +
     '<div class="field"><label class="l" for="fn">備考</label><textarea class="inp" id="fn" maxlength="600" style="min-height:90px">' + esc(f.note) + '</textarea></div>' +
-    '<div class="field"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="fs"' + (f.sms ? ' checked' : '') + ' style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>「SMSで申し込む」ボタンを付ける</b><br><span class="small">文面は決まっています(町会 ' + SMS_TO_ + ' 宛て)。ボタンを出すかどうかは、役員メニューの「申込SMS ON/OFF」で決めます。</span></span></label></div>' +
+    '<div class="field"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="fs"' + (f.sms ? ' checked' : '') + ' style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>「SMSで申し込む」ボタンを付ける</b><br><span class="small">文面は決まっています(町会 ' + SMS_TO_ + ' 宛て)。ボタンを出すかどうかは、役員メニューの「SMS」で決めます。</span></span></label></div>' +
     '<div class="field"><label class="l" for="fsf">申込の開始日時(なければ、いつでも)</label><input class="inp" type="datetime-local" id="fsf" value="' + esc((f.smsFrom || '').replace(' ', 'T')) + '"></div><div class="field"><label class="l" for="fst">申込の終了日時(なければ、いつまでも)</label><input class="inp" type="datetime-local" id="fst" value="' + esc((f.smsTo || '').replace(' ', 'T')) + '"></div>' +
     '<div class="field"><label class="l" for="fu">関連URL(押すとそのままひらきます。なくてもOK)</label><input class="inp" id="fu" type="url" inputmode="url" maxlength="300" placeholder="https://" value="' + esc(f.url || '') + '"></div>' +
     (n ? '<div class="field"><label class="l" for="ff">チラシの写真(なしでもOK)</label><input type="file" id="ff" accept="image/*"></div>' : '') +
