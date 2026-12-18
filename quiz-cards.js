@@ -393,6 +393,14 @@
     var S = st[id] = st[id] || { mode: 'solo', bots: 1, pn: 2, genre: 'koto', lv: 2, size: 20, lvl: 0.75, ex: 1 };
     if (id === 'kar' && window.HmtSel) return karFlow(skip ? 'lv' : 'mode');
     /* カルタ: あそびかた → 人数 → レベル を、順に 大きなカードで えらぶ */
+    /* ロボットの人数を、ロボットの絵(と いなずま)で ならべて見せる */
+    function karBots(n) {
+      var w = n === 1 ? 54 : n === 2 ? 36 : 24, bw = n === 2 ? 16 : 8, o = '<span style="display:flex;align-items:center;justify-content:center;gap:2%;width:88%">';
+      var R = function () { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:' + w + '%;height:auto;flex:none"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V3.5M10.6 3.5h2.8M2.8 11.5v3M21.2 11.5v3"/><circle cx="9.2" cy="12" r="1.3" fill="currentColor"/><circle cx="14.8" cy="12" r="1.3" fill="currentColor"/><path d="M9.4 15.4h5.2M8 18v2.5M16 18v2.5"/></svg>'; };
+      var B = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:' + bw + '%;height:auto;flex:none"><path d="M13.5 2L5 13.5h5.6L9.6 22 19 9.8h-5.8z" fill="#ffe14d" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/></svg>';
+      for (var i = 0; i < n; i++) o += (i ? B : '') + R();
+      return o + '</span>';
+    }
     function karFlow(step) {
       var sel = function (o) { try { localStorage.setItem('hmt_sel_' + o.key, String(Math.max(0, o.items.map(function (m) { return String(m.id); }).indexOf(String(o.cur))))); } catch (e) { /* 無視 */ } window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">カルタ</h2>', title: o.title, key: o.key, items: o.items, onBack: o.back, onPick: o.pick }); };
       if (step === 'mode') {
@@ -402,7 +410,7 @@
       if (step === 'cnt') {
         var solo = S.mode === 'solo', arr = solo ? [1, 2, 3] : [2, 3, 4];
         return sel({ key: solo ? 'karbot' : 'karpn', title: 'PLAYER SELECT', cur: solo ? S.bots : S.pn, back: function () { karFlow('mode'); },
-          items: arr.map(function (n) { return { id: n, name: solo ? 'ロボット ' + n + '人' : n + '人', desc: solo ? 'あなたと ロボット' + n + '人で たいせん' : n + '人で、スマホを まわして あそびます', vis: solo ? '🤖' : '👥', c1: '#e08a2c', c2: '#ffd08a' }; }),
+          items: arr.map(function (n) { return { id: n, name: solo ? 'ロボット ' + n + '人' : n + '人', desc: solo ? 'あなたと ロボット' + n + '人で たいせん' : n + '人で、スマホを まわして あそびます', vis: solo ? karBots(n) : '👥', c1: '#e08a2c', c2: '#ffd08a' }; }),
           pick: function (n) { if (solo) S.bots = +n; else S.pn = +n; karFlow('lv'); } });
       }
       var LV = [[1, 'やさしい', 'とりふだ 8まい・ロボは のんびり', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 10.2q1.2-1.6 2.4 0M13.6 10.2q1.2-1.6 2.4 0"/><path d="M8 14q4 4.4 8 0"/><path d="M5.6 13.4h1.2M17.2 13.4h1.2" stroke-width="1.8"/></svg>', '#4cae72', '#a8e07b'], [2, 'ふつう', 'とりふだ 12まい・ロボは ふつう', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 9.6q1.2-1.2 2.4-.2M13.6 9.4q1.2-1 2.4.2"/><circle cx="9.2" cy="11.8" r=".5" fill="currentColor"/><circle cx="14.8" cy="11.8" r=".5" fill="currentColor"/><path d="M9.5 15.6c1.4.8 3 .8 5 0"/><path d="M19.6 5.6c.8 1 .8 2 0 2.8" stroke-width="1.3"/></svg>', '#e08a2c', '#ffd08a'], [3, 'むずかしい', 'とりふだ 16まい・ロボは はやい', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><circle cx="9" cy="11.6" r="1.7"/><circle cx="15" cy="11.6" r="1.7"/><circle cx="9" cy="11.6" r=".4" fill="currentColor"/><circle cx="15" cy="11.6" r=".4" fill="currentColor"/><ellipse cx="12" cy="17" rx="2" ry="1.5"/><path d="M12 1.6v3M5.6 4l1.8 2.2M18.4 4l-1.8 2.2M2.6 8.4l2.4.8M21.4 8.4l-2.4.8"/></svg>', '#d6455f', '#f59aa8']];
