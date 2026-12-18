@@ -748,7 +748,7 @@
     document.head.appendChild(sc);
   }
   function openCards(k) { loadGame('quiz-cards.js?v=22', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
-  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=8', 'HmtPuzzle', 'ブロック組み立て', function (M) { M.start(api(), k); }); }
+  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=9', 'HmtPuzzle', 'ブロック組み立て', function (M) { M.start(api(), k); }); }
   function openCube() { loadGame('quiz-cube.js?v=8', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openPaint() { loadGame('quiz-paint.js?v=2', 'HmtPaint', 'お絵描き', function (M) { M.start(api()); }); }
   function openHundred() { loadGame('quiz-hundred.js?v=12', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
