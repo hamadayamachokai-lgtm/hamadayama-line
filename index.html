@@ -1448,7 +1448,7 @@ function glowSig_(m) { if (!m) return null; var k = m.key;
 /* チラシの「SMSで申し込む」: 町会の番号宛てのSMSを開き、本文に文面を入れる(iPhoneとAndroidで、つなぎ方が違う) */
 var SMS_TO_ = '09072607721';
 function smsMd_(t) { var m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(t || '')); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + (+m[3]) + ':' + m[4] : ''; }
-var SMS_BODY_ = '題名：ピラティス体験教室申込希望\n内容：\n✏️この内容に記載して返信してください\nお名前：【ここに記載してください】\n電話番号：【ここに記載してください】\nご住所：【ここに記載してください】\n年齢：【ここに記載してください】\n注意事項：定員25名となっております。申込受信順に参加受付けます。お申込み送信時に25名以上となった場合にはご参加できない場合もございますので、ご認識の程よろしくお願いいたします。';
+var SMS_BODY_ = "【浜田山町会 ピラティス体験教室 申込】\n①お名前【　　　　】\n②電話【　　　　】\n③住所【　　　　】\n④町会会員(はい/いいえ)【　】\n⑤年齢【　　】\n※定員25名・受信順。超えた場合は受付不可あり\n※非会員1000円(当日入会可・年会費1200円+ピラティス500円)\n上記に同意のうえ送信";
 function smsHref_() { return 'sms:' + SMS_TO_ + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(SMS_BODY_); }
 function kcGlow(m) {
   if (!m) return ''; var k = m.key;
@@ -1591,7 +1591,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill)) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-24 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-26 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
