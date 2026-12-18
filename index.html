@@ -82,7 +82,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .tbd .tpl{position:absolute;top:-4px;left:50%;transform:translateX(-50%);background:#f6f1e1;color:#25492f;font-weight:900;letter-spacing:.2em;font-size:15px;padding:5px 22px;border-radius:0 0 10px 10px;border:2px solid #c9b66a;border-top:0;white-space:nowrap}
 .tbd .tin{position:relative;background:#efe9d6 repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 2px,transparent 2px 5px);border-radius:6px;padding:20px 12px 8px;box-shadow:inset 0 2px 8px rgba(0,0,0,.28);min-height:220px;overflow:hidden}
 .tbd .tin::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28) 0,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 62%,rgba(255,255,255,.16) 78%,rgba(255,255,255,0) 90%);pointer-events:none}
-.swr.sm{padding-top:8px;padding-bottom:8px;margin-bottom:8px}.swr.sm .swt b{font-size:16px}.swr{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}.swt b{font-size:18px;line-height:1.4}.swt .small{margin-top:4px;font-size:14px}.sws{all:unset;flex:none;position:relative;box-sizing:border-box;width:104px;height:52px;border-radius:26px;background:#c5ccd6;color:#fff;font-weight:800;font-size:18px;cursor:pointer;touch-action:manipulation;transition:background .2s}.sws span{position:absolute;right:14px;top:0;line-height:52px}.sws i{position:absolute;left:4px;top:4px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .2s}.sws.on{background:#1f9d57}.sws.on span{right:auto;left:16px}.sws.on i{left:56px}.sws:disabled{opacity:.6}.fyu.fsms{background:#1f9d57}.fyu.fsms.off{background:#9aa3ae;color:#fff!important}.fyu{display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:6px auto 2px;padding:6px 16px;border-radius:999px;background:#2b7be4;color:#fff!important;font-weight:700;font-size:14px;line-height:1.3;text-align:center;text-decoration:none!important;box-shadow:0 2px 0 #1a56a8}.fyu:active{transform:translateY(1px)}
+.swr.sm{padding-top:8px;padding-bottom:8px;margin-bottom:8px}.swr.sm .swt b{font-size:16px}.swr{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}.swt b{font-size:18px;line-height:1.4}.swt .small{margin-top:4px;font-size:14px}.sws{all:unset;flex:none;position:relative;box-sizing:border-box;width:104px;height:52px;border-radius:26px;background:#c5ccd6;color:#fff;font-weight:800;font-size:18px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:background .25s,transform .12s}.sws.press{transform:scale(.96)}.sws.press i{transform:scale(1.12);box-shadow:0 3px 9px rgba(0,0,0,.4)}.sws.drag i{transition:none!important}.sws span{position:absolute;right:14px;top:0;line-height:52px;pointer-events:none}.sws i{position:absolute;left:4px;top:4px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .32s cubic-bezier(.3,1.5,.5,1),transform .12s,box-shadow .12s}.sws.on{background:#1f9d57}.sws.on span{right:auto;left:16px}.sws.on i{left:56px}.sws:disabled{opacity:.6}.fyu.fsms{background:#1f9d57}.fyu.fsms.off{background:#9aa3ae;color:#fff!important}.fyu{display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:6px auto 2px;padding:6px 16px;border-radius:999px;background:#2b7be4;color:#fff!important;font-weight:700;font-size:14px;line-height:1.3;text-align:center;text-decoration:none!important;box-shadow:0 2px 0 #1a56a8}.fyu:active{transform:translateY(1px)}
 .tbd .fyc{position:relative;overflow:visible;border-radius:2px;margin:0 auto 22px;width:94%;box-shadow:0 3px 6px rgba(0,0,0,.35);transform:rotate(-1.2deg);background:#fff}
 .tbd .fyc:nth-child(even){transform:rotate(1.4deg);width:90%}.tbd .fyc:nth-child(3n){transform:rotate(-.4deg)}
 .tbd .fyc::before{content:"";position:absolute;z-index:2;top:-9px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ff9a9a 0 18%,#d32f2f 45%,#8e1b1b 100%);box-shadow:0 3px 3px rgba(0,0,0,.45)}
@@ -1591,7 +1591,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill)) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-17 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-18 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2059,6 +2059,38 @@ function sgLoad_() {
 }
 
 /* ---------- ON/OFFスイッチ(申込SMS・事業報告ボタン) ---------- */
+/* スイッチ: タップで切りかえ / 左から右へスライド=ON / 右から左へスライド=OFF(指に つまみが ついてくる) */
+function swShow_(b, on) { b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); var sp = b.querySelector('span'); if (sp) sp.textContent = on ? 'ON' : 'OFF'; }
+function swBind_(b, commit) {
+  var knob = b.querySelector('i'), MIN = 4, MAX = 56, st = null, skip = false;
+  var buzz = function (n) { try { if (navigator.vibrate) navigator.vibrate(n); } catch (e) { /* 無視 */ } };
+  b.onpointerdown = function (e) {
+    if (b.disabled || (e.button && e.button !== 0)) return;
+    st = { x: e.clientX, on: b.classList.contains('on'), moved: false, id: e.pointerId }; st.l = st.on ? MAX : MIN;
+    try { b.setPointerCapture(e.pointerId); } catch (er) { /* 無視 */ }
+    b.classList.add('press'); buzz(8);
+  };
+  b.onpointermove = function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    var dx = e.clientX - st.x; if (!st.moved && Math.abs(dx) < 5) return;
+    if (!st.moved) { st.moved = true; b.classList.add('drag'); }
+    var l = Math.max(MIN, Math.min(MAX, st.l + dx)); knob.style.left = l + 'px';
+    var on = l > (MIN + MAX) / 2; if (on !== b.classList.contains('on')) { swShow_(b, on); buzz(6); }
+  };
+  var fin = function (e, cancel) {
+    if (!st || (e && e.pointerId !== st.id)) return;
+    var s0 = st, dx = e ? e.clientX - s0.x : 0; st = null; b.classList.remove('press'); skip = true; setTimeout(function () { skip = false; }, 350);
+    var on;
+    if (cancel) on = s0.on;
+    else if (!s0.moved) on = !s0.on;                         // ちょん、と押したとき
+    else on = Math.abs(dx) > 14 ? dx > 0 : b.classList.contains('on');   // 右へスライド=ON / 左へスライド=OFF
+    b.classList.remove('drag'); swShow_(b, on); requestAnimationFrame(function () { knob.style.left = ''; });
+    if (on !== s0.on) { buzz(14); commit(on); }
+  };
+  b.onpointerup = function (e) { fin(e, false); };
+  b.onpointercancel = function (e) { fin(e, true); };
+  b.onclick = function (e) { if (skip || e.detail) return; var on = !b.classList.contains('on'); swShow_(b, on); commit(on); };   // キーボード(Enter/スペース)
+}
 function swView() {
   var only = /^#?o_sw/.test(location.hash || ''), box = function () { return $('#swb'); };   // 役員メニューの「SMS」は、ピラティスだけ。管理者専用の「ON/OFFスイッチ」は、ぜんぶ
   var draw = function (d) {
@@ -2072,10 +2104,10 @@ function swView() {
     }
     box().innerHTML = h; window.scrollTo(0, y);
     Array.prototype.forEach.call(document.querySelectorAll('[data-sw]'), function (b) {
-      b.onclick = function () {
-        var on = !b.classList.contains('on'); b.disabled = true;
-        api('sw_set', { k: b.dataset.sw, on: on }).then(function (r) { toast(on ? 'ONにしました' : 'OFFにしました'); draw(r); }).catch(function (e) { toast(e.message); b.disabled = false; });
-      };
+      swBind_(b, function (on) {   // 押す・スライドで、ONかOFFが決まったとき
+        b.disabled = true;
+        api('sw_set', { k: b.dataset.sw, on: on }).then(function (r) { toast(on ? 'ONにしました' : 'OFFにしました'); draw(r); }).catch(function (e) { toast(e.message); swShow_(b, !on); b.disabled = false; });
+      });
     });
   };
   sub(only ? 'SMS' : 'ON/OFFスイッチ', '<div id="swb"><div class="skel" style="height:110px"></div></div>');
