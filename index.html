@@ -70,7 +70,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:98px;padding:12px 4px;
   background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);cursor:pointer;text-align:center;font-weight:700;font-size:13px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
-.tile svg{width:32px;height:32px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tpn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}.tpr.grab{outline:3px solid #1e88e5;outline-offset:-3px;background:#e8f1fd;border-radius:10px}.tpgb{position:sticky;top:0;z-index:5;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fff3cd;border:1px solid #ecd98a;color:#6b4e00;font-size:14px;line-height:1.5;font-weight:600}
+.tile svg{width:32px;height:32px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tpn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}.tpr.tpdrag{position:relative;z-index:30;background:#fff;box-shadow:0 6px 18px rgba(16,24,40,.28);border-radius:10px;opacity:.96}.tpr.grab{outline:3px solid #1e88e5;outline-offset:-3px;background:#e8f1fd;border-radius:10px}.tpgb{position:sticky;top:0;z-index:5;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fff3cd;border:1px solid #ecd98a;color:#6b4e00;font-size:14px;line-height:1.5;font-weight:600}
 .tile:active{transform:scale(.97)}
 .tile.soon{background:#f7f4ec;box-shadow:none}
 .tile.soon svg{stroke:#a3a9b5} .tile.soon{color:#7d8696}
@@ -1145,7 +1145,7 @@ var HUBS_ = {
   a_fee: { admin: 1, tabs: [['a_feescan', 'スキャン読み込み'], ['o_unpaid', '未納一覧'], ['a_feepdf', '未納PDF']] },
   o_scan: { tabs: [['o_desk', '受付'], ['o_scanrun', 'スキャン'], ['o_search', '検索'], ['o_recvlist', '読込済み一覧'], ['q_fee', '町会費', 1], ['q_paper', '演芸会申込書', 1]] },   // 3つめの 1 は、管理者だけ。町会費・演芸会申込書のボタンは、そのまま残す(QRからも開ける)
   a_tally: { admin: 1, tabs: [['o_sum', '集計結果'], ['a_num', '数値管理'], ['o_kuchi', '各種口コミ'], ['a_analytics', 'LINEの分析']] },
-  a_keep: { admin: 1, tabs: [['a_flyer', 'イベントチラシ'], ['a_img', '画像格納'], ['a_store', '書類格納']] }
+  a_keep: { admin: 1, tabs: [['a_img', '画像格納'], ['a_store', '書類格納']] }
 };
 var HUBALIAS_ = { o_recv: 'o_recvlist' };
 var HUBMAP_ = (function () { var m = {}; Object.keys(HUBS_).forEach(function (g) { HUBS_[g].tabs.forEach(function (t) { m[t[0]] = g; }); }); Object.keys(HUBALIAS_).forEach(function (k) { m[k] = m[HUBALIAS_[k]]; }); return m; })();
@@ -1164,7 +1164,7 @@ function hubStrip_() {
 }
 function sub(title, body, backTo) {
   setView('<div class="top"><button class="back" id="bk" aria-label="戻る">' + svg('back').replace('<svg', '<svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"') + '</button><h1>' + esc(title) + '</h1><span class="pad-r"></span></div><div class="pad">' + body + '</div>');
-  var h0 = (location.hash || '').replace('#', '').split('/')[0]; if (/^(a_mama|a_approve|a_sched|a_ku|a_event|o_kanban|a_evapp)$/.test(h0) && (!backTo || backTo === 'officer' || backTo === 'home')) backTo = 'a_line';   // 申請・管理の中の画面は、戻るで「申請・管理」へ
+  var h0 = (location.hash || '').replace('#', '').split('/')[0]; if (/^(a_mama|a_approve|a_sched|a_ku|a_event|o_kanban|a_evapp|a_flyer)$/.test(h0) && (!backTo || backTo === 'officer' || backTo === 'home')) backTo = 'a_line';   // 申請・管理の中の画面は、戻るで「申請・管理」へ
   if (/^(q_fee|q_paper)$/.test(h0)) backTo = 'home';   // QRの中の「町会費」「演芸会申込書」は、戻るでホームへ
   $('#bk').onclick = function () { go(backTo || 'home'); };
   try { hubStrip_(); } catch (e) { console.error(e); }
@@ -1591,7 +1591,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill)) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261218-29 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-31 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1659,7 +1659,7 @@ function tsetView() {
   var first = true;
   function draw() {
     var y0 = first ? 0 : window.scrollY; first = false;
-    var hide = tpGet_('hide', []), quick = quickList_(), h = (TPG_ ? '<div class="tpgb">「' + esc(LABEL[TPG_] || '') + '」を持ち上げ中です。<b>入れかえたい相手</b>をタップしてください(自分をタップで取りやめ)</div>' : '') + '<p class="small" style="margin:0 4px 8px;color:var(--sub);line-height:1.6">ボタンの順番は、▲▼ か、<b>名前を長押し→入れかえたい相手をタップ</b>で変えられます。</p><h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
+    var hide = tpGet_('hide', []), quick = quickList_(), h = (TPG_ ? '<div class="tpgb">「' + esc(LABEL[TPG_] || '') + '」を持ち上げ中です。<b>入れかえたい相手</b>をタップしてください(自分をタップで取りやめ)</div>' : '') + '<p class="small" style="margin:0 4px 8px;color:var(--sub);line-height:1.6">ボタンの順番は、▲▼ か、<b>名前を長押ししたまま 上下に動かして</b>(はなした場所に入ります)変えられます。</p><h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
       '<button type="button" class="lsw" role="switch" data-ms="pause" aria-checked="false"><span>停止<small class="small" style="display:block;font-weight:400">会員証を一時停止します(「再開する」で、いつでも もどせます)</small></span><i></i></button>' +
       '<button type="button" class="lsw" role="switch" data-ms="del" aria-checked="false"><span>削除<small class="small" style="display:block;font-weight:400">LINE会員登録を解除します(町会の退会ではありません)</small></span><i></i></button>' +
       '<button type="button" class="o" id="msedit" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + '編集(会員登録の内容・防災登録など)</button>' +
@@ -1688,20 +1688,45 @@ function tsetView() {
     var gk = document.getElementById('gnkok'); if (gk) gk.onclick = function () { var v = (document.getElementById('gnkin').value || '').trim(); api('game_nick', { nick: v }).then(function (r) { try { localStorage.setItem('hmt_gnick', r.nick || ''); localStorage.setItem('hmt_gname', r.name || ''); } catch (e) { /* 無視 */ } toast(r.nick ? 'ゲームの名前を「' + r.nick + '」にしました' : 'ゲームの名前は「' + r.name + '」になりました'); }).catch(function (e) { toast(e.message || '保存できませんでした'); }); };
     api('game_sync', {}).then(function (r) { try { localStorage.setItem('hmt_gnick', r.nick || ''); localStorage.setItem('hmt_gname', r.name || ''); } catch (e) { /* 無視 */ } var gi = document.getElementById('gnkin'); if (gi && !gi.value && r.nick) gi.value = r.nick; }).catch(function () { /* 古いサーバーでも画面は使える */ });
     Array.prototype.forEach.call(document.querySelectorAll('[data-gsz]'), function (b) { b.onclick = function () { tpSet_('gsz', b.dataset.gsz); pbFont(); draw(); }; });
-    /* 名前を長押し→持ち上げ→入れかえたい相手をタップ(同じ区分の中で入れかわります) */
-    var lpOk = 0;
+    /* 名前を長押し→そのまま指を上下に動かすと、ほかのボタンが よけて、はなした場所に入ります(同じ区分の中) */
     Array.prototype.forEach.call(document.querySelectorAll('.tpr .tpn'), function (nm) {
-      var row = nm.parentNode, k = row.dataset.k, tm = 0, stop = function () { clearTimeout(tm); tm = 0; };
-      nm.addEventListener('pointerdown', function () { stop(); tm = setTimeout(function () { tm = 0; lpOk = Date.now(); try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* 無視 */ } TPG_ = k; draw(); }, 550); });
-      ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(function (ev) { nm.addEventListener(ev, function (e) { if (ev === 'pointermove' && e.pointerType === 'mouse' && !(e.buttons & 1)) return; stop(); }); });
-      nm.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      nm.addEventListener('click', function () {
-        if (Date.now() - lpOk < 600 || !TPG_) return;
-        if (TPG_ === k) { TPG_ = ''; draw(); return; }
-        var a = TPG_, ord = tpOrdered_(list).map(function (m) { return m.key; }), sa = list.filter(function (m) { return m.key === a; })[0], sb = list.filter(function (m) { return m.key === k; })[0];
-        if (!sa || !sb || sa.section !== sb.section) { toast('同じ区分(みんな・役員・管理者)のなかで入れかえます'); return; }
-        var i = ord.indexOf(a), j = ord.indexOf(k); if (i < 0 || j < 0) return; var t = ord[i]; ord[i] = ord[j]; ord[j] = t; tpSet_('order', ord); TPG_ = ''; toast('「' + LABEL[a] + '」と「' + LABEL[k] + '」を入れかえました'); draw();
+      var row = nm.parentNode, k = row.dataset.k, tm = 0, sx = 0, sy = 0, D = null, auto = 0;
+      var stop = function () { clearTimeout(tm); tm = 0; };
+      var blockTouch = function (e) { if (D && e.cancelable) e.preventDefault(); };
+      var finish = function (commit) {
+        if (!D) return; var d = D; D = null; clearInterval(auto); document.removeEventListener('touchmove', blockTouch, { passive: false });
+        try { nm.releasePointerCapture(d.pid); } catch (e) { /* 無視 */ }
+        if (commit && d.to !== d.from) {
+          var ord = tpOrdered_(list).map(function (m) { return m.key; }), keys = d.rows.map(function (r) { return r.dataset.k; });
+          var kk = keys.splice(d.from, 1)[0]; keys.splice(d.to, 0, kk); var rest = ord.filter(function (x) { return keys.indexOf(x) < 0; });
+          tpSet_('order', rest.concat(keys)); toast('「' + LABEL[k] + '」を うごかしました'); draw(); return;
+        }
+        d.rows.forEach(function (r) { r.style.transform = ''; r.style.transition = ''; r.classList.remove('tpdrag'); });
+      };
+      var place = function (d, pageY) {
+        var dy = pageY - d.y0; row.style.transform = 'translateY(' + dy + 'px)';
+        var c = d.mid + dy, to = d.from; d.rows.forEach(function (r, i) { if (i === d.from) return; var m = d.mids[i]; if (i < d.from && c < m) { to = Math.min(to, i); } if (i > d.from && c > m) { to = Math.max(to, i); } });
+        d.to = to; d.rows.forEach(function (r, i) { if (i === d.from) return; var sh = 0; if (d.from < d.to && i > d.from && i <= d.to) sh = -d.h; if (d.from > d.to && i >= d.to && i < d.from) sh = d.h; r.style.transform = sh ? 'translateY(' + sh + 'px)' : ''; });
+      };
+      nm.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return; stop(); sx = e.clientX; sy = e.clientY; var pid = e.pointerId;
+        tm = setTimeout(function () {
+          tm = 0; var rows = Array.prototype.slice.call(row.parentNode.querySelectorAll('.tpr')), from = rows.indexOf(row); if (from < 0) return;
+          var sc = window.scrollY, rc = rows.map(function (r) { var b = r.getBoundingClientRect(); return { t: b.top + sc, h: b.height }; });
+          D = { rows: rows, from: from, to: from, pid: pid, y0: sy + sc, h: rc[from].h, mid: rc[from].t + rc[from].h / 2, mids: rc.map(function (x) { return x.t + x.h / 2; }), cy: sy };
+          rows.forEach(function (r) { r.style.transition = r === row ? 'none' : 'transform .14s'; }); row.classList.add('tpdrag');
+          try { nm.setPointerCapture(pid); } catch (e2) { /* 無視 */ } try { if (navigator.vibrate) navigator.vibrate(40); } catch (e3) { /* 無視 */ }
+          document.addEventListener('touchmove', blockTouch, { passive: false });
+          auto = setInterval(function () { if (!D) return; if (D.cy < 90) window.scrollBy(0, -12); else if (D.cy > window.innerHeight - 90) window.scrollBy(0, 12); else return; place(D, D.cy + window.scrollY); }, 30);
+        }, 380);
       });
+      nm.addEventListener('pointermove', function (e) {
+        if (D) { D.cy = e.clientY; place(D, e.clientY + window.scrollY); return; }
+        if (tm && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) stop();   // 長押しの前に動いたら、ふつうの スクロール
+      });
+      nm.addEventListener('pointerup', function () { stop(); finish(true); });
+      nm.addEventListener('pointercancel', function () { stop(); finish(false); });
+      nm.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-up]'), function (b) { b.onclick = function () { up(b.dataset.up, -1); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-dn]'), function (b) { b.onclick = function () { up(b.dataset.dn, 1); }; });
@@ -2843,7 +2868,7 @@ function hubView_(title, items) {
 }
 /* ---------- 申請・管理(トップ): ボタンの一覧と、速報レポート(申請・問い合わせの新しい7件) ---------- */
 function lineHubView() {
-  var me = S.me || {}, T = [['a_mama', 'ママ入店', 'a_mama'], ['a_approve', '承認申請', 'a_approve'], ['a_sched', '予定表登録', 'a_sched'], ['a_ku', '区提出予定表', 'a_ku'], ['a_event', 'イベント日', 'a_event'], ['o_kanban', '捨て看板', 'o_kanban'], ['a_evapp', '申込管理', 'a_paper']];
+  var me = S.me || {}, T = [['a_mama', 'ママ入店', 'a_mama'], ['a_approve', '承認申請', 'a_approve'], ['a_sched', '予定表登録', 'a_sched'], ['a_ku', '区提出予定表', 'a_ku'], ['a_event', 'イベント日', 'a_event'], ['o_kanban', '捨て看板', 'o_kanban'], ['a_evapp', '申込管理', 'a_paper'], ['a_flyer', 'イベントチラシ', 'a_flyer']];
   var tile = function (t) { var n = t[0] === 'a_approve' ? (+me.notifN || 0) : 0; return '<button type="button" data-lh="' + t[0] + '" style="all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(16,24,40,.12);padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-height:104px;justify-content:center">' + (n ? '<b style="position:absolute;top:6px;right:8px;background:#d9534f;color:#fff;border-radius:11px;min-width:22px;padding:0 6px;font-size:13px;line-height:22px">' + n + '</b>' : '') + '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#b5322d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[t[2]] + '</svg><span style="font-size:14px;font-weight:800;line-height:1.3;color:#333">' + esc(t[1]) + '</span></button>'; };
   sub('申請・管理', '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 14px">' + T.map(tile).join('') + '</div>' +
     '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><h2 style="margin:0;flex:1;text-align:center;font-size:17px;padding-left:64px">速報レポート</h2><button type="button" id="lhmore" style="all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid #cbd5e1;color:#475569;white-space:nowrap">これ以上見る ›</button></div><div id="lhrep"><p class="muted" style="margin:0">読み込み中…</p></div></div>', 'home');
@@ -6348,7 +6373,7 @@ function tipsView() {
   sub('GAME', '<div id="qzbox"><div class="skel" style="height:260px"></div></div>');
   var go2 = function () { var el = document.getElementById('qzbox'); if (el && window.HmtQuiz) HmtQuiz.mount(el, { call: api }); };
   if (window.HmtQuiz) return go2();
-  var sc = document.createElement('script'); sc.src = 'quiz.js?v=79'; sc.onload = go2;
+  var sc = document.createElement('script'); sc.src = 'quiz.js?v=81'; sc.onload = go2;
   sc.onerror = function () { var el = document.getElementById('qzbox'); if (el) el.innerHTML = '<div class="card"><p class="muted" style="margin:0">クイズを よみこめませんでした。通信を確かめて、もう一度ひらいてください。</p></div>'; };
   document.head.appendChild(sc);
 }
