@@ -1217,7 +1217,8 @@ function renderNav(h) {
   Array.prototype.forEach.call(el.querySelectorAll('button'), function (b) {
     b.onclick = function () {
       var k = b.dataset.h;
-      if (k === 'home' || k === 'officer' || k === 'manual') return go(k);
+      if (k === 'manual') return manualOpen();
+      if (k === 'home' || k === 'officer') return go(k);
       var m = S.me.menu.filter(function (x) { return x.key === k; })[0];
       if (m && !m.ready) return toast(m.note ? '「' + LABEL[k] + '」は、' + m.note + 'です(災害モードがONのときに使えます)' : '「' + LABEL[k] + '」は準備中です。もうしばらくお待ちください');
       openTile(k);
@@ -1595,7 +1596,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-41 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-42 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -6097,31 +6098,8 @@ function sokaiDocView(id) {
   if (SK.data) return run();
   api('o_sokai_list', {}).then(function (d) { SK.data = d; SK.year = d.year; run(); }).catch(function (e) { sub('総会', errCard(e), 'o_sokai'); });
 }
-/* ---------- 説明書(画面の最後尾の帯。管理システムの「LINE説明書」で入れた資料) ---------- */
-var MN = { docs: null };
-function manualShow(x, back) {
-  sub(x.title, '<div class="pgn" id="pgn">1 / ' + x.pages.length + '</div><div class="pgv" id="pgv">' + x.pages.map(function (p, i) { return '<div class="pgi"><img src="' + esc(p.thumb) + '" alt="' + (i + 1) + 'ページ" ' + (i < 2 ? '' : 'loading="lazy"') + '></div>'; }).join('') + '</div>' +
-    '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sbtn" id="pgz">拡大して見る</button></div>' +
-    '<p class="muted" style="margin-top:8px">左右にスライドするとページが変わります。</p>', back);
-  var v = $('#pgv'), n = x.pages.length;
-  v.onscroll = function () { var i = Math.round(v.scrollLeft / Math.max(1, v.clientWidth + 10)); $('#pgn').textContent = (Math.min(n - 1, i) + 1) + ' / ' + n; };
-  $('#pgz').onclick = function () { v.classList.toggle('zm'); this.textContent = v.classList.contains('zm') ? '元の大きさに戻す' : '拡大して見る'; };
-}
-function manualView(id) {
-  var run = function () {
-    var docs = MN.docs || [];
-    if (!docs.length) return sub('説明書', '<div class="card"><p class="muted" style="margin:0">説明書は、まだ登録されていません。</p></div>', 'home');
-    var one = id ? docs.filter(function (z) { return z.id === id; })[0] : (docs.length === 1 ? docs[0] : null);
-    if (one) return manualShow(one, docs.length === 1 ? 'home' : 'manual');
-    sub('説明書', '<div class="card"><h2>説明書</h2>' + docs.map(function (x) {
-      return '<div class="skdoc" data-id="' + esc(x.id) + '"><img src="' + esc(x.pages[0].thumb.replace('w1600', 'w200')) + '" alt="" loading="lazy"><div style="flex:1"><b>' + esc(x.title) + '</b>' + (x.officer ? ' <span class="tg">役員用</span>' : '') + '<div class="muted">' + x.pages.length + 'ページ</div></div></div>';
-    }).join('') + '</div>', 'home');
-    Array.prototype.forEach.call(document.querySelectorAll('.skdoc'), function (r) { r.onclick = function () { location.hash = '#manual/' + encodeURIComponent(r.dataset.id); }; });
-  };
-  if (MN.docs && id) return run();
-  sub('説明書', '<div class="skel" style="height:200px"></div>', 'home');
-  api('manual_list', {}).then(function (d) { MN.docs = d.docs; run(); }).catch(function (e) { sub('説明書', errCard(e), 'home'); });
-}
+/* ---------- 説明書(画面の最後尾の帯): 押すと、インターネットの説明書ページに飛ぶ ---------- */
+function manualOpen() { openExternal(String(CFG.API_URL).split('?')[0] + '?page=guide&d=all'); }
 function dowJs(ymd) { var p = ymd.split('-'); return '日月火水木金土'.charAt(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()); }
 
 /* ---------- イベント ---------- */
@@ -9084,8 +9062,8 @@ function route() {
   if (h === 'evperson' && seg) return evPersonView(seg);
   if (h === 'evreg' && seg) return evRegView(decodeURIComponent(seg));
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
-  if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
+  if (h === 'manual') { manualOpen(); history.replaceState(null, '', '#home'); return route(); }
   ({ eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_contact: contactView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
