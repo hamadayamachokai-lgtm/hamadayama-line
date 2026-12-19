@@ -747,11 +747,11 @@
     tm = setTimeout(fail, 25000);
     document.head.appendChild(sc);
   }
-  function openCards(k) { loadGame('quiz-cards.js?v=22', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
-  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=9', 'HmtPuzzle', 'ブロック組み立て', function (M) { M.start(api(), k); }); }
-  function openCube() { loadGame('quiz-cube.js?v=8', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
+  function openCards(k) { loadGame('quiz-cards.js?v=23', 'HmtCards', 'カードゲーム', function (M) { M.start(api(), k); }); }
+  function openPuzzle(k) { loadGame('quiz-puzzle.js?v=10', 'HmtPuzzle', 'ブロック組み立て', function (M) { M.start(api(), k); }); }
+  function openCube() { loadGame('quiz-cube.js?v=9', 'HmtCube', 'ルービックキューブ', function (M) { M.start(api()); }); }
   function openPaint() { loadGame('quiz-paint.js?v=2', 'HmtPaint', 'お絵描き', function (M) { M.start(api()); }); }
-  function openHundred() { loadGame('quiz-hundred.js?v=12', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
+  function openHundred() { loadGame('quiz-hundred.js?v=13', 'HmtHundred', '100万円を死守しろ!', function (M) { M.start(api()); }); }
   function toastMsg(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:99'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500); }
   function api() {
     return { call: function (a, b) { return CALL ? CALL(a, b) : Promise.reject(new Error('つながっていません')); }, toast: toastMsg, withRoom: withRoom, ask: ask, addXp: addXp, giveCard: giveCard, draw: draw, bind: bind, st: st, Store: Store, K: K, T: T, esc: esc, rng: rng, shuffle: shuffle, poolFor: poolFor, qById: qById, buddySVG: buddySVG, home: home, hub: hub, bsel: bsel, data: DATA, root: function () { return root; }, LV_SEC: LV_SEC, stageOf: stageOf, stopTimer: stopTimer };
