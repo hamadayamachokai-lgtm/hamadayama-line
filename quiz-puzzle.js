@@ -57,7 +57,7 @@
     document.body.appendChild(d); d.onclick = function () { hideBig(); if (o.done) o.done(); };
     if (o.ms) timers.push(setTimeout(function () { hideBig(); }, o.ms));
   }
-  var STYLE = 'blast', TIMEBY = [180, 120, 60];   // ブロック: スタイル(blast=ブロックブラスト風 / tetris=テトリス風)と、レベルごとの せいげん時間(秒)
+  var STYLE = 'blast', TIMEBY = [180, 120, 60];   // ブロック: スタイル(blast=積み上げブロック / tetris=落下ブロック)と、レベルごとの せいげん時間(秒)
   var PL = [['ゆっくり', 900], ['ふつう', 650], ['はやい', 420], ['ものすごく はやい', 250]], BL = [['かんたん', 0], ['ふつう', 1], ['むずかしい', 2]];
   var LVD = { bl: ['ゆっくり あそべます', 'ふつうの はやさです', 'はやくて ちょっと むずかしい'] };
   function lvPick(title, list, cur, key, go) {
@@ -74,9 +74,18 @@
     var cur = load().sty === 'tetris' ? 1 : 0, svgB = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="4" fill="rgba(255,255,255,.25)"/><g stroke="#fff" stroke-width="1"><rect x="8" y="8" width="8" height="8" rx="1.5" fill="#ff5c7a"/><rect x="18" y="8" width="8" height="8" rx="1.5" fill="#ff5c7a"/><rect x="28" y="8" width="8" height="8" rx="1.5" fill="#ff5c7a"/><rect x="8" y="18" width="8" height="8" rx="1.5" fill="#3fa9ff"/><rect x="18" y="28" width="8" height="8" rx="1.5" fill="#4cd964"/><rect x="28" y="28" width="8" height="8" rx="1.5" fill="#4cd964"/><rect x="28" y="38" width="8" height="5" rx="1.5" fill="#ffd23f" opacity=".0"/></g></svg>',
       svgT = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="3" width="38" height="42" rx="4" fill="rgba(255,255,255,.25)"/><g stroke="#fff" stroke-width="1"><rect x="18" y="6" width="8" height="8" rx="1.5" fill="#b46bff"/><rect x="10" y="14" width="8" height="8" rx="1.5" fill="#b46bff"/><rect x="18" y="14" width="8" height="8" rx="1.5" fill="#b46bff"/><rect x="26" y="14" width="8" height="8" rx="1.5" fill="#b46bff"/><rect x="8" y="35" width="8" height="8" rx="1.5" fill="#3fd0e0"/><rect x="16" y="35" width="8" height="8" rx="1.5" fill="#ffd23f"/><rect x="24" y="35" width="8" height="8" rx="1.5" fill="#ff5c7a"/><rect x="32" y="35" width="8" height="8" rx="1.5" fill="#4cd964"/></g></svg>';
     try { localStorage.setItem('hmt_sel_bstyle', String(cur)); } catch (e) { /* 無視 */ }
-    window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">ブロック組み立て</h2>', title: 'STYLE SELECT', key: 'bstyle', onBack: menu,
-      items: [{ id: 'blast', name: 'ブロックブラスト風', desc: '下の3つのブロックを 盤に おいて、同じ色を 1列 そろえて 消そう', vis: svgB, c1: '#e08a2c', c2: '#ffd08a' }, { id: 'tetris', name: 'テトリス風', desc: '上から おちてくる ブロックを つんで、よこ1列 そろえて 消そう', vis: svgT, c1: '#6a4bd6', c2: '#b9a3ea' }],
-      onPick: function (id) { STYLE = id === 'tetris' ? 'tetris' : 'blast'; var o = load(); o.sty = STYLE; save(o); lvPick('ブロック組み立て(むずかしさ)', BL, load().bl == null ? 1 : load().bl, 'bl', function (l) { modes('block', l); }); } });
+    var gm = {}; try { gm = JSON.parse(localStorage.getItem('hmt_gmenu') || '{}') || {}; } catch (e) { gm = {}; }   // 絵は、管理システムの「画像変更」で入れられる
+    var show = function () { window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">ブロック組み立て</h2>', title: 'STYLE SELECT', key: 'bstyle', onBack: menu,
+      items: [{ id: 'blast', name: '積み上げブロック', desc: '下の3つのブロックを 盤に おいて、同じ色を 1列 そろえて 消そう', vis: svgB, c1: '#e08a2c', c2: '#ffd08a', img: gm['積み上げブロック'] || '' }, { id: 'tetris', name: '落下ブロック', desc: '上から おちてくる ブロックを つんで、よこ1列 そろえて 消そう', vis: svgT, c1: '#6a4bd6', c2: '#b9a3ea', img: gm['落下ブロック'] || '' }],
+      onPick: function (id) { STYLE = id === 'tetris' ? 'tetris' : 'blast'; var o = load(); o.sty = STYLE; save(o); lvPick('ブロック組み立て(むずかしさ)', BL, load().bl == null ? 1 : load().bl, 'bl', function (l) { modes('block', l); }); } }); };
+    show();
+    try {
+      A.call('game_menu', {}).then(function (r) {
+        var u = (r && r.urls) || {}; if (JSON.stringify(u) === JSON.stringify(gm)) return;
+        try { localStorage.setItem('hmt_gmenu', JSON.stringify(u)); } catch (e) { /* 無視 */ }
+        gm = u; var t = document.querySelector('#hsel .hst'); if (t && t.textContent === 'STYLE SELECT') show();
+      }).catch(function () { /* 絵が読めなくても あそべる */ });
+    } catch (e) { /* 無視 */ }
   }
   function menu() {   /* パズルのメニューは なくしました: GAMEの トップへ もどる */
     clearT(); leave(); A.hub();
@@ -84,7 +93,7 @@
   function leave() { hideBig(); if (R) { R.leave(); R = null; } if (window.HmtMode) HmtMode.chatOff(); OPT = null; }
   function lvName(kind, lv) { return (kind === 'puyo' ? PL : BL)[lv][0]; }
   function play(kind, lv, opt) { hideBig(); GT = opt && opt.tm != null ? opt.tm : TM; if (kind === 'puyo') puyo(lv, opt); else if (STYLE === 'tetris') tetris(lv, opt); else block(lv, opt); }
-  function title(kind, lv) { return (kind === 'puyo' ? 'ぽよぽよ' : STYLE === 'tetris' ? 'ブロック(テトリス風)' : 'ブロック(ブラスト風)') + '(' + lvName(kind, lv) + (TM ? '・' + TM / 60 + '分' : '') + ')'; }
+  function title(kind, lv) { return (kind === 'puyo' ? 'ぽよぽよ' : STYLE === 'tetris' ? '落下ブロック' : '積み上げブロック') + '(' + lvName(kind, lv) + (TM ? '・' + TM / 60 + '分' : '') + ')'; }
   function modes(kind, lv) {
     clearT(); leave();
     HmtMode.pick(A, { title: title(kind, lv), game: kind === 'puyo' ? 'puyo' : 'block', back: function () { lvPick('ブロック組み立て(むずかしさ)', BL, load().bl == null ? 1 : load().bl, 'bl', function (l) { modes('block', l); }); },
@@ -339,7 +348,7 @@
     OPT = opt || null; rng = opt && opt.seed != null ? seeded(opt.seed) : Math.random; clearT(); hideBig(); lv = lv == null ? (load().bl == null ? 1 : load().bl) : lv;
     var TW = 10, TH = 16, CZ = 28, g = [], i, j, cur = null, nxt = null, score = 0, lines = 0, over = false, busy = false, fin = false, parts = [], flash = null, speed = BL[lv] ? PL[lv][1] : 650, gt = 0, ctx;
     for (i = 0; i < TH; i++) { var row = []; for (j = 0; j < TW; j++) row.push(0); g.push(row); }
-    A.draw('<h2>ブロック テトリス風(' + BL[lv][0] + ')</h2><div class="pzh"><span id="zs">0 点</span><span id="zc"></span><span id="zn"></span><span id="ztm"></span></div><canvas class="pzc" id="tcv" width="' + TW * CZ + '" height="' + TH * CZ + '" style="width:min(100%,' + TW * CZ + 'px);height:auto"></canvas>' +
+    A.draw('<h2>落下ブロック(' + BL[lv][0] + ')</h2><div class="pzh"><span id="zs">0 点</span><span id="zc"></span><span id="zn"></span><span id="ztm"></span></div><canvas class="pzc" id="tcv" width="' + TW * CZ + '" height="' + TH * CZ + '" style="width:min(100%,' + TW * CZ + 'px);height:auto"></canvas>' +
       '<div class="pzp"><button id="zl" aria-label="ひだり">◀</button><button id="zr" aria-label="みぎ">▶</button><button id="zt" aria-label="まわす">⟳</button><button id="zd" aria-label="した">▼</button><button id="zh" aria-label="いっきに おとす">⏬</button></div><p class="qm" style="margin:2px 0">よこ 1列 そろうと 消えます。画面を タップで まわす・よこに スワイプで うごかす。⏬ で いっきに おとします。</p><div id="bend"></div><button class="qb" id="zx">おわる</button>');
     ctx = $('#tcv').getContext('2d');
     function rotM(m) { var h = m.length, w = m[0].length, n = []; for (var x = 0; x < w; x++) { var r = []; for (var y = h - 1; y >= 0; y--) r.push(m[y][x]); n.push(r); } return n; }
