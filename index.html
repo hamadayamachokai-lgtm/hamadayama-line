@@ -1418,9 +1418,6 @@ function heroNotes(me) {
   if (mUn - evU > 0) n.push({ k: 'mail', t: 'チャットに通知がきてます。<br>確認してください。', l: 'チャット' });
   if (+b.o_kuchi > 0) n.push({ k: 'o_kuchi', red: 1, t: '口コミが入りました(' + (+b.o_kuchi) + '件)。<br>「各種口コミ」で読めます。', l: '各種口コミ' });
   if (+b.helpTask > 0) n.push({ k: 'help', tab: 'task', t: '助け合いの「あなたへのタスク」が ' + (+b.helpTask) + '件 あります。<br>終わったら「完了」を押してください。', l: '助け合い' });
-  var hnN = tbOf('help') - (+b.helpTask || 0);   // 見たら消える
-  if (hnN > 0 && !me.drill) n.push({ k: 'help', t: '助け合いに新しい募集・通知がきてます。<br>確認してください。', l: '助け合い' });
-  if (hnN > 0 && me.drill) n.push({ k: 'help', t: '助け合い(訓練)に通知がきてます。<br>確認してください。', l: '助け合い' });
   if (+b.board > 0) n.push({ k: 'board', t: 'あなたのつぶやきに返信がきてます。<br>確認してください。', l: 'つぶやき' });
   if (sa && sa.n) n.push({ k: 'o_sched', t: '役員予定が' + (sa.days <= 0 ? '今日' : sa.days === 1 ? '明日' : sa.days + '日後') + 'にあります。<br>参加の表明ご協力お願いします。', l: '役員予定表' });
   var tq = (b.sched_tag || []).map(function (e) {
@@ -1442,7 +1439,7 @@ function glSeen(k, v) { try { var o = JSON.parse(localStorage.getItem('gl_seen')
 /* 光るボタン: 赤=お知らせ(口コミ・チャット・チラシ・承認) / 青=事業報告 / 黄=イベント申込。開くと消えるもの・やることが終わると消えるもの */
 function glowSig_(m) { if (!m) return null; var k = m.key;
   if (k === 'mail' || k === 'o_chat') { var n = badgeOf('mail'); return n > 0 ? { c: '', sig: 'n' + n } : null; }
-  if (k === 'help') { var hn = badgeOf('help') - (+(S.me && S.me.badges && S.me.badges.helpTask) || 0); return hn > 0 && m.ready ? { c: '', sig: 'n' + hn } : null; }
+  if (k === 'help') { var hn = badgeOf('help') - (+(S.me && S.me.badges && S.me.badges.helpTask) || 0); return (hn > 0 || m.hot) && m.ready ? { c: '', sig: 'n' + hn + (m.hot ? 'h' : '') } : null; }
   if (m.gl && m.gl.c) return { c: m.gl.c, sig: m.gl.sig || '' };
   return null; }
 /* チラシの「SMSで申し込む」: 町会の番号宛てのSMSを開き、本文に文面を入れる(iPhoneとAndroidで、つなぎ方が違う) */
@@ -1461,6 +1458,7 @@ function kcGlow(m) {
   if (k === 'a_tally') return badgeOf('o_kuchi') > 0 ? ' glow' : '';
   var g = glowSig_(m), gk = k === 'o_chat' ? 'mail' : k;
   if (g && !(g.sig && gk !== 'mail' && glSeen(gk) === g.sig)) return ' glow' + (g.c ? ' g' + g.c : '');
+  if (k === 'help') return '';   // 助け合いは、光るのは「まだ開いていない間」だけ(開くと消える)
   if (m.hot && m.ready) return ' glow';   // 役員・管理者のボタンも含め、お知らせ(募集・承認待ち・マッチング連絡など)があるものは全部光る
   if (tbOf(k) > 0) return ' glow';        // 数字のバッジ(未読・新着)が出ているボタンも光る
   return '';
@@ -1588,10 +1586,10 @@ function homeView() {
     })() + '<div class="tsr"><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>';
   order.forEach(function (sec) {
     html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button></span>' : '') + '</div><div class="grid">' + sections[sec].map(function (m) {
-      return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill)) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
+      return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-36 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-37 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -3948,7 +3946,7 @@ function mailView() {
         cf('未読 ' + todo.length + '件を、すべて既読にします。よろしいですか?', function () {
           bRd.disabled = true; toast('既読にしています…'); var i = 0, last = null;
           (function next() {
-            if (i >= todo.length) { todo.forEach(function (m) { m.unread = false; m.un = 0; }); d.unread = 0; MEM.mail_list = d; if (last != null) setBadge(last); toast('すべて既読にしました'); draw(); return; }
+            if (i >= todo.length) { todo.forEach(function (m) { m.unread = false; m.un = 0; }); d.unread = 0; MEM.mail_list = d; if (last != null) setBadge(last); refreshBadges(); toast('すべて既読にしました'); draw(); return; }
             Promise.all(todo.slice(i, i + 4).map(function (x) { return api('mail_get', { id: x.id }).then(function (r) { last = r.badge; }).catch(function () { }); })).then(function () { i += 4; next(); });
           })();
         }, '既読にする');
