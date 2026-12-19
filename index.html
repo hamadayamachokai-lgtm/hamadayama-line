@@ -815,6 +815,11 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 .hc label{font-size:18px}.hc .small{font-size:15px}.hc .rdel{font-size:15px;min-height:40px;padding:4px 14px}
 .hrate .hrs{margin-top:8px;min-height:60px;font-size:22px;letter-spacing:2px}
 </style>
+<style id="ctcss">.ctw{position:relative;margin:0 0 10px;border-radius:12px;overflow:hidden}.ctbg{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:800;color:#fff;font-size:15px;padding:0 18px;opacity:0;transition:opacity .15s}.ctbg.l{left:0;background:#64748b}.ctbg.r{right:0;background:#d9534f}.ctw.mr .ctbg.l,.ctw.ml .ctbg.r{opacity:1}
+.ctc{position:relative;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 1px 3px rgba(16,24,40,.08)}.ctc.hid{opacity:.55}
+.ctc.star{border-color:#e53935;animation:ctglow 1.6s ease-in-out infinite;background:#fff6f5}@keyframes ctglow{0%,100%{box-shadow:0 0 4px rgba(229,57,53,.35)}50%{box-shadow:0 0 14px rgba(229,57,53,.85)}}
+.cth{display:flex;gap:8px;align-items:center;font-size:12.5px;color:#64748b;flex-wrap:wrap}.ctrt{font-weight:800;color:#fff;background:#b5322d;border-radius:6px;padding:1px 8px}.ctst{color:#fff;background:#e53935;border-radius:6px;padding:1px 8px;font-weight:800}.ctfw{color:#0f766e;font-weight:700}
+.ctnm{font-size:16px;font-weight:800;margin:4px 0 2px;color:#1e293b}.ctbd{font-size:14px;color:#334155;line-height:1.5;white-space:pre-wrap;word-break:break-word}.ctbt{display:flex;gap:8px;margin-top:8px}.ctbt button{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;border:1.5px solid #cbd5e1;color:#334155;background:#fff}</style>
 </head>
 <body>
 <div id="app" aria-live="polite"><div class="pad"><div class="skel"></div><div class="skel"></div></div></div>
@@ -910,6 +915,7 @@ var IC = {
   a_fee: '<circle cx="12" cy="12" r="8.5"/><path d="M9 8.5l3 4 3-4M8.5 12.5h7M8.5 15h7M12 12.5V17"/>',
   a_num: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   a_analytics: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', a_paper: '<path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5"/><circle cx="12" cy="14" r="2.5"/>',
+  a_contact: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   a_flyer: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
   a_docs: '<path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>',
   home: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
@@ -1164,7 +1170,7 @@ function hubStrip_() {
 }
 function sub(title, body, backTo) {
   setView('<div class="top"><button class="back" id="bk" aria-label="戻る">' + svg('back').replace('<svg', '<svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"') + '</button><h1>' + esc(title) + '</h1><span class="pad-r"></span></div><div class="pad">' + body + '</div>');
-  var h0 = (location.hash || '').replace('#', '').split('/')[0]; if (/^(a_mama|a_approve|a_sched|a_ku|a_event|o_kanban|a_evapp|a_flyer)$/.test(h0) && (!backTo || backTo === 'officer' || backTo === 'home')) backTo = 'a_line';   // 申請・管理の中の画面は、戻るで「申請・管理」へ
+  var h0 = (location.hash || '').replace('#', '').split('/')[0]; if (/^(a_mama|a_approve|a_sched|a_ku|a_event|o_kanban|a_evapp|a_flyer|a_contact)$/.test(h0) && (!backTo || backTo === 'officer' || backTo === 'home')) backTo = 'a_line';   // 申請・管理の中の画面は、戻るで「申請・管理」へ
   if (/^(q_fee|q_paper)$/.test(h0)) backTo = 'home';   // QRの中の「町会費」「演芸会申込書」は、戻るでホームへ
   $('#bk').onclick = function () { go(backTo || 'home'); };
   try { hubStrip_(); } catch (e) { console.error(e); }
@@ -1589,7 +1595,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && !(m.key === 'help' && (S.demo || me.drill)) ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-37 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-38 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2866,7 +2872,7 @@ function hubView_(title, items) {
 }
 /* ---------- 申請・管理(トップ): ボタンの一覧と、速報レポート(申請・問い合わせの新しい7件) ---------- */
 function lineHubView() {
-  var me = S.me || {}, T = [['a_mama', 'ママ入店', 'a_mama'], ['a_approve', '承認申請', 'a_approve'], ['a_sched', '予定表登録', 'a_sched'], ['a_ku', '区提出予定表', 'a_ku'], ['a_event', 'イベント日', 'a_event'], ['o_kanban', '捨て看板', 'o_kanban'], ['a_evapp', '申込管理', 'a_paper'], ['a_flyer', 'イベントチラシ', 'a_flyer']];
+  var me = S.me || {}, T = [['a_mama', 'ママ入店', 'a_mama'], ['a_approve', '承認申請', 'a_approve'], ['a_sched', '予定表登録', 'a_sched'], ['a_ku', '区提出予定表', 'a_ku'], ['a_event', 'イベント日', 'a_event'], ['o_kanban', '捨て看板', 'o_kanban'], ['a_evapp', '申込管理', 'a_paper'], ['a_flyer', 'イベントチラシ', 'a_flyer'], ['a_contact', '連絡応答', 'a_contact']];
   var tile = function (t) { var n = t[0] === 'a_approve' ? (+me.notifN || 0) : 0; return '<button type="button" data-lh="' + t[0] + '" style="all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(16,24,40,.12);padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-height:104px;justify-content:center">' + (n ? '<b style="position:absolute;top:6px;right:8px;background:#d9534f;color:#fff;border-radius:11px;min-width:22px;padding:0 6px;font-size:13px;line-height:22px">' + n + '</b>' : '') + '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#b5322d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[t[2]] + '</svg><span style="font-size:14px;font-weight:800;line-height:1.3;color:#333">' + esc(t[1]) + '</span></button>'; };
   sub('申請・管理', '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 14px">' + T.map(tile).join('') + '</div>' +
     '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><h2 style="margin:0;flex:1;text-align:center;font-size:17px;padding-left:64px">速報レポート</h2><button type="button" id="lhmore" style="all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid #cbd5e1;color:#475569;white-space:nowrap">これ以上見る ›</button></div><div id="lhrep"><p class="muted" style="margin:0">読み込み中…</p></div></div>', 'home');
@@ -8774,6 +8780,61 @@ function stGq_(g) { var k = ST.q.normalize('NFKC').replace(/\s+/g, '').toLowerCa
 function stFind_() { var k = ST.q.normalize('NFKC').replace(/\s+/g, '').toLowerCase(); return ST.d.members.filter(function (m) { return (m.name + m.no + m.addr + m.group).normalize('NFKC').replace(/\s+/g, '').toLowerCase().indexOf(k) >= 0; }).slice(0, 8); }
 function stBind_() { Array.prototype.forEach.call(document.querySelectorAll('.stm'), function (b) { b.onclick = function () { if (ST.nos.indexOf(b.dataset.n) < 0 && ST.nos.length < 40) ST.nos.push(b.dataset.n); ST.q = ''; stDraw(); }; }); }
 var FA = { d: null };
+/* ---------- 連絡応答(申請・管理): 来た連絡を、流入経路ごとにカードで。右→左=重要(赤く光る)、左→右=削除 ---------- */
+var CT = { d: null, route: 'all', hid: false };
+function contactView() {
+  sub('連絡応答', '<div class="skel" style="height:240px"></div>', 'a_line');
+  api('a_contact_list').then(function (d) { CT.d = d; ctDraw(); }).catch(function (e) { sub('連絡応答', errCard(e), 'a_line'); });
+}
+function ctDraw() {
+  var d = CT.d, rl = (d.routes || []).concat([]), items = d.items.filter(function (x) { return (CT.route === 'all' || x.route === CT.route) && (CT.hid ? true : !x.hid); });
+  var total = d.items.filter(function (x) { return !x.hid; }).length;
+  var chip = function (k, t, n) { var on = CT.route === k; return '<button type="button" data-ctr="' + k + '" style="all:unset;cursor:pointer;box-sizing:border-box;white-space:nowrap;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid ' + (on ? '#b5322d' : '#cbd5e1') + ';background:' + (on ? '#b5322d' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + '">' + esc(t) + (n ? ' <span style="opacity:.85">' + n + '</span>' : '') + '</button>'; };
+  var bar = '<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -4px">' + chip('all', 'すべて', total) + rl.map(function (r) { return chip(r[0], r[1], (d.cnt || {})[r[0]] || 0); }).join('') + '</div>';
+  var hint = '<p class="muted" style="margin:0 0 8px;font-size:12.5px;text-align:center">← 左にスワイプ: 重要(赤)　　右にスワイプ: 削除 →</p>';
+  var rn = {}; rl.forEach(function (r) { rn[r[0]] = r[1]; });
+  var cards = items.length ? items.map(function (x) {
+    var dt = x.at.replace(/-/g, '/');
+    return '<div class="ctw" data-k="' + esc(x.key) + '"><div class="ctbg l">🗑 削除</div><div class="ctbg r">⭐ 重要</div><div class="ctc' + (x.star ? ' star' : '') + (x.hid ? ' hid' : '') + '" data-k="' + esc(x.key) + '">' +
+      '<div class="cth"><span class="ctrt">' + esc(rn[x.route] || '') + '</span><span class="ctat">' + esc(dt) + '</span>' + (x.star ? '<span class="ctst">重要</span>' : '') + (x.fw ? '<span class="ctfw">転送済</span>' : '') + '</div>' +
+      '<div class="ctnm">' + (x.name ? esc(x.name) + ' 様' : '(名前なし)') + '</div><div class="ctbd">' + esc(x.content) + '</div>' +
+      '<div class="ctbt">' + (x.mailId ? '<button type="button" data-cta="rep" data-k="' + esc(x.key) + '" data-id="' + esc(x.mailId) + '">返信</button>' : '') + '<button type="button" data-cta="fwd" data-k="' + esc(x.key) + '">転送</button><button type="button" data-cta="hid" data-k="' + esc(x.key) + '">' + (x.hid ? '戻す' : '非表示') + '</button></div></div></div>';
+  }).join('') : '<p class="muted" style="text-align:center;margin:30px 0">この経路の連絡は、ありません 👍</p>';
+  sub('連絡応答', bar + hint + '<div id="ctlist">' + cards + '</div><label style="display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0;font-size:13px"><input type="checkbox" id="cthid"' + (CT.hid ? ' checked' : '') + '> 非表示にしたものも見る</label>', 'a_line');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ctr]'), function (b) { b.onclick = function () { CT.route = b.dataset.ctr; ctDraw(); }; });
+  var ch = $('#cthid'); if (ch) ch.onchange = function () { CT.hid = ch.checked; ctDraw(); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cta]'), function (b) { b.onclick = function (e) { e.stopPropagation(); ctAct(b.dataset.cta, b.dataset.k, b.dataset.id); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.ctc'), ctSwipe);
+}
+function ctFind(k) { return CT.d.items.filter(function (x) { return x.key === k; })[0]; }
+function ctMark(k, op) { return api('a_contact_mark', { key: k, op: op }); }
+function ctAct(a, k, id) {
+  var x = ctFind(k); if (!x) return;
+  if (a === 'rep') { go('mail/' + id); return; }
+  if (a === 'hid') { ctMark(k, x.hid ? 'unhide' : 'hide').then(function () { x.hid = !x.hid; ctDraw(); }).catch(function (e) { toast(e.message); }); return; }
+  if (a === 'fwd') cf('この連絡を、役員全員のママLINEに転送します。よろしいですか?', function () { api('a_contact_fwd', { key: k }).then(function (r) { x.fw = '役員全員'; toast(r.message || '転送しました'); ctDraw(); }).catch(function (e) { toast(e.message); }); }, '転送する');
+}
+function ctStar(k) { var x = ctFind(k); if (!x) return; var on = !x.star; ctMark(k, on ? 'star' : 'unstar').then(function () { x.star = on; ctDraw(); toast(on ? '重要にしました(赤く光ります)' : '重要を はずしました'); }).catch(function (e) { toast(e.message); ctDraw(); }); }
+function ctDel(k) { cf('この連絡を、ここから削除します。(元の連絡のデータは残ります)よろしいですか?', function () { ctMark(k, 'delete').then(function () { CT.d.items = CT.d.items.filter(function (y) { return y.key !== k; }); ctDraw(); toast('削除しました'); }).catch(function (e) { toast(e.message); ctDraw(); }); }, '削除する'); setTimeout(function () { var c = document.querySelector('.ctc[data-k="' + k.replace(/"/g, '') + '"]'); if (c) { c.style.transition = 'transform .2s'; c.style.transform = ''; } }, 50); }
+function ctSwipe(el) {
+  var x0 = 0, y0 = 0, dx = 0, on = false, lock = '';
+  var down = function (x, y) { x0 = x; y0 = y; dx = 0; on = true; lock = ''; el.style.transition = 'none'; };
+  var move = function (x, y, ev) {
+    if (!on) return; var mx = x - x0, my = y - y0;
+    if (!lock) { if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my) * 1.4) lock = 'h'; else if (Math.abs(my) > 8) { lock = 'v'; on = false; el.style.transform = ''; return; } else return; }
+    if (ev && ev.cancelable) ev.preventDefault(); dx = mx; el.style.transform = 'translateX(' + dx + 'px)';
+    el.parentNode.classList.toggle('ml', dx < 0); el.parentNode.classList.toggle('mr', dx > 0);
+  };
+  var up = function () {
+    if (!on) return; on = false; el.style.transition = 'transform .2s'; var k = el.dataset.k;
+    if (dx <= -80) { el.style.transform = ''; ctStar(k); } else if (dx >= 80) { el.style.transform = ''; ctDel(k); } else el.style.transform = '';
+    el.parentNode.classList.remove('ml', 'mr');
+  };
+  el.addEventListener('touchstart', function (e) { var t = e.touches[0]; down(t.clientX, t.clientY); }, { passive: true });
+  el.addEventListener('touchmove', function (e) { var t = e.touches[0]; move(t.clientX, t.clientY, e); }, { passive: false });
+  el.addEventListener('touchend', up); el.addEventListener('touchcancel', up);
+  el.addEventListener('mousedown', function (e) { if (e.target.closest('button')) return; down(e.clientX, e.clientY); var mm = function (ev) { move(ev.clientX, ev.clientY, ev); }, mu = function () { document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); up(); }; document.addEventListener('mousemove', mm); document.addEventListener('mouseup', mu); });
+}
 function flyerAdminView() {
   sub('イベントチラシ', '<div class="skel" style="height:240px"></div>', 'officer');
   api('a_flyer_list').then(function (d) { FA.d = d; faDraw(); }).catch(function (e) { offErr('イベントチラシ', e, 'officer'); });
@@ -9007,7 +9068,7 @@ function route() {
   try { profAsk_(); } catch (e) { /* 無視 */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter|o_sw)$/.test(h);
-  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_ku|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_num|a_paper|a_analytics|a_demo|a_sw)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
+  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_ku|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_contact|a_num|a_paper|a_analytics|a_demo|a_sw)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
   HUBG_ = HUBMAP_[h] && (!HUBS_[HUBMAP_[h]].admin || isAdmin()) ? HUBMAP_[h] : null; if (HUBG_) { try { localStorage.setItem('hmtHub_' + HUBG_, HUBALIAS_[h] || h); } catch (e) { /* なくても動く */ } }
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
@@ -9025,7 +9086,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'manual' && seg) return manualView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
-  ({ eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, manual: manualView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_contact: contactView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
