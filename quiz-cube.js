@@ -112,9 +112,19 @@
     stop();
     var MD = [['train', '特訓', 'ひとりで じっくり れんしゅう', '🧩', '#2c9a63', '#7be0a8'], ['battle', '対戦', 'ロボットと はやさを きそう', '⚔️', '#e08a2c', '#ffd08a'], ['cup', '大会', 'みんなで 大会に ちょうせん', '🏆', '#6a4bd6', '#b9a3ea']];
     try { localStorage.setItem('hmt_sel_cbmode', String(Math.max(0, MD.map(function (m) { return m[0]; }).indexOf(S.mode)))); } catch (e) { /* 無視 */ }
-    window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">ルービックキューブ</h2>', title: 'MODE SELECT', key: 'cbmode', onBack: function () { A.hub(); },
-      items: MD.map(function (m) { return { id: m[0], name: m[1], desc: m[2], vis: m[3], c1: m[4], c2: m[5] }; }),
-      onPick: function (id) { S.mode = id; levelPick(); } });
+    var gm = {}; try { gm = JSON.parse(localStorage.getItem('hmt_gmenu') || '{}') || {}; } catch (e) { gm = {}; }   // 絵は、管理システムの「画像変更」で入れられる
+    var NMK = { train: 'キューブ特訓', battle: 'キューブ対戦', cup: 'キューブ大会'};
+    var show = function () { window.HmtSel.show({ draw: A.draw, top: '<h2 class="hph">ルービックキューブ</h2>', title: 'MODE SELECT', key: 'cbmode', onBack: function () { A.hub(); },
+      items: MD.map(function (m) { return { id: m[0], name: m[1], desc: m[2], vis: m[3], c1: m[4], c2: m[5], img: gm[NMK[m[0]]] || '' }; }),
+      onPick: function (id) { S.mode = id; levelPick(); } }); };
+    show();
+    try {
+      A.call('game_menu', {}).then(function (r) {
+        var u = (r && r.urls) || {}; if (JSON.stringify(u) === JSON.stringify(gm)) return;
+        try { localStorage.setItem('hmt_gmenu', JSON.stringify(u)); } catch (e) { /* 無視 */ }
+        gm = u; var t = document.querySelector('#hsel .hst'); if (t && t.textContent === 'MODE SELECT') show();
+      }).catch(function () { /* 絵が読めなくても あそべる */ });
+    } catch (e) { /* 無視 */ }
   }
   function levelPick() {
     var d = load(), cols = [['#2c9a63', '#7be0a8'], ['#4aa3e0', '#a8dcff'], ['#e08a2c', '#ffd08a'], ['#d9382c', '#ff9a8a'], ['#6a4bd6', '#b9a3ea']];
