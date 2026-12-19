@@ -63,9 +63,10 @@
     o = o || {}; hideBig(); hideCd();
     var T = { timeup: ['時間切れ', 'TIME UP', '⏰'], over: ['ゲームオーバー', 'GAME OVER', '🧱'], win: ['あなたの勝ち!', 'WINNER', ''], lose: ['あなたの負け…', 'DEFEAT', ''], draw: ['ひきわけ', 'DRAW', '🤝'] }[type] || ['', '', ''];
     var d = document.createElement('div'); d.id = 'zbig'; d.className = 'zbg ' + type; d.setAttribute('role', 'alert');
-    var img = type === 'win' ? 'result-win.webp?v=1' : type === 'lose' ? 'result-lose.webp?v=1' : '', pt = o.score != null ? o.score : '';
+    var gm = {}; try { gm = JSON.parse(localStorage.getItem('hmt_gmenu') || '{}') || {}; } catch (e) { gm = {}; }   // 絵は、管理システムの「画像変更」で入れられる(なければ、用意してある絵)
+    var dflt = type === 'win' ? 'result-win.webp?v=1' : 'result-lose.webp?v=1', img = type === 'win' ? gm['結果・勝ち'] || dflt : type === 'lose' ? gm['結果・負け'] || dflt : '', pt = o.score != null ? o.score : '';
     if (img) {   // 勝ち・負け: 用意した絵に、得点と時間を かさねて 見せる
-      d.innerHTML = '<div class="zri"><img src="' + img + '" alt="' + T[1] + '" onerror="this.style.display=\'none\'"></div><div class="zrc">' + (o.title ? A.esc(o.title) : T[0]) + '</div>' + (pt !== '' ? '<div class="zrs"><b>' + pt + '</b><small>点</small></div>' : '') + (o.time ? '<div class="zrt">⏱ ' + o.time + '</div>' : '') + (o.ms ? '' : '<div class="zbc">タップで つづける</div>');
+      d.innerHTML = '<div class="zri"><img src="' + img + '" alt="' + T[1] + '" onerror="if(this.getAttribute(\'data-f\')||this.src.indexOf(\'result-\')>=0){this.style.display=\'none\'}else{this.setAttribute(\'data-f\',1);this.src=\'' + dflt + '\'}"></div><div class="zrc">' + (o.title ? A.esc(o.title) : T[0]) + '</div>' + (pt !== '' ? '<div class="zrs"><b>' + pt + '</b><small>点</small></div>' : '') + (o.time ? '<div class="zrt">⏱ ' + o.time + '</div>' : '') + (o.ms ? '' : '<div class="zbc">タップで つづける</div>');
     } else {
       d.innerHTML = '<div class="zbi">' + T[2] + '</div><div class="zbt">' + (o.title ? A.esc(o.title) : T[0]) + '</div><div class="zbe">' + T[1] + '</div>' + (pt !== '' ? '<div class="zbs">' + pt + ' 点</div>' : '') + (o.time ? '<div class="zrt">⏱ ' + o.time + '</div>' : '') + (o.ms ? '' : '<div class="zbc">タップで つづける</div>');
     }
