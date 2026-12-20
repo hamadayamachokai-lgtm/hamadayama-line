@@ -53,6 +53,20 @@ h1,h2,h3{margin:0;line-height:1.35}
 .hnt{font-size:14.5px;line-height:1.5;font-weight:600}.hni{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;min-width:52px}.hni svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hni small{font-size:10.5px;opacity:.85;white-space:nowrap}
 
 /* カード・ボタン */
+.cw{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:10px 8px;margin:0 0 14px;touch-action:pan-y}
+.cwh{display:flex;align-items:center;gap:6px;margin:0 0 8px}.cwh b{flex:1;text-align:center;font-size:15px}
+.cwh button{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:40px;height:40px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink,#222)}.cwh .cwm{font-size:13px;padding:0 10px}
+.cwg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cwd{border:1px solid var(--line);border-radius:8px;padding:3px 1px;min-height:92px;text-align:center;background:#fff;overflow:hidden;cursor:pointer}
+.cwd.t{border:2px solid #2a9a76;background:#f1faf6}.cwd.o{opacity:.45}.cwd.s{box-shadow:0 0 0 2px #4a7bd0}
+.cwd small{display:block;font-size:10px;color:var(--sub)}.cwd .n{font-size:15px;font-weight:800;display:block;line-height:1.2}
+.cwd.su .n,.cwd.su small:first-child{color:#d9363e}.cwd.sa .n,.cwd.sa small:first-child{color:#2f6fd0}
+.cwi{width:22px;height:22px;display:block;margin:1px auto 0}.cwt{font-size:10px;line-height:1.2;display:block}
+.cwc{display:block;margin:2px 1px 0;padding:1px 2px;border-radius:4px;font-size:9.5px;line-height:1.25;font-weight:700;word-break:break-all;background:#e6f2ff;color:#1d4f91}
+.cwc.st{background:#fff0d6;color:#8a4b00}.cwc.q{background:#ffe3e3;color:#b02a30}
+.cwdt{margin:8px 2px 0;font-size:14px}.cwdt div{margin:3px 0}
+.cwg.mo .cwd{min-height:52px}.cwg.mo .cwc{height:6px;padding:0;font-size:0;margin:2px auto 0;width:6px;border-radius:50%;display:inline-block}
+.cwg.mo .cwc{width:8px;height:8px;margin:2px 1px 0;background:#4a7bd0}.cwg.mo .cwc.st{background:#f29a1d}.cwg.mo .cwc.q{background:#d9363e}.cwg.mo .cwcs{display:block;line-height:8px}.cwdw{font-size:11px;text-align:center;color:var(--sub);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
 .card h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .card h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--red)}
@@ -1597,7 +1611,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-55 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-56 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1633,6 +1647,7 @@ function homeView() {
   });
   Array.prototype.forEach.call(document.querySelectorAll('.hn'), function (b) { b.onclick = function () { window.HP_OPEN = b.dataset.ht || ''; window.HMD_GAME_GO = ''; openTile(b.dataset.hk); }; });
   prefetchLists();
+  try { calHome_(); } catch (e) { /* カレンダーが出なくても、ホームは使えるように */ }
   welShow_();
 }
 function openTile(k, noRe) {
@@ -2230,6 +2245,53 @@ function wi(k, cls) { return '<svg class="' + (cls || 'wi') + '" viewBox="0 0 64
 var DOW = ['日', '月', '火', '水', '木', '金', '土'];
 function fmtDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); if (!m) return esc(s); var d = new Date(+m[1], +m[2] - 1, +m[3]); return (+m[2]) + '/' + (+m[3]) + '(' + DOW[d.getDay()] + ')'; }
 function fmtDt(s) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || ''); return m ? (+m[2]) + '月' + (+m[3]) + '日 ' + m[4] + ':' + m[5] : (s || ''); }
+/* ---- ホームの週間カレンダー(天気・イベント・地震)。矢印かスワイプで週を移動、「1か月」で月表示 ---- */
+var CAL = { d: null, at: 0, off: 0, mon: false, mo: 0, sel: '', busy: false };
+function calYmd_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function calTd_() { return CAL.d && CAL.d.today ? CAL.d.today : calYmd_(new Date()); }
+function calDt_(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return new Date(+m[1], +m[2] - 1, +m[3]); }
+function calCell_(ds, o) {
+  var dt = calDt_(ds), x = (CAL.d && CAL.d.days && CAL.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === calTd_() ? ' t' : '') + (dt.getDay() === 0 ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (CAL.sel === ds ? ' s' : '');
+  var chips = (x.q || []).map(function (q) { return { t: q.t, c: 'q' }; }).concat((x.ev || []).map(function (e) { return { t: e.t, c: e.k === 'st' ? 'st' : '' }; }));
+  var wt = w && w.icon ? wi(w.icon, 'cwi') + ((w.max != null || w.min != null) ? '<span class="cwt"><span style="color:#d9363e">' + (w.max != null ? w.max : '') + '</span>/<span style="color:#2f6fd0">' + (w.min != null ? w.min : '') + '</span></span>' : '') + (w.pop != null ? '<span class="cwt" style="color:#2f6fd0">' + w.pop + '%</span>' : '') : '';
+  return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + (mo ? dt.getDate() : (dt.getMonth() + 1) + '/' + dt.getDate()) + '</span>' + (mo ? (w && w.icon ? wi(w.icon, 'cwi') : '') : wt) +
+    (mo ? '<span class="cwcs">' + chips.slice(0, 3).map(function (c) { return '<span class="cwc ' + c.c + '"></span>'; }).join('') + '</span>' : chips.map(function (c) { return '<span class="cwc ' + c.c + '">' + esc(c.t) + '</span>'; }).join('')) + '</div>';
+}
+function calHtml_() {
+  var td = calDt_(calTd_()), grid = '', title = '', i;
+  if (!CAL.mon) {
+    var st = new Date(td.getFullYear(), td.getMonth(), td.getDate() - td.getDay() + CAL.off * 7), en = new Date(st.getFullYear(), st.getMonth(), st.getDate() + 6);
+    title = (st.getMonth() + 1) + '/' + st.getDate() + '〜' + (en.getMonth() + 1) + '/' + en.getDate();
+    for (i = 0; i < 7; i++) grid += calCell_(calYmd_(new Date(st.getFullYear(), st.getMonth(), st.getDate() + i)), {});
+    grid = '<div class="cwg">' + grid + '</div>';
+  } else {
+    var f = new Date(td.getFullYear(), td.getMonth() + CAL.mo, 1), lead = f.getDay(), n = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(), tot = Math.ceil((lead + n) / 7) * 7;
+    title = f.getFullYear() + '年' + (f.getMonth() + 1) + '月';
+    grid = '<div class="cwg" style="margin-bottom:3px">' + DOW.map(function (d) { return '<div class="cwdw">' + d + '</div>'; }).join('') + '</div><div class="cwg mo">';
+    for (i = 0; i < tot; i++) { var dd = new Date(f.getFullYear(), f.getMonth(), 1 - lead + i); grid += calCell_(calYmd_(dd), { mo: 1, out: dd.getMonth() !== f.getMonth() }); }
+    grid += '</div>';
+  }
+  var det = '';
+  if (CAL.mon && CAL.sel) { var x = (CAL.d && CAL.d.days && CAL.d.days[CAL.sel]) || {}, it = (x.q || []).map(function (q) { return '🌐 ' + esc(q.t); }).concat((x.ev || []).map(function (e) { return (e.k === 'st' ? '🔔 ' : '📌 ') + esc(e.t); })); det = '<div class="cwdt"><b>' + fmtDate(CAL.sel) + '</b>' + (it.length ? it.map(function (t) { return '<div>' + t + '</div>'; }).join('') : '<div class="muted">予定はありません</div>') + '</div>'; }
+  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (CAL.mon ? '1週間 ▴' : '1か月 ▾') + '</button></div>' + grid + det +
+    (CAL.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
+}
+function calDraw_() {
+  var box = document.getElementById('wkcal'); if (!box) return;
+  box.innerHTML = calHtml_();
+  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'm') { CAL.mon = !CAL.mon; CAL.sel = ''; CAL.off = 0; CAL.mo = 0; } else calMove_(c === 'n' ? 1 : -1); calDraw_(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('.cwd'), function (c) { c.onclick = function () { if (CAL.mon) { CAL.sel = CAL.sel === c.dataset.d ? '' : c.dataset.d; calDraw_(); } }; });
+}
+function calMove_(n) { CAL.sel = ''; if (CAL.mon) CAL.mo += n; else CAL.off += n; }
+function calHome_() {
+  var anchor = document.querySelector('#app .sec, #app .grid'); if (!anchor || S.demo || document.getElementById('wkcal')) return;
+  anchor.insertAdjacentHTML('beforebegin', '<div class="cw" id="wkcal" aria-label="週間カレンダー"></div>');
+  var box = document.getElementById('wkcal'), x0 = null;
+  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { calMove_(dx < 0 ? 1 : -1); calDraw_(); } }, { passive: true });
+  calDraw_();
+  if (!CAL.d || Date.now() - CAL.at > 300000) api('cal_get').then(function (d) { CAL.d = d; CAL.at = Date.now(); calDraw_(); }).catch(function () { if (!CAL.d) { CAL.d = { today: calYmd_(new Date()), days: {} }; calDraw_(); } });
+}
 function weatherView() {
   sub('天気', '<div class="skel" style="height:160px"></div><div class="skel"></div>');
   var foot = '<div class="card"><h2>くわしい天気</h2><div class="links"><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=130000" target="_blank" rel="noopener">気象庁 天気予報(東京都)</a><a href="https://weathernews.jp/onebox/35.683/139.633/" target="_blank" rel="noopener">ウェザーニュース(浜田山)</a></div></div>';
