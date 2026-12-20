@@ -379,6 +379,8 @@ button.mi{cursor:pointer;min-height:32px}
 .tourb .th{font-size:34px;line-height:1;display:inline-block;animation:tourbn .7s infinite alternate}.tourb .tn{font-size:13px;opacity:.6;font-weight:600;margin-bottom:4px}
 .tourb .tb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tourb button{all:unset;cursor:pointer;box-sizing:border-box;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;background:#06c755;color:#fff;min-height:44px}.tourb button.q{background:#eee;color:#444}
 .chips.one{flex-wrap:nowrap;gap:4px}.chips.one button{flex:1 1 0;min-width:0;padding:9px 2px;font-size:13px;white-space:nowrap;text-align:center}.hsel{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff;margin:8px 0 0}
+.memofab{all:unset;box-sizing:border-box;position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:20px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:28px;text-align:center;line-height:54px;cursor:pointer;z-index:60}
+.memopop{position:fixed;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow:auto;z-index:61;box-shadow:0 8px 28px rgba(0,0,0,.3);margin:0!important}
 .memo{margin:0 0 12px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fffdf3}.memot{font-weight:800;font-size:16px;margin-bottom:6px}.memoi{border-top:1px dashed var(--line);padding:8px 0}.memotx{font-size:17px;line-height:1.6;word-break:break-all}
 .tsr{display:flex;gap:8px;margin:0 0 12px}.tsr input{flex:1;min-width:0;font-size:16px;padding:10px 12px;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;background:#fff}
 .tourb.sm{font-size:15px;line-height:1.45;padding:9px 11px;border-radius:14px;width:min(300px,calc(100vw - 24px))}.tourb.sm .tb{margin-top:7px;gap:6px}.tourb.sm button{padding:6px 11px;min-height:36px;font-size:14px;border-radius:10px}.tourb.sm .tn{font-size:12px;margin-bottom:2px}
@@ -1579,13 +1581,14 @@ function memoList_() {
 }
 function memoDraw_() {
   var box = $('#memobox'); if (!box) return;
-  var L = memoGet_(), h = '<div class="memot">📝メモ帳 <span class="small" style="font-weight:400">(この端末でのみ保存。書くと自動で保存。役員・田辺に共有も可)</span></div>';
+  var L = memoGet_(), h = '<div class="memot"><button type="button" id="memox" class="sbtn" aria-label="メモ帳を閉じる" style="float:right;min-height:36px;padding:0 12px">✕</button>📝メモ帳 <span class="small" style="font-weight:400">(この端末でのみ保存。書くと自動で保存。役員・田辺に共有も可)</span></div>';
   var oldTa = $('#memota'); if (!oldTa && !MEMO_EDIT_) MEMO_CUR_ = null;
   var cur = MEMO_EDIT_ ? (L.filter(function (m) { return m.id === MEMO_EDIT_; })[0] || { t: '' }).t : (oldTa ? oldTa.value : '');   // 新規は、書きかけを残す
   h += '<textarea id="memota" class="inp" rows="2" maxlength="500" placeholder="お好きなことをメモ書してください 例) 田中さんから山田さん　1-1-1" style="width:100%;box-sizing:border-box;font-size:17px;margin-top:4px">' + esc(cur) + '</textarea><div class="inrow" style="gap:8px;margin-top:6px">' +
     (MEMO_EDIT_ ? '<button type="button" class="btn" id="memosv" style="min-height:44px;flex:2 1 0;font-size:16px">保存</button><button type="button" class="sbtn" id="memocx" style="min-height:44px;flex:1 1 0">やめる</button>' : '<button type="button" class="btn" id="memonx" style="min-height:44px;flex:1 1 0;font-size:16px">＋ 次のメモ</button>') + '</div><div style="height:8px"></div><div id="memolist"></div>';
   box.innerHTML = h;
   var ta = $('#memota');
+  var mx = $('#memox'); if (mx) mx.onclick = function () { memoAuto_(); S.memoOpen = false; box.style.display = 'none'; var fb = $('#memofab'); if (fb) fb.style.display = ''; };
   ta.oninput = function () { if (MEMO_EDIT_) return; clearTimeout(MEMO_TM_); MEMO_TM_ = setTimeout(memoAuto_, 500); };
   ta.onblur = function () { memoAuto_(); };
   var nx = $('#memonx'); if (nx) nx.onclick = function () { memoAuto_(); MEMO_CUR_ = null; ta.value = ''; ta.focus(); toast('つぎのメモを書けます'); };
@@ -1611,9 +1614,9 @@ function homeView() {
   order.forEach(function (sec) {
     html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button><button type="button" id="tgb" class="gdb" aria-label="タグでボタンを探す">🔍 タグで探す</button></span>' : '') + '</div><div class="grid">' + sections[sec].map(function (m) {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
-    }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
+    }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<button type="button" id="memofab" class="memofab" aria-label="役員のメモ帳を開く">📝</button><div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-64 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-65 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -1625,6 +1628,8 @@ function homeView() {
   $('#hav').onclick = function () { go('icon'); };
   var de = $('#demoend'); if (de) de.onclick = demoEnd_;
   memoDraw_();
+  var mfb = $('#memofab'), mbx = $('#memobox');   // 役員のメモ帳: ふだんは小さい📝だけ。押すと開き、✕で閉じる
+  if (mfb && mbx) { var mshow = function (on) { S.memoOpen = on; mbx.style.display = on ? '' : 'none'; mfb.style.display = on ? 'none' : ''; }; mfb.onclick = function () { mshow(true); }; mshow(!!S.memoOpen); }
   var hr = $('#hrfr'); if (hr) hr.onclick = hardRefresh;
   var tq = $('#tgq'), tx = $('#tgx'), tsr = $('#tsrow'), tgm0 = $('#tgm'), gsx = document.querySelector('.sec.gsec');
   if (gsx && tsr) { gsx.insertAdjacentElement('afterend', tsr); tsr.insertAdjacentElement('afterend', tgm0); }   // 検索の欄は、「みんなのメニュー」の見出しのすぐ下に出す
