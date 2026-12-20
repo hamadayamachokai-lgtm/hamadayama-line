@@ -53,20 +53,19 @@ h1,h2,h3{margin:0;line-height:1.35}
 .hnt{font-size:14.5px;line-height:1.5;font-weight:600}.hni{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;min-width:52px}.hni svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hni small{font-size:10.5px;opacity:.85;white-space:nowrap}
 
 /* カード・ボタン */
-.cw{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:10px 8px;margin:0 0 14px;touch-action:pan-y}
-.cwh{display:flex;align-items:center;gap:6px;margin:0 0 8px}.cwh b{flex:1;text-align:center;font-size:15px}
-.cwh button{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:40px;height:40px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink,#222)}.cwh .cwm{font-size:13px;padding:0 10px}
-.cwg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.cwd{border:1px solid var(--line);border-radius:8px;padding:3px 1px;min-height:92px;text-align:center;background:#fff;overflow:hidden;cursor:pointer}
-.cwd.t{border:2px solid #e6c200;background:#fff8cc}.cwd.o{opacity:.45}.cwd.s{box-shadow:0 0 0 2px #4a7bd0}
-.cwd small{display:block;font-size:10px;color:var(--sub)}.cwd .n{font-size:12.5px;letter-spacing:-.5px;font-weight:800;display:block;line-height:1.2}
-.cwd.su .n,.cwd.su small:first-child{color:#d9363e}.cwd.sa .n,.cwd.sa small:first-child{color:#2f6fd0}
-.cwi{width:22px;height:22px;display:block;margin:1px auto 0}.cwt{font-size:10px;line-height:1.2;display:block}
-.cwc{display:block;margin:2px 1px 0;padding:1px 2px;border-radius:4px;font-size:9.5px;line-height:1.25;font-weight:700;word-break:break-all;background:#e6f2ff;color:#1d4f91}
-.cwc.of{background:#e7e9ff;color:#2b3a9a;cursor:pointer}.cwg.mo .cwc.of{background:#4a5bd0}.cwc.st{background:#fff0d6;color:#8a4b00}.cwc.q{background:#ffe3e3;color:#b02a30}
-.cwdt{margin:8px 2px 0;font-size:14px}.cwdt div{margin:3px 0}
-.cwg.mo .cwd{min-height:52px}.cwg.mo .n{font-size:15px;letter-spacing:0}.cwg.mo .cwc{height:6px;padding:0;font-size:0;margin:2px auto 0;width:6px;border-radius:50%;display:inline-block}
-.cwg.mo .cwc{width:8px;height:8px;margin:2px 1px 0;background:#4a7bd0}.cwg.mo .cwc.st{background:#f29a1d}.cwg.mo .cwc.q{background:#d9363e}.cwg.mo .cwcs{display:block;line-height:8px}.cwdw{font-size:11px;text-align:center;color:var(--sub);font-weight:700}
+.cw{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:10px 8px 12px;margin:0 0 14px;touch-action:pan-y}
+.cwh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.cwh b{flex:1;text-align:center;font-size:19px;color:#1d2a44;letter-spacing:.02em}
+.cwh button{border:2px solid #243457;background:transparent;border-radius:16px;min-width:44px;height:42px;font-size:22px;font-weight:800;line-height:1;cursor:pointer;color:#243457}.cwh .cwm{font-size:16px;padding:0 14px}
+.cwg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.cwd{border-radius:16px;padding:6px 0 5px;min-height:74px;text-align:center;cursor:pointer;overflow:hidden}
+.cwd.t{background:#fae068}.cwd.o{opacity:.4}.cwd.s{box-shadow:inset 0 0 0 2px #4a7bd0}
+.cwd small{display:block;font-size:13px;color:#555}.cwd .n{font-size:24px;font-weight:800;display:block;line-height:1.25;color:#222}
+.cwd.su .n,.cwd.su small:first-child{color:#c0392b}.cwd.sa .n,.cwd.sa small:first-child{color:#2c4fd0}
+.cwi{width:20px;height:20px;display:block;margin:0 auto}.cwq{display:block;font-size:10px;font-weight:700;color:#d9363e;line-height:1.2}
+.cwcs{display:block;height:10px;margin-top:3px;line-height:10px}.cwc{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 1px;background:#3b66e0}
+.cwc.of{background:#6a4bd0}.cwc.st{background:#f29a1d}.cwc.q{background:#d9363e}
+.cwdt{margin:10px 6px 0;font-size:14px}.cwdt div{margin:4px 0}
+.cwg.mo .cwd{min-height:54px;padding:4px 0}.cwg.mo .n{font-size:19px}.cwdw{font-size:12px;text-align:center;color:#555;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
 .card h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .card h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--red)}
@@ -1612,7 +1611,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-59 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-60 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2261,9 +2260,10 @@ function wkRoku_(ds) {
 }
 function wkCell_(ds, o) {
   var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
-  var q = (x.q || []).length ? (x.q[0].t.split(' ')[0] + ((x.q.length > 1) ? '他' : '')) : '', ev = (x.ev || []).length;
-  return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + (mo ? dt.getDate() : (dt.getMonth() + 1) + '/' + dt.getDate()) + '</span>' + (w && w.icon ? wi(w.icon, 'cwi') : '') +
-    (q ? '<span class="cwc q">' + esc(q) + '</span>' : '') + wkOf_(ds, mo) + (ev && mo ? '<span class="cwcs"><span class="cwc"></span></span>' : '') + '</div>';
+  var q = (x.q || []).length, ev = (x.ev || []).length, of = wkOfList_(ds).length;
+  var dots = (of ? '<span class="cwc of"></span>' : '') + (ev ? '<span class="cwc"></span>' : '') + (q && mo ? '<span class="cwc q"></span>' : '');
+  return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + dt.getDate() + '</span>' + (!mo && w && w.icon ? wi(w.icon, 'cwi') : '') +
+    (!mo && q ? '<span class="cwq">' + esc(x.q[0].t.split(' ')[0]) + '</span>' : '') + '<span class="cwcs">' + dots + '</span></div>';
 }
 function wkOfList_(ds) { return (WKC.o && WKC.o[ds]) || []; }
 function wkOf_(ds, mo) {   // 役員以上だけ: 役員の予定が、タグで出る。押すと「役員の予定」へ
@@ -2285,7 +2285,7 @@ function wkHtml_() {
   var td = wkDt_(wkTd_()), grid = '', title = '', i;
   if (!WKC.mon) {
     var st = new Date(td.getFullYear(), td.getMonth(), td.getDate() - td.getDay() + WKC.off * 7), en = new Date(st.getFullYear(), st.getMonth(), st.getDate() + 6);
-    title = (st.getMonth() + 1) + '/' + st.getDate() + '〜' + (en.getMonth() + 1) + '/' + en.getDate();
+    title = (st.getMonth() + 1) + '/' + st.getDate() + ' 〜 ' + (en.getMonth() + 1) + '/' + en.getDate();
     for (i = 0; i < 7; i++) grid += wkCell_(wkYmd_(new Date(st.getFullYear(), st.getMonth(), st.getDate() + i)), {});
     grid = '<div class="cwg">' + grid + '</div>';
   } else {
@@ -2298,7 +2298,7 @@ function wkHtml_() {
   var det = WKC.sel ? wkDetail_(WKC.sel) : '';
   var tg = '<button type="button" class="bkt" data-c="f" aria-expanded="' + !WKC.fold + '" style="margin:0 0 ' + (WKC.fold ? '0' : '8px') + '">📅 カレンダー ' + (WKC.fold ? '▸' : '▾') + '</button>';
   if (WKC.fold) return tg;
-  return tg + '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '1週間 ▴' : '1か月 ▾') + '</button></div>' + '<div id="wkg" style="touch-action:pan-y">' + grid + '</div>' + det +
+  return tg + '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div id="wkg" style="touch-action:pan-y">' + grid + '</div>' + det +
     (WKC.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
 }
 function wkDraw_() {
