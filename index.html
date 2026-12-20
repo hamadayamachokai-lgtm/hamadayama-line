@@ -1596,7 +1596,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261219-46 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-47 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2134,7 +2134,7 @@ function swView() {
   var draw = function (d) {
     var y = window.scrollY;
     var row = function (k, t, note, on, sm) { return '<div class="card swr' + (sm ? ' sm' : '') + '"><div class="swt"><b>' + esc(t) + '</b>' + (note ? '<div class="small">' + esc(note) + '</div>' : '') + '</div><button type="button" class="sws' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t) + '" data-sw="' + esc(k) + '"><i></i><span>' + (on ? 'ON' : 'OFF') + '</span></button></div>'; };
-    var h = row('sms', 'ピラティスの申込SMS', 'ONの間だけ、イベント情報のチラシに「SMSで申し込む」が出ます。定員になったらOFFにしてください。', d.sms);
+    var h = row('sms', 'SMSの申込(ぜんぶのチラシ)', 'ONにすると、これからのチラシ全部に「SMSで申し込む」が出ます。OFFで全部消えます。チラシごとの設定は、管理システムでできます。', d.sms);
     if (d.admin && !only) {
       h += row('report', '役員メニューの「事業報告・計画」', 'ONにすると、役員メニューに「事業報告・計画」のボタンが出ます。いまはOFF(非表示)です。', d.report);
       h += '<h2 class="hph" style="margin-top:18px">役員メニューに出すボタン</h2><p class="small" style="margin:0 2px 8px">ONにしたボタンは、役員メニューにも出ます。OFFは、管理者メニューだけです。</p>' + (d.back || []).map(function (x) { return row('back:' + x.key, x.label, '', x.on, 1); }).join('');
@@ -8832,8 +8832,6 @@ function faEdit(f) {
     '<div class="field"><label class="l" for="ftm">時間</label><input class="inp" id="ftm" maxlength="40" value="' + esc(f.time) + '"></div>' +
     '<div class="field"><label class="l" for="fp">場所</label><input class="inp" id="fp" maxlength="80" value="' + esc(f.place) + '"></div>' +
     '<div class="field"><label class="l" for="fn">備考</label><textarea class="inp" id="fn" maxlength="600" style="min-height:90px">' + esc(f.note) + '</textarea></div>' +
-    '<div class="field"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="fs"' + (f.sms ? ' checked' : '') + ' style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>「SMSで申し込む」ボタンを付ける</b><br><span class="small">文面は決まっています(町会 ' + SMS_TO_ + ' 宛て)。ボタンを出すかどうかは、役員メニューの「SMS」で決めます。</span></span></label></div>' +
-    '<div class="field"><label class="l" for="fsf">申込の開始日時(なければ、いつでも)</label><input class="inp" type="datetime-local" id="fsf" value="' + esc((f.smsFrom || '').replace(' ', 'T')) + '"></div><div class="field"><label class="l" for="fst">申込の終了日時(なければ、いつまでも)</label><input class="inp" type="datetime-local" id="fst" value="' + esc((f.smsTo || '').replace(' ', 'T')) + '"></div>' +
     '<div class="field"><label class="l" for="fu">関連URL(押すとそのままひらきます。なくてもOK)</label><input class="inp" id="fu" type="url" inputmode="url" maxlength="300" placeholder="https://" value="' + esc(f.url || '') + '"></div>' +
     (n ? '<div class="field"><label class="l" for="ff">チラシの写真(なしでもOK)</label><input type="file" id="ff" accept="image/*"></div>' : '') +
     '<div class="field"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">公開</span><div class="chips" id="fm"><button type="button" data-m="now" aria-pressed="' + (mode === 'now') + '">すぐ公開</button><button type="button" data-m="at" aria-pressed="' + (mode === 'at') + '">日時を決める</button></div><input class="inp" type="datetime-local" id="fa" style="margin-top:8px;' + (mode === 'at' ? '' : 'display:none') + '" value="' + esc(String(f.pub || '').replace(' ', 'T')) + '"></div>' +
@@ -8841,7 +8839,7 @@ function faEdit(f) {
     '<button class="btn" id="fsv" type="button">' + (n ? '登録する' : '保存する') + '</button>' + (n ? '' : '<div style="height:10px"></div><button class="btn ghost" id="fdl" type="button">このチラシを削除する</button>') + '</div>', 'a_flyer');
   Array.prototype.forEach.call(document.querySelectorAll('#fm button'), function (b) { b.onclick = function () { mode = b.dataset.m; Array.prototype.forEach.call(document.querySelectorAll('#fm button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#fa').style.display = mode === 'at' ? '' : 'none'; }; });
   $('#fsv').onclick = function () {
-    var b = $('#fsv'), req = { id: f.id, title: $('#ft').value, date: $('#fd').value, time: $('#ftm').value, place: $('#fp').value, note: $('#fn').value, url: $('#fu').value, sms: $('#fs').checked ? '1' : '', smsFrom: $('#fsf').value, smsTo: $('#fst').value, mode: mode, pubAt: $('#fa').value, notify: $('#fnt').checked }, file = n && $('#ff').files[0];
+    var b = $('#fsv'), req = { id: f.id, title: $('#ft').value, date: $('#fd').value, time: $('#ftm').value, place: $('#fp').value, note: $('#fn').value, url: $('#fu').value, mode: mode, pubAt: $('#fa').value, notify: $('#fnt').checked }, file = n && $('#ff').files[0];
     b.disabled = true;
     (file ? shrinkImage(file, 1600) : Promise.resolve('')).then(function (data) { if (data) req.data = data; return api('a_flyer_save', req); }).then(function (r) { toast(r.message); FA.d = r; faDraw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
