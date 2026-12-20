@@ -967,7 +967,7 @@ function tagNorm_(t) { return String(t || '').normalize('NFKC').toLowerCase().re
 function tagWords_(q) { return String(q || '').split(/[\s#＃、,]+/).map(tagNorm_).filter(Boolean); }
 /** そのボタンが、検索ワードのどれかに合うか */
 function tagHit_(k, words) { var hay = tagList_(k).map(tagNorm_).concat([tagNorm_(LABEL[k] || '')]); return words.some(function (w) { return hay.some(function (h) { return h.indexOf(w) >= 0; }); }); }
-var SECTION = { common: 'みんなのメニュー', officer: '役員専用(役員だけに表示)', admin: '管理者専用' };
+var SECTION = { common: 'みんなのメニュー', officer: '役員専用', admin: '管理者専用' };
 
 /* ---------- 通信 ---------- */
 /** メンテナンス中: 全画面で止めて、案内を出す(管理者は、ここに来ない) */
@@ -1597,7 +1597,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-50 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-52 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2136,18 +2136,18 @@ function swView() {
     var y = window.scrollY;
     var row = function (k, t, note, on, sm) { return '<div class="card swr' + (sm ? ' sm' : '') + '"><div class="swt"><b>' + esc(t) + '</b>' + (note ? '<div class="small">' + esc(note) + '</div>' : '') + '</div><button type="button" class="sws' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t) + '" data-sw="' + esc(k) + '"><i></i><span>' + (on ? 'ON' : 'OFF') + '</span></button></div>'; };
     var fl = d.fly || [], nAct = fl.filter(function (x) { return x.act; }).length;
-    var h = '<div class="card"><b style="font-size:17px">SMSで申し込むボタン</b><div class="small" style="margin:2px 0 10px">チラシごとに、出す・出さないを決めます。赤く光っているのは、いま受付中のものです。</div>' +
+    var h = '<div class="card"><b style="font-size:17px">SMSで申し込むボタン</b><div style="height:8px"></div>' +
       '<div class="smb"><button type="button" class="btn" data-fm="allon">全部を強制的に ON</button><button type="button" class="btn ghost" data-fm="alloff">全部を強制的に OFF</button></div>' +
       '<button type="button" class="btn ghost" style="margin-top:8px"' + (nAct ? '' : ' disabled') + ' data-fm="activeoff">いま受付中のもの(' + nAct + '件)を OFF</button></div>' +
       (fl.length ? fl.map(function (x) {
         return '<div class="card smi' + (x.act ? ' glow' : '') + '"><div class="swt"><b>' + esc(x.title) + '</b><div class="small">' + esc(String(x.date).replace(/-/g, '/')) + '</div>' +
-          '<div class="small" style="margin-top:6px">⏱ この日時になると、自動でONになります ' + (x.from ? (x.sms ? '' : '') : '(指定なし)') + '<br><input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '"></div></div>' +
+          '<div class="small" style="margin-top:6px">⏱ ' + (x.from ? '' : '(指定なし)') + '<br><input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '"></div></div>' +
           '<button type="button" class="sws' + (x.sms ? ' on' : '') + '" role="switch" aria-checked="' + (x.sms ? 'true' : 'false') + '" aria-label="' + esc(x.title) + '" data-fsw="' + esc(x.id) + '"><i></i><span>' + (x.sms ? 'ON' : 'OFF') + '</span></button></div>';
       }).join('') : '<div class="card"><p class="small">これからのイベントチラシは、ありません。</p></div>');
     if (d.admin && !only) {
-      h += row('report', '役員メニューの「事業報告・計画」', 'ONにすると、役員メニューに「事業報告・計画」のボタンが出ます。いまはOFF(非表示)です。', d.report);
-      h += '<h2 class="hph" style="margin-top:18px">役員メニューに出すボタン</h2><p class="small" style="margin:0 2px 8px">ONにしたボタンは、役員メニューにも出ます。OFFは、管理者メニューだけです。</p>' + (d.back || []).map(function (x) { return row('back:' + x.key, x.label, '', x.on, 1); }).join('');
-      h += '<h2 class="hph" style="margin-top:18px">役員必須ボタン</h2><p class="small" style="margin:0 2px 8px">ONにしたボタンは、役員のホームの「クイック操作」に、必ず置かれます。</p>' + (d.must || []).map(function (x) { return row('must:' + x.key, x.label, '', x.on, 1); }).join('');
+      h += row('report', '役員メニューの「事業報告・計画」', '', d.report);
+      h += '<h2 class="hph" style="margin-top:18px">役員メニューに出すボタン</h2>' + (d.back || []).map(function (x) { return row('back:' + x.key, x.label, '', x.on, 1); }).join('');
+      h += '<h2 class="hph" style="margin-top:18px">役員必須ボタン</h2>' + (d.must || []).map(function (x) { return row('must:' + x.key, x.label, '', x.on, 1); }).join('');
     }
     box().innerHTML = h; window.scrollTo(0, y);
     var fcall = function (req, msg, b) { api('sw_fly', req).then(function (r) { toast(msg); draw(r); }).catch(function (e) { toast(e.message); if (b) b.disabled = false; }); };
@@ -2259,7 +2259,7 @@ function officerView() {
   var tiles = tpOrdered_(S.me.menu.filter(function (m) { return (m.section === 'officer' || m.section === 'admin') && LABEL[m.key]; })).filter(function (m) { return tpH.indexOf(m.key) < 0 || m.key === 'a_admin'; });
   sub('役員専用', '<div class="grid" style="grid-template-columns:repeat(2,1fr)">' + tiles.map(function (m) {
     return '<button class="tile officer' + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.ready ? '' : ' soon') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
-  }).join('') + '</div><p class="muted" style="margin:14px 4px">このメニューは、役員の方だけに表示されます。</p>');
+  }).join('') + '</div>');
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
 }
 
@@ -2512,7 +2512,7 @@ function unpaidView() {
     if (U.pre) { U.dist = U.pre.dist; U.grp = U.pre.grp; U.pre = null; }
     var ds = []; d.groups.forEach(function (g) { if (ds.indexOf(g.district) < 0) ds.push(g.district); });
     var left = 0, all = 0; d.groups.forEach(function (g) { all += g.members.length; left += g.members.length - g.paid; });
-    sub('未納者', '<div class="card"><h2>' + d.year + '年度 現金回収</h2><div class="big" id="ucnt"></div><p class="muted" style="margin:4px 0 0">現金回収の方のうち、未納の方です(対象外の方は含みません)</p></div>' +
+    sub('未納者', '<div class="card"><h2>' + d.year + '年度 現金回収</h2><div class="big" id="ucnt"></div></div>' +
       '<div class="card" style="padding:10px"><div class="qwrap"><input id="uq" class="inp" type="text" autocomplete="off" placeholder="🔍 名前・住所で探す" aria-label="名前・住所で探す" style="width:100%;box-sizing:border-box;padding-right:44px"><button type="button" class="qx" id="uqx" aria-label="検索の文字を、すべて消す" hidden>✕</button></div></div>' +
       '<div class="seg" id="useg"><button data-s="unpaid" aria-pressed="true">未納のみ</button>' + (U.onlyNow ? '' : '<button data-s="all" aria-pressed="false">納入済みも表示</button>') + '<button data-s="leave" aria-pressed="false">休会・退会者</button></div>' +
       '<div class="chips one" id="uchips"><button data-d="" aria-pressed="' + (!U.dist) + '">すべて</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="' + (U.dist === x) + '">' + esc(x) + '</button>'; }).join('') + '</div><select id="uhead" class="hsel" aria-label="回覧元名で探す"></select><div id="ugrp"></div><div id="ulist"></div>', U.from);
@@ -2788,7 +2788,7 @@ function chgView() {
         $('#chform').innerHTML = '<div class="card"><h2>新しい回覧元: ' + esc(m.name) + ' 様</h2>' +
           '<label class="muted" for="chaddr">住所(登録ずみ。まちがいがあれば直してください)</label><input id="chaddr" value="' + esc(m.address) + '" autocomplete="off" style="width:100%;font-size:18px;padding:10px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px;margin:4px 0 12px">' +
           '<label class="muted" for="chnote">連絡事項(なくてもOK)</label><textarea id="chnote" rows="3" maxlength="300" placeholder="例: 12月から交代します。電話は…" style="width:100%;font-size:17px;padding:10px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px;margin:4px 0 12px;font-family:inherit"></textarea>' +
-          '<button class="btn" id="chgo">この内容で変更する</button><p class="small" style="margin:8px 2px 0">押すと、スプレッドシートの回覧元・会員状況・交代日・前任者が書き換わります。</p></div>';
+          '<button class="btn" id="chgo">この内容で変更する</button></div>';
         $('#chgo').onclick = function () {
           if (CH.busy) return;
           var addr = $('#chaddr').value.trim(), note = $('#chnote').value.trim();
@@ -2814,7 +2814,7 @@ function scanView() {
   sub('QR スキャン', '<div class="seg" id="smode">' + Object.keys(MODE_LABEL).map(function (k) { return '<button data-m="' + k + '" aria-pressed="' + (SC.mode === k) + '">' + MODE_LABEL[k] + '</button>'; }).join('') + '</div>' +
     '<p class="muted" id="shint" style="margin:0 4px 12px"></p>' +
     (can ? '<button class="btn" id="sgo">' + svg('o_checkin').replace('<svg', '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"') + 'QRを読み取る(LINE)</button><div style="height:8px"></div>' : '') +
-    '<button class="btn ' + (can ? 'ghost' : '') + '" id="sgo2">📷 カメラで読み取る(この画面)</button><div id="shost" style="margin-top:8px"></div><p class="small" style="margin:6px 4px 0">QRスキャナーをお持ちなら、下の入力欄に読み取るだけでも受付できます。</p>' +
+    '<button class="btn ' + (can ? 'ghost' : '') + '" id="sgo2">📷 カメラで読み取る(この画面)</button><div id="shost" style="margin-top:8px"></div>' +
     '<button class="btn ghost" id="sgl" style="margin-top:10px">📋 読込済み一覧(受取の修正)</button>' + '<div class="card" style="margin-top:14px"><h2>会員コードを入力</h2><div class="inrow"><input id="scode" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="例: K7M2Q9XT" aria-label="会員コード"><button class="sbtn fill" id="sok">確認</button></div></div><div id="sres"></div>' +
     '', 'o_scan');
   function hint() { $('#shint').textContent = MODE_HINT[SC.mode]; }
@@ -3485,12 +3485,12 @@ function feePdfDraw() {
 var JN = { name: '', dist: '', addr: '', mode: 'A', sel: 0, near: null, seq: 0, busy: false, paid: false };
 var JN_DISTS = ['1丁目', '2丁目', '3丁目', '4丁目', '永福町'];
 function joinView() {
-  sub('町会加入', '<div class="card"><p class="muted" style="margin:0 0 10px">入会される方に端末をお渡しして、ご自分で入力してもらう画面です。</p>' +
+  sub('町会加入', '<div class="card">' +
     '<label style="display:block;margin:0 0 12px;font-weight:700">お名前 *<input id="jn_name" autocomplete="off" maxlength="40" style="font-size:20px;width:100%;box-sizing:border-box;margin-top:4px" value="' + esc(JN.name) + '"></label>' +
     '<label style="display:block;margin:0 0 12px;font-weight:700">丁目 *<select id="jn_dist" style="font-size:20px;width:100%;box-sizing:border-box;margin-top:4px"><option value="">選んでください</option>' + JN_DISTS.map(function (d) { return '<option' + (JN.dist === d ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></label>' +
     '<label style="display:block;margin:0 0 12px;font-weight:700">住所(番地) *<input id="jn_addr" autocomplete="off" maxlength="40" placeholder="例 3-4-6" style="font-size:20px;width:100%;box-sizing:border-box;margin-top:4px" value="' + esc(JN.addr) + '"></label>' +
     '<h2 style="margin:14px 0 6px">回覧元(班)の選び方</h2><div class="seg" id="jn_mode"><button data-m="A" aria-pressed="' + (JN.mode === 'A') + '">A 単独班</button><button data-m="B" aria-pressed="' + (JN.mode === 'B') + '">B 今の班に入る</button></div>' +
-    '<div id="jn_near" class="small" style="margin:10px 0"></div>' + '<label style="display:block;margin:12px 0;padding:10px 12px;border:2px solid #d9a21b;border-radius:10px;background:#fff8e1;font-weight:700;font-size:17px"><input type="checkbox" id="jn_paid"' + (JN.paid ? ' checked' : '') + ' style="width:22px;height:22px;vertical-align:middle"> 町会費を回収した<div class="small" style="font-weight:400">チェックがないと「今年の未納」として登録されます(町会費の回収は6〜7月、8月に確認し、9月1日に確定します)。</div></label>' + '<button class="btn" id="jn_go">この内容で確定する</button></div><div id="jn_done"></div>', 'o_join');
+    '<div id="jn_near" class="small" style="margin:10px 0"></div>' + '<label style="display:block;margin:12px 0;padding:10px 12px;border:2px solid #d9a21b;border-radius:10px;background:#fff8e1;font-weight:700;font-size:17px"><input type="checkbox" id="jn_paid"' + (JN.paid ? ' checked' : '') + ' style="width:22px;height:22px;vertical-align:middle"> 町会費を回収した</label>' + '<button class="btn" id="jn_go">この内容で確定する</button></div><div id="jn_done"></div>', 'o_join');
   $('#jn_paid').onchange = function () { JN.paid = this.checked; };
   $('#jn_name').oninput = function () { JN.name = this.value; };
   $('#jn_dist').onchange = function () { JN.dist = this.value; JN.sel = 0; near(); };
@@ -3531,7 +3531,7 @@ function joinView() {
       JN.busy = false; JN.name = ''; JN.addr = ''; JN.near = null; JN.sel = 0; JN.paid = false;
       $('#view').innerHTML = '<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:52px">🎉</div><h2 style="margin:6px 0">ご加入ありがとうございます</h2><p style="font-size:18px;margin:6px 0"><b>' + esc(name) + '</b> 様</p><p>' + (r.note ? esc(r.note) : '申込を受け付けました。会員名簿への登録は、管理システムで自動で行います(数分以内)。') + '</p>' +
         '<p style="margin:14px 0 6px;font-weight:700">続けて、お菓子・演芸会の申込もできます</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="jn_a1" style="width:auto;padding:12px 18px">祭礼に申し込む</button><button class="btn" id="jn_a2" style="width:auto;padding:12px 18px">演芸会に申し込む</button></div><div id="jn_af" style="text-align:left;margin-top:12px"></div>' +
-        '<p class="muted">この端末は、役員の方にお返しください。</p><button class="btn ghost" id="jn_next">次の方の入力へ</button></div>';
+        '<button class="btn ghost" id="jn_next">次の方の入力へ</button></div>';
       $('#jn_next').onclick = function () { joinView(); };
       $('#jn_a1').onclick = function () { applyForm(r.id, name, '祭礼'); };
       $('#jn_a2').onclick = function () { applyForm(r.id, name, '演芸会'); };
@@ -3561,7 +3561,7 @@ function applyForm(id, name, ev) {
 var RL = { ev: '', q: '' };
 function recvListView() {
   sub('読込済み一覧', '<div class="seg" id="rlev">' + [['', 'すべて'], ['祭礼', '祭礼'], ['演芸会', '演芸会']].map(function (x) { return '<button data-e="' + x[0] + '" aria-pressed="' + (RL.ev === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-    '<p class="muted" style="margin:0 4px 8px">受け取り済み(QR読込・検索・受付画面)の方を、新しい順に並べています。間違えたときは「受取を取り消す」を押すと、未受取に戻ります。</p>' +
+    '' +
     '<div class="inrow" style="margin:0 0 10px"><input id="rlq" placeholder="名前で絞り込み" aria-label="絞り込み" value="' + esc(RL.q) + '"><button class="sbtn" id="rlre">更新</button></div><div id="rlbox"><div class="card"><div class="skel" style="height:120px"></div></div></div>', 'o_recvlist');
   var data = null;
   function draw() {
@@ -3591,7 +3591,7 @@ function recvListView() {
   load();
 }
 function searchView() {
-  sub('QR 検索', '<div class="card"><p class="muted" style="margin:0 0 8px">会員氏名・住所・メールアドレス・申込者名・お子様名・会員番号などの一部で探せます(空白で区切ると、すべてを含む方を探します)。祭礼・演芸会の今年度の申込が対象です。</p><div class="inrow"><input id="fq" autocomplete="off" placeholder="例: 田中 浜田山1" aria-label="検索"><button class="sbtn fill" id="fok">探す</button></div></div><div id="fres"></div>', 'o_scan');
+  sub('QR 検索', '<div class="card"><div class="inrow"><input id="fq" autocomplete="off" placeholder="例: 田中 浜田山1" aria-label="検索"><button class="sbtn fill" id="fok">探す</button></div></div><div id="fres"></div>', 'o_scan');
   function go1() {
     var q = $('#fq').value.trim(); if (!q) return toast('探したい言葉を入れてください');
     $('#fres').innerHTML = '<div class="card"><div class="skel" style="height:80px"></div></div>';
@@ -3601,7 +3601,7 @@ function searchView() {
         all = all.concat(g.apps);
         return '<div class="card scanres ' + (g.apps.length ? 'good' : 'warn') + '"><div class="nm" style="font-size:18px;font-weight:700">' + esc(g.memberName) + ' 様</div><div class="muted">' + esc([g.district, g.group && g.group + '班', g.memberNo, g.address].filter(Boolean).join(' ・ ')) + '</div>' +
           (g.apps.length ? appRowsHtml(g.apps, false) : '<p style="margin:8px 0 0"><b>今年度の申込は見つかりません。</b></p>') + '</div>';
-      }).join('') : '<div class="card scanres warn"><b>該当する方がいません</b><p class="muted">言葉を短くすると見つかることがあります。</p></div>';
+      }).join('') : '<div class="card scanres warn"><b>該当する方がいません</b></div>';
       bindRecv($('#fres'), all, '検索', go1);
     }).catch(function (e) { $('#fres').innerHTML = '<div class="card scanres warn"><b>探せませんでした</b><p>' + esc(e.message) + '</p></div>'; });
   }
@@ -4865,11 +4865,11 @@ function mysResult(r) {
 function imgAdminView() {
   sub('画像アップ', '<div class="skel" style="height:300px"></div>', 'officer');
   api('a_img_list').then(function (d) {
-    var h = '<p class="muted" style="margin:0 4px 12px">登録した画像は、ゲーム中にランダムで表示されます。何も登録していないときは、標準の画像を使います。画像をタップすると、有効/無効を切り替えます。</p>';
+    var h = '';
     var hl = d.hundred || [];
     h += '<div class="card"><h2>🎮 100万円ゲーム: トップ画像</h2><div class="thumbs">' + hl.map(function (x) { return '<button data-id="' + esc(x.id) + '" aria-label="画像 タップで無効にする"><img src="' + esc(x.url) + '" alt="" referrerpolicy="no-referrer"></button>'; }).join('') + '</div><p class="muted" style="margin:6px 0 8px">' + hl.length + '枚(いちばん新しい1枚が表示されます。タップで無効にできます)</p><label class="sbtn" style="cursor:pointer">＋ 画像を追加<input type="file" accept="image/*" hidden data-p="100万円ゲーム" data-u="トップ"></label></div>';
     var bs = d.busho || [];
-    var hb = '<div class="card"><h2>🗺️ すごろく 国取り(中国): 武将の画像</h2><p class="muted" style="margin:0 0 6px">中国の陣地に立つ武将の画像です。登録がなければ標準の絵を使います。</p>' + bs.map(function (b) { return '<div style="margin-top:8px"><b>' + esc(b.name) + '</b> <span class="muted">' + b.list.length + '枚</span><div class="thumbs">' + b.list.map(function (x) { return '<button data-id="' + esc(x.id) + '" aria-label="画像 タップで無効にする"><img src="' + esc(x.url) + '" alt="" referrerpolicy="no-referrer"></button>'; }).join('') + '</div><label class="sbtn" style="cursor:pointer">＋ 画像を追加<input type="file" accept="image/*" hidden data-p="' + esc(b.name) + '" data-u="陣地"></label></div>'; }).join('') + '</div>';
+    var hb = '<div class="card"><h2>🗺️ すごろく 国取り(中国): 武将の画像</h2>' + bs.map(function (b) { return '<div style="margin-top:8px"><b>' + esc(b.name) + '</b> <span class="muted">' + b.list.length + '枚</span><div class="thumbs">' + b.list.map(function (x) { return '<button data-id="' + esc(x.id) + '" aria-label="画像 タップで無効にする"><img src="' + esc(x.url) + '" alt="" referrerpolicy="no-referrer"></button>'; }).join('') + '</div><label class="sbtn" style="cursor:pointer">＋ 画像を追加<input type="file" accept="image/*" hidden data-p="' + esc(b.name) + '" data-u="陣地"></label></div>'; }).join('') + '</div>';
     h += hb;
     d.people.forEach(function (p) {
       function sec(label, key, purpose) {
@@ -7220,7 +7220,7 @@ function numView() {
     var man = '<div class="card"><h2>手で入れた数字 <span class="tg">' + d.year + '年</span></h2>' + (d.manual.length ? d.manual.map(function (m) {
       return '<div class="nmr"><span><b>' + esc(m.group) + '</b> ' + esc(m.label) + (m.note ? '<br><span class="small">' + esc(m.note) + '</span>' : '') + '</span><span><b>' + esc(m.value) + '</b> ' + esc(m.unit) + '<br><button type="button" class="bq" data-ne="' + esc(m.id) + '">直す</button> <button type="button" class="bq" data-nd="' + esc(m.id) + '">削除</button></span></div>';
     }).join('') : '<p class="muted" style="margin:0">まだありません。下の「＋ 数字を手で追加」から入れられます。</p>') + '</div>';
-    sub('数値管理', yb + '<p class="pbsm" style="text-align:left;margin:0 2px 8px">自動で集計できる数字は、いつも最新になります。足りない数字は、手で追加できます。</p>' + auto + man + form, 'officer');
+    sub('数値管理', yb + '' + auto + man + form, 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('[data-ny]'), function (b) { b.onclick = function () { NM.year = +b.dataset.ny; NM.d = null; NM.edit = null; load(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.nmin'), function (inp) {
       var sl = inp.closest('.nmr').nextElementSibling.querySelector('.sld');
@@ -7403,11 +7403,11 @@ function paperView() {
   }
   function top(msg) {
     PP.cand = null; PP.sel = null; liveStop_();
-    sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px">紙の申込書を、写真に撮ってください。<b>印刷されている回覧元の名前</b>から、どの班の申込かを判定します。回覧元が交代していても、班の方の名前から班を探します。<br><span class="small">写真は、まとめて何枚でも選べます(1枚ずつ、つづけて登録できます)。</span></p>' +
+    sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px">紙の申込書を、写真に撮ってください。<b>印刷されている回覧元の名前</b>から、どの班の申込かを判定します。回覧元が交代していても、班の方の名前から班を探します。<br></p>' +
       '<button type="button" class="btn" id="pplive" style="display:block;width:100%">🎥 カメラで連続スキャン(ピントが合ったら自動)</button><div id="pplivebox" style="margin-top:8px"></div>' +
       '<label class="btn ghost" for="ppf" style="display:block;text-align:center;cursor:pointer;margin-top:8px">📷 写真を撮る・選ぶ(何枚でも)</label><input type="file" id="ppf" accept="image/*" multiple hidden>' +
       '<div id="ppst" class="small" style="margin-top:8px">' + (msg || (PP.done ? 'このあと、' + PP.done + '件 登録しました。つづけて、次の申込書をどうぞ。' : '')) + '</div></div>' +
-      '<div class="card"><h2>写真がうまくいかないとき</h2><p class="muted" style="margin:0 0 6px">回覧元や班の方の名前を打って探せます</p><div style="display:flex;gap:8px"><input class="inp" id="ppq" maxlength="30" placeholder="名前(一部でOK)" style="flex:1"><button class="btn" id="ppqb" type="button" style="width:auto;padding:0 16px">探す</button></div></div>', 'officer');
+      '<div class="card"><h2>写真がうまくいかないとき</h2><div style="display:flex;gap:8px"><input class="inp" id="ppq" maxlength="30" placeholder="名前(一部でOK)" style="flex:1"><button class="btn" id="ppqb" type="button" style="width:auto;padding:0 16px">探す</button></div></div>', 'officer');
     $('#ppf').onchange = function () { var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length) return; PP.q = fs; nextInQueue(); };
     /* カメラで連続スキャン: 申込書を映す → ピントが合うと自動で読む → 班の候補 → 登録 → 自動でカメラにもどる */
     function startLive() {
@@ -7429,7 +7429,7 @@ function paperView() {
     var h = list.length ? list.map(function (c, i) {
       return '<button type="button" class="ppc" data-i="' + i + '" style="display:block;width:100%;text-align:left"><b>' + esc(c.district) + ' ' + esc(c.group) + '班</b>' + (c.head ? ' (いまの回覧元: ' + esc(c.head) + ' さん)' : '') + ' <span class="tg' + (c.via === 'head' ? ' ok' : '') + '">' + esc(VIA[c.via] || '') + '</span><br><span class="small">' + esc(c.address || '') + (c.score < 100 ? ' ・ 似ている度 ' + c.score + '%' : '') + '</span>' + (c.note ? '<br><span class="small" style="color:#b45309">' + esc(c.note) + '</span>' : '') + '</button>';
     }).join('') : '<p class="muted" style="margin:0">班が、写真から見つかりませんでした。写真を撮りなおすか、名前を打って探してください。</p>';
-    sub('紙申込登録', (PP.q.length ? '<div class="card small">この次に ' + PP.q.length + '枚 読み取りを待っています。</div>' : '') + '<div class="card"><h2>どの班ですか?</h2><p class="muted" style="margin:0 0 8px">合っている班を押してください(近い順)。</p>' + h + '</div>' +
+    sub('紙申込登録', (PP.q.length ? '<div class="card small">この次に ' + PP.q.length + '枚 読み取りを待っています。</div>' : '') + '<div class="card"><h2>どの班ですか?</h2>' + h + '</div>' +
       (text ? '<details class="card"><summary class="small">写真から読み取った文字(確認用)</summary><div class="small" style="white-space:pre-wrap;margin-top:6px">' + esc(text) + '</div></details>' : '') + '<button class="btn ghost" id="ppbk" type="button">' + (PP.q.length ? 'この写真はとばす' : 'もどる') + '</button>', 'officer');
     $('#ppbk').onclick = function () { if (!nextInQueue()) top(''); };
     Array.prototype.forEach.call(document.querySelectorAll('.ppc'), function (b) { b.onclick = function () { PP.sel = PP.cand[+b.dataset.i]; pick(); }; });
@@ -7441,7 +7441,7 @@ function paperView() {
         '<div class="ppx" id="ppx' + i + '" style="' + (m.inText ? '' : 'display:none;') + 'margin:4px 0 2px 28px"><span class="small">個数</span> <input class="inp ppu" data-i="' + i + '" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block"> <input class="inp ppn" data-i="' + i + '" maxlength="60" placeholder="同じ世帯の追加の名前(あれば)" style="width:60%;display:inline-block"></div></div>';
     }).join('') +
       '<div class="hcrow" style="display:block"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ppunk"><span><b>この班の方(お名前は わからない)</b></span></label><div id="ppxu" style="display:none;margin:4px 0 2px 28px"><span class="small">個数</span> <input class="inp" id="ppuu" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block"></div></div>';
-    sub('紙申込登録', '<div class="card"><h2>' + esc(c.district) + ' ' + esc(c.group) + '班' + (c.head ? '(回覧元: ' + esc(c.head) + ')' : '') + '</h2><p class="muted" style="margin:0 0 6px">申込した方に、チェックを入れてください(何人でも)。' + (any ? '写真に名前があった方には、先に印をつけています。' : '') + '<br><span class="small">※ 印刷の回覧元名は、配ったときの名前です。いまの回覧元とちがっても、班にいる方なら大丈夫です。</span></p><div id="ppl">' + rows + '</div></div>' +
+    sub('紙申込登録', '<div class="card"><h2>' + esc(c.district) + ' ' + esc(c.group) + '班' + (c.head ? '(回覧元: ' + esc(c.head) + ')' : '') + '</h2><p class="muted" style="margin:0 0 6px">申込した方に、チェックを入れてください(何人でも)。' + (any ? '写真に名前があった方には、先に印をつけています。' : '') + '<br></p><div id="ppl">' + rows + '</div></div>' +
       '<div class="card"><label class="muted" for="ppo">メモ(なくてもOK)</label><input class="inp" id="ppo" maxlength="100">' +
       '<button class="btn" id="ppgo" type="button" style="margin-top:10px">チェックした方を登録する</button><button class="btn ghost" id="ppbk" type="button" style="margin-top:8px">もどる</button></div>', 'officer');
     $('#ppbk').onclick = function () { cands(PP.cand, ''); };
@@ -7562,7 +7562,7 @@ function kuchiView() {
       var st = '';
       if (d.all) return '<div class="card kcy"><h2>' + y.year + '年</h2><div class="kcl">口コミ ' + y.posts.length + '件</div>' + kcAvg(y.posts) + (y.posts.length ? y.posts.map(function (p, i) { return kcReview(p, i, p.kind, 1); }).join('') : '<p class="muted" style="margin:4px 0 0">まだありません</p>') + '</div>';
       if (y.stat) st = (y.date ? '<div class="small" style="margin-bottom:4px">イベント日: ' + esc(y.date) + '</div>' : '') + '<div class="kcst"><b>' + y.stat.apply + '</b>人申込　<b>' + y.stat.received + '</b>人受取　' + (y.stat.prepared == null ? '準備数 未入力' : '<b>' + y.stat.prepared + '</b>個準備') + '</div>';
-      else if (d.peopleEdit && y.rounds) st = '<div class="small" style="margin-bottom:4px">年4回。回ごとに、参加人数と開催日を入れてください(開催日から1週間、会員の「掲示板・口コミ」が光ります)</div>' + y.rounds.map(function (q) {
+      else if (d.peopleEdit && y.rounds) st = '' + y.rounds.map(function (q) {
         return '<div class="kcrd"><b>第' + q.n + '回</b><input class="inp kcn" inputmode="numeric" maxlength="5" data-y="' + y.year + '" data-r="' + q.n + '" value="' + (q.people == null ? '' : q.people) + '" placeholder="人数" aria-label="第' + q.n + '回の参加人数">人<input class="inp kcd" type="date" data-y="' + y.year + '" data-r="' + q.n + '" value="' + esc(q.date || '') + '" aria-label="第' + q.n + '回の開催日"></div>';
       }).join('') + '<div class="kcst">年間 合計 <b>' + (y.people == null ? 0 : y.people) + '</b> 人</div><div style="margin:6px 0 2px">' + sldHtml('data-y="' + y.year + '" data-all="1"') + '</div>';
       else if (d.peopleEdit) st = '<div class="kcst"><input class="inp kcn" inputmode="numeric" maxlength="5" data-y="' + y.year + '" value="' + (y.people == null ? '' : y.people) + '" placeholder="人数" aria-label="' + y.year + '年の参加人数"> 人参加 </div><div class="kcst"><label class="small" for="kcd' + y.year + '">イベント日(この日から1週間、会員の「掲示板・口コミ」が光ります)</label><input class="inp kcd" type="date" id="kcd' + y.year + '" data-y="' + y.year + '" value="' + esc(y.date || '') + '"></div><div style="margin:6px 0 2px">' + sldHtml('data-y="' + y.year + '"') + '</div>';
@@ -7573,7 +7573,7 @@ function kuchiView() {
         }).join('') + (function () { var o = y.posts.filter(function (p) { return !p.round; }); return o.length ? '<div class="kcrh">回の指定なし(以前の口コミ) ・ ' + o.length + '件</div>' + o.map(function (p, i) { return kcReview(p, i, KC.kind); }).join('') : ''; })()
         : (y.posts.length ? y.posts.map(function (p, i) { return kcReview(p, i, KC.kind); }).join('') : '<p class="muted" style="margin:4px 0 0">まだありません</p>')) + '</div>';
     }).join('');
-    sub('各種口コミ', bar + '<p class="pbsm" style="text-align:left;margin:0 2px 8px">投稿者は「○丁目会員様」とだけ表示されます(お名前は出ません)。返信はできません。</p>' + body, 'officer');
+    sub('各種口コミ', bar + '' + body, 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('[data-kc]'), function (b) { b.onclick = function () { KC.kind = b.dataset.kc; KC.d = null; load(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.kcy .sld'), function (b) {
       sldBind(b, function () {
@@ -7642,7 +7642,7 @@ function todokeView() {
     var openN = items.filter(function (z) { return z.status !== '変更済'; }).length;
     try { if (S.me) { S.me.badges = Object.assign({}, S.me.badges, { o_circlog: openN }); } } catch (e) { }
     sub('田辺に依頼', '<div class="seg" id="tdseg">' + ['届け出', '状況', '変更済'].map(function (x) { return '<button type="button" data-t="' + x + '" aria-pressed="' + (tb === x) + '" style="font-size:17px;padding:12px 4px">' + x + (x === '状況' && openN ? ' ' + openN : '') + '</button>'; }).join('') + '</div>' +
-      (tb === '届け出' ? '<div class="card"><p style="margin:0 0 10px;font-size:17px;line-height:1.7">田辺が入力や変更の対応をしますので、項目を選んで、内容を書いてください。</p>' +
+      (tb === '届け出' ? '<div class="card">' +
       '<label style="font-weight:800;font-size:17px">① 何の届け出ですか?</label><select id="tdt" class="hsel" style="font-size:19px;margin:6px 0 12px">' + TD_OPT_.map(function (x) { return '<option value="' + esc(x) + '">' + esc(tdLbl_(x)) + '</option>'; }).join('') + '</select>' +
       '<div id="tdb"><label style="font-weight:800;font-size:17px">② 内容を、書いてください</label><textarea id="tdx" class="inp" rows="6" maxlength="1000" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6;margin-top:6px"></textarea>' +
       '<button type="button" class="btn" id="tds" style="margin-top:10px;font-size:19px;min-height:54px">届け出を送る</button></div></div>' : '') +
@@ -7654,7 +7654,7 @@ function todokeView() {
             var on = t === x.status, col = t === '変更済' ? '#3b8f86' : t === '確認中' ? '#e0a030' : '#d9534f';
             return '<button type="button" ' + (adm ? 'data-st="' + t + '" ' : 'disabled ') + 'style="all:unset;box-sizing:border-box;flex:1;text-align:center;padding:7px 0;border-radius:18px;font-size:15px;font-weight:800;' + (adm ? 'cursor:pointer;' : '') + (on ? 'background:' + col + ';color:#fff' : 'background:#eef0f2;color:#9aa1a8') + '">' + t + '</button>';
           }).join('') + '</div>' + ((x.mine || adm) && !TD.ed ? '<div style="display:flex;gap:8px;margin-top:8px">' + (x.mine ? '<button type="button" class="sbtn tdea" data-m="edit">編集</button>' : '') + (adm ? '<button type="button" class="sbtn tdea" data-m="cm">コメント</button>' : '') + '<button type="button" class="sbtn tdea" data-m="del" style="color:#c62828">削除</button></div>' : '') + '</div>';
-      }).join('') : '<p class="muted" style="margin:0">まだ、届け出はありません。</p>') + (adm ? '<p class="small" style="margin:8px 0 0">管理者は、タグを押して状況を変えられます。出した本人は、編集・削除ができます。</p>' : '') + '</div>' : '') +
+      }).join('') : '<p class="muted" style="margin:0">まだ、届け出はありません。</p>') + (adm ? '' : '') + '</div>' : '') +
       (tb === '変更済' ? '<div id="tdc"></div>' : ''), 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('#tdseg [data-t]'), function (b) { b.onclick = function () { TD.tab = b.dataset.t; draw(d); }; });
     if (tb === '届け出') {
@@ -8449,10 +8449,10 @@ function disasterView() {
       var groups = d.kinds.map(function (g) { return '<div class="small" style="margin:10px 2px 4px"><b>' + esc(g[0]) + '</b></div><div class="brw">' + g[1].map(ch).join('') + '</div>' + (g[0] === '大雨' ? '<p class="small" style="margin:4px 2px 0">目安(気象庁): <a href="' + DLINK['大雨 レベル5特別警報'] + '" target="_blank" rel="noopener">レベル5特別警報</a> ・ <a href="' + DLINK['大雨 レベル4危険警報'] + '" target="_blank" rel="noopener">レベル4危険警報</a> ・ <a href="' + DLINK['大雨 レベル3警報'] + '" target="_blank" rel="noopener">レベル3警報</a></p>' : ''); }).join('');
       sub('災害モード', '<div class="card"><h2>いまの状態</h2><div class="banner ' + (d.on ? 'warning' : 'ok') + '" style="margin:0"><div><b>' + esc(st) + '</b><div>' + (d.on ? '「助け合い」が使えます。' + (d.since ? '(' + esc(fmtMd(d.since)) + ' から)' : '') : '「助け合い」はグレーで、使えません。') + '</div></div></div></div>' +
         '<div class="card"><h2>' + (d.on ? '内容を変える' : '発令する') + '</h2><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="dd"' + (DM.drill ? ' checked' : '') + '> 訓練(デモモード)にする</label>' +
-        '<p class="small" style="margin:2px 0 0">訓練中は、助け合いでマッチングまでできますが、そのあとのチャットは機械の自動応答になります(本物の会員どうしのやりとりは起きません)。ホームには「防災訓練中です」と出ます。</p>' +
+        '' +
         '<div id="dkinds" style="' + (DM.drill ? 'opacity:.45' : '') + '">' + groups + '<div id="dnote" class="field" style="margin-top:8px' + (DM.kind === 'その他' && !DM.drill ? '' : ';display:none') + '"><input class="inp" id="dnt" maxlength="40" placeholder="災害の名前(空でもOK)" aria-label="その他の災害の名前" value="' + esc(DM.note) + '"></div></div>' +
         '<div style="height:14px"></div><button class="btn red" id="dm">' + (d.on ? 'この内容に変える' : (DM.drill ? '訓練を始める' : '災害モードにする(助け合いをONにする)')) + '</button>' + (d.on ? '<div style="height:8px"></div><button class="btn ghost" id="doff">終了する(OFF)</button>' : '') +
-        '<p class="small" style="margin:10px 0 0">ONにすると、会員のメニューの「助け合い」が使えるようになり、ホームの上に知らせが出ます。OFFにすると、助け合いは見えなくなります(投稿は残ります)。本番と訓練の投稿は、混ざりません。</p></div>', 'officer');
+        '</div>', 'officer');
       $('#dd').onchange = function () { DM.drill = $('#dd').checked; draw(); };
       Array.prototype.forEach.call(document.querySelectorAll('[data-dk]'), function (b) { b.onclick = function () { DM.kind = b.dataset.dk; DM.note = ($('#dnt') || {}).value || DM.note; draw(); }; });
       $('#dm').onclick = function () {
@@ -8475,7 +8475,7 @@ function docsAdminView() {
   sub('書類の更新', '<div class="skel" style="height:200px"></div>', 'officer');
   api('a_docs_info').then(function (d) {
     sub('書類の更新', '<div class="card"><h2>格納書類の一覧</h2><dl class="kv"><dt>最後の更新</dt><dd>' + (d.at ? esc(fmtMd(d.at)) : 'まだ更新していません') + '</dd><dt>書類の数</dt><dd>' + d.count + '件</dd><dt>読み込めなかった</dt><dd>' + d.skipped + '件(ファイル名の形式が違うもの)</dd></dl>' +
-      '<button class="btn" id="ds">Googleドライブから読み込み直す</button><p class="small" style="margin:10px 0 0">1丁目〜4丁目のフォルダを読みます。ファイルを追加・名前変更したあとに押してください(数分かかることがあります)。</p></div>', 'officer');
+      '<button class="btn" id="ds">Googleドライブから読み込み直す</button></div>', 'officer');
     $('#ds').onclick = function () {
       var b = $('#ds'); b.disabled = true; b.textContent = '読み込み中…しばらくお待ちください';
       api('a_docs_sync').then(function (r) { toast(r.count + '件を読み込みました'); docsAdminView(); }).catch(function (e) { b.disabled = false; b.textContent = 'Googleドライブから読み込み直す'; toast(e.message); });
@@ -8494,7 +8494,7 @@ function eventAdminView() {
       var pl = plc.slice(); if (ev.ntPlace && pl.indexOf(ev.ntPlace) < 0) pl.push(ev.ntPlace);
       var lab = function (t) { return '<span class="l" style="display:block;font-weight:700;margin:0 0 6px">' + t + '</span>'; };
       return '<div class="card" data-e="' + i + '"><h2>' + esc(ev.name) + '</h2><span class="tg ' + (ev.open ? 'ok' : '') + '">いま: ' + esc(ev.state || '未設定') + (ev.open ? '(受付中)' : '') + '</span>' +
-        '<div class="field" style="margin-top:10px">' + lab('予約') + '<div class="chips" id="es' + i + '"><button data-s="予約開始" aria-pressed="false">予約 開始</button><button data-s="予約終了" aria-pressed="false">予約 終了</button></div><p class="hint">「開始」にすると、下の予約可能期間のあいだ、会員がLINEから申し込めます。</p></div>' +
+        '<div class="field" style="margin-top:10px">' + lab('予約') + '<div class="chips" id="es' + i + '"><button data-s="予約開始" aria-pressed="false">予約 開始</button><button data-s="予約終了" aria-pressed="false">予約 終了</button></div></div>' +
         '<div class="field">' + lab('予約可能期間') + '<div class="chips" id="em' + i + '"><button data-m="now" aria-pressed="false">即時</button><button data-m="at" aria-pressed="false">日時指定</button></div>' +
         '<div id="ers' + i + '" style="margin-top:8px"><input type="datetime-local" class="inp" id="ers_v' + i + '" value="' + esc(tl(ev.rsvStart)) + '" aria-label="予約の開始日時"></div>' +
         '<div style="margin-top:8px"><span class="muted" style="display:block;margin:0 0 4px">終了予定日時(空なら、イベント開始日の前日まで)</span><input type="datetime-local" class="inp" id="ere' + i + '" value="' + esc(tl(ev.rsvEnd)) + '" aria-label="予約の終了予定日時"></div></div>' +
@@ -8538,9 +8538,9 @@ function mamaEnterView() {
       '<p style="margin:10px 0">あなたの秘書のママよん🤭<br>ここでは、チャットであなたの知りたいことを教えるわよ〜</p>' +
       '<p style="margin:10px 0">「まま」って言うと相談にものるから、<br>ワタシになんでも聞いてちょうだい。<br>答えられないこと？ 年齢よ。</p>' +
       (d.again ? '<p class="small" style="margin:12px 0 10px;text-align:left">「入店」を押すと、ママのLINEが開きます。<b>文字を送らなくて大丈夫</b>です。開いたら、「ママ」と話しかけてください。</p>' : '<p class="small" style="margin:12px 0 10px;text-align:left">「入店」を押すとママのLINEが開きます。あなたの情報が入った申請の文章が入力されているので、<b>そのまま送信</b>してください。事務局が承認すると、ママからお知らせが届きます。</p>') +
-      (d.preview ? '<p class="small" style="margin:0 0 10px;color:#b00020;text-align:left">※管理者だけ、公開日の前でも見えています。</p>' : '') +
+      (d.preview ? '' : '') +
       '<button class="btn" id="mmenter">入店</button>' + (d.dbg ? '<p class="small" style="margin:10px 0 0;color:#888;text-align:left">(管理者だけに見える確認: ' + esc(d.dbg) + ')</p>' : '') + '</div>' +
-      '<div class="card"><p class="small" style="margin:0">2回目からは、ママのLINEで「ママ」と話しかけるだけで入れます。LINEの通知の月の上限があるため、ママの人数は20名までです。</p></div>', 'officer');
+      '<div class="card"></div>', 'officer');
     $('#mmenter').onclick = function () { openExternal(d.url); };
   }).catch(function (e) { offErr('スナックママ', e, 'officer'); });
 }
@@ -8604,7 +8604,7 @@ function mamaAdminView() {
       }
       return h + '</div>';
     }).join('');
-    sub('ママ入店', mmTabs_() + '<div class="card"><p style="margin:0">使える人 <b>' + act + ' / ' + d.max + '</b>名 ・ 今月のプッシュ通知 <b>' + d.pushUsed + ' / ' + d.pushLimit + '</b>通</p><p class="small" style="margin:4px 0 0">ここは、ママへの入店の承認と、入っている人の管理です。LINE無料枠は月200通です。</p></div>' + (rows || '<div class="card"><p class="muted" style="margin:0">まだ誰も申し込んでいません。</p></div>'), 'a_line');
+    sub('ママ入店', mmTabs_() + '<div class="card"><p style="margin:0">使える人 <b>' + act + ' / ' + d.max + '</b>名 ・ 今月のプッシュ通知 <b>' + d.pushUsed + ' / ' + d.pushLimit + '</b>通</p></div>' + (rows || '<div class="card"><p class="muted" style="margin:0">まだ誰も申し込んでいません。</p></div>'), 'a_line');
     mmTabBind_();
     var done = function (p, msg) { return p.then(function (r) { toast(r.message || msg || '保存しました'); }).catch(function (e) { toast(e.message || '失敗しました'); mamaAdminView(); }); };
     var tg = function (b) { b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); };
@@ -8636,7 +8636,7 @@ function approveView() {
 function apExtra_() {
   var n = AP.n || { relink: [], other: [], mama: [], mamaErr: '' }, h = '';
   if (n.relink.length || n.other.length) {
-    h += '<div class="ntc red"><h3>再連携 ' + (n.relink.length + n.other.length) + '件</h3>' + (n.relink.length ? '<p class="small" style="margin:0 0 6px">新しいLINEで開いた方を、以前の登録に結びつけます。お名前が一致した方です。</p>' + n.relink.map(function (x, i) { return '<div class="ml"><div class="sj">' + esc(x.name) + ' → ' + esc(x.oldName) + (x.no ? '(' + esc(x.no) + ')' : '') + '</div><div class="mt">最後に開いた ' + esc(String(x.last || '').slice(0, 16)) + '</div><div class="chips" style="margin-top:6px"><button class="sbtn ntrl" data-i="' + i + '">結びつける</button><button class="sbtn ntrd" data-n="' + esc(x.newId) + '">一覧から外す</button></div></div>'; }).join('') : '') + (n.other.length ? '<p class="small" style="margin:8px 0 4px">以前の登録が1人に絞れなかった方(' + n.other.length + '件)。管理システムの「再連携」で結びつけてください。</p>' + n.other.map(function (x) { return '<div class="ml"><div class="sj">' + esc(x.name) + '</div><div class="mt">最後に開いた ' + esc(String(x.last || '').slice(0, 16)) + '</div><div class="chips" style="margin-top:6px"><button class="sbtn ntrd" data-n="' + esc(x.newId) + '">一覧から外す</button></div></div>'; }).join('') : '') + '</div>';
+    h += '<div class="ntc red"><h3>再連携 ' + (n.relink.length + n.other.length) + '件</h3>' + (n.relink.length ? '' + n.relink.map(function (x, i) { return '<div class="ml"><div class="sj">' + esc(x.name) + ' → ' + esc(x.oldName) + (x.no ? '(' + esc(x.no) + ')' : '') + '</div><div class="mt">最後に開いた ' + esc(String(x.last || '').slice(0, 16)) + '</div><div class="chips" style="margin-top:6px"><button class="sbtn ntrl" data-i="' + i + '">結びつける</button><button class="sbtn ntrd" data-n="' + esc(x.newId) + '">一覧から外す</button></div></div>'; }).join('') : '') + (n.other.length ? '<p class="small" style="margin:8px 0 4px">以前の登録が1人に絞れなかった方(' + n.other.length + '件)。管理システムの「再連携」で結びつけてください。</p>' + n.other.map(function (x) { return '<div class="ml"><div class="sj">' + esc(x.name) + '</div><div class="mt">最後に開いた ' + esc(String(x.last || '').slice(0, 16)) + '</div><div class="chips" style="margin-top:6px"><button class="sbtn ntrd" data-n="' + esc(x.newId) + '">一覧から外す</button></div></div>'; }).join('') : '') + '</div>';
   }
   return h + '<h2 style="margin:14px 4px 8px;font-size:16px">LINE会員の登録申請 ' + AP.d.items.length + '件</h2>';
 }
@@ -8658,7 +8658,7 @@ function apDraw() {
       (off ? '<div class="small" style="font-weight:700;margin:10px 0 4px">職務(役員は必須・兼部は複数)</div><div class="chips">' + d.jobs.map(function (j) { return '<button type="button" class="apj" data-j="' + esc(j) + '" aria-pressed="' + (st.jobs.indexOf(j) >= 0) + '">' + esc(j) + '</button>'; }).join('') + '</div>' : '') +
       '<div style="height:12px"></div><button class="btn apok" type="button">承認する</button><div style="height:8px"></div><button class="btn ghost aprj" type="button">否決する</button></div>';
   }).join('') : '<div class="card"><p class="muted" style="margin:0">承認待ちの申請は、ありません。</p></div>';
-  sub('承認申請', apTabs_() + apExtra_() + h + '<p class="small" style="margin:8px 4px">LINEからの登録申請と、再連携(以前の登録との紐づけ)です。ママLINEの入店は、「ママLINE」で承認します。</p>', 'a_line');
+  sub('承認申請', apTabs_() + apExtra_() + h + '', 'a_line');
   apTabBind_(); apBindExtra_();
   Array.prototype.forEach.call(document.querySelectorAll('.card[data-i]'), function (box) {
     var it = d.items[+box.dataset.i], st = apSel_(it);
@@ -8708,7 +8708,7 @@ function luDraw() {
   var d = LU.d, q = (LU.q || '').trim(), L = d.items.filter(function (x) { return !q || (x.name + x.mname + x.no + x.role).indexOf(q) >= 0; });
   var done = function (p) { return p.then(function (r) { toast(r.message || '完了しました'); LU.edit = ''; LU.add = null; LU.d = null; luView(); }).catch(function (e) { toast(e.message || '失敗しました'); }); };
   var h = apTabs_() + '<div style="display:flex;gap:8px;margin:0 0 8px"><input class="inp" id="luq" placeholder="名前・会員番号で探す" value="' + esc(LU.q) + '" style="flex:1;margin:0"><button type="button" class="btn" id="luadd" style="width:auto;padding:0 16px">＋追加</button></div>';
-  if (LU.add) h += '<div class="card" id="luaddbox"><h2 style="margin:0 0 6px">LINE会員を追加</h2>' + (LU.add.list ? (LU.add.list.length ? '<div class="small" style="margin-bottom:4px">アプリを開いたが、登録していない方から選びます</div>' + LU.add.list.map(function (x) { return '<label class="ml" style="display:block;cursor:pointer"><input type="radio" name="luaid" value="' + esc(x.id) + '"' + (LU.add.id === x.id ? ' checked' : '') + '> <b>' + esc(x.disp || '(名前なし)') + '</b> <span class="small">' + esc(x.last) + '</span></label>'; }).join('') + luForm_(d, LU.add, 'la') + '<div style="height:10px"></div><button class="btn" id="luaddgo" type="button">追加する</button> ' : '<p class="muted">追加できる方がいません。LINEでアプリを開いてもらってください。</p>') : '<div class="skel" style="height:60px"></div>') + '<button class="btn ghost" id="luaddx" type="button" style="margin-top:8px">閉じる</button></div>';
+  if (LU.add) h += '<div class="card" id="luaddbox"><h2 style="margin:0 0 6px">LINE会員を追加</h2>' + (LU.add.list ? (LU.add.list.length ? '' + LU.add.list.map(function (x) { return '<label class="ml" style="display:block;cursor:pointer"><input type="radio" name="luaid" value="' + esc(x.id) + '"' + (LU.add.id === x.id ? ' checked' : '') + '> <b>' + esc(x.disp || '(名前なし)') + '</b> <span class="small">' + esc(x.last) + '</span></label>'; }).join('') + luForm_(d, LU.add, 'la') + '<div style="height:10px"></div><button class="btn" id="luaddgo" type="button">追加する</button> ' : '<p class="muted">追加できる方がいません。LINEでアプリを開いてもらってください。</p>') : '<div class="skel" style="height:60px"></div>') + '<button class="btn ghost" id="luaddx" type="button" style="margin-top:8px">閉じる</button></div>';
   h += L.length ? L.map(function (x) {
     var stop = x.status === '停止', ed = LU.edit === x.id;
     return '<div class="card" data-lu="' + esc(x.id) + '" style="' + (stop ? 'opacity:.75' : '') + '"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0">' + esc(x.name) + '</b>' + (stop ? '<span class="tag" style="position:static;background:#9ca3af;color:#fff">停止中</span>' : '') + '</div>' +
@@ -8716,7 +8716,7 @@ function luDraw() {
       (ed ? '<div style="border-top:1px solid #e5e7eb;padding-top:6px">' + luForm_(d, LU.st, 'le') + '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="lusave" type="button" style="flex:1">保存</button><button class="btn ghost" id="lucancel" type="button" style="flex:1">キャンセル</button></div></div>'
         : '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="sbtn luedit" data-id="' + esc(x.id) + '" style="min-height:34px;padding:0 14px">編集</button><button type="button" class="sbtn lustop" data-id="' + esc(x.id) + '" data-a="' + (stop ? 'resume' : 'stop') + '" style="min-height:34px;padding:0 14px">' + (stop ? '再開' : '停止') + '</button><button type="button" class="sbtn ludel" data-id="' + esc(x.id) + '" style="min-height:34px;padding:0 14px;color:#c0322b">削除</button></div>') + '</div>';
   }).join('') : '<div class="card"><p class="muted" style="margin:0">該当する会員はいません。</p></div>';
-  sub('承認申請', h + '<p class="small" style="margin:8px 4px">削除は、LINEの登録を解除します(町会の退会ではありません)。名簿のデータは消えません。</p>', 'a_line');
+  sub('承認申請', h + '', 'a_line');
   apTabBind_();
   var qi = $('#luq'); if (qi) qi.oninput = function () { LU.q = qi.value; var p = qi.selectionStart; luDraw(); var n = $('#luq'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (e) { /* 無視 */ } } };
   $('#luadd').onclick = function () { LU.add = { list: null, id: '', name: '', no: '', roles: ['会員(一般)'], jobs: [], q: '' }; luDraw(); api('a_lu_unlinked').then(function (r) { if (LU.add) { LU.add.list = r.items; luDraw(); } }).catch(function (e) { toast(e.message); LU.add = null; luDraw(); }); };
@@ -8752,7 +8752,7 @@ function stDraw() {
     '<button class="btn" id="stgo" type="button"' + (nos.length ? '' : ' disabled') + '>格納する(' + nos.length + '人分)</button></div>' +
     '<div class="card" style="margin-top:12px"><div class="field"><label class="l" for="stq">🔍 ' + (ST.mode === 'group' ? '回覧元(班)を探す(丁目・班・回覧元の名前)' : '会員を探す(名前・住所・会員番号)') + '</label><input class="inp" id="stq" value="' + esc(ST.q) + '" autocomplete="off"></div>' +
     '<div class="chips" id="stm"><button type="button" data-m="group" aria-pressed="' + (ST.mode === 'group') + '">回覧元別</button><button type="button" data-m="member" aria-pressed="' + (ST.mode === 'member') + '">会員別</button></div>' + pick + '</div>' +
-    '<p class="small" style="margin:8px 4px">管理システムの「書類の格納」と同じ名前・フォルダに保存され、会員の「格納書類」に出ます。</p>', 'officer');
+    '', 'officer');
   Array.prototype.forEach.call(document.querySelectorAll('#stm button'), function (b) { b.onclick = function () { ST.mode = b.dataset.m; ST.q = ''; ST.y = $('#sty').value; stDraw(); }; });
   $('#stf').onchange = function () { ST.file = this.files[0] || null; $('#stfn').textContent = ST.file ? '選んだ書類: ' + ST.file.name : ''; };
   Array.prototype.forEach.call(document.querySelectorAll('.stg'), function (b) { b.onclick = function () { ST.gi = +b.dataset.i; stDraw(); }; });
@@ -8834,7 +8834,7 @@ function faDraw() {
   var l = FA.d.list;
   sub('イベントチラシ', '<button class="btn" id="fnew" type="button">＋ 新しいチラシ</button><div style="height:12px"></div>' + (l.length ? l.map(function (f) {
     return '<button class="ml fal" data-id="' + esc(f.id) + '" type="button" style="display:flex;gap:10px;align-items:center;text-align:left">' + (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none">' : '') + '<span><span class="sj">' + esc(f.title) + '</span><br><span class="mt">' + esc(f.date) + (f.time ? ' ' + esc(f.time) : '') + (f.place ? ' ・ ' + esc(f.place) : '') + '</span>' + (f.notified ? ' <span class="tg">通知ずみ</span>' : f.notify ? ' <span class="tg w">通知 3日前に送る</span>' : '') + (f.sched ? ' <span class="tg w">公開予定 ' + esc(f.pub) + '</span>' : f.past ? ' <span class="tg">過去</span>' : '') + '</span></button>';
-  }).join('') : '<div class="card"><p class="muted" style="margin:0">チラシは、まだありません。</p></div>') + '<p class="small" style="margin:8px 4px">管理システムの「LINE管理 → イベントチラシ」と同じです。登録すると、会員の「イベントチラシ」ボタンが薄い赤になります。</p>', 'officer');
+  }).join('') : '<div class="card"><p class="muted" style="margin:0">チラシは、まだありません。</p></div>') + '', 'officer');
   $('#fnew').onclick = function () { faEdit(null); };
   Array.prototype.forEach.call(document.querySelectorAll('.fal'), function (b) { b.onclick = function () { faEdit(l.filter(function (x) { return x.id === b.dataset.id; })[0]); }; });
 }
