@@ -54,8 +54,8 @@ h1,h2,h3{margin:0;line-height:1.35}
 
 /* カード・ボタン */
 .cw{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:10px 8px 12px;margin:0 0 14px;touch-action:pan-y}
-.cwh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.cwh b{flex:1;text-align:center;font-size:19px;color:#1d2a44;letter-spacing:.02em}
-.cwh button{border:2px solid #243457;background:transparent;border-radius:16px;min-width:44px;height:42px;font-size:22px;font-weight:800;line-height:1;cursor:pointer;color:#243457}.cwh .cwm{font-size:16px;padding:0 14px}
+.cwh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.cwh b{flex:1;min-width:0;text-align:center;font-size:17px;white-space:nowrap;color:#1d2a44;letter-spacing:0}
+.cwh button{border:2px solid #243457;background:transparent;border-radius:16px;min-width:40px;height:40px;padding:0;font-size:22px;font-weight:800;line-height:1;cursor:pointer;color:#243457}.cwh .cwm{font-size:15px;padding:0 10px;white-space:nowrap}
 .cwg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
 .cwd{border-radius:16px;padding:6px 0 5px;min-height:74px;text-align:center;cursor:pointer;overflow:hidden}
 .cwd.t{background:#fae068}.cwd.o{opacity:.4}.cwd.s{box-shadow:inset 0 0 0 2px #4a7bd0}
@@ -352,6 +352,8 @@ button.mi{cursor:pointer;min-height:32px}
 .lsw[aria-checked=true] i{background:#16a34a}.lsw[aria-checked=true] i::after{left:23px}.lsw:disabled{opacity:.6}
 .mt .mun2.bl{background:#2563eb}.mt .mun2.gy{background:#9ca3af}.mt .mtg.nd{background:#f59e0b;color:#fff}.mt .mtg.nn{background:#e5e7eb;color:#6b7280}.ndrow{display:flex;align-items:center;gap:8px;margin:0 2px 6px;font-size:13.5px;font-weight:700}.ndrow input{width:20px;height:20px;accent-color:#2563eb}.cbar .cn.bl,.cchips .cn.bl{background:#2563eb;color:#fff}.cchips .cn.rd{background:#d92d20;color:#fff}.mt .mun2{position:absolute;left:-4px;top:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#d92d20;color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center;border:2px solid #fff;z-index:2;pointer-events:none}
 .bkt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;margin:0 0 8px;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--sub)}
+.bkr{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.bkr .bkt{margin:0}
+.bkpk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.bkpk button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700}.bkpk button.on{background:#e3f4ea;border-color:#2a9a76;color:#176a4c}
 .qkrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.qk{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#e3f4e0;border:1px solid #86c98a;font-size:12px;font-weight:800;text-align:center;color:#14532d}.qk svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7}.qk .bdg{top:4px;left:4px}.qkmust{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}.qkmust .qk{flex-direction:row;justify-content:center;gap:4px;padding:7px 2px;border-radius:12px;font-size:12px}.qkmust .qk svg{width:18px;height:18px;flex:none}.qkmust .qk span{white-space:nowrap}.qkmust{grid-template-columns:repeat(3,minmax(0,1fr))}.qkmust .qk{flex-direction:row;justify-content:center;gap:5px;padding:8px 4px;min-height:44px;font-size:12px}.qkmust .qk svg{width:20px;height:20px;flex:none}.qkmust .qk span{white-space:nowrap}.qktag .qk svg{display:none}.qktag .qk{border-radius:999px;min-height:38px;padding:6px 8px;font-size:14px;font-weight:800}.qktag .qk .bdg{top:-7px;left:auto;right:-3px}.qk.qr{background:#fde8e8;border-color:#f0a3a3;color:#7f1d1d}.qk.qb{background:#e3f0fd;border-color:#9bbcf0;color:#1e3a8a}.qk.glow{--g:255,120,120;--gb:#ffd9d9;animation:kcg 1.3s ease-in-out infinite}
 .tpl .tpr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tpl .tpr:last-child{border-bottom:0}.tpn{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:14px}.tpn svg{flex:0 0 22px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}.tpb{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .tpp{padding:8px 4px 10px;border-bottom:1px solid var(--line)}.tpcs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.tpc{all:unset;cursor:pointer;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:2px solid #cbd5e1;text-align:center;line-height:26px;font-size:12px;color:#94a3b8}.tpc.on{box-shadow:0 0 0 3px #1e3a5f}
@@ -1604,18 +1606,21 @@ function homeView() {
   var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(一般会員の見え方)</span><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (function () {
       var one = function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk' + (QK_COL_[k] || '') + ((k === 'o_chat' || k === 'a_notify') ? kcGlow(q) : '') + '" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; };
       var all3 = ['o_chat', 'o_mama', 'o_join'], mk = S.demo ? [] : mustKeys_(), mu = isAdmin() ? mk : all3.filter(function (k) { return mk.indexOf(k) >= 0; }), fr = tpQuick.filter(function (k) { return mu.indexOf(k) < 0; });   // 1行目=必須の3つ(横1列・小さめ) / 2行目=そのほか(自由ブックマーク)
-      return (mu.length ? '<div class="qkrow qkmust' + (isAdmin() ? ' qktag' : '') + '" aria-label="必須ボタン">' + mu.map(one).join('') + '</div>' : '') + (fr.length ? '<button type="button" id="bkt" class="bkt" aria-expanded="' + !bkOff + '">★ ブックマーク ' + (bkOff ? '▸' : '▾') + '</button>' + (bkOff ? '' : '<div class="qkrow" aria-label="自由ブックマーク">' + fr.map(one).join('') + '</div>') : '');
+      return (mu.length ? '<div class="qkrow qkmust' + (isAdmin() ? ' qktag' : '') + '" aria-label="必須ボタン">' + mu.map(one).join('') + '</div>' : '') + '<div class="bkr">' + (fr.length ? '<button type="button" id="bkt" class="bkt" aria-expanded="' + !bkOff + '">★ ブックマーク ' + (bkOff ? '▸' : '▾') + '</button>' : '') + '<button type="button" id="bkp" class="bkt" aria-label="ブックマークするボタンを選ぶ">' + (fr.length ? '＋' : '★ ブックマーク ＋') + '</button><button type="button" id="calt" class="bkt" aria-expanded="' + WKC.open + '">📅 カレンダー ' + (WKC.open ? '▾' : '▸') + '</button></div>' + (S.bkPick ? bkPicker_(me, mu) : '') + (fr.length && !bkOff ? '<div class="qkrow" aria-label="自由ブックマーク">' + fr.map(one).join('') + '</div>' : '');
     })() + '<div class="tsr"><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>';
   order.forEach(function (sec) {
     html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button></span>' : '') + '</div><div class="grid">' + sections[sec].map(function (m) {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-60 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-62 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var bkb = $('#bkt'); if (bkb) bkb.onclick = function () { lsSet_('hmtBkOff', !bkOff); homeView(); };
+  var bkp = $('#bkp'); if (bkp) bkp.onclick = function () { S.bkPick = !S.bkPick; homeView(); };
+  var clt = $('#calt'); if (clt) clt.onclick = function () { WKC.open = !WKC.open; lsSet_('hmtCalOpen', WKC.open); homeView(); };
+  Array.prototype.forEach.call(document.querySelectorAll('.bkpk [data-bq]'), function (b) { b.onclick = function () { var q2 = tpGet_('quick', []), k = b.dataset.bq, i = q2.indexOf(k); if (i >= 0) q2.splice(i, 1); else { if (q2.length >= 4) return toast('ブックマークは4つまでです'); q2.push(k); } tpSet_('quick', q2); homeView(); }; });
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
   $('#hav').onclick = function () { go('icon'); };
   var de = $('#demoend'); if (de) de.onclick = demoEnd_;
@@ -1650,6 +1655,12 @@ function homeView() {
   prefetchLists();
   try { wkHome_(); } catch (e) { /* カレンダーが出なくても、ホームは使えるように */ }
   welShow_();
+}
+function bkPicker_(me, mu) {   // ブックマークにするボタンを選ぶ(押すと付く・もう一度押すと外れる。4つまで)
+  var q = tpGet_('quick', []);
+  return '<div class="bkpk" role="group" aria-label="ブックマークにするボタン">' + tpOrdered_(me.menu).filter(function (m) { return m.ready && LABEL[m.key] && mu.indexOf(m.key) < 0 && m.key !== 'mystery'; }).map(function (m) {
+    var on = q.indexOf(m.key) >= 0; return '<button type="button" data-bq="' + m.key + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + (on ? '✓ ' : '') + esc(LABEL[m.key]) + '</button>';
+  }).join('') + '</div>';
 }
 function openTile(k, noRe) {
   if (k === 'x_profile') return go('profile');
@@ -2247,7 +2258,7 @@ var DOW = ['日', '月', '火', '水', '木', '金', '土'];
 function fmtDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); if (!m) return esc(s); var d = new Date(+m[1], +m[2] - 1, +m[3]); return (+m[2]) + '/' + (+m[3]) + '(' + DOW[d.getDay()] + ')'; }
 function fmtDt(s) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || ''); return m ? (+m[2]) + '月' + (+m[3]) + '日 ' + m[4] + ':' + m[5] : (s || ''); }
 /* ---- ホームの週間カレンダー(天気・イベント・地震)。矢印かスワイプで週を移動、「1か月」で月表示 ---- */
-var WKC = { o: null, fold: !!lsGet_('hmtCalOff', false), d: null, at: 0, off: 0, mon: false, mo: 0, sel: '', busy: false };
+var WKC = { o: null, open: !!lsGet_('hmtCalOpen', false), d: null, at: 0, off: 0, mon: false, mo: 0, sel: '', busy: false };
 function wkYmd_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function wkTd_() { return WKC.d && WKC.d.today ? WKC.d.today : wkYmd_(new Date()); }
 function wkDt_(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return new Date(+m[1], +m[2] - 1, +m[3]); }
@@ -2296,16 +2307,15 @@ function wkHtml_() {
     grid += '</div>';
   }
   var det = WKC.sel ? wkDetail_(WKC.sel) : '';
-  var tg = '<button type="button" class="bkt" data-c="f" aria-expanded="' + !WKC.fold + '" style="margin:0 0 ' + (WKC.fold ? '0' : '8px') + '">📅 カレンダー ' + (WKC.fold ? '▸' : '▾') + '</button>';
-  if (WKC.fold) return tg;
-  return tg + '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div id="wkg" style="touch-action:pan-y">' + grid + '</div>' + det +
+  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div id="wkg" style="touch-action:pan-y">' + grid + '</div>' + det +
     (WKC.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
 }
 function wkDraw_() {
   var box = document.getElementById('wkcal'); if (!box) return;
   box.innerHTML = wkHtml_();
-  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'f') { WKC.fold = !WKC.fold; lsSet_('hmtCalOff', WKC.fold); } else if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else { wkSlide_(c === 'n' ? 1 : -1); return; } wkDraw_(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else { wkSlide_(c === 'n' ? 1 : -1); return; } wkDraw_(); }; });
   wkTagBind_(box);
+  var hb = box.querySelector('.cwh b'); if (hb) { var fs = 17; hb.style.fontSize = fs + 'px'; while (hb.scrollWidth > hb.clientWidth && fs > 10) { fs--; hb.style.fontSize = fs + 'px'; } }
   var g = document.getElementById('wkg'), x0 = 0, y0 = 0, dx = 0, hz = 0;
   if (g) {
     g.style.willChange = 'transform';
@@ -2336,7 +2346,7 @@ function wkSlide_(dir) {
 }
 function wkMove_(n) { WKC.sel = ''; if (WKC.mon) WKC.mo += n; else WKC.off += n; }
 function wkHome_() {
-  var anchor = document.querySelector('#app .sec, #app .grid'); if (!anchor || S.demo || document.getElementById('wkcal')) return;
+  var anchor = document.querySelector('#app .sec, #app .grid'); if (!anchor || S.demo || !WKC.open || document.getElementById('wkcal')) return;
   anchor.insertAdjacentHTML('beforebegin', '<div class="cw" id="wkcal" aria-label="週間カレンダー"></div>');
   var box = document.getElementById('wkcal');
   wkDraw_();
