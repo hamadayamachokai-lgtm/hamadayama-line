@@ -1612,7 +1612,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-58 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-59 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2298,24 +2298,47 @@ function wkHtml_() {
   var det = WKC.sel ? wkDetail_(WKC.sel) : '';
   var tg = '<button type="button" class="bkt" data-c="f" aria-expanded="' + !WKC.fold + '" style="margin:0 0 ' + (WKC.fold ? '0' : '8px') + '">📅 カレンダー ' + (WKC.fold ? '▸' : '▾') + '</button>';
   if (WKC.fold) return tg;
-  return tg + '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '1週間 ▴' : '1か月 ▾') + '</button></div>' + grid + det +
+  return tg + '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '1週間 ▴' : '1か月 ▾') + '</button></div>' + '<div id="wkg" style="touch-action:pan-y">' + grid + '</div>' + det +
     (WKC.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
 }
 function wkDraw_() {
   var box = document.getElementById('wkcal'); if (!box) return;
   box.innerHTML = wkHtml_();
-  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'f') { WKC.fold = !WKC.fold; lsSet_('hmtCalOff', WKC.fold); } else if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else wkMove_(c === 'n' ? 1 : -1); wkDraw_(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'f') { WKC.fold = !WKC.fold; lsSet_('hmtCalOff', WKC.fold); } else if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else { wkSlide_(c === 'n' ? 1 : -1); return; } wkDraw_(); }; });
   wkTagBind_(box);
+  var g = document.getElementById('wkg'), x0 = 0, y0 = 0, dx = 0, hz = 0;
+  if (g) {
+    g.style.willChange = 'transform';
+    g.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; hz = 0; g.style.transition = 'none'; }, { passive: true });
+    g.addEventListener('touchmove', function (e) {   // 指で動かしている間は、指について動く
+      var t = e.changedTouches[0], mx = t.clientX - x0, my = t.clientY - y0;
+      if (!hz && Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my) * 1.3) hz = 1;
+      if (!hz) return; dx = mx; g.style.transform = 'translateX(' + dx + 'px)'; g.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 420));
+    }, { passive: true });
+    var endT = function () {
+      if (!hz) return; hz = 0;
+      if (Math.abs(dx) > 60) wkSlide_(dx < 0 ? 1 : -1);   // 右から左へ=次、左から右へ=前
+      else { g.style.transition = 'transform .18s ease-out, opacity .18s'; g.style.transform = 'translateX(0)'; g.style.opacity = '1'; }
+    };
+    g.addEventListener('touchend', endT, { passive: true }); g.addEventListener('touchcancel', endT, { passive: true });
+    if (WKC.anim) {   // 新しい週(月)を、反対側からスッと入れる
+      var dr = WKC.anim; WKC.anim = 0; g.style.transition = 'none'; g.style.transform = 'translateX(' + (dr > 0 ? 105 : -105) + '%)'; g.style.opacity = '0';
+      void g.offsetWidth; g.style.transition = 'transform .24s cubic-bezier(.2,.8,.2,1), opacity .24s'; g.style.transform = 'translateX(0)'; g.style.opacity = '1';
+    }
+  }
   Array.prototype.forEach.call(box.querySelectorAll('.cwd'), function (c) { c.onclick = function (ev) { var g = ev.target && ev.target.closest ? ev.target.closest('[data-go]') : null; if (g) { ev.stopPropagation(); openTile(g.dataset.go); return; } WKC.sel = WKC.sel === c.dataset.d ? '' : c.dataset.d; wkDraw_(); }; });
 }
 function wkTagBind_(box) { Array.prototype.forEach.call(box.querySelectorAll('.cwdt [data-go]'), function (b) { b.onclick = function () { openTile(b.dataset.go); }; }); }
+function wkSlide_(dir) {
+  var g = document.getElementById('wkg'); if (!g || WKC.busy) { wkMove_(dir); wkDraw_(); return; } WKC.busy = true;
+  g.style.transition = 'transform .2s ease-in, opacity .2s ease-in'; g.style.transform = 'translateX(' + (dir > 0 ? -105 : 105) + '%)'; g.style.opacity = '0';
+  setTimeout(function () { WKC.busy = false; wkMove_(dir); WKC.anim = dir; wkDraw_(); }, 190);
+}
 function wkMove_(n) { WKC.sel = ''; if (WKC.mon) WKC.mo += n; else WKC.off += n; }
 function wkHome_() {
   var anchor = document.querySelector('#app .sec, #app .grid'); if (!anchor || S.demo || document.getElementById('wkcal')) return;
   anchor.insertAdjacentHTML('beforebegin', '<div class="cw" id="wkcal" aria-label="週間カレンダー"></div>');
-  var box = document.getElementById('wkcal'), x0 = null;
-  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { wkMove_(dx < 0 ? 1 : -1); wkDraw_(); } }, { passive: true });
+  var box = document.getElementById('wkcal');
   wkDraw_();
   if (isOfficer() && !WKC.o) api('o_sched_list').then(function (d) { var m = {}; (d.past || []).concat(d.events || []).forEach(function (e) { (m[e.date] = m[e.date] || []).push(e); }); WKC.o = m; wkDraw_(); }).catch(function () { /* 役員の予定が読めなくても、ほかは出す */ });
   if (!WKC.d || Date.now() - WKC.at > 300000) api('cal_get').then(function (d) { WKC.d = d; WKC.at = Date.now(); wkDraw_(); }).catch(function () { if (!WKC.d) { WKC.d = { today: wkYmd_(new Date()), days: {} }; wkDraw_(); } });
