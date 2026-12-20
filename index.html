@@ -1597,7 +1597,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-48 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-50 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2141,7 +2141,7 @@ function swView() {
       '<button type="button" class="btn ghost" style="margin-top:8px"' + (nAct ? '' : ' disabled') + ' data-fm="activeoff">いま受付中のもの(' + nAct + '件)を OFF</button></div>' +
       (fl.length ? fl.map(function (x) {
         return '<div class="card smi' + (x.act ? ' glow' : '') + '"><div class="swt"><b>' + esc(x.title) + '</b><div class="small">' + esc(String(x.date).replace(/-/g, '/')) + '</div>' +
-          '<div class="small" style="margin-top:6px">⏱ SMSを出しはじめる日時 ' + (x.from ? '' : '(指定なし)') + '<br><input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '"></div></div>' +
+          '<div class="small" style="margin-top:6px">⏱ この日時になると、自動でONになります ' + (x.from ? (x.sms ? '' : '') : '(指定なし)') + '<br><input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '"></div></div>' +
           '<button type="button" class="sws' + (x.sms ? ' on' : '') + '" role="switch" aria-checked="' + (x.sms ? 'true' : 'false') + '" aria-label="' + esc(x.title) + '" data-fsw="' + esc(x.id) + '"><i></i><span>' + (x.sms ? 'ON' : 'OFF') + '</span></button></div>';
       }).join('') : '<div class="card"><p class="small">これからのイベントチラシは、ありません。</p></div>');
     if (d.admin && !only) {
@@ -8841,7 +8841,7 @@ function faDraw() {
 function faEdit(f) {
   var n = !f; f = f || { id: '', title: '', date: '', time: '', place: '', note: '', url: '', sms: '', smsFrom: '', smsTo: '', pub: '' }; var mode = f.sched ? 'at' : 'now';
   sub(n ? '新しいチラシ' : 'チラシを直す', '<div class="card"><div class="field"><label class="l" for="ft">タイトル<span class="req">必須</span></label><input class="inp" id="ft" maxlength="60" value="' + esc(f.title) + '"></div>' +
-    '<div class="field"><label class="l" for="fd">開催日<span class="req">必須</span>(すぎると「過去投稿」へ)</label><input class="inp" type="date" id="fd" value="' + esc(f.date) + '"></div>' +
+    '<div class="field"><label class="l" for="fd">開催日<span class="req">必須</span>(開催日になると「過去投稿」へ)</label><input class="inp" type="date" id="fd" value="' + esc(f.date) + '"></div>' +
     '<div class="field"><label class="l" for="ftm">時間</label><input class="inp" id="ftm" maxlength="40" value="' + esc(f.time) + '"></div>' +
     '<div class="field"><label class="l" for="fp">場所</label><input class="inp" id="fp" maxlength="80" value="' + esc(f.place) + '"></div>' +
     '<div class="field"><label class="l" for="fn">備考</label><textarea class="inp" id="fn" maxlength="600" style="min-height:90px">' + esc(f.note) + '</textarea></div>' +
