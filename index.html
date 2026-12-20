@@ -814,7 +814,7 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 .hc .btn{min-height:58px;font-size:19px}.hc .sbtn{min-height:48px;font-size:17px}.hc #bin{font-size:20px;line-height:1.6}
 .hc label{font-size:18px}.hc .small{font-size:15px}.hc .rdel{font-size:15px;min-height:40px;padding:4px 14px}
 .hrate .hrs{margin-top:8px;min-height:60px;font-size:22px;letter-spacing:2px}
-.smb{display:flex;gap:8px}.smb .btn{flex:1;font-size:16px;padding:14px 6px}.card.smi{display:flex;align-items:center;justify-content:space-between;gap:10px}.card.smi.glow{border:2px solid #d9363e;background:#fff3f3;animation:smglow 1.4s ease-in-out infinite}@keyframes smglow{0%,100%{box-shadow:0 0 0 0 rgba(217,54,62,0)}50%{box-shadow:0 0 14px 3px rgba(217,54,62,.55)}}.smf{margin-top:2px;font-size:12.5px;padding-left:8px;padding-right:6px;width:100%;max-width:100%;box-sizing:border-box}.card.smi .swt{flex:1 1 0;min-width:0}.card.smi .sws{flex:none}
+.smb{display:flex;gap:8px}.smb .btn{flex:1;font-size:16px;padding:14px 6px}.card.smi{display:flex;flex-direction:column;align-items:stretch;gap:6px}.card.smi .smt{font-size:17px}.card.smi .smr{display:flex;align-items:center;justify-content:space-between;gap:10px}.card.smi.glow{border:2px solid #d9363e;background:#fff3f3;animation:smglow 1.4s ease-in-out infinite}@keyframes smglow{0%,100%{box-shadow:0 0 0 0 rgba(217,54,62,0)}50%{box-shadow:0 0 14px 3px rgba(217,54,62,.55)}}.smf{margin-top:2px;font-size:12.5px;padding-left:8px;padding-right:6px;width:100%;max-width:100%;box-sizing:border-box}.card.smi .sws{flex:none}
 </style>
 <style id="ctcss">.ctw{position:relative;margin:0 0 10px;border-radius:12px;overflow:hidden}.ctbg{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:800;color:#fff;font-size:15px;padding:0 18px;opacity:0;transition:opacity .15s}.ctbg.l{left:0;background:#64748b}.ctbg.r{right:0;background:#d9534f}.ctw.mr .ctbg.l,.ctw.ml .ctbg.r{opacity:1}
 .ctc{position:relative;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 1px 3px rgba(16,24,40,.08)}.ctc.hid{opacity:.55}
@@ -1597,7 +1597,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-52 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-53 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2140,10 +2140,11 @@ function swView() {
       '<div class="smb"><button type="button" class="btn" data-fm="allon">全部を強制的に ON</button><button type="button" class="btn ghost" data-fm="alloff">全部を強制的に OFF</button></div>' +
       '<button type="button" class="btn ghost" style="margin-top:8px"' + (nAct ? '' : ' disabled') + ' data-fm="activeoff">いま受付中のもの(' + nAct + '件)を OFF</button></div>' +
       (fl.length ? fl.map(function (x) {
-        return '<div class="card smi' + (x.act ? ' glow' : '') + '"><div class="swt"><b>' + esc(x.title) + '</b><div class="small">' + esc(String(x.date).replace(/-/g, '/')) + '</div>' +
-          '<div class="small" style="margin-top:6px">⏱ ' + (x.from ? '' : '(指定なし)') + '<br><input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '"></div></div>' +
-          '<button type="button" class="sws' + (x.sms ? ' on' : '') + '" role="switch" aria-checked="' + (x.sms ? 'true' : 'false') + '" aria-label="' + esc(x.title) + '" data-fsw="' + esc(x.id) + '"><i></i><span>' + (x.sms ? 'ON' : 'OFF') + '</span></button></div>';
-      }).join('') : '<div class="card"><p class="small">これからのイベントチラシは、ありません。</p></div>');
+        return '<div class="card smi' + (x.act ? ' glow' : '') + '"><b class="smt">' + esc(x.title) + '</b>' +
+          '<div class="smr"><span class="small">' + esc(String(x.date).replace(/-/g, '/')) + '</span>' +
+          '<button type="button" class="sws' + (x.sms ? ' on' : '') + '" role="switch" aria-checked="' + (x.sms ? 'true' : 'false') + '" aria-label="' + esc(x.title) + '" data-fsw="' + esc(x.id) + '"><i></i><span>' + (x.sms ? 'ON' : 'OFF') + '</span></button></div>' +
+          '<input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '" aria-label="SMSを出しはじめる日時"></div>';
+        }).join('') : '<div class="card"><p class="small">これからのイベントチラシは、ありません。</p></div>');
     if (d.admin && !only) {
       h += row('report', '役員メニューの「事業報告・計画」', '', d.report);
       h += '<h2 class="hph" style="margin-top:18px">役員メニューに出すボタン</h2>' + (d.back || []).map(function (x) { return row('back:' + x.key, x.label, '', x.on, 1); }).join('');
