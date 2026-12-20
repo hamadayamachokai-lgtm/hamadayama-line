@@ -1597,7 +1597,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-54 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-55 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2267,18 +2267,19 @@ function officerView() {
 function pct(o) { return '<div class="bar" aria-hidden="true"><i style="width:' + o.rate + '%"></i></div>'; }
 var SUMD = '', SUMY = 0, SUMJ = 'm';
 /** 入会者・退会者の推移(週ごと/月ごと)。入会率=入会÷期首の加入者、退会率=退会÷入会 */
-function joinLeaveCard_(jl) {
+function joinLeaveCard_(jl, line) {
   if (!jl) return '';
+  var N = line ? ['登録', '登録者', '公式アカウントの登録者・退会者', 'sumjl'] : ['入会', '加入者', '町会の入会者・退会者', 'sumj'];
   var r = jl[SUMJ] || jl.m, mx = Math.max.apply(null, r.map(function (x) { return Math.max(x.j, x.l); }).concat([1])), W = 560, H = 130, bw = W / r.length, f = function (v) { return v == null ? '―' : v + '%'; };
-  var svgs = '<svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" style="width:100%;height:auto" role="img" aria-label="入会者と退会者の推移">' + r.map(function (x, i) {
+  var svgs = '<svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" style="width:100%;height:auto" role="img" aria-label="' + N[2] + '">' + r.map(function (x, i) {
     var hj = Math.round(x.j / mx * (H - 14)), hl = Math.round(x.l / mx * (H - 14)), bx = i * bw + 3, w2 = (bw - 6) / 2;
     return '<rect x="' + bx + '" y="' + (H - hj) + '" width="' + w2 + '" height="' + hj + '" fill="#2a9a76"/><rect x="' + (bx + w2) + '" y="' + (H - hl) + '" width="' + w2 + '" height="' + hl + '" fill="#d9363e"/>' +
       (x.j ? '<text x="' + (bx + w2 / 2) + '" y="' + (H - hj - 2) + '" font-size="10" text-anchor="middle" fill="#176a4c">' + x.j + '</text>' : '') + (x.l ? '<text x="' + (bx + w2 * 1.5) + '" y="' + (H - hl - 2) + '" font-size="10" text-anchor="middle" fill="#b02a30">' + x.l + '</text>' : '') +
       '<text x="' + (i * bw + bw / 2) + '" y="' + (H + 13) + '" font-size="9" text-anchor="middle" fill="#52606d">' + esc(x.lab) + '</text>';
   }).join('') + '<line x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="#cdd5d1"/></svg>';
-  return '<div class="card"><h2>入会者・退会者の推移</h2><div class="chips" id="sumj" role="group" aria-label="期間" style="margin:0 0 8px"><button type="button" data-j="w" aria-pressed="' + (SUMJ === 'w') + '">週ごと</button><button type="button" data-j="m" aria-pressed="' + (SUMJ !== 'w') + '">月ごと</button></div>' +
-    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"><div style="background:#f3f5f8;border-radius:10px;padding:8px 10px"><div class="muted">いまの加入者</div><div class="big" style="font-size:26px">' + jl.now + '<small style="font-size:13px"> 人</small></div></div><div style="background:#f3f5f8;border-radius:10px;padding:8px 10px"><div class="muted">退会÷入会(全体)</div><div class="big" style="font-size:26px">' + (jl.all.j ? Math.round(jl.all.l / jl.all.j * 1000) / 10 + '%' : '―') + '</div></div></div>' +
-    '<div class="muted" style="margin:8px 0 2px"><span style="color:#2a9a76">■</span> 入会　<span style="color:#d9363e">■</span> 退会</div>' + svgs +
+  return '<div class="card"><h2>' + N[2] + '</h2><div class="chips" id="' + N[3] + '" role="group" aria-label="期間" style="margin:0 0 8px"><button type="button" data-j="w" aria-pressed="' + (SUMJ === 'w') + '">週ごと</button><button type="button" data-j="m" aria-pressed="' + (SUMJ !== 'w') + '">月ごと</button></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"><div style="background:#f3f5f8;border-radius:10px;padding:8px 10px"><div class="muted">いまの' + N[1] + '</div><div class="big" style="font-size:26px">' + jl.now + '<small style="font-size:13px"> 人</small></div></div><div style="background:#f3f5f8;border-radius:10px;padding:8px 10px"><div class="muted">退会÷' + N[0] + '(全体)</div><div class="big" style="font-size:26px">' + (jl.all.j ? Math.round(jl.all.l / jl.all.j * 1000) / 10 + '%' : '―') + '</div></div></div>' +
+    '<div class="muted" style="margin:8px 0 2px"><span style="color:#2a9a76">■</span> ' + N[0] + '　<span style="color:#d9363e">■</span> 退会</div>' + svgs +
     '<table class="stable"><tr><th></th><th>入会</th><th>退会</th><th>加入者</th><th>入会率</th><th>退会率</th></tr>' + r.slice().reverse().map(function (x) { return '<tr><td>' + esc(x.lab) + '</td><td>' + x.j + '</td><td>' + x.l + '</td><td>' + x.close + '</td><td>' + f(x.rj) + '</td><td>' + (x.rl == null ? '―' : x.rl + '%') + '</td></tr>'; }).join('') + '</table></div>';
 }
 /** ゲージ(円)。p=0〜100 */
@@ -2326,13 +2327,13 @@ function sumView() {
       [['在籍世帯数', pp.households, '世帯'], ['回覧元数', pp.heads, '人'], ['商品券(回覧元の●)', pp.gifts, '件']].map(function (x) {
         return '<div style="background:#f3f5f8;border-radius:10px;padding:10px"><div class="muted">' + x[0] + '</div><div class="big" style="font-size:28px">' + x[1] + '<small style="font-size:14px"> ' + x[2] + '</small></div></div>';
       }).join('') + '</div>' + (pp.giftTexts.length ? '<p class="muted" style="margin:10px 0 0">商品券の内訳: ' + pp.giftTexts.map(function (g) { return esc(g.text) + ' ' + g.n + '件'; }).join(' / ') + '</p>' : '') + '</div>' +
-      joinLeaveCard_(d.joinleave) +
+      joinLeaveCard_(d.joinleave) + joinLeaveCard_(d.linejl, true) +
       '<div class="card"><h2>丁目別(会員・回覧元・商品券)</h2><table class="stable"><tr><th></th><th>会員</th><th>回覧元</th><th>商品券</th></tr>' + pp.districts.map(function (r) {
         return '<tr><td>' + esc(r.name) + '</td><td>' + r.members + '</td><td>' + r.heads + '</td><td>' + r.gifts + '</td></tr>';
       }).join('') + '</table></div>';
     sub('集計結果', h, 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('#sumy button'), function (b) { b.onclick = function () { SUMY = Number(b.dataset.y); sumView(); }; });
-    Array.prototype.forEach.call(document.querySelectorAll('#sumj button'), function (b) { b.onclick = function () { SUMJ = b.dataset.j; sumView(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('#sumj button,#sumjl button'), function (b) { b.onclick = function () { SUMJ = b.dataset.j; sumView(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#sumd button'), function (b) { b.onclick = function () { SUMD = b.dataset.d; sumView(); }; });
   }).catch(function (e) { offErr('集計結果', e, 'officer'); });
 }
