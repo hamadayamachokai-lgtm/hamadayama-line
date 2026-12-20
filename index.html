@@ -63,7 +63,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .cwd.su .n,.cwd.su small:first-child{color:#d9363e}.cwd.sa .n,.cwd.sa small:first-child{color:#2f6fd0}
 .cwi{width:22px;height:22px;display:block;margin:1px auto 0}.cwt{font-size:10px;line-height:1.2;display:block}
 .cwc{display:block;margin:2px 1px 0;padding:1px 2px;border-radius:4px;font-size:9.5px;line-height:1.25;font-weight:700;word-break:break-all;background:#e6f2ff;color:#1d4f91}
-.cwc.st{background:#fff0d6;color:#8a4b00}.cwc.q{background:#ffe3e3;color:#b02a30}
+.cwc.of{background:#e7e9ff;color:#2b3a9a;cursor:pointer}.cwg.mo .cwc.of{background:#4a5bd0}.cwc.st{background:#fff0d6;color:#8a4b00}.cwc.q{background:#ffe3e3;color:#b02a30}
 .cwdt{margin:8px 2px 0;font-size:14px}.cwdt div{margin:3px 0}
 .cwg.mo .cwd{min-height:52px}.cwg.mo .n{font-size:15px;letter-spacing:0}.cwg.mo .cwc{height:6px;padding:0;font-size:0;margin:2px auto 0;width:6px;border-radius:50%;display:inline-block}
 .cwg.mo .cwc{width:8px;height:8px;margin:2px 1px 0;background:#4a7bd0}.cwg.mo .cwc.st{background:#f29a1d}.cwg.mo .cwc.q{background:#d9363e}.cwg.mo .cwcs{display:block;line-height:8px}.cwdw{font-size:11px;text-align:center;color:var(--sub);font-weight:700}
@@ -1612,7 +1612,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo" style="margin-top:12px"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-57 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261220-58 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   setView(html);
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
@@ -2248,7 +2248,7 @@ var DOW = ['日', '月', '火', '水', '木', '金', '土'];
 function fmtDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); if (!m) return esc(s); var d = new Date(+m[1], +m[2] - 1, +m[3]); return (+m[2]) + '/' + (+m[3]) + '(' + DOW[d.getDay()] + ')'; }
 function fmtDt(s) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || ''); return m ? (+m[2]) + '月' + (+m[3]) + '日 ' + m[4] + ':' + m[5] : (s || ''); }
 /* ---- ホームの週間カレンダー(天気・イベント・地震)。矢印かスワイプで週を移動、「1か月」で月表示 ---- */
-var WKC = { d: null, at: 0, off: 0, mon: false, mo: 0, sel: '', busy: false };
+var WKC = { o: null, fold: !!lsGet_('hmtCalOff', false), d: null, at: 0, off: 0, mon: false, mo: 0, sel: '', busy: false };
 function wkYmd_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function wkTd_() { return WKC.d && WKC.d.today ? WKC.d.today : wkYmd_(new Date()); }
 function wkDt_(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return new Date(+m[1], +m[2] - 1, +m[3]); }
@@ -2263,13 +2263,20 @@ function wkCell_(ds, o) {
   var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
   var q = (x.q || []).length ? (x.q[0].t.split(' ')[0] + ((x.q.length > 1) ? '他' : '')) : '', ev = (x.ev || []).length;
   return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + (mo ? dt.getDate() : (dt.getMonth() + 1) + '/' + dt.getDate()) + '</span>' + (w && w.icon ? wi(w.icon, 'cwi') : '') +
-    (q ? '<span class="cwc q">' + esc(q) + '</span>' : '') + (ev && mo ? '<span class="cwcs"><span class="cwc"></span></span>' : '') + '</div>';
+    (q ? '<span class="cwc q">' + esc(q) + '</span>' : '') + wkOf_(ds, mo) + (ev && mo ? '<span class="cwcs"><span class="cwc"></span></span>' : '') + '</div>';
+}
+function wkOfList_(ds) { return (WKC.o && WKC.o[ds]) || []; }
+function wkOf_(ds, mo) {   // 役員以上だけ: 役員の予定が、タグで出る。押すと「役員の予定」へ
+  var l = wkOfList_(ds); if (!l.length) return '';
+  if (mo) return '<span class="cwcs"><span class="cwc of"></span></span>';
+  return l.slice(0, 2).map(function (e) { return '<span class="cwc of" data-go="o_sched">' + esc(String(e.title || '').replace(/[\s　]+/g, '').slice(0, 5)) + '</span>'; }).join('') + (l.length > 2 ? '<span class="cwc of" data-go="o_sched">他' + (l.length - 2) + '</span>' : '');
 }
 function wkDetail_(ds) {
   var x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w || {}, rk = wkRoku_(ds), rows = [];
   rows.push('<div><b>六曜</b> ' + (rk || '―') + '</div>');
   if (w.icon || w.text || w.max != null) rows.push('<div><b>天気</b> ' + esc(w.text || '') + ((w.max != null || w.min != null) ? ' 最高 ' + (w.max != null ? w.max + '℃' : '―') + ' / 最低 ' + (w.min != null ? w.min + '℃' : '―') : '') + (w.pop != null ? ' 雨 ' + w.pop + '%' : '') + (w.wind ? '<br><span class="muted">風: ' + esc(w.wind) + '</span>' : '') + '</div>');
   (x.q || []).forEach(function (q) { rows.push('<div style="color:#b02a30"><b>地震</b> ' + esc(q.t) + '</div>'); });
+  wkOfList_(ds).forEach(function (e) { rows.push('<div><button type="button" class="cwc of" data-go="o_sched" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#e7e9ff;color:#2b3a9a">役員</button> ' + esc(e.title || '') + (e.start ? ' <span class="muted">' + esc(e.start) + '</span>' : '') + '</div>'); });
   (x.ev || []).forEach(function (e) { rows.push('<div><b>' + (e.k === 'st' ? '🔔' : '📌') + '</b> ' + esc(e.t) + '</div>'); });
   if (!(x.ev || []).length) rows.push('<div class="muted">イベントはありません</div>');
   return '<div class="cwdt"><b style="font-size:15px">' + fmtDate(ds) + '</b>' + rows.join('') + '</div>';
@@ -2289,15 +2296,19 @@ function wkHtml_() {
     grid += '</div>';
   }
   var det = WKC.sel ? wkDetail_(WKC.sel) : '';
-  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '1週間 ▴' : '1か月 ▾') + '</button></div>' + grid + det +
+  var tg = '<button type="button" class="bkt" data-c="f" aria-expanded="' + !WKC.fold + '" style="margin:0 0 ' + (WKC.fold ? '0' : '8px') + '">📅 カレンダー ' + (WKC.fold ? '▸' : '▾') + '</button>';
+  if (WKC.fold) return tg;
+  return tg + '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '1週間 ▴' : '1か月 ▾') + '</button></div>' + grid + det +
     (WKC.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
 }
 function wkDraw_() {
   var box = document.getElementById('wkcal'); if (!box) return;
   box.innerHTML = wkHtml_();
-  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else wkMove_(c === 'n' ? 1 : -1); wkDraw_(); }; });
-  Array.prototype.forEach.call(box.querySelectorAll('.cwd'), function (c) { c.onclick = function () { WKC.sel = WKC.sel === c.dataset.d ? '' : c.dataset.d; wkDraw_(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'f') { WKC.fold = !WKC.fold; lsSet_('hmtCalOff', WKC.fold); } else if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else wkMove_(c === 'n' ? 1 : -1); wkDraw_(); }; });
+  wkTagBind_(box);
+  Array.prototype.forEach.call(box.querySelectorAll('.cwd'), function (c) { c.onclick = function (ev) { var g = ev.target && ev.target.closest ? ev.target.closest('[data-go]') : null; if (g) { ev.stopPropagation(); openTile(g.dataset.go); return; } WKC.sel = WKC.sel === c.dataset.d ? '' : c.dataset.d; wkDraw_(); }; });
 }
+function wkTagBind_(box) { Array.prototype.forEach.call(box.querySelectorAll('.cwdt [data-go]'), function (b) { b.onclick = function () { openTile(b.dataset.go); }; }); }
 function wkMove_(n) { WKC.sel = ''; if (WKC.mon) WKC.mo += n; else WKC.off += n; }
 function wkHome_() {
   var anchor = document.querySelector('#app .sec, #app .grid'); if (!anchor || S.demo || document.getElementById('wkcal')) return;
@@ -2306,6 +2317,7 @@ function wkHome_() {
   box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   box.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { wkMove_(dx < 0 ? 1 : -1); wkDraw_(); } }, { passive: true });
   wkDraw_();
+  if (isOfficer() && !WKC.o) api('o_sched_list').then(function (d) { var m = {}; (d.past || []).concat(d.events || []).forEach(function (e) { (m[e.date] = m[e.date] || []).push(e); }); WKC.o = m; wkDraw_(); }).catch(function () { /* 役員の予定が読めなくても、ほかは出す */ });
   if (!WKC.d || Date.now() - WKC.at > 300000) api('cal_get').then(function (d) { WKC.d = d; WKC.at = Date.now(); wkDraw_(); }).catch(function () { if (!WKC.d) { WKC.d = { today: wkYmd_(new Date()), days: {} }; wkDraw_(); } });
 }
 function weatherView() {
