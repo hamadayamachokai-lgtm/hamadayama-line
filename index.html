@@ -1700,7 +1700,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-84 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-85 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -8465,7 +8465,7 @@ function drawHelp() {
   alertH = hpCandAlerts(items) + alertH;
   if (sc === 'top') {
     var candN = items.filter(function (x) { return hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; }); }).length, tkN = items.filter(function (x) { return x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補'; }).length;
-    h = demo + hp3Btn_('data-htop="need"', 'red', '助けてください(募集)', '助けが必要なとき', true) + hp3Btn_('data-htop="posted"', 'red', '助けてください 募集済', '編集・削除', false) +
+    h = demo + hpFront_(items) + hp3Btn_('data-htop="need"', 'red', '助けてください(募集)', '助けが必要なとき', true) + hp3Btn_('data-htop="posted"', 'red', '助けてください 募集済', '編集・削除', false) +
       '<div class="gbh">行けます(現在募集案件 ' + cases.length + '件)</div>' +
       hp3Btn_('data-htop="go"', 'yel', '現在の募集を見る', '', cases.some(function (x) { return x.urgent; })) + hp3Btn_('data-htop="avail"', 'yel', '自分にできることを登録', '', false) + hp3Btn_('data-htop="info"', 'sky', '情報投稿', '', false) +
       '<div style="height:6px"></div>' + hp3Btn_('data-htop="my"', 'grn', '自分のタスク', '', false, candN + tkN > 0 ? '未完了あり' : 0);
@@ -8497,7 +8497,7 @@ function drawHelp() {
       }
     });
     var todoH = '<div style="background:#fff8e6;border:2px solid #f3b43f;border-radius:16px;padding:14px 12px;margin:0 0 14px"><div style="font-size:21px;font-weight:900;margin:0 0 10px">📌 いま、あなたがやること</div>' +
-      (todo.length ? todo.map(function (o, i) { return '<div style="background:#fff;border-radius:12px;padding:12px;margin:0 0 10px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><div style="display:flex;align-items:center;gap:10px"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:#d9363e;color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center">' + (i + 1) + '</span><b style="font-size:19px">' + o.t + '</b></div><p style="margin:8px 0 10px;font-size:17px;line-height:1.7">' + o.c + '</p><div style="display:flex;gap:8px;flex-wrap:wrap">' + o.b + '</div></div>'; }).join('') : '<p style="margin:0;font-size:18px;font-weight:700">いま、やることは ありません 👍</p>') +
+      (todo.length ? todo.map(function (o, i) { return '<div style="background:#fff;border-radius:12px;padding:12px;margin:0 0 10px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><div style="display:flex;align-items:center;gap:10px"><span style="flex:none;background:#d9363e;color:#fff;font-weight:900;font-size:17px;padding:4px 12px;border-radius:99px">タスク' + (i + 1) + '</span><b style="font-size:19px">' + o.t + '</b></div><p style="margin:8px 0 10px;font-size:17px;line-height:1.7">' + o.c + '</p><div style="display:flex;gap:8px;flex-wrap:wrap">' + o.b + '</div></div>'; }).join('') : '<p style="margin:0;font-size:18px;font-weight:700">いま、やることは ありません 👍</p>') +
       (waitL.length ? '<div style="font-size:15px;color:#6b5a30;margin-top:8px"><b>待つだけのもの</b>' + waitL.map(function (t) { return '<div style="margin:3px 0">・' + t + '</div>'; }).join('') + '</div>' : '') + '</div>';
     var stO = function (x) { var nc = (x.raisers || []).filter(function (r) { return r.st === '候補'; }).length, ac = (x.raisers || []).filter(function (r) { return r.st !== '候補'; }).length; return x.status === '完了' ? '完了' : x.status === 'キャンセル' ? 'キャンセル' : ac ? 'マッチング済み' : nc ? '手を挙げた方 ' + nc + '人(お願いする方を選んでください)' : '募集中'; };
     var stT = function (x) { return x.myStatus === '候補' ? 'お返事待ち' : x.myStatus === '対応中' ? '対応中' : x.myStatus === '完了' ? '完了' : '引き受け中'; };
@@ -8523,8 +8523,8 @@ function drawHelp() {
     if (HP.mode === 'need') {
       var ppl = HP.pick ? HP.pick.items.filter(function (p) { return (!p.tags.length || hpOkTags(p.tags, fl)) && hpOkArea(p.area ? [p.area] : [], fl); }) : null;
       body = hpFltBox(d) + '<div class="hpl" style="margin-top:0">いま手伝える人</div><p class="muted" style="margin:0 0 4px;font-size:14px">名前は出ません。お願いしたい人を選んで、押してください。</p>' +
-        (ppl === null ? '<div class="skel" style="height:160px"></div>' : ppl.length ? ppl.map(hpPerson).join('') : '<div class="card"><p style="margin:0">' + (fl ? '条件に合う人は、いません。' : 'いま「お手伝いできます」の人は、いません。') + '</p></div>') +
-        '<button type="button" class="hmg wide" data-hgo="recruit">＋ みんなに募集する</button><p class="small" style="text-align:center;margin:6px 0 0">人数を決めて募集します。つぶやきにも載ります。</p>';
+        (ppl === null ? '<div class="skel" style="height:160px"></div>' : ppl.length ? ppl.map(hpPerson).join('') + '<button type="button" class="hmg wide" data-hgo="recruit">＋ みんなに募集する</button><p class="small" style="text-align:center;margin:6px 0 0">人数を決めて募集します。つぶやきにも載ります。</p>'
+          : '<div class="card" style="text-align:center;padding:20px 14px"><p style="margin:0 0 16px;font-size:20px;font-weight:800;line-height:1.6">今は候補者がいないので、<br>全体に募集を出します</p><div class="inrow" style="gap:10px"><button type="button" class="hmg" data-hgo="recruit" style="flex:1;margin:0;font-size:20px">はい</button><button type="button" class="sbtn" data-hgo="top" style="flex:1;min-height:56px;font-size:20px">いいえ(やめる)</button></div></div>');
     } else {
       var cs = ownOpen.concat(waiting, cases);
       body = '<h2 class="hph" style="margin-top:0">募集内容</h2>' + (cs.length ? hpBoard(cs) : '<div class="card"><p class="muted" style="margin:0">いま、募集中のお願いは、ありません。</p></div>') + hpHidNote();
@@ -8635,10 +8635,34 @@ function drawHelp() {
     if (x.pre) { return hpPlaceAsk_(r.name).then(function (pl) { if (!pl) return; b.disabled = true; api('help_choose', { id: p[0], helperId: p[1], pre: true, myName: pl.name, place: pl.place, lat: pl.lat, lng: pl.lng }).then(function (rr) { HP.det = null; MEM.help_list = null; nt('お願いしました。ここから先の連絡は、チャットの「助け合い」でします。', function () { MB.pane = 'inbox'; MB.filter = 'helpchat'; helpReload(); go(rr && rr.chatId ? 'mail/' + rr.chatId : 'mail'); }); }).catch(function (e) { b.disabled = false; toast(e.message); helpReload(); }); }); } HP.ch = { id: p[0], helperId: p[1], name: r.name, place: '', lat: null, lng: null, note: '', sex: '', age: '' }; HP.det = null; drawHelp(); }; });
   q('[data-hpas]', function (b) { b.onclick = function () { var p = b.dataset.hpas.split('|'); cf(p[2] + 'さんには「別の方で決まりました」とお知らせして、お断りします。募集は続きます。よろしいですか?', function () { b.disabled = true; api('help_pass', { id: p[0], helperId: p[1] }).then(function () { toast('お断りしました(募集は続きます)'); helpReload(); }).catch(function (e) { b.disabled = false; toast(e.message); helpReload(); }); }); }; });
   q('[data-hcand]', function (b) { b.onclick = function () { HP.scr = 'mine'; HP.det = b.dataset.hcand; window.scrollTo(0, 0); drawHelp(); }; });
+  q('[data-hms]', function (b) { b.addEventListener('click', function () { var a = hpSeenGet_(); if (a.indexOf(b.dataset.hms) < 0) a.push(b.dataset.hms); try { localStorage.setItem('hmd_hp_mseen', JSON.stringify(a.slice(-200))); } catch (e) { /* 無視 */ } if (b.dataset.hmx) drawHelp(); }); });
   hpApplyBind(); hpChooseBind();
   bindHelpButtons();
 }
 /** 自分の募集に「行けます」と手を挙げた人がいるとき、助け合いの最初の画面に出す */
+/** 助け合いの最初の画面の、前面に出すお知らせ: 自分の募集に手が挙がった / マッチングが成立した(成立のほうは、いちど見たら出さない) */
+function hpSeenGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_hp_mseen') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function hpFront_(items) {
+  var box = function (ttl, sub, info, btns) { return '<div class="dlgx" style="z-index:9000"><div class="dlgb" style="max-width:380px;padding:22px 16px 16px"><div style="font-size:21px;font-weight:900;line-height:1.5;margin:0 0 8px">' + ttl + '</div>' + sub + info + '<div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">' + btns + '</div></div></div>'; };
+  var bt = function (attr, t, c) { return '<button type="button" ' + attr + ' style="all:unset;box-sizing:border-box;text-align:center;cursor:pointer;padding:16px 8px;border-radius:12px;font-size:19px;font-weight:800;' + c + '">' + t + '</button>'; };
+  var own = items.filter(function (x) { return hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; }); })[0];
+  if (own) {
+    var r = (own.raisers || []).filter(function (z) { return z.st === '候補'; })[0], meta = [r.sex, r.age].filter(Boolean).map(esc).join(' ・ ');
+    return box('あなたの募集に、<br>手を挙げてくれる方がいます', '<p style="margin:0 0 8px;font-size:16px;color:#555">' + esc(String(own.body || own.title || '').split('\n')[0].slice(0, 30)) + '</p>',
+      '<div style="background:#f4f6f9;border-radius:10px;padding:10px 12px;font-size:17px;line-height:1.7"><b>' + esc(r.name || 'お名前なし') + '</b>' + (meta ? ' ・ ' + meta : '') + (r.msg ? '<br>💬 ' + esc(r.msg) : '') + '</div>',
+      bt('data-hcho="' + esc(own.id) + '|' + esc(r.id) + '"', 'この方にお願いする', 'background:#2e8b57;color:#fff;') + bt('data-hcand="' + esc(own.id) + '"', '情報', 'background:#e8edf2;color:#33414f;') + bt('data-hpas="' + esc(own.id) + '|' + esc(r.id) + '|' + esc(r.name || 'この方') + '"', '別の方を待つ', 'background:#fff;color:#33414f;border:2px solid #c9d1da;'));
+  }
+  var seen = hpSeenGet_(), m = null, key = '';
+  items.some(function (x) {
+    var k = '';
+    if (hpIsOwn(x) && (x.status === '公開' || x.status === '成立') && (x.raisers || []).some(function (r) { return r.st !== '候補'; })) k = x.id + ':' + (x.raisers || []).filter(function (r) { return r.st !== '候補'; }).map(function (r) { return r.id; }).join(',');
+    else if (x.raised && !x.mine && x.myStatus === '成立' && x.status !== '完了') k = x.id + ':me';
+    if (k && seen.indexOf(k) < 0) { m = x; key = k; return true; } return false;
+  });
+  if (m) return box('マッチングが成立しました', '<p style="margin:0 0 4px;font-size:17px;line-height:1.6">' + esc(String(m.body || m.title || '').split('\n')[0].slice(0, 30)) + '</p>', '',
+    (m.chatId ? bt('data-hp="mail|' + esc(m.id) + '" data-hms="' + esc(key) + '"', '💬 チャットを開く', 'background:#2f6fd0;color:#fff;') : '') + bt('data-hcand="' + esc(m.id) + '" data-hms="' + esc(key) + '"', '情報', 'background:#e8edf2;color:#33414f;') + bt('data-hms="' + esc(key) + '" data-hmx="1"', 'とじる', 'background:#fff;color:#33414f;border:2px solid #c9d1da;'));
+  return '';
+}
 function hpCandAlerts(items) {
   return items.filter(function (x) { return hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; }); }).map(function (x) {
     var n = (x.raisers || []).filter(function (r) { return r.st === '候補'; }).length;
