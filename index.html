@@ -62,8 +62,8 @@ h1,h2,h3{margin:0;line-height:1.35}
 .cwd small{display:block;font-size:13px;color:#555}.cwd .n{font-size:24px;font-weight:800;display:block;line-height:1.25;color:#222}
 .cwd.su .n,.cwd.su small:first-child{color:#c0392b}.cwd.sa .n,.cwd.sa small:first-child{color:#2c4fd0}
 .cwi{width:20px;height:20px;display:block;margin:0 auto}.cwq{display:block;font-size:10px;font-weight:700;color:#d9363e;line-height:1.2}
-.cwcs{display:block;height:10px;margin-top:3px;line-height:10px}.cwc{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 1px;background:#3b66e0}
-.cwc.of{background:#6a4bd0}.cwc.st{background:#f29a1d}.cwc.q{background:#d9363e}
+.cwcs{display:block;height:10px;margin-top:3px;line-height:10px}.cwc{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 1px;background:#f5b800}
+.cwc.of{background:#2563eb}.cwc.st{background:#f5b800}.cwc.q{background:#d9363e}.cwq{cursor:pointer}.cwn{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff8dc;border:1px solid #f0dc8a;font-size:14px}.cwn.o{background:#eaf1ff;border-color:#b9d0fa}.cwn b{display:block}.cwn .cwx{all:unset;cursor:pointer;float:right;color:#8a94a6;font-size:16px;padding:0 4px}.cwadd{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;font-size:16px;font-weight:800;background:#eaf1ff;color:#1f4fb0;border:2px solid #b9d0fa;text-align:center;cursor:pointer}.cwf{margin-top:8px;padding:10px;border-radius:12px;background:#f7f8fb;border:1px solid #d9dde6}.cwf input,.cwf textarea{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cbd2de;border-radius:8px;margin:4px 0;font-family:inherit}.cwf .cwtg{display:flex;gap:6px}.cwf .cwtg button{flex:1;padding:9px;border-radius:10px;font-weight:800;font-size:15px;border:2px solid #d9dde6;background:#fff;cursor:pointer}.cwf .cwtg button.on.y{background:#fff3c4;border-color:#f5b800}.cwf .cwtg button.on.b{background:#dbe8ff;border-color:#2563eb}
 .cwdt{margin:10px 6px 0;font-size:14px}.cwdt div{margin:4px 0}
 .cwg.mo .cwd{min-height:54px;padding:4px 0}.cwg.mo .n{font-size:19px}.cwdw{font-size:12px;text-align:center;color:#555;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
@@ -1751,7 +1751,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-123 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-124 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -2460,10 +2460,10 @@ function wkRoku_(ds) {
 }
 function wkCell_(ds, o) {
   var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
-  var q = (x.q || []).length, ev = (x.ev || []).length, of = wkOfList_(ds).length;
+  var q = (x.q || []).length, ev = (x.ev || []).length, of = wkOfList_(ds).length + (x.on || []).length;
   var dots = (of ? '<span class="cwc of"></span>' : '') + (ev ? '<span class="cwc"></span>' : '') + (q && mo ? '<span class="cwc q"></span>' : '');
   return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + dt.getDate() + '</span>' + (!mo && w && w.icon ? wi(w.icon, 'cwi') : '') +
-    (!mo && q ? '<span class="cwq">' + esc(x.q[0].t.split(' ')[0]) + '</span>' : '') + '<span class="cwcs">' + dots + '</span></div>';
+    (!mo && q ? '<span class="cwq" data-eq="1">' + esc(x.q[0].t.split(' ')[0]) + '</span>' : '') + '<span class="cwcs">' + dots + '</span></div>';
 }
 function wkOfList_(ds) { return (WKC.o && WKC.o[ds]) || []; }
 function wkOf_(ds, mo) {   // 役員以上だけ: 役員の予定が、タグで出る。押すと「役員の予定」へ
@@ -2480,10 +2480,13 @@ function wkDetail_(ds) {
   var x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w || {}, rk = wkRoku_(ds), rows = [];
   rows.push('<div><b>六曜</b> ' + (rk || '―') + '</div>');
   if (w.icon || w.text || w.max != null) rows.push('<div><b>天気</b> ' + esc(w.text || '') + ((w.max != null || w.min != null) ? ' 最高 ' + (w.max != null ? w.max + '℃' : '―') + ' / 最低 ' + (w.min != null ? w.min + '℃' : '―') : '') + (w.pop != null ? ' 雨 ' + w.pop + '%' : '') + (w.wind ? '<br><span class="muted">風: ' + esc(w.wind) + '</span>' : '') + '</div>');
-  (x.q || []).forEach(function (q) { rows.push('<div style="color:#b02a30"><b>地震</b> ' + esc(q.t) + '</div>'); });
-  wkOfList_(ds).forEach(function (e) { rows.push('<div><button type="button" class="cwc of" data-go="o_sched" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#e7e9ff;color:#2b3a9a">役員</button> ' + esc(e.title || '') + (e.start ? ' <span class="muted">' + esc(e.start) + '</span>' : '') + '</div>'); });
-  (x.ev || []).forEach(function (e) { rows.push('<div><b>' + (e.k === 'st' ? '🔔' : '📌') + '</b> ' + esc(e.t) + '</div>'); });
-  if (!(x.ev || []).length) rows.push('<div class="muted">イベントはありません</div>');
+  (x.q || []).forEach(function (q) { rows.push('<div style="color:#b02a30"><button type="button" data-eq="1" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#fde4e4;color:#b02a30">地震</button> ' + esc(q.t) + ' <span class="muted">(押すと全国の地震情報)</span></div>'); });
+  wkOfList_(ds).forEach(function (e) { rows.push('<div><button type="button" class="cwc of" data-go="o_sched" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#dbe8ff;color:#1f4fb0">役員</button> ' + esc(e.title || '') + (e.start ? ' <span class="muted">' + esc(e.start) + '</span>' : '') + '</div>'); });
+  var adm = !!(WKC.d && WKC.d.admin), xb = function (id) { return adm && id ? '<button type="button" class="cwx" data-cnd="' + esc(id) + '" aria-label="この追加情報を消す">✕</button>' : ''; };
+  (x.on || []).forEach(function (e) { rows.push('<div class="cwn o">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + '<span class="muted" style="display:block;font-size:12px">役員だけに見えます</span></div>'); });
+  (x.ev || []).forEach(function (e) { rows.push(e.k === 'ad' ? '<div class="cwn">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + '</div>' : '<div><b>' + (e.k === 'st' ? '🔔' : '📌') + '</b> ' + esc(e.t) + '</div>'); });
+  if (!(x.ev || []).length && !(x.on || []).length && !wkOfList_(ds).length) rows.push('<div class="muted">イベントはありません</div>');
+  if (adm) rows.push('<button type="button" class="cwadd" data-cna="' + ds + '">＋ この日に、予定・追加情報を書く</button><div id="cwf"></div>');
   return '<div class="cwdt"><b style="font-size:15px">' + wkFull_(ds) + '</b><div class="muted">年度は' + wkFy_(ds) + 'です</div>' + rows.join('') + '</div>';
 }
 function wkHtml_() {
@@ -2530,9 +2533,26 @@ function wkDraw_() {
       void g.offsetWidth; g.style.transition = 'transform .24s cubic-bezier(.2,.8,.2,1), opacity .24s'; g.style.transform = 'translateX(0)'; g.style.opacity = '1';
     }
   }
-  Array.prototype.forEach.call(box.querySelectorAll('.cwd'), function (c) { c.onclick = function (ev) { var g = ev.target && ev.target.closest ? ev.target.closest('[data-go]') : null; if (g) { ev.stopPropagation(); openTile(g.dataset.go); return; } WKC.sel = WKC.sel === c.dataset.d ? '' : c.dataset.d; wkDraw_(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('.cwd'), function (c) { c.onclick = function (ev) { var eq = ev.target && ev.target.closest ? ev.target.closest('[data-eq]') : null; if (eq) { ev.stopPropagation(); openExternal(WK_QUAKE_URL_); return; } var g = ev.target && ev.target.closest ? ev.target.closest('[data-go]') : null; if (g) { ev.stopPropagation(); openTile(g.dataset.go); return; } WKC.sel = WKC.sel === c.dataset.d ? '' : c.dataset.d; wkDraw_(); }; });
 }
-function wkTagBind_(box) { Array.prototype.forEach.call(box.querySelectorAll('.cwdt [data-go]'), function (b) { b.onclick = function () { openTile(b.dataset.go); }; }); }
+var WK_QUAKE_URL_ = 'https://www.jma.go.jp/bosai/map.html#contents=earthquake_map';   // 全国の地震情報(気象庁)
+function wkTagBind_(box) {
+  Array.prototype.forEach.call(box.querySelectorAll('.cwdt [data-go]'), function (b) { b.onclick = function () { openTile(b.dataset.go); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('.cwdt [data-eq]'), function (b) { b.onclick = function () { openExternal(WK_QUAKE_URL_); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-cnd]'), function (b) { b.onclick = function () { if (!confirm('この追加情報を消しますか?')) return; api('cal_note_del', { id: b.dataset.cnd }).then(function () { wkHomeReload_(); toast('消しました'); }).catch(function (e) { toast(e.message || '消せませんでした', true); }); }; });
+  var ad = box.querySelector('[data-cna]');
+  if (ad) ad.onclick = function () {
+    var ds = ad.dataset.cna, f = document.getElementById('cwf'), tg = '一般';
+    f.innerHTML = '<div class="cwf"><div class="cwtg"><button type="button" class="on y" data-t="一般">一般の会員に見せる(黄)</button><button type="button" data-t="役員">役員だけ(青)</button></div><input id="cwh" maxlength="40" placeholder="見出し(例: 夏祭り 準備のお知らせ)"><textarea id="cwb" rows="3" maxlength="1000" placeholder="追加情報(なくてもOK)"></textarea><button type="button" class="sbtn" id="cws" style="width:100%;min-height:48px;font-weight:800">書き込む</button></div>';
+    ad.style.display = 'none';
+    Array.prototype.forEach.call(f.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { tg = b.dataset.t; Array.prototype.forEach.call(f.querySelectorAll('[data-t]'), function (z) { z.className = z.dataset.t === tg ? 'on ' + (tg === '役員' ? 'b' : 'y') : ''; }); }; });
+    document.getElementById('cws').onclick = function () {
+      var hd = document.getElementById('cwh').value.trim(), bd = document.getElementById('cwb').value.trim(); if (!hd && !bd) { toast('見出しか追加情報を入れてください', true); return; }
+      this.disabled = true; api('cal_note_add', { date: ds, target: tg, head: hd, body: bd }).then(function () { wkHomeReload_(); toast('書き込みました'); }).catch(function (e) { toast(e.message || '書き込めませんでした', true); });
+    };
+  };
+}
+function wkHomeReload_() { api('cal_get').then(function (d) { WKC.d = d; WKC.at = Date.now(); wkDraw_(); }).catch(function () { wkDraw_(); }); }
 function wkSlide_(dir) {
   var g = document.getElementById('wkg'); if (!g || WKC.busy) { wkMove_(dir); wkDraw_(); return; } WKC.busy = true;
   g.style.transition = 'transform .2s ease-in, opacity .2s ease-in'; g.style.transform = 'translateX(' + (dir > 0 ? -105 : 105) + '%)'; g.style.opacity = '0';
