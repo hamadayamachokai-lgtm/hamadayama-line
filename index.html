@@ -919,6 +919,7 @@ var IC = {
   a_sched: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
   o_unpaid: '<circle cx="12" cy="12" r="9"/><path d="M8.5 7l3.5 5 3.5-5M12 12v5M9 13h6M9 15.5h6"/>',
   hmchat: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',
+  hpbox: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M12 14.2s-3-1.9-3-4a1.7 1.7 0 013-1 1.7 1.7 0 013 1c0 2.1-3 4-3 4z"/>',
   o_circlog: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
   o_circ: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M17 14c2.5 0 4.5 2 4.5 4.5"/>',
   o_mama: '<path d="M5 4h14l-1.5 7a4.5 4.5 0 01-4.5 3.5h0A4.5 4.5 0 018.5 11L5 4zM12 14.5V20M8.5 20h7"/>',
@@ -959,7 +960,7 @@ var LABEL = {
   tv: 'テレビ番組表',
   card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
-  hmchat: 'マッチング連絡', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', a_ku: '区提出予定表', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
+  hmchat: 'マッチング連絡', hpbox: '助け合い連絡BOX', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', a_ku: '区提出予定表', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
   o_sw: 'SMS', a_join: '町会加入', a_sw: 'ボタン管理', a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
@@ -971,6 +972,7 @@ var TAGS_ = {
   event: 'いべんと イベント申込 申請 祭礼菓子配布 演芸会 菓子申込 お土産申込 申込 イベント',
   supporter: 'さぽーたー お手伝い HELP 募集 サポート サポーター',
   flyer: 'みてね 見てね イベント情報 ちらし 祭礼菓子配布 演芸会 ピラティス コンサート チラシ イベントチラシ イベント通知 イベント 口コミ クチコミ 投稿BOX 投稿ボックス お手紙 ご意見 お知らせ 掲示板',
+  hpbox: '助け合い 連絡 通知 手が挙がった 行けます 決まりました マッチング やり取り チャット',
   help: '災害 水害 地震 助けて 助ける どうしたらいい お手伝い マッチング',
   suginami: '杉並区 気象庁 防災 注意 警報 情報',
   weather: '浜田山 天気 気象 ウェザーニュース',
@@ -1090,8 +1092,8 @@ function setView(html) { try { camStop(); } catch (e) {} document.body.classList
 /* ---------- 上のバー右側: 3つの場所(前回・よく使うボタン・好きなボタン)とホーム ---------- */
 function lsGet_(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet_(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* なくても動く */ } }
-var NAV_SHORT = { o_circlog: '田辺に依頼', hmchat: 'マッチ連絡', card: '会員証', mail: '受信BOX', ctc: '役員連絡', o_chat: 'チャット', opq: '操作質問', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
-var NAV_COMMON = ['card', 'mail', 'opq', 'event', 'flyer', 'help', 'hmchat', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
+var NAV_SHORT = { o_circlog: '田辺に依頼', hmchat: 'マッチ連絡', hpbox: '助け合い連絡', card: '会員証', mail: '受信BOX', ctc: '役員連絡', o_chat: 'チャット', opq: '操作質問', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
+var NAV_COMMON = ['card', 'mail', 'opq', 'event', 'flyer', 'help', 'hpbox', 'hmchat', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
 var NAV_OFFICER = ['o_supporter', 'o_sched', 'o_report', 'o_sokai', 'o_kanban', 'o_kuchi', 'o_summary', 'o_unpaid', 'o_circ', 'o_circlog', 'o_roster', 'o_join', 'o_checkin', 'o_mama', 'o_sw'];
 function navShort_(k) { return NAV_SHORT[k] || LABEL[k] || k; }
 function navHas_(k) { return ((S.me && S.me.menu) || []).some(function (m) { return m.key === k && m.ready; }); }
@@ -1446,7 +1448,7 @@ function heroNotes(me) {
   var b = me.badges || {}, n = [], sa = b.sched_ask;
   if (me.disaster && me.drill) n.push({ k: 'help', t: '防災訓練中です。<br>助け合いがデモモードで使えます。', l: '助け合い' });
   else if (me.disaster) n.push({ k: 'help', t: (disKindText(me.disasterKind) ? esc(disKindText(me.disasterKind)) + '<br>' : '') + '災害モードが発動しています。<br>身の安全を第一にしてください。', l: '助け合い' });
-  (me.hpNotes || []).slice(0, 2).forEach(function (x) { n.push({ k: 'mail', red: 1, t: x.kind === 'pass' ? '[たすけあい]<br>あなたが行けますと立候補した案件につきまして、ご連絡です。<br>すでに他の方に決まりました🙇‍♀️<br>立候補いただきありがとうございます<br>あなたのお心遣いに感謝致します!<br>またの機会にはぜひお願いいたします☺️' : '[たすけあい]<br>マッチングしました❤️<br>あなたに、受信BOX!へ連絡がきてます<br>確認してください!', l: '受信BOX!' }); });
+  (me.hpNotes || []).slice(0, 2).forEach(function (x) { n.push({ k: 'hpbox', red: 1, t: x.kind === 'pass' ? '[たすけあい]<br>あなたが行けますと立候補した案件につきまして、ご連絡です。<br>すでに他の方に決まりました🙇‍♀️<br>立候補いただきありがとうございます<br>あなたのお心遣いに感謝致します!<br>またの機会にはぜひお願いいたします☺️' : '[たすけあい]<br>マッチングしました❤️<br>あなたに、助け合い連絡BOXへ連絡がきてます<br>確認してください!', l: '助け合い連絡BOX' }); });
   (me.tasks || []).forEach(function (x) { n.unshift({ k: x.key, t: 'あなたにタスクがあります<br>(' + esc(x.title) + ')', l: x.title }); });
   if (me.notifN > 0) n.push({ k: 'a_approve', red: 1, t: '承認待ちの申請が ' + me.notifN + '件 あります。<br>確認してください。', l: '承認申請' });
   var mUn = mailUnseen_(), evU = mUn ? +b.evn || 0 : 0;
@@ -1475,6 +1477,7 @@ function glSeen(k, v) { try { var o = JSON.parse(localStorage.getItem('gl_seen')
 /* 光るボタン: 赤=お知らせ(口コミ・チャット・チラシ・承認) / 青=事業報告 / 黄=イベント申込。開くと消えるもの・やることが終わると消えるもの */
 function glowSig_(m) { if (!m) return null; var k = m.key;
   if (k === 'mail' || k === 'o_chat') { var n = badgeOf('mail'); return n > 0 ? { c: '', sig: 'n' + n } : null; }
+  if (k === 'hpbox') { var bn = badgeOf('hbox'); return bn > 0 ? { c: '', sig: 'n' + bn } : null; }
   if (k === 'help') { var hn = badgeOf('help') - (+(S.me && S.me.badges && S.me.badges.helpTask) || 0); return (hn > 0 || m.hot) && m.ready ? { c: '', sig: 'n' + hn + (m.hot ? 'h' : '') } : null; }
   if (m.gl && m.gl.c) return { c: m.gl.c, sig: m.gl.sig || '' };
   return null; }
@@ -1544,10 +1547,10 @@ var XT_ = { x_profile: { lb: '会員証の編集', ic: 'card' }, x_stop: { lb: '
 function tpStyle_(k) { var st = tpGet_('style', {})[k]; if (!st || (!st.bg && !st.bd)) return ''; return ' style="' + (st.bg ? 'background:' + st.bg + ';' : '') + (st.bd ? 'border:2px solid ' + st.bd + ';' : '') + '"'; }
 function tpMenu_() { var me = S.me; try { var of_ = isOfficer(); LABEL.mail = of_ ? 'チャット' : '受信BOX!'; NAV_SHORT.mail = of_ ? 'チャット' : '受信BOX'; NAVLABEL.mail = of_ ? 'チャット' : '受信BOX'; } catch (e) { /* 無視 */ } return me.menu.filter(function (m) { return m.key !== 'mystery' && m.key !== 'tv' && LABEL[m.key] && !(m.key === 'help' && !m.ready); }); }   // 助け合いは、停止中(災害モードOFF)のときは、ボタンを出さない   // テレビ番組表のボタンは、やめました
 /* ボタンの初期の並び(この端末で並べ替えていないとき)。設定の「ぜんぶ もとにもどす」でも、この並びに戻ります */
-var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event', 'flyer', 'headchg', 'opq', 'ctc', 'mail', 'help', 'hmchat', 'supporter',   // 初期の並び(一般会員: 会員証/杉並/天気 → GAME/つぶやき/ブログ → イベント申込/イベント情報/回覧元変更 → 操作質問!/役員連絡!/受信BOX! → 助け合い。役員は「回覧元変更」「操作質問!」「役員連絡!」が出ず、「チャット」がイベント情報の次)
+var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event', 'flyer', 'headchg', 'opq', 'ctc', 'mail', 'help', 'hpbox', 'hmchat', 'supporter',   // 初期の並び(一般会員: 会員証/杉並/天気 → GAME/つぶやき/ブログ → イベント申込/イベント情報/回覧元変更 → 操作質問!/役員連絡!/受信BOX! → 助け合い。役員は「回覧元変更」「操作質問!」「役員連絡!」が出ず、「チャット」がイベント情報の次)
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter', 'o_sw',
   'a_notify', 'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_keep', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics', 'a_join', 'a_sw'];
-var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
+var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
 function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key] && !(m.key === 'o_kanban' && isAdmin()); });   // 管理者の捨て看板は「申請・管理」に入れたので、ホームには出さない
   var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
   if (!ord.length) ord = (function () { var b; try { b = isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { b = DEF_ORD_; } var so = (S.me && S.me.dock && S.me.dock.ord) || []; return so.length ? so.concat(b.filter(function (k) { return so.indexOf(k) < 0; })) : b; })();   // 自分で並べ替えていないときは、管理システムで決めた並び → 初期の並び
@@ -1696,7 +1699,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-79 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-80 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -1766,7 +1769,7 @@ function openTile(k, noRe) {
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
   if (k === 'a_demo') return demoStart_();
-  go({ ctc: 'ctc', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hmchat: 'hmchat', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', a_ku: 'a_ku', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_notify: 'a_notify', a_keep: 'a_keep', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', o_sw: 'o_sw', a_join: 'o_join', a_sw: 'a_sw', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ ctc: 'ctc', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hmchat: 'hmchat', hpbox: 'hpbox', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', a_ku: 'a_ku', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_notify: 'a_notify', a_keep: 'a_keep', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', o_sw: 'o_sw', a_join: 'o_join', a_sw: 'a_sw', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPG_ = '';
 var TPO_ = '';
@@ -2278,7 +2281,7 @@ function swView() {
         grp('o', '役員のボタン', '「役員にも」ON=役員メニュー / OFF=管理者メニューだけ。', true) +
         grp('a', '管理者専用のボタン', '「役員にも」ONにすると、役員メニューにも出ます。(機能そのものが管理者だけのものは、役員が押すと「管理者だけ」と出ます)', true) +
         '<h2 class="hph" style="margin-top:18px">表示指示</h2><p class="small" style="margin:0 2px 8px">条件のときだけ、自動で出るボタンです。(ここでは切りかえできません)</p>' +
-        [['サポーター募集', 'サポーターの募集があるとき', d.cond && d.cond.supporter, ''], ['助け合い', '助け合いモード(訓練 / 本番 / 自動の本番)のとき', d.cond && d.cond.help, d.cond && d.cond.help === 'drill' ? '訓練' : '本番'], ['マッチング連絡', '助け合いでマッチした会員にだけ、その人の画面に出ます', null, '']].map(function (c) {
+        [['サポーター募集', 'サポーターの募集があるとき', d.cond && d.cond.supporter, ''], ['助け合い', '助け合いモード(訓練 / 本番 / 自動の本番)のとき', d.cond && d.cond.help, d.cond && d.cond.help === 'drill' ? '訓練' : '本番'], ['助け合い連絡BOX', '「助け合い」と同時に出ます。助け合いの連絡は、受信BOXではなくここに届きます', d.cond && d.cond.help, '']].map(function (c) {
           return '<div class="card swr pl"><div class="swt"><b>' + esc(c[0]) + '</b><div class="small">' + esc(c[1]) + '</div></div><span class="tag' + (c[2] ? ' rcv' : '') + '">' + (c[2] === null ? '会員ごと' : c[2] ? 'いまON' + (c[3] ? '(' + c[3] + ')' : '') : 'いまOFF') + '</span></div>';
         }).join('');
     }
@@ -3420,10 +3423,10 @@ function notifyView() {
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntgo]'), function (b) { b.onclick = function () { go(b.dataset.ntgo); }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntrep]'), function (b) { b.onclick = function () { go(b.dataset.k === 'todoke' ? 'o_circlog' : 'mail/' + b.dataset.ntrep); }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntdone]'), function (b) { b.onclick = function () {
-      b.disabled = true; api('mail_status', { id: b.dataset.ntdone, status: 'クローズ' }).then(function () { NT.d.items = NT.d.items.filter(function (x) { return x.id !== b.dataset.ntdone; }); delete MEM.mail_list; after('対応完了にしました'); }).catch(function (e) { b.disabled = false; toast(e && e.message || '失敗しました'); });
+      b.disabled = true; api('mail_status', { id: b.dataset.ntdone, status: 'クローズ' }).then(function () { NT.d.items = NT.d.items.filter(function (x) { return x.id !== b.dataset.ntdone; }); delMail_(); after('対応完了にしました'); }).catch(function (e) { b.disabled = false; toast(e && e.message || '失敗しました'); });
     }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntdel]'), function (b) { b.onclick = function () {
-      cf('このやりとりを削除します(返信も消えます)。もとには戻せません。よろしいですか?', function () { b.disabled = true; api('mail_delete', { id: b.dataset.ntdel }).then(function () { NT.d.items = NT.d.items.filter(function (x) { return x.id !== b.dataset.ntdel; }); delete MEM.mail_list; after('削除しました'); }).catch(function (e) { b.disabled = false; toast(e && e.message || '失敗しました'); }); }, '削除する');
+      cf('このやりとりを削除します(返信も消えます)。もとには戻せません。よろしいですか?', function () { b.disabled = true; api('mail_delete', { id: b.dataset.ntdel }).then(function () { NT.d.items = NT.d.items.filter(function (x) { return x.id !== b.dataset.ntdel; }); delMail_(); after('削除しました'); }).catch(function (e) { b.disabled = false; toast(e && e.message || '失敗しました'); }); }, '削除する');
     }; });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ntok]'), function (b) { b.onclick = function () {
       var it = NT.ap.items[+b.dataset.ntok];
@@ -4147,9 +4150,12 @@ function locHid_(m) { var o = locHidGet_(); return o[m.id] != null && String(m.u
 function locHidSet_(m, forever) { var o = locHidGet_(); o[m.id] = forever ? '9999-99-99' : String(m.updated || m.date || '') || '9'; try { localStorage.setItem('hmd_chat_hide', JSON.stringify(o)); } catch (e) { /* 無視 */ } }
 function impGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_chat_imp') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function impSet_(a) { try { localStorage.setItem('hmd_chat_imp', JSON.stringify(a.slice(-300))); } catch (e) { /* 保存できなくても動く */ } }
+function hpboxView() { MB.box = 'help'; mailView(); }
+function delMail_() { delete MEM.mail_list; delete MEM.hp_mail_list; }
 function mailView() {
-  if (!MEM.mail_list) sub('チャット', '<div class="skel" style="height:260px"></div>');
-  swrList('mail_list', function (d) {
+  var BX = MB.box === 'help'; MB.box = ''; var TT = BX ? '助け合い連絡BOX' : 'チャット', LA = BX ? 'hp_mail_list' : 'mail_list';
+  if (!MEM[LA]) sub(TT, '<div class="skel" style="height:260px"></div>', BX ? 'home' : undefined);
+  swrList(LA, function (d) {
     setBadge(d.unread);
     var staff = d.canBroadcast;
     var head = '';
@@ -4219,7 +4225,7 @@ function mailView() {
       var any = false, out = secs.map(function (sc) {
         if ((sc.hide0 || F !== 'all') && !sc.rows.length) return '';
         any = any || sc.rows.length > 0;
-        return '<div class="mls' + (!staff && sc.t === '受信BOX' && sc.rows.length ? ' mlsb' : '') + '" id="ms-' + esc(sc.t) + '">' + esc(sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + (!staff && sc.t === '受信BOX' && sc.rows.length ? '<span class="mbulk"><button type="button" id="mallrd">全て既読にする</button><button type="button" id="mallrm">全件削除</button></span>' : '') + '</div>' + (sc.rows.length ? '<div>' + sc.rows.map(staff ? cardHtml : memCardHtml).join('') + '</div>' : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
+        return '<div class="mls' + (!staff && sc.t === '受信BOX' && sc.rows.length ? ' mlsb' : '') + '" id="ms-' + esc(sc.t) + '">' + esc(BX && sc.t === '受信BOX' ? '助け合い連絡BOX' : sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + (!staff && sc.t === '受信BOX' && sc.rows.length ? '<span class="mbulk"><button type="button" id="mallrd">全て既読にする</button><button type="button" id="mallrm">全件削除</button></span>' : '') + '</div>' + (sc.rows.length ? '<div>' + sc.rows.map(staff ? cardHtml : memCardHtml).join('') + '</div>' : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
       }).join('');
       if (!out) out = '<div class="card"><p class="muted" style="margin:0">この分類のチャットはありません。</p></div>';
       $('#mlist').innerHTML = out;
@@ -4230,14 +4236,14 @@ function mailView() {
         cf('未読 ' + todo.length + '件を、すべて既読にします。よろしいですか?', function () {
           bRd.disabled = true; toast('既読にしています…'); var i = 0, last = null;
           (function next() {
-            if (i >= todo.length) { todo.forEach(function (m) { m.unread = false; m.un = 0; }); d.unread = 0; MEM.mail_list = d; if (last != null) setBadge(last); refreshBadges(); toast('すべて既読にしました'); draw(); return; }
+            if (i >= todo.length) { todo.forEach(function (m) { m.unread = false; m.un = 0; }); d.unread = 0; MEM[LA] = d; if (last != null) setBadge(last); refreshBadges(); toast('すべて既読にしました'); draw(); return; }
             Promise.all(todo.slice(i, i + 4).map(function (x) { return api('mail_get', { id: x.id }).then(function (r) { last = r.badge; }).catch(function () { }); })).then(function () { i += 4; next(); });
           })();
         }, '既読にする');
       };
       if (bRm) bRm.onclick = function () {
         var all = d.mails.filter(function (m) { return !m.watch && pass(m); });
-        cf('受信BOXのチャット ' + all.length + '件を、すべて削除します(あなたの画面から消えます)。よろしいですか?', function () { all.forEach(function (x) { locHidSet_(x, true); }); delete MEM.mail_list; toast('すべて削除しました'); draw(); }, 'すべて削除する');
+        cf('受信BOXのチャット ' + all.length + '件を、すべて削除します(あなたの画面から消えます)。よろしいですか?', function () { all.forEach(function (x) { locHidSet_(x, true); }); delMail_(); toast('すべて削除しました'); draw(); }, 'すべて削除する');
       };
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-open]'), function (b) {
         var tm = null, long = false, x = d.mails.filter(function (y) { return y.id === b.dataset.open; })[0];
@@ -4253,7 +4259,7 @@ function mailView() {
       function chatRemove_(x, mode, then) {
         var ok = function () {
           var p = x.peerKey ? api('mail_peer_clear', { key: x.peerKey, mode: mode }) : (mode === 'delete' && x.canDelete ? api('mail_delete', { id: x.id }) : Promise.reject(new Error(mode === 'delete' ? 'このチャットは、削除できません' : 'このチャットは、非表示にできません')));
-          p.then(function () { d.mails = d.mails.filter(function (y) { return x.peerKey ? y.peerKey !== x.peerKey : y.id !== x.id; }); MEM.mail_list = d; toast(mode === 'delete' ? '削除しました' : '非表示にしました'); draw(); }).catch(function (e) { toast(e.message); if (then) then(); });
+          p.then(function () { d.mails = d.mails.filter(function (y) { return x.peerKey ? y.peerKey !== x.peerKey : y.id !== x.id; }); MEM[LA] = d; toast(mode === 'delete' ? '削除しました' : '非表示にしました'); draw(); }).catch(function (e) { toast(e.message); if (then) then(); });
         };
         if (mode === 'delete') cf('このチャットを削除します(あなたの画面から消えます)。よろしいですか?', ok); else ok();
       }
@@ -4300,7 +4306,7 @@ function mailView() {
       }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-un]'), function (b) { b.onclick = function (e) {   // 一般会員: 送信取消(送った相手の画面からも消える)
         e.stopPropagation(); var x = d.mails.filter(function (y) { return y.id === b.dataset.un; })[0]; if (!x) return;
-        cf('送信を取り消します(受け取った方の画面からも消えます)。よろしいですか?', function () { b.disabled = true; api('mail_delete', { id: x.id }).then(function () { d.mails = d.mails.filter(function (y) { return y.id !== x.id; }); MEM.mail_list = d; toast('取り消しました'); draw(); }).catch(function (er) { b.disabled = false; toast(er.message); }); });
+        cf('送信を取り消します(受け取った方の画面からも消えます)。よろしいですか?', function () { b.disabled = true; api('mail_delete', { id: x.id }).then(function () { d.mails = d.mails.filter(function (y) { return y.id !== x.id; }); MEM[LA] = d; toast('取り消しました'); draw(); }).catch(function (er) { b.disabled = false; toast(er.message); }); });
       }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-rp]'), function (b) { b.onclick = function (e) { e.stopPropagation(); go('mail/' + b.dataset.rp); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-fw]'), function (b) { b.onclick = function (e) { e.stopPropagation(); mailFwdSheet_(d, b.dataset.fw); }; });
@@ -4308,7 +4314,7 @@ function mailView() {
         var x = d.mails.filter(function (y) { return y.id === b.dataset.lock; })[0]; if (!x) return;
         var on = b.getAttribute('aria-checked') !== 'true', to = on ? 'クローズ' : (x.watch ? '進行中' : '対応中');
         b.disabled = true;
-        api(x.watch ? 'mail_wstatus' : 'mail_status', { id: x.id, status: to }).then(function (r) { x.status = r.status; MEM.mail_list = d; toast(on ? 'ロックしました(クローズ)' : 'ロックを外しました'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+        api(x.watch ? 'mail_wstatus' : 'mail_status', { id: x.id, status: to }).then(function (r) { x.status = r.status; MEM[LA] = d; toast(on ? 'ロックしました(クローズ)' : 'ロックを外しました'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
       }; });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-clr]'), function (b) { b.onclick = function () {
         var m = d.mails.filter(function (x) { return x.id === b.dataset.clr; })[0]; if (!m) return;
@@ -4323,7 +4329,7 @@ function mailView() {
         function run(mode) {
           close();
           api('mail_peer_clear', { key: m.peerKey, mode: mode }).then(function () {
-            d.mails = d.mails.filter(function (x) { return x.peerKey !== m.peerKey; }); MEM.mail_list = d; toast(mode === 'delete' ? '削除しました' : '非表示にしました'); draw();
+            d.mails = d.mails.filter(function (x) { return x.peerKey !== m.peerKey; }); MEM[LA] = d; toast(mode === 'delete' ? '削除しました' : '非表示にしました'); draw();
           }).catch(function (e) { toast(e.message); });
         }
         ov.querySelector('#pc-hide').onclick = function () { run('hide'); };
@@ -4332,7 +4338,7 @@ function mailView() {
       Array.prototype.forEach.call(document.querySelectorAll('#mlist [data-del]'), function (b) { b.onclick = function () {
         var m = d.mails.filter(function (x) { return x.id === b.dataset.del; })[0]; if (!m) return;
         cf(m.mine ? 'このチャットを削除します(受け取った方からも消えます)。よろしいですか?' : 'このチャットを削除します。よろしいですか?', function () {
-          b.disabled = true; api('mail_delete', { id: m.id }).then(function () { d.mails = d.mails.filter(function (x) { return x.id !== m.id; }); MEM.mail_list = d; toast('削除しました'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+          b.disabled = true; api('mail_delete', { id: m.id }).then(function () { d.mails = d.mails.filter(function (x) { return x.id !== m.id; }); MEM[LA] = d; toast('削除しました'); draw(); }).catch(function (e) { b.disabled = false; toast(e.message); });
         });
       }; });
     }
@@ -4349,7 +4355,8 @@ function mailView() {
       var bt = function (id, lb, on) { return '<button type="button" class="ctb' + (on ? ' on' : '') + '" ' + (id === 'mnew' ? 'id="mnew"' : 'data-dir="' + id + '" aria-pressed="' + on + '"') + '>' + lb + '</button>'; };
       var top = '<div class="ctop">' + bt('mnew', '新規作成', false) + bt('in', '受信BOX', MB.dir === 'in') + bt('out', '送信BOX', MB.dir === 'out') + '</div>';
       var main = '<div id="mlist"></div><p class="small" style="margin:8px 4px">掲載は' + d.days + '日間です。過ぎたチャットは自動で消えます。LINEへの通知は届かないので、このアプリを開いたときに赤い印でお知らせします。</p>';
-      sub('チャット', '<div class="chm">' + top + '<div class="cmain" id="cmain">' + main + '</div></div>');
+      if (BX) { top = ''; MB.dir = 'in'; main = '<div id="mlist"></div><p class="small" style="margin:8px 4px">助け合いの連絡は、ここに届きます。新着があると赤く光ります。掲載は' + d.days + '日間です。</p>'; }
+      sub(TT, '<div class="chm">' + top + '<div class="cmain" id="cmain">' + main + '</div></div>', BX ? 'home' : undefined);
       Array.prototype.forEach.call(document.querySelectorAll('.chm [data-dir], #mnew'), function (b) { b.onclick = function () {
         if (b.dataset.dir) { MB.dir = b.dataset.dir; render(d); return; }
         if (b.id === 'mnew') { MT.type = '全員'; MT.cat = ''; MT.imp = ''; go('mailnew'); return; }
@@ -4357,7 +4364,7 @@ function mailView() {
       draw();
     }
     render(d);
-  }, function (e) { offErr('チャット', e, 'home'); });
+  }, function (e) { offErr(TT, e, 'home'); });
 }
 /** 役員: 一覧の「⋯」から、対応状況の変更・だれかへの依頼 */
 var MIC_G = [['#e3b8c0', '#b25ba0'], ['#a9c8ea', '#5b7fc0'], ['#f0c9a0', '#d0668a'], ['#a8d9c4', '#4f9a9a'], ['#d3c0ea', '#7a5bb5']];
@@ -4545,14 +4552,14 @@ function memThreadDraw_(m) {
     h += '<div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:17px;margin-bottom:6px">返信する</div><textarea id="mtr" class="inp" rows="6" maxlength="2000" placeholder="返信を書いてください" aria-label="返信を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea><button type="button" class="btn" id="mts" style="margin-top:10px;font-size:19px;min-height:54px">送信</button></div>';
   }
   h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="sbtn" id="mtd" style="min-height:42px;padding:4px 20px">削除</button><button type="button" class="sbtn" id="mth" style="min-height:42px;padding:4px 20px">非表示</button>' + (m.mine && m.canDelete ? '<button type="button" class="sbtn" id="mtu" style="min-height:42px;padding:4px 20px">送信取消</button>' : '') + '</div>';
-  sub('チャット', h, 'mail'); document.body.classList.remove('bchat');
+  sub('チャット', h, m.kind === '助け合い' ? 'hpbox' : 'mail'); document.body.classList.remove('bchat');
   var ms = $('#mts'); if (ms) ms.onclick = function () {
     var t = $('#mtr').value.trim(); if (!t) { toast('返信を入力してください'); return; }
-    ms.disabled = true; api('mail_reply', { id: m.id, body: t, photos: [] }).then(function () { toast('返信しました'); delete MEM.mail_list; mailDetailView(m.id); }).catch(function (e) { ms.disabled = false; toast(e.message); });
+    ms.disabled = true; api('mail_reply', { id: m.id, body: t, photos: [] }).then(function () { toast('返信しました'); delMail_(); mailDetailView(m.id); }).catch(function (e) { ms.disabled = false; toast(e.message); });
   };
-  $('#mtd').onclick = function () { cf('このチャットを削除します(あなたの画面から消えます)。よろしいですか?', function () { locHidSet_({ id: m.id, updated: m.updated || last.at }, true); delete MEM.mail_list; toast('削除しました'); go('mail'); }); };
+  $('#mtd').onclick = function () { cf('このチャットを削除します(あなたの画面から消えます)。よろしいですか?', function () { locHidSet_({ id: m.id, updated: m.updated || last.at }, true); delMail_(); toast('削除しました'); go('mail'); }); };
   $('#mth').onclick = function () { locHidSet_({ id: m.id, updated: m.updated || last.at }, false); toast('非表示にしました'); go('mail'); };
-  var mu = $('#mtu'); if (mu) mu.onclick = function () { cf('送信を取り消します(受け取った方の画面からも消えます)。よろしいですか?', function () { api('mail_delete', { id: m.id }).then(function () { delete MEM.mail_list; toast('取り消しました'); go('mail'); }).catch(function (e) { toast(e.message); }); }); };
+  var mu = $('#mtu'); if (mu) mu.onclick = function () { cf('送信を取り消します(受け取った方の画面からも消えます)。よろしいですか?', function () { api('mail_delete', { id: m.id }).then(function () { delMail_(); toast('取り消しました'); go('mail'); }).catch(function (e) { toast(e.message); }); }); };
 }
 function drawMail(m) {
   var hpc = /\[\[HPC:([^:\]]+):([^\]]+)\]\]/.exec(m.body || ''); if (hpc) m.body = String(m.body).replace(/\s*\[\[HPC:[^\]]*\]\]/, '');
@@ -4606,14 +4613,14 @@ function drawMail(m) {
   if (m.stopped) h += '<p class="small" style="text-align:center;margin:10px 0;color:var(--bad)">この助け合いマッチングは終了しました。これ以上、書き込めません。</p>';
   var QRS = ['よろしくお願いします', 'ありがとうございます', '承知しました', 'OKです！'];
   if (m.canReply !== false && !hpc && !hpr) h += bdComposer('返信を書く', { max: 2000, pre: '<div class="qrs" id="qrs" hidden>' + QRS.map(function (t) { return '<button type="button" class="qrq" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' });
-  sub('チャット', hc ? '<div class="hc' + (m.stopped ? ' hcstop' : '') + '">' + h + '</div>' : h, 'mail'); document.body.classList.add('bchat');
+  sub('チャット', hc ? '<div class="hc' + (m.stopped ? ' hcstop' : '') + '">' + h + '</div>' : h, hc ? 'hpbox' : 'mail'); document.body.classList.add('bchat');
   if (!m.watch) {   // 上が古い・下が最新。いちばん新しいやりとりの手前に目印を入れ、画面を最新までスクロール
     var bl = $('#blist'), kids = bl ? Array.prototype.filter.call(bl.children, function (e) { return /\b(brow|hnote|sysn)\b/.test(e.className); }) : [];
     if (kids.length >= 2) { var mk = document.createElement('div'); mk.className = 'lastmk'; mk.textContent = '▼ ここが 最新のやりとりです'; bl.insertBefore(mk, kids[kids.length - 1]); }
     if (!isOfficer() || hc) setTimeout(function () { try { window.scrollTo(0, document.documentElement.scrollHeight); } catch (e) { /* 無視 */ } }, 60);
   }
   if (hpc && !m.mine && !hpcGet_()[m.id]) {
-    var hpcRun = function (label, cfm, call) { cf(cfm, function () { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var e = $(q); if (e) e.disabled = true; }); call().then(function (r) { hpcSet_(m.id, label); MEM.help_list = null; delete MEM.mail_list; if (label === 'お願いしました') { toast('マッチングしました。チャットで連絡を取り合えます'); if (r && r.chatId) { mailDetailView(r.chatId); return; } } else toast(label); mailDetailView(m.id); }).catch(function (e) { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var x = $(q); if (x) x.disabled = false; }); toast(e.message); }); }); };
+    var hpcRun = function (label, cfm, call) { cf(cfm, function () { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var e = $(q); if (e) e.disabled = true; }); call().then(function (r) { hpcSet_(m.id, label); MEM.help_list = null; delMail_(); if (label === 'お願いしました') { toast('マッチングしました。チャットで連絡を取り合えます'); if (r && r.chatId) { mailDetailView(r.chatId); return; } } else toast(label); mailDetailView(m.id); }).catch(function (e) { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var x = $(q); if (x) x.disabled = false; }); toast(e.message); }); }); };
     var hok = $('#hpc-ok'); if (hok) hok.onclick = function () { hpPlaceAsk_('').then(function (pl) { if (!pl) return; hpcRun('お願いしました', 'お願いします、でよろしいですか?(この方とマッチングします)', function () { return api('help_choose', { id: hpc[1], helperId: hpc[2], simple: true, myName: pl.name, place: pl.place, lat: pl.lat, lng: pl.lng }); }); }); };
     var hps = $('#hpc-pass'); if (hps) hps.onclick = function () { hpcRun('「他の方に決まりました」と お知らせしました', '「すでに他の方に決まりました」とお知らせします。よろしいですか?', function () { return api('help_pass', { id: hpc[1], helperId: hpc[2] }); }); };
     var hcn = $('#hpc-cancel'); if (hcn) hcn.onclick = function () { hpcRun('案件を削除しました', 'この案件をキャンセルして、削除します。よろしいですか?', function () { return api('help_status', { id: hpc[1], op: 'remove' }); }); };
@@ -4622,7 +4629,7 @@ function drawMail(m) {
     var n = Number(b.dataset.st);
     cf('評価は ' + (n ? '★' + n : '★なし') + ' でよろしいですか?(送ったあとは、変えられません)', function () {
       Array.prototype.forEach.call(document.querySelectorAll('.hrs'), function (x) { x.disabled = true; });
-      api('help_rate', { id: hpr[1], target: hpr[2], stars: n }).then(function () { hprSet_(m.id, n); delete MEM.mail_list; cloudEat_(n, function () { mailDetailView(m.id); }); })
+      api('help_rate', { id: hpr[1], target: hpr[2], stars: n }).then(function () { hprSet_(m.id, n); delMail_(); cloudEat_(n, function () { mailDetailView(m.id); }); })
         .catch(function (e) { Array.prototype.forEach.call(document.querySelectorAll('.hrs'), function (x) { x.disabled = false; }); if (/すでに評価/.test(e.message)) { hprSet_(m.id, n); mailDetailView(m.id); } else toast(e.message); });
     }, '送る');
   }; });
@@ -4645,7 +4652,7 @@ function drawMail(m) {
       var t = HST_[v], run = function () {
         hsb.disabled = true;
         var vd = HST_[v] === 'お手伝い完了しました', p0 = vd ? api('help_close', { id: m.helpId }) : api('mail_reply', { id: m.id, body: '【状況】' + t, photos: [] }).then(function () { if (/今から向かいます|到着しました|お手伝い中/.test(t)) return api('help_task', { id: m.helpId, status: '対応中' }).catch(function () {}); });
-        p0.then(function () { hstSet_(m.id, t); MEM.help_list = null; delete MEM.mail_list; toast(vd ? 'クローズしました。ありがとうございました' : '送りました'); mailDetailView(m.id); }).catch(function (e) { hsb.disabled = false; toast(e.message); });
+        p0.then(function () { hstSet_(m.id, t); MEM.help_list = null; delMail_(); toast(vd ? 'クローズしました。ありがとうございました' : '送りました'); mailDetailView(m.id); }).catch(function (e) { hsb.disabled = false; toast(e.message); });
       };
       if (HST_[v] === 'お手伝い完了しました') cf('お手伝い完了で、このチャットをクローズします。お相手との連絡は、できなくなります。(グループのときも、全員分がクローズします)よろしいですか?', run, 'クローズする'); else run();
     };
@@ -4658,7 +4665,7 @@ function drawMail(m) {
         .then(function () { toast('やめました'); MEM.help_list = null; go('help'); }).catch(function (e) { toast(e.message); });
     });
   };
-  var hdn2 = $('#hd-done'); if (hdn2) hdn2.onclick = function () { cf('お手伝い完了で、このチャットをクローズします。お相手との連絡は、できなくなります。よろしいですか?', function () { hdn2.disabled = true; api('help_close', { id: m.helpId }).then(function () { MEM.help_list = null; delete MEM.mail_list; toast('完了しました。ありがとうございました'); mailDetailView(m.id); }).catch(function (e) { hdn2.disabled = false; toast(e.message); }); }, 'クローズする'); };
+  var hdn2 = $('#hd-done'); if (hdn2) hdn2.onclick = function () { cf('お手伝い完了で、このチャットをクローズします。お相手との連絡は、できなくなります。よろしいですか?', function () { hdn2.disabled = true; api('help_close', { id: m.helpId }).then(function () { MEM.help_list = null; delMail_(); toast('完了しました。ありがとうございました'); mailDetailView(m.id); }).catch(function (e) { hdn2.disabled = false; toast(e.message); }); }, 'クローズする'); };
   var hd = $('#hdet'); if (hd) {   // 3つの質問に、順番に答えて、チャットに送る(依頼する方)
     var HL = { lat: null, lng: null };
     var AI_NM = ['あいさん', 'ゆうさん', 'はるさん', 'そらさん', 'みおさん', 'りくさん', 'ことさん', 'なぎさん'], aiPick = AI_NM[Math.floor(Math.random() * AI_NM.length)];
@@ -4687,7 +4694,7 @@ function drawMail(m) {
   }
   if (m.react) reactBind('mail', m.id, m.react);
   reactBindAll('mail_reply', m.replies, m.react, '.rxbox[data-rk=mail_reply]');
-  Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (st) { st.onclick = function () { if (st.dataset.st === m.status) return; Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (x) { x.disabled = true; }); api(m.watch ? 'mail_wstatus' : 'mail_status', { id: m.id, status: st.dataset.st }).then(function (x) { m.status = x.status; m.handler = x.handler; m.handledAt = x.handledAt; delete MEM.mail_list; var y = window.scrollY; drawMail(m); window.scrollTo(0, y); toast(stl(x.status) + 'にしました'); }).catch(function (e) { Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (x) { x.disabled = false; }); toast(e.message); }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (st) { st.onclick = function () { if (st.dataset.st === m.status) return; Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (x) { x.disabled = true; }); api(m.watch ? 'mail_wstatus' : 'mail_status', { id: m.id, status: st.dataset.st }).then(function (x) { m.status = x.status; m.handler = x.handler; m.handledAt = x.handledAt; delMail_(); var y = window.scrollY; drawMail(m); window.scrollTo(0, y); toast(stl(x.status) + 'にしました'); }).catch(function (e) { Array.prototype.forEach.call(document.querySelectorAll('.stbar [data-st]'), function (x) { x.disabled = false; }); toast(e.message); }); }; });
   if (m.canReply !== false && !hpc && !hpr) bdComposerBind(function (t, ph) { return chickWrap_('返信を おくっています…', api('mail_reply', { id: m.id, body: t, photos: ph })).then(function () { toast('返信しました'); mailDetailView(m.id); }); });
   var qs = $('#qrs'), qi = $('#bin');
   if (qs && qi) {
@@ -4697,12 +4704,12 @@ function drawMail(m) {
     Array.prototype.forEach.call(qs.querySelectorAll('.qrq'), function (q) { q.onclick = function () { Array.prototype.forEach.call(qs.querySelectorAll('.qrq'), function (x) { x.disabled = true; }); api('mail_reply', { id: m.id, body: q.dataset.q, photos: [] }).then(function () { toast('送りました'); mailDetailView(m.id); }).catch(function (e) { Array.prototype.forEach.call(qs.querySelectorAll('.qrq'), function (x) { x.disabled = false; }); toast(e.message); }); }; });
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-rdel]'), function (b) { b.onclick = function () {
-    cf('この返信の送信を取り消します(相手の画面からも消えます)。よろしいですか?', function () { b.disabled = true; api('mail_reply_delete', { id: m.id, rid: b.dataset.rdel }).then(function () { var rw = b.closest('.brow'), bt = rw && rw.querySelector('.bt'); if (/^【状況】/.test(bt ? bt.textContent : '')) hstSet_(m.id, ''); if (rw && rw.parentNode) rw.parentNode.removeChild(rw); delete MEM.mail_list; toast('取り消しました'); mailDetailView(m.id); }).catch(function (e) { b.disabled = false; toast(e.message); }); });
+    cf('この返信の送信を取り消します(相手の画面からも消えます)。よろしいですか?', function () { b.disabled = true; api('mail_reply_delete', { id: m.id, rid: b.dataset.rdel }).then(function () { var rw = b.closest('.brow'), bt = rw && rw.querySelector('.bt'); if (/^【状況】/.test(bt ? bt.textContent : '')) hstSet_(m.id, ''); if (rw && rw.parentNode) rw.parentNode.removeChild(rw); delMail_(); toast('取り消しました'); mailDetailView(m.id); }).catch(function (e) { b.disabled = false; toast(e.message); }); });
   }; });
   if (!hc && !m.watch) mailHistLoad_(m);
-  var rd = $('#mrootdel'); if (rd) rd.onclick = function () { cf('このチャットを削除します(受け取った方からも消えます)。よろしいですか?', function () { rd.disabled = true; api('mail_delete', { id: m.id }).then(function () { delete MEM.mail_list; toast('取り消しました'); go('mail'); }).catch(function (e) { rd.disabled = false; toast(e.message); }); }); };
-  var mc = $('#mclose'); if (mc) mc.onclick = function () { mc.disabled = true; api('mail_status', { id: m.id, status: 'クローズ' }).then(function (x) { m.status = x.status; m.handler = x.handler; m.handledAt = x.handledAt; delete MEM.mail_list; var y = window.scrollY; drawMail(m); window.scrollTo(0, y); toast('クローズにしました'); }).catch(function (e) { mc.disabled = false; toast(e.message); }); };
-  var mh = $('#mhold'); if (mh) mh.onclick = function () { mh.disabled = true; var to = m.status === '保留' ? '対応中' : '保留'; api('mail_status', { id: m.id, status: to }).then(function (x) { m.status = x.status; m.handler = x.handler; m.handledAt = x.handledAt; delete MEM.mail_list; var y = window.scrollY; drawMail(m); window.scrollTo(0, y); toast(to === '保留' ? '保留にしました' : '保留を解除しました'); }).catch(function (e) { mh.disabled = false; toast(e.message); }); };
+  var rd = $('#mrootdel'); if (rd) rd.onclick = function () { cf('このチャットを削除します(受け取った方からも消えます)。よろしいですか?', function () { rd.disabled = true; api('mail_delete', { id: m.id }).then(function () { delMail_(); toast('取り消しました'); go('mail'); }).catch(function (e) { rd.disabled = false; toast(e.message); }); }); };
+  var mc = $('#mclose'); if (mc) mc.onclick = function () { mc.disabled = true; api('mail_status', { id: m.id, status: 'クローズ' }).then(function (x) { m.status = x.status; m.handler = x.handler; m.handledAt = x.handledAt; delMail_(); var y = window.scrollY; drawMail(m); window.scrollTo(0, y); toast('クローズにしました'); }).catch(function (e) { mc.disabled = false; toast(e.message); }); };
+  var mh = $('#mhold'); if (mh) mh.onclick = function () { mh.disabled = true; var to = m.status === '保留' ? '対応中' : '保留'; api('mail_status', { id: m.id, status: to }).then(function (x) { m.status = x.status; m.handler = x.handler; m.handledAt = x.handledAt; delMail_(); var y = window.scrollY; drawMail(m); window.scrollTo(0, y); toast(to === '保留' ? '保留にしました' : '保留を解除しました'); }).catch(function (e) { mh.disabled = false; toast(e.message); }); };
   var ma = $('#masg'); if (ma) ma.onclick = function () {
     var box = $('#asgp'); if (!box.hidden) { box.hidden = true; return; } box.hidden = false; box.innerHTML = '<p class="small" style="margin:2px 4px">読み込み中…</p>';
     api('mail_officers').then(function (r) {
@@ -4825,7 +4832,7 @@ function mailWriteSimple_() {
     var send = function () {
       b.disabled = true;
       api('mail_send', req).then(function () {
-        MT.cat = ''; MT.imp = ''; MT.ready = false; delete MEM.mail_list; MB.pane = 'inbox';
+        MT.cat = ''; MT.imp = ''; MT.ready = false; delMail_(); MB.pane = 'inbox';
         sub('新しいチャット', '<div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:22px;font-weight:800;line-height:1.8">送信しました。</div><div style="font-size:18px;line-height:1.8;margin-top:6px">宛先: ' + esc(MT.label) + '</div><button type="button" class="btn" id="mwback" style="font-size:19px;min-height:54px;margin-top:16px">チャットにもどる</button></div>', 'mail');
         $('#mwback').onclick = function () { go('mail'); };
       }).catch(function (e) { b.disabled = false; toast(e.message); });
@@ -9158,7 +9165,7 @@ function demoHp_() {
   return DEMO_HP_;
 }
 function demoPost_(id) { return demoHp_().posts.filter(function (p) { return p.id === id; })[0]; }
-function demoPush_(m) { var L = demoMails_(); L.unshift(m); delete MEM.mail_list; return m; }
+function demoPush_(m) { var L = demoMails_(); L.unshift(m); delMail_(); return m; }
 function demoCandMail_(p, uid) {
   demoPush_({ id: 'DN' + (++demoHp_().seq), kind: '連絡', subject: '【助け合い】No.' + p.id.slice(1) + ' ' + DEMO_PPL_[uid].n + '様から行けますよ', sender: '助け合い', senderId: 'SYSTEM', mine: false, need: '', unread: true, un: 1, oneWay: true, date: demoNow_(), replies: [],
     body: 'あなたへ' + DEMO_PPL_[uid].n + '様から「行けますよ」の連絡を受けました。\n(' + DEMO_PPL_[uid].sex + '・' + DEMO_PPL_[uid].age + ')' + '\n\n■ 内容: ' + p.title + '\n\n下のボタンで、お返事ください。\n[[HPC:' + p.id + ':' + uid + ']]' });
@@ -9171,7 +9178,7 @@ function demoArrive_(p, ids) {
 function demoSay_(mid, body, delay) {
   setTimeout(function () {
     var m = demoMails_().filter(function (y) { return y.id === mid; })[0]; if (!m || m.stopped) return;
-    m.replies.push({ id: 'R' + Date.now() + Math.floor(Math.random() * 99), mine: false, name: m.peerName, body: body, at: demoNow_() }); m.unread = true; m.un = 1; delete MEM.mail_list;
+    m.replies.push({ id: 'R' + Date.now() + Math.floor(Math.random() * 99), mine: false, name: m.peerName, body: body, at: demoNow_() }); m.unread = true; m.un = 1; delMail_();
     toast('(デモ)' + m.peerName + 'さんから、返信が届きました'); if (location.hash === '#mail/' + mid) mailDetailView(mid);
   }, delay);
 }
@@ -9240,7 +9247,7 @@ function demoHelpView_(scr) {
   }
   sub('助け合い(訓練)', h, 'home'); tkBind_();
   var q = function (s, f) { Array.prototype.forEach.call(document.querySelectorAll(s), function (b) { b.onclick = function () { f(b); }; }); };
-  var openChat = function (id) { delete MEM.mail_list; go('mail/' + id); };
+  var openChat = function (id) { delMail_(); go('mail/' + id); };
   q('[data-dtop]', function (b) { demoHelpView_(b.dataset.dtop); });
   q('#di-send', function (b) { b.onclick = function () { var t = $('#di-text'), v = t ? t.value.trim() : ''; if (!v) return toast('内容を書いてください'); var pg = pgOpen_('投稿しています…(訓練)'); infoApi_('info_add', { body: v }).then(function () { pg.done('「みんなの投稿」に掲載されました\n(訓練: あなたにだけ見えます)', function () { demoHelpView_('info'); }, 2200); }); }; });
   if (scr === 'info' && DEMO_INFO_.length) infoBind_(DEMO_INFO_, function () { demoHelpView_('info'); });
@@ -9262,7 +9269,7 @@ function demoHelpApi_(action, x) {
   var ok = function (v) { return Promise.resolve(v); }, L = demoMails_();
   if (action === 'help_choose') { var p = demoPost_(x.id); if (!p) return ok({ demo: true }); var m = demoChat_(p, x.helperId, true); demoSay_(m.id, 'お願いしていただき、ありがとうございます。場所を送っていただければ、向かいます。', 1500); toast('(デモ)マッチングしました。実際には送られません'); return ok({ chatId: m.id }); }
   if (action === 'help_pass') { toast('(デモ)「すでに他の方に決まりました」と お知らせした、という練習です'); return ok({ demo: true }); }
-  if (action === 'help_status') { var D = demoHp_(); D.posts = D.posts.filter(function (y) { return y.id !== x.id; }); DEMO_M_ = L.filter(function (y) { return String(y.body || '').indexOf('[[HPC:' + x.id + ':') < 0; }); delete MEM.mail_list; toast('(デモ)案件を削除しました'); return ok({ demo: true }); }
+  if (action === 'help_status') { var D = demoHp_(); D.posts = D.posts.filter(function (y) { return y.id !== x.id; }); DEMO_M_ = L.filter(function (y) { return String(y.body || '').indexOf('[[HPC:' + x.id + ':') < 0; }); delMail_(); toast('(デモ)案件を削除しました'); return ok({ demo: true }); }
   if (action === 'help_detail') {
     var q = demoPost_(x.id), cm = q && L.filter(function (y) { return y.id === q.chat; })[0]; if (!cm) return ok({ demo: true });
     cm.replies.push({ id: 'R' + Date.now(), mine: true, name: 'あなた', body: '【場所などの連絡】\n■ 呼び名: ' + (x.nick || '') + '\n■ 対象の場所:\n' + (x.place || (x.lat ? '現在地: https://www.google.com/maps?q=' + x.lat + ',' + x.lng : '')) + (x.note ? '\n■ 作業の内容:\n' + x.note : ''), at: demoNow_(), canDelete: true });
@@ -9304,13 +9311,13 @@ function demoApi_(action, x) {
 /* 管理者専用「デモ画面」: 一般会員に見える画面で、ホームを開く(見え方の確認用。上の帯の「管理者にもどる」で戻る) */
 function demoStart_() {
   api('demo_menu').then(function (d) {
-    DEMO_M_ = null; delete MEM.mail_list; S.demoSave = S.me; var m = JSON.parse(JSON.stringify(S.me)); m.role = d.role; m.roles = [d.role]; m.menu = d.menu.filter(function (x) { return x.key !== 'hmchat'; }); demoClearLocal_();   /* 助け合いは、本番と同じ(災害モードOFFなら、ボタンも出さない) */ DEMO_HP_ = null; /* マッチング連絡は、マッチ中の方だけ */ m.must = []; S.me = m; S.demo = true;
+    DEMO_M_ = null; delMail_(); S.demoSave = S.me; var m = JSON.parse(JSON.stringify(S.me)); m.role = d.role; m.roles = [d.role]; m.menu = d.menu.filter(function (x) { return x.key !== 'hmchat'; }); demoClearLocal_();   /* 助け合いは、本番と同じ(災害モードOFFなら、ボタンも出さない) */ DEMO_HP_ = null; /* マッチング連絡は、マッチ中の方だけ */ m.must = []; S.me = m; S.demo = true;
     try { toast('デモ画面です(一般会員の見え方)'); } catch (e) { /* 無視 */ }
     if (location.hash === '' || location.hash === '#home') route(); else go('home');
   }).catch(function (e) { toast(e.message); });
 }
 function demoClearLocal_() { ['hmd_hpc', 'hmd_hst', 'hmd_hpr', 'hmd_chat_hide'].forEach(function (k) { try { var o = JSON.parse(localStorage.getItem(k) || '{}') || {}; Object.keys(o).forEach(function (i) { if (/^D/.test(i)) delete o[i]; }); localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* 無視 */ } }); }
-function demoEnd_() { DEMO_M_ = null; DEMO_HP_ = null; demoClearLocal_(); delete MEM.mail_list; if (S.demoSave) { S.me = S.demoSave; S.demoSave = null; } S.demo = false; if (location.hash === '' || location.hash === '#home') route(); else go('home'); }
+function demoEnd_() { DEMO_M_ = null; DEMO_HP_ = null; demoClearLocal_(); delMail_(); if (S.demoSave) { S.me = S.demoSave; S.demoSave = null; } S.demo = false; if (location.hash === '' || location.hash === '#home') route(); else go('home'); }
 function loadMe(fresh) { return api('me', fresh ? { fresh: 1 } : undefined).then(function (me) { if (S.demo && S.me) { S.demoSave = me; var dm = JSON.parse(JSON.stringify(me)); dm.role = S.me.role; dm.roles = S.me.roles; dm.menu = S.me.menu; dm.must = []; S.me = dm; return dm; } S.me = me; return me; }); }   // デモ画面のあいだは、一般会員の見え方を保つ
 function route() {
   NAVN++;
@@ -9339,7 +9346,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
   if (h === 'manual') { manualOpen(); history.replaceState(null, '', '#home'); return route(); }
-  ({ eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_contact: contactView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, hpbox: hpboxView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_contact: contactView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
