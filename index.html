@@ -850,6 +850,7 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 .mxhd{display:flex;justify-content:space-between;align-items:center;gap:8px}.mxnm{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;min-width:0;word-break:break-word}.mxnm small{font-size:14px;font-weight:600;color:#555}.mxic{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe9f8;display:inline-flex;align-items:center;justify-content:center;font-size:17px}.mxtm{font-size:14px;color:#666;white-space:nowrap}
 .mxbd{display:flex;gap:10px;align-items:center;margin-top:6px}.mxtx{flex:1;min-width:0;cursor:pointer}.mxsj{font-size:18px;font-weight:800;line-height:1.45;word-break:break-word}.mxpv{font-size:15px;color:#444;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .mxop{flex:none;background:#2f6fb3;color:#fff;border:0;border-radius:12px;font-size:17px;font-weight:800;padding:0 12px;min-height:52px;box-shadow:0 3px 0 #1f4f86}.mxc:not(.mxn) .mxop{background:#eef4fb;color:#1f4f86;border:2px solid #2f6fb3;box-shadow:0 3px 0 #b9cde6}
+.hpq{display:flex;border:2px solid #cfd6e4;border-radius:16px;background:#f4f6fb;padding:4px;gap:4px;margin:0 0 14px}.hpq button{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border-radius:12px;cursor:pointer;color:#1c2b3f;text-align:center}.hpq button.on{background:#2c46b4;color:#fff}.hpq-m{display:flex;flex-direction:column;font-size:19px;font-weight:900;line-height:1.3}.hpq-m small{font-size:13px;font-weight:600;opacity:.85}.hpq i{font-style:normal;background:#fff;color:#1c2b3f;border-radius:8px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}.hpq i.n{color:#d9363e}
 .hpm{display:flex;border:2px solid #c9d1da;border-radius:16px;background:#fff;overflow:hidden;margin:0 0 14px}.hpm-l{flex:1.35;min-width:0;padding:10px 10px 0;text-align:left;cursor:pointer;display:flex;flex-direction:column}.hpm-l .t1{font-size:14px;font-weight:700;color:#555}.hpm-l .big{font-size:22px;font-weight:900;line-height:1.25;color:#1c2b3f;display:flex;align-items:center;gap:5px;white-space:nowrap}.hpm-l .big svg{width:32px;height:23px;flex:none}.hpm-tab{display:flex;gap:6px;margin:8px 0}.hpm-tab button{flex:1;min-height:40px;border-radius:10px;border:2px solid #c6d3e3;background:#fff;font-size:16px;font-weight:800;color:#26456b}.hpm-tab button.on{background:#dbe9f8;border-color:#2f6fb3}
 .hpm-nw{margin:auto -10px 0;padding:8px 10px;font-size:14px;font-weight:800;background:#eef1f5;color:#444;line-height:1.4}.hpm-nw.n{background:#d9363e;color:#fff}.hpm-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-left:1px solid #e3e8ee}.hpm-r button{display:flex;gap:6px;align-items:center;text-align:left;border:0;background:#f4f7fb;border-radius:10px;padding:8px 6px;font-size:14px;line-height:1.35;min-height:46px;color:#1c2b3f}.hpm-r button.un{background:#fde8e8}.hpm-r button b{flex:none;background:#2f6fb3;color:#fff;border-radius:8px;padding:6px 8px;font-size:14px}.hpm-r button span{min-width:0;word-break:break-word}.hpm-e{font-size:14px;color:#666;padding:10px 4px}
 .hc .bt,.hc .hnote{font-size:19px;line-height:1.85}.hc .bname{font-size:15px}.hc .bmeta{font-size:14px}
@@ -1716,7 +1717,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-94 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-95 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -8512,24 +8513,13 @@ var HPM = { dir: 'in' };
 /** 助け合いの上の「メッセージ」欄(受信 / 送信、新着、案件ごとの「開く」)。押すと、一覧が全部出る */
 function hpMsgFill_(d) {
   var box = $('#hpm'); if (!box) return;
-  var ms = (d.mails || []).filter(function (m) { return !m.watch; });
-  if (!ms.length) { box.innerHTML = ''; return; }
-  var isIn = function (m) { return !m.mine || (!isOfficer() && m.prevMine === false); }, inb = ms.filter(isIn), outb = ms.filter(function (m) { return !!m.mine; });
-  var out = HPM.dir === 'out', list = (out ? outb : inb).slice(0, 3), nw = inb.filter(function (m) { return m.unread; })[0];
-  var rows = list.map(function (m) {
-    var pv = String(m.prev || '').replace(/^【状況】/, '').replace(/\s+/g, ' ').trim(), sh = Array.from(pv).slice(0, 12).join('') + (Array.from(pv).length > 12 ? '…' : '');
-    return '<button type="button" class="' + (m.unread ? 'un' : '') + '" data-hpmo="' + esc(m.id) + '"><b>開く</b><span>' + (m.hpNo ? '案件NO.' + esc(m.hpNo) + '<br>' : '') + esc(sh || '連絡') + '</span></button>';
-  }).join('') || '<div class="hpm-e">まだありません</div>';
-  var env = '<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true"><rect x="2.5" y="2.5" width="35" height="23" rx="3" fill="#fff" stroke="#2f6fb3" stroke-width="3"/><path d="M3 4l17 13L37 4" fill="none" stroke="#2f6fb3" stroke-width="3" stroke-linejoin="round"/></svg>';
-  box.innerHTML = '<div class="hpm"><div class="hpm-l" id="hpm-all" role="button" tabindex="0" aria-label="メッセージの一覧をひらく"><div class="t1">' + trnSp_() + 'メッセージ</div><div class="big">' + env + (out ? 'メール送信' : 'メール受信') + '</div>' +
-    '<div class="hpm-tab"><button type="button" data-hpd="in" class="' + (out ? '' : 'on') + '">受信</button><button type="button" data-hpd="out" class="' + (out ? 'on' : '') + '">送信</button></div>' +
-    '<div class="hpm-nw' + (nw ? ' n' : '') + '">' + (nw ? esc(nw.hpNm ? hpNmOf_(nw) : 'お相手') + 'から新着が来ています' : '新着は、ありません') + '</div></div><div class="hpm-r">' + rows + '</div></div>';
-  var all = $('#hpm-all'); if (all) all.onclick = function (e) { if (e.target.closest && e.target.closest('[data-hpd]')) return; go('hpbox'); };
-  Array.prototype.forEach.call(box.querySelectorAll('[data-hpd]'), function (b) { b.onclick = function (e) { e.stopPropagation(); HPM.dir = b.dataset.hpd; hpMsgFill_(d); }; });
-  Array.prototype.forEach.call(box.querySelectorAll('[data-hpmo]'), function (b) { b.onclick = function () { go('mail/' + b.dataset.hpmo); }; });
+  var ms = ((d && d.mails) || []).filter(function (m) { return !m.watch; });
+  var isIn = function (m) { return !m.mine || (!isOfficer() && m.prevMine === false); }, un = ms.filter(function (m) { return isIn(m) && m.unread; }).length;
+  box.innerHTML = '<div class="gbh">' + trnSp_() + 'メール受信・送信</div><div class="hpq"><button type="button" data-hpd="in" class="on"><span class="hpq-m">✉ 受信メール<small>(届いたもの)</small></span><i class="' + (un ? 'n' : '') + '">' + un + '</i></button><button type="button" data-hpd="out"><span class="hpq-m">➤ 送信メール<small>(送ったもの)</small></span></button></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-hpd]'), function (b) { b.onclick = function () { HPM.dir = b.dataset.hpd; go('hpbox'); }; });
 }
 function hpMsgLoad_() {
-  if (MEM.hp_mail_list && MEM.hp_mail_list.mails) hpMsgFill_(MEM.hp_mail_list);
+  hpMsgFill_(MEM.hp_mail_list && MEM.hp_mail_list.mails ? MEM.hp_mail_list : null);
   api('hp_mail_list').then(function (d) { MEM.hp_mail_list = d; if (HP.scr === 'top') hpMsgFill_(d); }).catch(function () { });
 }
 function drawHelp() {
@@ -8548,9 +8538,9 @@ function drawHelp() {
   alertH = hpCandAlerts(items) + alertH;
   if (sc === 'top') {
     var candN = items.filter(function (x) { return hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; }); }).length, tkN = items.filter(function (x) { return x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補'; }).length;
-    h = demo + hpFront_(items) + '<div id="hpm"></div>' + hp3Btn_('data-htop="need"', 'red', '助けてください(募集)', '助けが必要なとき', true) + hp3Btn_('data-htop="posted"', 'red', '助けてください 募集済', '編集・削除', false) +
+    h = demo + hpFront_(items) + '<div id="hpm"></div><div class="gbh">助けて欲しい!(募集する)</div>' + hp3Btn_('data-htop="need"', 'red', '助けてください(募集)', '助けが必要なとき', true) + hp3Btn_('data-htop="posted"', 'red', '助けてください 募集済', '編集・削除', false) +
       '<div class="gbh">行けます(現在募集案件 ' + cases.length + '件)</div>' +
-      hp3Btn_('data-htop="go"', 'yel', '現在の募集を見る', '', cases.some(function (x) { return x.urgent; })) + hp3Btn_('data-htop="avail"', 'yel', '自分にできることを登録', '', false) + hp3Btn_('data-htop="info"', 'sky', '情報投稿', '', false) +
+      hp3Btn_('data-htop="go"', 'yel', '現在の募集を見る', '', cases.some(function (x) { return x.urgent; })) + hp3Btn_('data-htop="avail"', 'yel', '自分にできることを登録', '', false) + '<div class="gbh">その他</div>' + hp3Btn_('data-htop="info"', 'sky', '情報投稿', '', false) +
       '<div style="height:6px"></div>' + hp3Btn_('data-htop="my"', 'grn', '自分のタスク', '', false, candN + tkN > 0 ? '未完了あり' : 0);
   } else if (sc === 'posted') {
     var pl = items.filter(function (x) { return hpIsOwn(x) && (x.status === '公開' || x.status === '成立'); });
