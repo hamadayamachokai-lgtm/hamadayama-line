@@ -379,6 +379,13 @@ button.mi{cursor:pointer;min-height:32px}
 .tourb .th{font-size:34px;line-height:1;display:inline-block;animation:tourbn .7s infinite alternate}.tourb .tn{font-size:13px;opacity:.6;font-weight:600;margin-bottom:4px}
 .tourb .tb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tourb button{all:unset;cursor:pointer;box-sizing:border-box;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;background:#06c755;color:#fff;min-height:44px}.tourb button.q{background:#eee;color:#444}
 .chips.one{flex-wrap:nowrap;gap:4px}.chips.one button{flex:1 1 0;min-width:0;padding:9px 2px;font-size:13px;white-space:nowrap;text-align:center}.hsel{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff;margin:8px 0 0}
+.hdock{position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.dki{all:unset;box-sizing:border-box;width:56px;height:56px;border-radius:20px;background:#f0f0f1;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:#222;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.dki svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}.dki.bk svg{width:30px;height:30px}.dki small{font-size:9px;font-weight:700;line-height:1;color:#445}
+.dki.dkp{width:36px;height:36px;border-radius:14px;font-size:20px;font-weight:800;color:#667;background:#fff}
+.dkov{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.4);display:flex;align-items:flex-end}.dks{background:var(--card,#fff);width:100%;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.dkr{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line)}.dkr.f{background:#fff8cc}.dkq{width:40px;height:40px;border-radius:13px;background:#f0f0f1;display:flex;align-items:center;justify-content:center}.dkq svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.dkc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.dkc .muted{width:100%}.dko{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px;font-weight:700}
 .memofab{all:unset;box-sizing:border-box;position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:20px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:28px;text-align:center;line-height:54px;cursor:pointer;z-index:60}
 .memopop{position:fixed;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow:auto;z-index:61;box-shadow:0 8px 28px rgba(0,0,0,.3);margin:0!important}
 .memo{margin:0 0 12px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fffdf3}.memot{font-weight:800;font-size:16px;margin-bottom:6px}.memoi{border-top:1px dashed var(--line);padding:8px 0}.memotx{font-size:17px;line-height:1.6;word-break:break-all}
@@ -1544,11 +1551,70 @@ function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGE
   var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
   if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
-function mustKeys_() { var me = S.me; if (isAdmin()) return ['a_notify', 'a_line', 'a_admin'].filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); });   // 管理者の必須ブックマーク: 田辺へ通知・申請・管理・管理システム
+function mustKeys_() { var me = S.me, inMenu = function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); };
+  if (isAdmin()) return (me.dock ? me.dock.bm : ['a_notify', 'a_line', 'a_admin']).filter(inMenu);   // 管理システムで決めた「固定ブックマーク」(管理者)
+  if (!isOfficer()) return ((me.dock && me.dock.bm) || []).filter(inMenu);   // 一般(会員本人・家族・回覧元)の固定ブックマーク。サーバーが、一般のボタンだけ返します   // 管理者の必須ブックマーク: 田辺へ通知・申請・管理・管理システム
   var a = ((me && me.must) || []).concat(['o_chat', 'o_mama', 'o_join']).filter(function (k, i, z) { return z.indexOf(k) === i; }); return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }   // チャット・スナックママ・町会加入は、役員メニューからはずして、いつもブックマークに置く
 var QK_COL_ = { o_chat: ' qr', o_mama: ' qr', o_join: ' qb', a_join: ' qb', a_notify: ' qr', a_line: ' qb', a_admin: ' qb' };
 function quickList_() { var mu = mustKeys_(); return mu.concat(tpGet_('quick', []).filter(function (k) { return mu.indexOf(k) < 0; })); }
 /* 役員のメモ帳(この端末だけに保存。「役員へ送信」でチャットに書き写せる) */
+/* ---------- 浮かぶアイコン(3つまで): 長押しで入れかえ・削除 / ＋で追加 / 設定からも変えられる。役割ごとの決まりは管理システムで ----------
+   棲み分け: 一般=一般のボタンだけ / 役員=一般+役員 / 管理者=全部(サーバーが返すメニューにあるボタンだけ使えます) */
+var DK_BACK_ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+function dockOk_(k) { var me = S.me; if (k === 'back') return true; if (k === 'memo') return isOfficer(); return !!(me && (me.menu || []).some(function (m) { return m.key === k && m.ready; })) && k !== 'mystery'; }
+function dockCfg_() { var d = (S.me && S.me.dock) || { fix: ['back'], init: [], hide: [], max: 3 }; return { fix: (d.fix || []).slice(), init: (d.init || []).slice(), hide: d.hide || [], max: d.max || 3 }; }
+function dockUser_() {   // 自分で決めたもの(固定は入れない)
+  var c = dockCfg_(), u = tpGet_('dock', null); if (!Array.isArray(u)) u = c.init.slice();
+  return u.filter(function (k, i, z) { return z.indexOf(k) === i && c.fix.indexOf(k) < 0 && dockOk_(k); }).slice(0, Math.max(0, c.max - c.fix.filter(dockOk_).length));
+}
+function dockList_() { var c = dockCfg_(); return c.fix.filter(function (k, i, z) { return z.indexOf(k) === i && dockOk_(k); }).concat(dockUser_()).slice(0, c.max); }
+function dockLabel_(k) { return k === 'back' ? '前回画面' : k === 'memo' ? 'メモ' : (LABEL[k] || k); }
+function dockIcon_(k) { return k === 'back' ? DK_BACK_ : k === 'memo' ? '<span style="font-size:26px;line-height:1">📝</span>' : (IC[k] ? svg(k) : '<span style="font-size:20px">●</span>'); }
+function dockAct_(k) {
+  if (k === 'back') { var gl = document.getElementById('gdlast'); if (gl) gl.click(); return; }
+  if (k === 'memo') { memoShow_(true); return; }
+  openTile(k);
+}
+function dockDraw_() {
+  var box = document.getElementById('hdock'); if (!box) return;
+  var c = dockCfg_(), list = dockList_();
+  box.innerHTML = (list.length < c.max ? '<button type="button" class="dki dkp" data-dk="+" aria-label="浮かぶアイコンを追加">＋</button>' : '') + list.slice().reverse().map(function (k) {
+    var fx = c.fix.indexOf(k) >= 0; return '<button type="button" class="dki' + (k === 'back' ? ' bk' : '') + '" data-dk="' + k + '" aria-label="' + esc(dockLabel_(k)) + '"' + (fx ? ' data-fx="1"' : '') + '>' + dockIcon_(k) + (k === 'back' || k === 'memo' ? '' : '<small>' + esc(dockLabel_(k).replace(/[!!]/g, '').slice(0, 6)) + '</small>') + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.dki'), function (b) {
+    var tm = 0, lp = 0, x0 = 0, y0 = 0, k = b.dataset.dk;
+    b.addEventListener('pointerdown', function (e) { lp = 0; x0 = e.clientX; y0 = e.clientY; if (k === '+') return; clearTimeout(tm); tm = setTimeout(function () { lp = 1; try { navigator.vibrate && navigator.vibrate(12); } catch (z) { /* なくてもよい */ } if (b.dataset.fx) toast('このアイコンは、はずせません'); else dockSheet_(k); }, 550); });
+    b.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) clearTimeout(tm); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { b.addEventListener(n, function () { clearTimeout(tm); }); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    b.onclick = function () { if (lp) { lp = 0; return; } if (k === '+') dockSheet_(); else dockAct_(k); };
+  });
+}
+function dockSave_(arr) { tpSet_('dock', arr); dockDraw_(); dockSheet_(S.dkFocus, true); }
+function dockSheet_(focusKey, keep) {   // 長押し・＋・設定から開く、入れかえの画面
+  var c = dockCfg_(), fixed = c.fix.filter(function (k, i, z) { return z.indexOf(k) === i && dockOk_(k); }), user = dockUser_(), slots = c.max - fixed.length, ov = document.getElementById('dkov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'dkov'; ov.className = 'dkov'; document.body.appendChild(ov); ov.onclick = function (e) { if (e.target === ov) { ov.remove(); } }; }
+  var pick = S.dkPick;   // {i: 入れかえる場所}
+  var rows = fixed.map(function (k) { return '<div class="dkr"><span class="dkq">' + dockIcon_(k) + '</span><b>' + esc(dockLabel_(k)) + '</b><span class="muted">🔒 固定</span></div>'; });
+  for (var i = 0; i < slots; i++) {
+    var k = user[i];
+    rows.push(k ? '<div class="dkr' + (k === focusKey ? ' f' : '') + '"><span class="dkq">' + dockIcon_(k) + '</span><b>' + esc(dockLabel_(k)) + '</b><span style="margin-left:auto;display:flex;gap:6px"><button type="button" class="sbtn" data-dkc="' + i + '">変える</button><button type="button" class="sbtn" data-dkd="' + i + '">削除</button></span></div>'
+      : '<div class="dkr"><span class="dkq" style="opacity:.4">＋</span><b class="muted">あき</b><span style="margin-left:auto"><button type="button" class="sbtn" data-dkc="' + i + '">＋ えらぶ</button></span></div>');
+  }
+  var cand = '';
+  if (pick != null) {
+    var have = fixed.concat(user.filter(function (z, j) { return j !== pick; })), ks = (S.me.menu || []).map(function (m) { return m.key; });
+    var opts = ['back', 'memo'].concat(ks).filter(function (z, j, a) { return a.indexOf(z) === j && dockOk_(z) && have.indexOf(z) < 0 && c.hide.indexOf(z) < 0; });
+    cand = '<div class="dkc"><div class="muted" style="margin:6px 2px">どれにしますか?</div>' + opts.map(function (z) { return '<button type="button" class="dko" data-dko="' + z + '"><span class="dkq">' + dockIcon_(z) + '</span>' + esc(dockLabel_(z)) + '</button>'; }).join('') + '</div>';
+  }
+  ov.innerHTML = '<div class="dks" role="dialog" aria-label="浮かぶアイコン"><div style="display:flex;align-items:center;margin-bottom:8px"><b style="font-size:17px;flex:1">浮かぶアイコン(' + c.max + 'つまで)</b><button type="button" class="sbtn" id="dkx">とじる</button></div>' + rows.join('') + cand + '</div>';
+  document.getElementById('dkx').onclick = function () { S.dkPick = null; ov.remove(); };
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-dkc]'), function (b) { b.onclick = function () { S.dkPick = +b.dataset.dkc; dockSheet_(); }; });
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-dkd]'), function (b) { b.onclick = function () { var u = dockUser_(); u.splice(+b.dataset.dkd, 1); S.dkPick = null; dockSave_(u); }; });
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-dko]'), function (b) { b.onclick = function () { var u = dockUser_(), i2 = S.dkPick; if (i2 == null) return; if (i2 < u.length) u[i2] = b.dataset.dko; else u.push(b.dataset.dko); S.dkPick = null; dockSave_(u); }; });
+}
+document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('#dkopen') : null; if (t) { S.dkPick = null; dockSheet_(); } });
+function memoShow_(on) { var b = document.getElementById('memobox'); if (!b) return; S.memoOpen = !!on; b.style.display = on ? '' : 'none'; var d = document.getElementById('hdock'); if (d) d.style.display = on ? 'none' : ''; }
 function memoGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_memo') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function memoSet_(a) { try { localStorage.setItem('hmd_memo', JSON.stringify(a.slice(0, 50))); } catch (e) { toast('この端末では、メモを保存できませんでした'); } }
 var MEMO_MORE_ = false;
@@ -1590,7 +1656,7 @@ function memoDraw_() {
     (MEMO_EDIT_ ? '<button type="button" class="btn" id="memosv" style="min-height:44px;flex:2 1 0;font-size:16px">保存</button><button type="button" class="sbtn" id="memocx" style="min-height:44px;flex:1 1 0">やめる</button>' : '<button type="button" class="btn" id="memonx" style="min-height:44px;flex:1 1 0;font-size:16px">＋ 次のメモ</button>') + '</div><div style="height:8px"></div><div id="memolist"></div>';
   box.innerHTML = h;
   var ta = $('#memota');
-  var mx = $('#memox'); if (mx) mx.onclick = function () { memoAuto_(); S.memoOpen = false; box.style.display = 'none'; var fb = $('#memofab'); if (fb) fb.style.display = ''; };
+  var mx = $('#memox'); if (mx) mx.onclick = function () { memoAuto_(); memoShow_(false); };
   ta.oninput = function () { if (MEMO_EDIT_) return; clearTimeout(MEMO_TM_); MEMO_TM_ = setTimeout(memoAuto_, 500); };
   ta.onblur = function () { memoAuto_(); };
   var nx = $('#memonx'); if (nx) nx.onclick = function () { memoAuto_(); MEMO_CUR_ = null; ta.value = ''; ta.focus(); toast('つぎのメモを書けます'); };
@@ -1610,16 +1676,18 @@ function homeView() {
   order.sort(function (a, b) { return ['common', 'officer', 'admin'].indexOf(a) - ['common', 'officer', 'admin'].indexOf(b); });
   var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(一般会員の見え方)</span><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (function () {
       var one = function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk' + (QK_COL_[k] || '') + ((k === 'o_chat' || k === 'a_notify') ? kcGlow(q) : '') + '" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; };
-      var all3 = ['o_chat', 'o_mama', 'o_join'], mk = S.demo ? [] : mustKeys_(), mu = isAdmin() ? mk : all3.filter(function (k) { return mk.indexOf(k) >= 0; }), fr = tpQuick.filter(function (k) { return mu.indexOf(k) < 0; });   // 1行目=必須の3つ(横1列・小さめ) / 2行目=そのほか(自由ブックマーク)
+      var all3 = ['o_chat', 'o_mama', 'o_join'], mk = S.demo ? [] : mustKeys_(), mu = (isAdmin() || !isOfficer()) ? mk : all3.filter(function (k) { return mk.indexOf(k) >= 0; }), fr = tpQuick.filter(function (k) { return mu.indexOf(k) < 0; });   // 1行目=必須の3つ(横1列・小さめ) / 2行目=そのほか(自由ブックマーク)
       return (mu.length ? '<div class="qkrow qkmust' + (isAdmin() ? ' qktag' : '') + '" aria-label="必須ボタン">' + mu.map(one).join('') + '</div>' : '') + '<div class="bkr"><button type="button" id="bkt" class="bkt" aria-expanded="' + !bkOff + '">★ ブックマーク ' + (bkOff ? '▸' : '▾') + '</button><button type="button" id="calt" class="bkt" aria-expanded="' + WKC.open + '">📅 カレンダー ' + (WKC.open ? '▾' : '▸') + '</button></div>' + (bkOff ? '' : '<div class="qkrow" aria-label="自由ブックマーク">' + fr.map(one).join('') + (fr.length < 4 ? '<button type="button" class="qk" id="bkp" aria-label="ブックマークするボタンを選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>えらぶ</span></button>' : '') + '</div>' + (S.bkPick ? bkPicker_(me, mu) : ''));
     })() + '<div class="tsr" id="tsrow" style="display:none"><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 #タグで ボタンを探す(例: 引換券 祭礼)" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>';
   order.forEach(function (sec) {
     html += '<div class="sec' + (sec === 'common' ? ' gsec' : '') + '">' + SECTION[sec] + (sec === 'common' ? '<span style="display:flex;gap:6px;align-items:center">' + '<button type="button" id="gdlast" class="gdb" aria-label="前に開いていた画面にもどる">前回画面</button>' + '<button type="button" id="tsetbtn" class="gdb" aria-label="ボタンの設定">設定</button><button type="button" id="tgb" class="gdb" aria-label="タグでボタンを探す">🔍 タグで探す</button></span>' : '') + '</div><div class="grid">' + sections[sec].map(function (m) {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
-    }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<button type="button" id="memofab" class="memofab" aria-label="役員のメモ帳を開く">📝</button><div id="memobox" class="memo memopop" style="display:none"></div>';
+    }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-67 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-68 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
+  try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
   if (keepY > 0) { window.scrollTo(0, keepY); setTimeout(function () { if (location.hash === '' || location.hash === '#home') window.scrollTo(0, keepY); }, 60); }
   Array.prototype.forEach.call(document.querySelectorAll('.tile, .qk'), function (b) { b.onclick = function () { openTile(b.dataset.k); }; });
   var bkb = $('#bkt'); if (bkb) bkb.onclick = function () { lsSet_('hmtBkOff', !bkOff); homeView(); };
@@ -1630,8 +1698,7 @@ function homeView() {
   $('#hav').onclick = function () { go('icon'); };
   var de = $('#demoend'); if (de) de.onclick = demoEnd_;
   memoDraw_();
-  var mfb = $('#memofab'), mbx = $('#memobox');   // 役員のメモ帳: ふだんは小さい📝だけ。押すと開き、✕で閉じる
-  if (mfb && mbx) { var mshow = function (on) { S.memoOpen = on; mbx.style.display = on ? '' : 'none'; mfb.style.display = on ? 'none' : ''; }; mfb.onclick = function () { mshow(true); }; mshow(!!S.memoOpen); }
+  memoShow_(!!S.memoOpen);   // 役員のメモ帳: 浮かぶアイコンの📝を押すと開き、✕で閉じる
   var hr = $('#hrfr'); if (hr) hr.onclick = hardRefresh;
   var tq = $('#tgq'), tx = $('#tgx'), tsr = $('#tsrow'), tgm0 = $('#tgm'), gsx = document.querySelector('.sec.gsec');
   if (gsx && tsr) { gsx.insertAdjacentElement('afterend', tsr); tsr.insertAdjacentElement('afterend', tgm0); }   // 検索の欄は、「みんなのメニュー」の見出しのすぐ下に出す
@@ -1701,7 +1768,7 @@ function tsetView() {
   var first = true;
   function draw() {
     var y0 = first ? 0 : window.scrollY; first = false;
-    var hide = tpGet_('hide', []), quick = quickList_(), h = (TPG_ ? '<div class="tpgb">「' + esc(LABEL[TPG_] || '') + '」を持ち上げ中です。<b>入れかえたい相手</b>をタップしてください(自分をタップで取りやめ)</div>' : '') + '<p class="small" style="margin:0 4px 8px;color:var(--sub);line-height:1.6">ボタンの順番は、▲▼ か、<b>名前を長押ししたまま 上下に動かして</b>(はなした場所に入ります)変えられます。</p><h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
+    var hide = tpGet_('hide', []), quick = quickList_(), h = '<button type="button" id="dkopen" class="gdb" style="margin:0 0 10px;padding:10px 16px;font-size:14px">🧷 浮かぶアイコンを設定する</button>' + (TPG_ ? '<div class="tpgb">「' + esc(LABEL[TPG_] || '') + '」を持ち上げ中です。<b>入れかえたい相手</b>をタップしてください(自分をタップで取りやめ)</div>' : '') + '<p class="small" style="margin:0 4px 8px;color:var(--sub);line-height:1.6">ボタンの順番は、▲▼ か、<b>名前を長押ししたまま 上下に動かして</b>(はなした場所に入ります)変えられます。</p><h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
       '<button type="button" class="lsw" role="switch" data-ms="pause" aria-checked="false"><span>停止<small class="small" style="display:block;font-weight:400">会員証を一時停止します(「再開する」で、いつでも もどせます)</small></span><i></i></button>' +
       '<button type="button" class="lsw" role="switch" data-ms="del" aria-checked="false"><span>削除<small class="small" style="display:block;font-weight:400">LINE会員登録を解除します(町会の退会ではありません)</small></span><i></i></button>' +
       '<button type="button" class="o" id="msedit" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + '編集(会員登録の内容・防災登録など)</button>' +
