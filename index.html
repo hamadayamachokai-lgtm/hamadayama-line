@@ -368,7 +368,7 @@ button.mi{cursor:pointer;min-height:32px}
 .msheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90;display:flex;align-items:flex-end;justify-content:center}.msheet>div{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:80vh;overflow:auto}.msheet button.o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer}.msheet button.o[aria-pressed=true]{background:#e3f4e0}
 @media(min-width:700px){.cbar{flex-basis:190px}.cbar button{font-size:14px}}
 .aibar{display:block}.aiin{display:flex;gap:8px;align-items:center}.aiin .inp{flex:1;min-width:0}
-.gsec{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}.secfold{all:unset;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;white-space:nowrap}.gdb{all:unset;white-space:nowrap;cursor:pointer;box-sizing:border-box;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:800;color:var(--sub);min-height:38px}.gdb.on{background:#fff6b8;border-color:#e0b400;color:#5a4100}
+.gsec{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}.card.swr.pl{flex-direction:column;align-items:stretch;gap:8px}.pl .pls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pl .plg{display:inline-flex;align-items:center;gap:8px}.pl .plc{font-size:13px;color:var(--sub);font-weight:800}.sws.sm{transform:scale(.85);transform-origin:left center;margin-right:-14px}.secfold{all:unset;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;white-space:nowrap}.gdb{all:unset;white-space:nowrap;cursor:pointer;box-sizing:border-box;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:800;color:var(--sub);min-height:38px}.gdb.on{background:#fff6b8;border-color:#e0b400;color:#5a4100}
 .gdp{background:#fffbdc;border:2px solid #ecd35a;border-radius:16px;padding:14px;margin:0 0 14px;color:#2a2400}.gdq{font-size:19px;font-weight:800;line-height:1.5;margin:0 0 10px}.gdg{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .gdw{all:unset;cursor:pointer;box-sizing:border-box;width:100%;padding:13px 14px;border-radius:12px;background:#fff;border:1.5px solid #e0b400;font-size:17px;font-weight:700;color:#2a2400;min-height:48px}.gdw.ai{background:#fff6b8;margin:0 0 10px}.gdw.back{background:#f1f1f1;border-color:#bbb;color:#444;margin-top:4px}
 .gdo{font-size:14px;line-height:1.6;margin:4px 0 8px}.gdd{margin:0 0 12px}.gdd summary{cursor:pointer;font-weight:800;font-size:16px;padding:10px 0}.gdd .gdw{margin:0 0 8px}.gdh{font-size:15px;font-weight:800;margin:8px 0 8px;padding-top:8px;border-top:1.5px dashed #ecd35a}
@@ -960,7 +960,7 @@ var LABEL = {
   card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
   hmchat: 'マッチング連絡', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定の登録', a_ku: '区提出予定表', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
-  o_sw: 'SMS', a_join: '町会加入', a_sw: 'ON/OFFスイッチ', a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
+  o_sw: 'SMS', a_join: '町会加入', a_sw: 'ボタン管理', a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '田辺へ通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
 var TAGS_ = {
@@ -1694,7 +1694,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-74 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-75 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -2259,15 +2259,27 @@ function swView() {
           '<input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '" aria-label="SMSを出しはじめる日時"></div>';
         }).join('') : '<div class="card"><p class="small">これからのイベントチラシは、ありません。</p></div>');
     if (d.admin && !only) {
-      h += row('report', '役員メニューの「事業報告・計画」', '', d.report);
-      h += '<h2 class="hph" style="margin-top:18px">役員メニューに出すボタン</h2>' + (d.back || []).map(function (x) { return row('back:' + x.key, x.label, '', x.on, 1); }).join('');
-      h += '<h2 class="hph" style="margin-top:18px">役員必須ボタン</h2>' + (d.must || []).map(function (x) { return row('must:' + x.key, x.label, '', x.on, 1); }).join('');
+      var pr = function (x, two) {
+        return '<div class="card swr pl"><div class="swt"><b>' + esc(x.label) + '</b></div><div class="pls">' +
+          '<span class="plg"><span class="plc">出す</span>' + sw1(x, 'show', x.show) + '</span>' + (two ? '<span class="plg"><span class="plc">役員にも</span>' + sw1(x, 'off', x.off) + '</span>' : '') + '</div></div>';
+      };
+      var sw1 = function (x, f, on) { return '<button type="button" class="sws sm' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(x.label) + ' ' + (f === 'show' ? '出す' : '役員にも出す') + '" data-pk="' + esc(x.key) + '" data-pf="' + f + '"><i></i><span>' + (on ? 'ON' : 'OFF') + '</span></button>'; };
+      var P = d.place || [], grp = function (g, t, note, two) { return '<h2 class="hph" style="margin-top:18px">' + t + '</h2>' + (note ? '<p class="small" style="margin:0 2px 8px">' + note + '</p>' : '') + P.filter(function (x) { return x.group === g; }).map(function (x) { return pr(x, two); }).join(''); };
+      h += grp('g', '一般のボタン', '「出す」をOFFにすると、会員・役員・管理者のどの画面にも出ません。<br>※チャット: 一般は「操作質問」「役員へ連絡」「受信BOX」の3つ。役員・管理者は「チャット」だけです。', false) +
+        grp('o', '役員のボタン', '「役員にも」ON=役員メニュー / OFF=管理者メニューだけ。「出す」OFF=だれにも出しません。', true) +
+        grp('a', '管理者専用のボタン', '「役員にも」ONにすると、役員メニューにも出ます。(機能そのものが管理者だけのものは、役員が押すと「管理者だけ」と出ます)', true);
     }
     box().innerHTML = h; window.scrollTo(0, y);
     var fcall = function (req, msg, b) { api('sw_fly', req).then(function (r) { toast(msg); draw(r); }).catch(function (e) { toast(e.message); if (b) b.disabled = false; }); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-fm]'), function (b) { b.onclick = function () { var m = b.dataset.fm; if (m === 'allon' && !confirm('これからのチラシ全部に、「SMSで申し込む」を出します。(開始の日時は消えます)\nよろしいですか?')) return; if (m === 'alloff' && !confirm('これからのチラシ全部から、「SMSで申し込む」を消します。\nよろしいですか?')) return; if (m === 'activeoff' && !confirm('いま受付中のものを、OFFにします。\nよろしいですか?')) return; b.disabled = true; fcall({ mode: m }, '変えました', b); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-fsw]'), function (b) { swBind_(b, function (on) { b.disabled = true; api('sw_fly', { mode: on ? 'selon' : 'seloff', ids: [b.dataset.fsw] }).then(function (r) { toast(on ? 'ONにしました' : 'OFFにしました'); draw(r); }).catch(function (e) { toast(e.message); swShow_(b, !on); b.disabled = false; }); }); });
     Array.prototype.forEach.call(document.querySelectorAll('.smf'), function (inp) { inp.onchange = function () { fcall({ id: inp.dataset.fid, from: inp.value }, inp.value ? '開始日時を決めました' : '開始日時を消しました'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'), function (b) {
+      swBind_(b, function (on) {
+        b.disabled = true;
+        api('sw_place', { k: b.dataset.pk, f: b.dataset.pf, on: on }).then(function (r) { toast(on ? 'ONにしました' : 'OFFにしました'); draw(r); }).catch(function (e) { toast(e.message); swShow_(b, !on); b.disabled = false; });
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-sw]'), function (b) {
       swBind_(b, function (on) {   // 押す・スライドで、ONかOFFが決まったとき
         b.disabled = true;
@@ -2275,7 +2287,7 @@ function swView() {
       });
     });
   };
-  sub(only ? 'SMS' : 'ON/OFFスイッチ', '<div id="swb"><div class="skel" style="height:110px"></div></div>');
+  sub(only ? 'SMS' : 'ボタン管理', '<div id="swb"><div class="skel" style="height:110px"></div></div>');
   api('sw_get').then(function (d) { if (box()) draw(d); }).catch(function (e) { if (box()) box().innerHTML = '<div class="card"><p class="small">' + esc(e.message || '読み込めませんでした') + '</p></div>'; });
 }
 /* ---------- 緊急地震速報(P2P地震情報の「緊急地震速報(警報)」を見て、東京都に出たときだけ。画面を開いているあいだ、20秒ごとに確認) ---------- */
