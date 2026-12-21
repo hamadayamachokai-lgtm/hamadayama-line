@@ -308,7 +308,7 @@ button.mi{cursor:pointer;min-height:32px}
 .rxt button .e{font-size:22px;line-height:1.2}.rxt button .t{font-size:10px;font-weight:700;line-height:1.2;text-align:center;word-break:break-all}.rxt button.on{background:#eef3fb;color:var(--navy)}
 .rp .rxrow{margin-top:8px}.rp .rxp{height:26px;font-size:12.5px;padding:0 9px 0 7px}.rp .rxp .e{font-size:14px}.rp .rxadd{height:26px;width:32px}.rp .rxt{box-shadow:0 6px 16px rgba(31,58,95,.1)}
 /* チャット: 左バー(AIに聞く・役員から返信 / 役員は 未対応・返信済・クローズ の件数) */
-.chm{display:flex;gap:10px;align-items:flex-start}
+.chm{display:flex;gap:8px;align-items:flex-start}
 .cbar{flex:0 0 108px;position:sticky;top:8px;display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
 .cbar button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:3px;padding:9px 5px;border-radius:10px;cursor:pointer;font-size:12px;white-space:nowrap;font-weight:700;color:var(--sub);position:relative}
 .cbar button[hidden]{display:none}.cbar button[aria-pressed=true]{background:#e3f4e0;color:#14532d}.cbar .pinb{background:#f4f8f2}.cbar .pinb[aria-pressed=true]{background:#d4efce}
@@ -380,9 +380,10 @@ button.mi{cursor:pointer;min-height:32px}
 .tourb .tb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tourb button{all:unset;cursor:pointer;box-sizing:border-box;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;background:#06c755;color:#fff;min-height:44px}.tourb button.q{background:#eee;color:#444}
 .chips.one{flex-wrap:nowrap;gap:4px}.chips.one button{flex:1 1 0;min-width:0;padding:9px 2px;font-size:13px;white-space:nowrap;text-align:center}.hsel{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff;margin:8px 0 0}
 .hdock{position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.dki{all:unset;box-sizing:border-box;width:56px;height:56px;border-radius:20px;background:#f0f0f1;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:#222;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.dki svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}.dki.bk svg{width:30px;height:30px}.dki small{font-size:9px;font-weight:700;line-height:1;color:#445}
-.dki.dkp{width:36px;height:36px;border-radius:14px;font-size:20px;font-weight:800;color:#667;background:#fff}
+.dkw{position:relative;display:block}.dkxx{all:unset;position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#444;color:#fff;font-size:11px;font-weight:800;text-align:center;line-height:20px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}.dki.ed{animation:dkwig .5s ease-in-out infinite alternate}@keyframes dkwig{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.dki{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:16px;background:#f0f0f1;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:#222;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.dki svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}.dki.bk svg{width:24px;height:24px}.dki small{font-size:8px;font-weight:700;line-height:1;color:#445}
+.dki.dkp{width:30px;height:30px;border-radius:12px;font-size:17px;font-weight:800;color:#667;background:#fff}
 .dkov{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.4);display:flex;align-items:flex-end}.dks{background:var(--card,#fff);width:100%;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px))}
 .dkr{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line)}.dkr.f{background:#fff8cc}.dkq{width:40px;height:40px;border-radius:13px;background:#f0f0f1;display:flex;align-items:center;justify-content:center}.dkq svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 .dkc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.dkc .muted{width:100%}.dko{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px;font-weight:700}
@@ -1575,20 +1576,28 @@ function dockAct_(k) {
   if (k === 'memo') { memoShow_(true); return; }
   openTile(k);
 }
+function dockEdit_(on) { S.dkEdit = !!on; clearTimeout(S.dkTm); if (on) S.dkTm = setTimeout(function () { S.dkEdit = false; dockDraw_(); }, 8000); dockDraw_(); }
 function dockDraw_() {
   var box = document.getElementById('hdock'); if (!box) return;
-  var c = dockCfg_(), list = dockList_();
-  box.innerHTML = (list.length < c.max ? '<button type="button" class="dki dkp" data-dk="+" aria-label="浮かぶアイコンを追加">＋</button>' : '') + list.slice().reverse().map(function (k) {
-    var fx = c.fix.indexOf(k) >= 0; return '<button type="button" class="dki' + (k === 'back' ? ' bk' : '') + '" data-dk="' + k + '" aria-label="' + esc(dockLabel_(k)) + '"' + (fx ? ' data-fx="1"' : '') + '>' + dockIcon_(k) + (k === 'back' || k === 'memo' ? '' : '<small>' + esc(dockLabel_(k).replace(/[!!]/g, '').slice(0, 6)) + '</small>') + '</button>';
+  var c = dockCfg_(), list = dockList_(), ed = !!S.dkEdit, showPlus = list.length < c.max && (ed || !list.length);   // ＋は、長押しのあと(または1つも無いとき)だけ出る
+  box.innerHTML = (ed ? '<button type="button" class="dki dkp dkdone" data-dk="ok" aria-label="編集をおわる">✓</button>' : '') + (showPlus ? '<button type="button" class="dki dkp" data-dk="+" aria-label="浮かぶアイコンを追加">＋</button>' : '') + list.slice().reverse().map(function (k) {
+    var fx = c.fix.indexOf(k) >= 0; return '<span class="dkw"><button type="button" class="dki' + (k === 'back' ? ' bk' : '') + (ed ? ' ed' : '') + '" data-dk="' + k + '" aria-label="' + esc(dockLabel_(k)) + '"' + (fx ? ' data-fx="1"' : '') + '>' + dockIcon_(k) + (k === 'back' || k === 'memo' ? '' : '<small>' + esc(dockLabel_(k).replace(/[!!]/g, '').slice(0, 6)) + '</small>') + '</button>' + (ed && !fx ? '<button type="button" class="dkxx" data-dkdel="' + k + '" aria-label="' + esc(dockLabel_(k)) + 'をはずす">✕</button>' : '') + '</span>';
   }).join('');
   Array.prototype.forEach.call(box.querySelectorAll('.dki'), function (b) {
     var tm = 0, lp = 0, x0 = 0, y0 = 0, k = b.dataset.dk;
-    b.addEventListener('pointerdown', function (e) { lp = 0; x0 = e.clientX; y0 = e.clientY; if (k === '+') return; clearTimeout(tm); tm = setTimeout(function () { lp = 1; try { navigator.vibrate && navigator.vibrate(12); } catch (z) { /* なくてもよい */ } if (b.dataset.fx) toast('このアイコンは、はずせません'); else dockSheet_(k); }, 550); });
+    b.addEventListener('pointerdown', function (e) { lp = 0; x0 = e.clientX; y0 = e.clientY; if (k === '+' || k === 'ok') return; clearTimeout(tm); tm = setTimeout(function () { lp = 1; try { navigator.vibrate && navigator.vibrate(12); } catch (z) { /* なくてもよい */ } dockEdit_(true); }, 550); });   // 長押し: ＋・✕が出る
     b.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) clearTimeout(tm); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { b.addEventListener(n, function () { clearTimeout(tm); }); });
     b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    b.onclick = function () { if (lp) { lp = 0; return; } if (k === '+') dockSheet_(); else dockAct_(k); };
+    b.onclick = function () {
+      if (lp) { lp = 0; return; }
+      if (k === 'ok') { dockEdit_(false); return; }
+      if (k === '+') { S.dkEdit = false; clearTimeout(S.dkTm); dockSheet_(); dockDraw_(); return; }
+      if (S.dkEdit) { if (b.dataset.fx) toast('このアイコンは、はずせません'); else { S.dkEdit = false; clearTimeout(S.dkTm); S.dkPick = dockUser_().indexOf(k); dockSheet_(k); dockDraw_(); } return; }
+      dockAct_(k);
+    };
   });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-dkdel]'), function (b) { b.onclick = function () { var u = dockUser_(); u.splice(u.indexOf(b.dataset.dkdel), 1); tpSet_('dock', u); dockEdit_(true); }; });
 }
 function dockSave_(arr) { tpSet_('dock', arr); dockDraw_(); dockSheet_(S.dkFocus, true); }
 function dockSheet_(focusKey, keep) {   // 長押し・＋・設定から開く、入れかえの画面
@@ -1684,7 +1693,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-68 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-69 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
