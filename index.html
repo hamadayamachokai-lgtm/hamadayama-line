@@ -1696,7 +1696,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-77 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-78 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -2276,7 +2276,11 @@ function swView() {
       h += '<h2 class="hph" style="margin-top:18px">特別なボタン</h2><p class="small" style="margin:0 2px 8px">「前回画面」は、固定ブックマークにも、浮かぶアイコンの固定にも入れられます。「📝メモ」は、役員・管理者の浮かぶアイコンだけです。</p>' + spr('back', '前回画面', 'g', '一般') + spr('back', '前回画面', 'o', '役員') + spr('back', '前回画面', 'a', '管理者') + spr('memo', '📝メモ', 'o', '役員', true) + spr('memo', '📝メモ', 'a', '管理者', true) +
         grp('g', '一般のボタン', '「メニューに出す」をOFFにすると、会員・役員・管理者のどの画面にも出ません。<br>※チャット: 一般は「操作質問」「役員へ連絡」「受信BOX」の3つ。役員・管理者は「チャット」だけです。<br>固定ブックマークは、ホームの細長い固定ボタンです。(ふつうのブックマークは、ご本人が決めます)', false) +
         grp('o', '役員のボタン', '「役員にも」ON=役員メニュー / OFF=管理者メニューだけ。', true) +
-        grp('a', '管理者専用のボタン', '「役員にも」ONにすると、役員メニューにも出ます。(機能そのものが管理者だけのものは、役員が押すと「管理者だけ」と出ます)', true);
+        grp('a', '管理者専用のボタン', '「役員にも」ONにすると、役員メニューにも出ます。(機能そのものが管理者だけのものは、役員が押すと「管理者だけ」と出ます)', true) +
+        '<h2 class="hph" style="margin-top:18px">表示指示</h2><p class="small" style="margin:0 2px 8px">条件のときだけ、自動で出るボタンです。(ここでは切りかえできません)</p>' +
+        [['サポーター募集', 'サポーターの募集があるとき', d.cond && d.cond.supporter, ''], ['助け合い', '助け合いモード(訓練 / 本番 / 自動の本番)のとき', d.cond && d.cond.help, d.cond && d.cond.help === 'drill' ? '訓練' : '本番']].map(function (c) {
+          return '<div class="card swr pl"><div class="swt"><b>' + esc(c[0]) + '</b><div class="small">' + esc(c[1]) + '</div></div><span class="tag' + (c[2] ? ' rcv' : '') + '">' + (c[2] ? 'いまON' + (c[3] ? '(' + c[3] + ')' : '') : 'いまOFF') + '</span></div>';
+        }).join('');
     }
     box().innerHTML = h; window.scrollTo(0, y);
     var fcall = function (req, msg, b) { api('sw_fly', req).then(function (r) { toast(msg); draw(r); }).catch(function (e) { toast(e.message); if (b) b.disabled = false; }); };
