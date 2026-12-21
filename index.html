@@ -1699,7 +1699,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-81 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-82 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -4169,6 +4169,7 @@ function impGet_() { try { var a = JSON.parse(localStorage.getItem('hmd_chat_imp
 function impSet_(a) { try { localStorage.setItem('hmd_chat_imp', JSON.stringify(a.slice(-300))); } catch (e) { /* 保存できなくても動く */ } }
 function hpboxView() { MB.box = 'help'; mailView(); }
 function delMail_() { delete MEM.mail_list; delete MEM.hp_mail_list; }
+function drillTag_(m) { return m.drill ? '<span style="display:inline-block;margin-right:6px;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:700;background:#ece6fa;color:#5b46a3">訓練</span>' : ''; }
 function mailView() {
   var BX = MB.box === 'help'; MB.box = ''; var TT = BX ? '助け合い連絡BOX' : 'チャット', LA = BX ? 'hp_mail_list' : 'mail_list';
   if (!MEM[LA]) sub(TT, '<div class="skel" style="height:260px"></div>', BX ? 'home' : undefined);
@@ -4203,7 +4204,7 @@ function mailView() {
         var cat = mailCat(m.subject), sn = Array.from(mailSubj(m.subject).replace(/\s+/g, ' ').trim()), sj = sn.slice(0, 20).join('') + (sn.length > 20 ? '…' : ''), pinned = isPin(m);
         var hiddenNow = hid.indexOf(m.id) >= 0, stOpts = m.watch ? WSTM_ : STM_, grp = m.kind === '助け合い' || (m.mine && GRP_.test(m.to || ''));
         var peer = !m.watch && m.kind !== '助け合い' && m.peerName, nm = m.watch ? (sj || '(見守り)') : m.kind === '助け合い' ? hpNmOf_(m) : peer ? m.peerName : m.mine ? m.to : m.sender, done = m.status === 'クローズ' || m.status === '対応済み' || m.status === 'キャンセル';
-        var sub = m.watch ? '' : (cat ? '<span class="at c">' + esc(cat) + '</span>' : '') + (m.important ? '<span class="at imp">重要</span>' : '') + esc(sj || '(写真)');
+        var sub = m.watch ? drillTag_(m) : drillTag_(m) + (cat ? '<span class="at c">' + esc(cat) + '</span>' : '') + (m.important ? '<span class="at imp">重要</span>' : '') + esc(sj || '(写真)');
         if (m.watch && m.sender) sub = esc(m.sender);
         var tg = '';   /* ステータス表示なし(未読の赤い数字だけ) */
         if (false) {   // 役員: 受信の相手のそばに、住所・班・回覧元・やりとりの回数のタグ、「返信」「転送」ボタン
@@ -4221,7 +4222,7 @@ function mailView() {
       /* 役員のチャット: カードを縦に並べる(「○○さんから連絡(操作質問!)」+ 返信・転送) */
       function cardHtml(m) {
         var cat = mailCat(m.subject), lab = cat === '受付' ? '申請' : cat ? cat.replace(/^操作質問$/, '操作質問!') : (m.kind === '問い合わせ' ? '役員連絡' : m.kind === '助け合い' ? '助け合い' : '連絡');
-        var title = m.watch ? '見守り(' + esc(mailSubj(m.subject).slice(0, 14)) + ')' : m.kind === '助け合い' && m.hpNm ? esc(hpNmOf_(m)) : m.sender === '助け合い' ? '助け合いからのお知らせ' : m.mine ? esc(m.to || '') + ' へ送信' : esc(m.sender || '(不明)') + 'さんから連絡(' + esc(lab) + ')';
+        var title = drillTag_(m) + (m.watch ? '見守り(' + esc(mailSubj(m.subject).slice(0, 14)) + ')' : m.kind === '助け合い' && m.hpNm ? esc(hpNmOf_(m)) : m.sender === '助け合い' ? '助け合いからのお知らせ' : m.mine ? esc(m.to || '') + ' へ送信' : esc(m.sender || '(不明)') + 'さんから連絡(' + esc(lab) + ')');
         var sn = Array.from(mailSubj(m.subject).replace(/\s+/g, ' ').trim()), sj = sn.slice(0, 40).join('') + (sn.length > 40 ? '…' : '');
         var cn = (m.grp || [m]).reduce(function (a, y) { return a + (y.tot || 1); }, 0), chip = function (t, c) { return '<span style="display:inline-block;margin:1px 3px 1px 0;padding:1px 8px;border-radius:99px;font-size:12px;line-height:1.5;background:' + c + ';color:#1f2a37">' + esc(t) + '</span>'; };
         var tags = !m.mine && !m.watch && m.kind !== '助け合い' ? ((m.info ? (m.info.ad ? chip('📍' + m.info.ad, '#e8f0fb') : '') + (m.info.gr ? chip(m.info.gr, '#eaf6ee') : '') + (m.info.hd ? chip('回覧元 ' + m.info.hd, '#fff3d6') : '') : '') + chip('やりとり ' + cn + '回', '#f1e9fb')) : '';
@@ -4234,7 +4235,7 @@ function mailView() {
         var hp = m.sender === '助け合い', one = m.oneWay && !(hp && String(m.subject).indexOf('行けますよ') >= 0), pv = esc(m.prev || mailSubj(m.subject) || '(写真)');
         var hpc = m.kind === '助け合い' && m.hpNm, head = hpc ? '<span style="display:inline-block;vertical-align:middle;margin-right:8px">' + mailIcon_(m.hpNm, m.peerKey || m.id) + '</span>' + esc(hpNmOf_(m)) : hp || m.sender === '管理者' ? (m.sender === '管理者' ? '管理者よりお知らせです' : '助け合いからのお知らせです') : one ? '役員よりお知らせです' : m.prevMine ? 'あなたの送信内容' : '役員より返信です';
         var btn = function (k, t) { return '<button type="button" class="sbtn" data-' + k + '="' + esc(m.id) + '" style="min-height:40px;padding:4px 18px">' + t + '</button>'; };
-        return '<div class="card" style="margin:0 0 12px;' + (m.unread ? 'border-left:5px solid #d9363e' : '') + '"><button type="button" data-open="' + esc(m.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box"><div style="font-weight:800;font-size:17px;line-height:1.5">' + (m.unread ? '<span style="color:#d9363e">● </span>' : '') + head + '</div>' +
+        return '<div class="card" style="margin:0 0 12px;' + (m.unread ? 'border-left:5px solid #d9363e' : '') + '"><button type="button" data-open="' + esc(m.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box"><div style="font-weight:800;font-size:17px;line-height:1.5">' + (m.unread ? '<span style="color:#d9363e">● </span>' : '') + drillTag_(m) + head + '</div>' +
           '<div style="font-size:16px;line-height:1.7;margin:6px 0;white-space:pre-wrap;word-break:break-word">' + pv + '</div><div class="small">' + esc(fmtMd(m.date)) + (m.tot > 1 ? ' ・ やりとり ' + m.tot + '回' : '') + '</div></button>' +
           (one ? '<div class="small" style="margin-top:8px;color:var(--sub,#666)">送信のみのため返信不可</div>' : '') +
           '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' + (one ? '' : btn('rp', '返信')) + btn('md', '削除') + btn('hd', '非表示') + (m.mine && m.canDelete ? btn('un', '送信取消') : '') + '</div></div>';
