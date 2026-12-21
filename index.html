@@ -1730,7 +1730,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-102 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-103 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -4441,7 +4441,7 @@ function mailView() {
     }
     function render(dd) {
       d = dd; if (MB.dir !== 'in' && MB.dir !== 'out') MB.dir = 'in';   // はじめは「受信BOX」
-      var unN = d.mails.filter(function (m) { return m.unread && !m.watch; }).length;
+      var unN = d.mails.filter(function (m) { return m.unread && !m.watch && !locHid_(m) && (BX || !m.mine); }).length;   // 「未読」ボタンの数と、そろえる(非表示にしたものは数えない)
       var top = '<div class="mxtop"><div class="mxsum">新着(まだ読んでいない) : <b>' + unN + '件</b></div>' + (BX ? '' : '<button type="button" class="mxwr" id="mnew">✎ 新しいメールを書く</button>') + '</div>' +
         '<div class="mxtabs"><button type="button" class="mxtb' + (MB.dir === 'in' ? ' on' : '') + '" data-dir="in" aria-pressed="' + (MB.dir === 'in') + '">✉ 届いたメール</button><button type="button" class="mxtb' + (MB.dir === 'out' ? ' on' : '') + '" data-dir="out" aria-pressed="' + (MB.dir === 'out') + '">➤ 送ったメール</button></div>';
       if (BX) {
