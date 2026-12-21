@@ -63,7 +63,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .cwd.su .n,.cwd.su small:first-child{color:#c0392b}.cwd.sa .n,.cwd.sa small:first-child{color:#2c4fd0}
 .cwi{width:20px;height:20px;display:block;margin:0 auto}.cwq{display:block;font-size:10px;font-weight:700;color:#d9363e;line-height:1.2}
 .cwcs{display:block;height:10px;margin-top:3px;line-height:10px}.cwc{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 1px;background:#f5b800}
-.cwc.of{background:#2563eb}.cwc.st{background:#f5b800}.cwc.q{background:#d9363e}.cwq{cursor:pointer}.cwn{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff8dc;border:1px solid #f0dc8a;font-size:14px}.cwn.o{background:#eaf1ff;border-color:#b9d0fa}.cwn b{display:block}.cwn .cwx{all:unset;cursor:pointer;float:right;color:#8a94a6;font-size:16px;padding:0 4px}.cwadd{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;font-size:16px;font-weight:800;background:#eaf1ff;color:#1f4fb0;border:2px solid #b9d0fa;text-align:center;cursor:pointer}.cwf{margin-top:8px;padding:10px;border-radius:12px;background:#f7f8fb;border:1px solid #d9dde6}.cwf input,.cwf textarea{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cbd2de;border-radius:8px;margin:4px 0;font-family:inherit}.cwf .cwtg{display:flex;gap:6px}.cwf .cwtg button{flex:1;padding:9px;border-radius:10px;font-weight:800;font-size:15px;border:2px solid #d9dde6;background:#fff;cursor:pointer}.cwf .cwtg button.on.y{background:#fff3c4;border-color:#f5b800}.cwf .cwtg button.on.b{background:#dbe8ff;border-color:#2563eb}
+.cwc.of{background:#2563eb}.cwc.st{background:#f5b800}.cwc.q{background:#d9363e}.cwq{cursor:pointer}.cwtag{all:unset;cursor:pointer;display:inline-block;padding:2px 10px;border-radius:6px;font-weight:700;font-size:14px}.cwtag.wt{background:#dcecff;color:#1f5fa8}.cwtag.ev{background:#fff3c4;color:#7a5a00}.cwn{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff8dc;border:1px solid #f0dc8a;font-size:14px}.cwn.o{background:#eaf1ff;border-color:#b9d0fa}.cwn b{display:block}.cwn .cwx{all:unset;cursor:pointer;float:right;color:#8a94a6;font-size:16px;padding:0 4px}.cwadd{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;margin-top:8px;padding:0;border-radius:50%;font-size:28px;line-height:1;font-weight:800;background:#eaf1ff;color:#1f4fb0;border:2px solid #b9d0fa;text-align:center;cursor:pointer}.cwf{margin-top:8px;padding:10px;border-radius:12px;background:#f7f8fb;border:1px solid #d9dde6}.cwf input,.cwf textarea{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cbd2de;border-radius:8px;margin:4px 0;font-family:inherit}.cwf .cwtg{display:flex;gap:6px}.cwf .cwtg button{flex:1;padding:9px;border-radius:10px;font-weight:800;font-size:15px;border:2px solid #d9dde6;background:#fff;cursor:pointer}.cwf .cwtg button.on.y{background:#fff3c4;border-color:#f5b800}.cwf .cwtg button.on.b{background:#dbe8ff;border-color:#2563eb}
 .cwdt{margin:10px 6px 0;font-size:14px}.cwdt div{margin:4px 0}
 .cwg.mo .cwd{min-height:54px;padding:4px 0}.cwg.mo .n{font-size:19px}.cwdw{font-size:12px;text-align:center;color:#555;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
@@ -1751,7 +1751,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-124 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-125 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -2479,14 +2479,14 @@ function wkFy_(ds) { var y = +ds.slice(0, 4), m = +ds.slice(5, 7); return wkRe_(
 function wkDetail_(ds) {
   var x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w || {}, rk = wkRoku_(ds), rows = [];
   rows.push('<div><b>六曜</b> ' + (rk || '―') + '</div>');
-  if (w.icon || w.text || w.max != null) rows.push('<div><b>天気</b> ' + esc(w.text || '') + ((w.max != null || w.min != null) ? ' 最高 ' + (w.max != null ? w.max + '℃' : '―') + ' / 最低 ' + (w.min != null ? w.min + '℃' : '―') : '') + (w.pop != null ? ' 雨 ' + w.pop + '%' : '') + (w.wind ? '<br><span class="muted">風: ' + esc(w.wind) + '</span>' : '') + '</div>');
+  if (w.icon || w.text || w.max != null) rows.push('<div><button type="button" data-go="weather" class="cwtag wt">天気</button> ' + esc(w.text || '') + ((w.max != null || w.min != null) ? ' 最高 ' + (w.max != null ? w.max + '℃' : '―') + ' / 最低 ' + (w.min != null ? w.min + '℃' : '―') : '') + (w.pop != null ? ' 雨 ' + w.pop + '%' : '') + (w.wind ? '<br><span class="muted">風: ' + esc(w.wind) + '</span>' : '') + '</div>');
   (x.q || []).forEach(function (q) { rows.push('<div style="color:#b02a30"><button type="button" data-eq="1" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#fde4e4;color:#b02a30">地震</button> ' + esc(q.t) + ' <span class="muted">(押すと全国の地震情報)</span></div>'); });
   wkOfList_(ds).forEach(function (e) { rows.push('<div><button type="button" class="cwc of" data-go="o_sched" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#dbe8ff;color:#1f4fb0">役員</button> ' + esc(e.title || '') + (e.start ? ' <span class="muted">' + esc(e.start) + '</span>' : '') + '</div>'); });
   var adm = !!(WKC.d && WKC.d.admin), xb = function (id) { return adm && id ? '<button type="button" class="cwx" data-cnd="' + esc(id) + '" aria-label="この追加情報を消す">✕</button>' : ''; };
   (x.on || []).forEach(function (e) { rows.push('<div class="cwn o">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + '<span class="muted" style="display:block;font-size:12px">役員だけに見えます</span></div>'); });
-  (x.ev || []).forEach(function (e) { rows.push(e.k === 'ad' ? '<div class="cwn">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + '</div>' : '<div><b>' + (e.k === 'st' ? '🔔' : '📌') + '</b> ' + esc(e.t) + '</div>'); });
+  (x.ev || []).forEach(function (e) { rows.push(e.k === 'ad' ? '<div class="cwn">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + '</div>' : '<div><button type="button" data-go="' + (e.s === 'event' ? 'event' : 'flyer') + '" class="cwtag ev">イベント</button> ' + esc(e.t) + '</div>'); });
   if (!(x.ev || []).length && !(x.on || []).length && !wkOfList_(ds).length) rows.push('<div class="muted">イベントはありません</div>');
-  if (adm) rows.push('<button type="button" class="cwadd" data-cna="' + ds + '">＋ この日に、予定・追加情報を書く</button><div id="cwf"></div>');
+  if (adm) rows.push('<button type="button" class="cwadd" data-cna="' + ds + '" aria-label="この日に、予定・追加情報を書く">＋</button><div id="cwf"></div>');
   return '<div class="cwdt"><b style="font-size:15px">' + wkFull_(ds) + '</b><div class="muted">年度は' + wkFy_(ds) + 'です</div>' + rows.join('') + '</div>';
 }
 function wkHtml_() {
@@ -6616,6 +6616,22 @@ function evIntro_(s) {
   $('#evgo').onclick = function () { d.remove(); };
   $('#evhome').onclick = function () { d.remove(); go('home'); };
 }
+function pilYmd_(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[1] + '-' + (+m[2]) + '-' + (+m[3]) : ''; }
+function pilFill_() {   // 「ピラティス申込」の枠: 直近のピラティスのチラシから、日にち・申込の状態・SMS・ホームページを出す
+  api('flyer_list').then(function (d) {
+    var box = document.getElementById('pilx'); if (!box) return; var td = wkYmd_(new Date());
+    var all = (d.now || []).filter(function (f) { return /ピラティス/.test(f.title || ''); }), up = all.filter(function (f) { return !f.date || f.date >= td; }).sort(function (a, b) { return (a.date || '9') < (b.date || '9') ? -1 : 1; }), f = up[0];
+    var h = '<div class="card" id="pilc"><h2>ピラティス申込</h2><p style="margin:6px 0 10px;font-weight:700">お好きな方からお申し込みください</p>';
+    if (!f) h += '<p class="muted" style="margin:0">いまの募集は、ありません。</p>';
+    else {
+      var from = String(f.smsFrom || '').slice(0, 10), st = f.smsSt === 'before' ? '申込はまだです' + (from ? '(申込は' + from + 'から)' : '') : f.smsSt === 'after' ? '申込は終了しました' : '申込受付中' + (from ? '(申込は' + from + 'から)' : '');
+      h += '<div style="font-size:17px;font-weight:800;margin:0 0 4px">直近の募集:' + esc(pilYmd_(f.date)) + ' ' + esc(f.title) + '</div><div class="tg ' + (!f.smsSt ? 'ok' : '') + '" style="margin:0 0 12px">' + esc(st) + '</div><div style="display:flex;flex-direction:column;gap:8px">' +
+        (f.sms && !f.smsSt ? '<a class="btn" href="' + esc(smsHref_()) + '" style="text-align:center;text-decoration:none">SMSから申込</a>' : f.sms ? '<button type="button" class="btn" disabled style="opacity:.4;filter:grayscale(1)">SMSから申込</button>' : '') +
+        (f.url ? '<a class="btn ghost" href="' + esc(f.url) + '" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">ホームページから申込</a>' : '') + '</div>';
+    }
+    box.innerHTML = h + '</div>';
+  }).catch(function () { /* 読めなくても、ほかは出す */ });
+}
 function eventView() {
   var fr = EV.fresh; EV.fresh = null;   // 申込した直後は、返事に入っていた最新の状態をそのまま使う
   if (!fr) sub('イベント申込', '<div class="skel" style="height:300px"></div>');
@@ -6647,7 +6663,9 @@ function eventView() {
         (ev.open && ev.apps.length ? '<button class="btn" type="button" disabled aria-disabled="true" style="opacity:.4;filter:grayscale(1);cursor:not-allowed">申し込む(申込済みのため押せません)</button>' : '') +
         (ev.apps.length ? '<p class="small" style="margin:8px 0 8px">' + (other ? 'ご家族の方が、すでに「' + esc(other.channel === 'グーグルフォーム' ? 'フォーム' : other.channel === '紙申込書' ? '紙の申込書' : other.channel) + '」で申込済みです。' : '') + '申込は、1会員(ご家族を含む)につき1件です。' + (mine && mine.editable ? '<b>人数を増やすときは、上の「直す」から追加できます(お名前と、祭礼は生年月日が必要です)。</b></p>' : '<b>数量を変えたいときは、チャットで役員へお送りください。</b></p><button class="sbtn" data-mailnew="1">チャットで役員へ送る</button>') : '') + '</div>';
     });
+    h += '<div id="pilx"></div>';
     sub('イベント申込', h);
+    pilFill_();
     Array.prototype.forEach.call(document.querySelectorAll('[data-ap]'), function (b) { b.onclick = function () { EV.edit = null; EV.back = null; go('evapply/' + b.dataset.ap); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { var x = b.dataset.ed.split('|'); EV.edit = x[1]; go('evapply/' + x[0]); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pe]'), function (b) { b.onclick = function () { var x = b.dataset.pe.split('|'); EV.pev = x[1]; go('evperson/' + x[0]); }; });
