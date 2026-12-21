@@ -1730,7 +1730,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-106 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-107 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3005,11 +3005,13 @@ function circBuild_(d) {
     var ds = []; d.circs.forEach(function (c) { if (ds.indexOf(c.district) < 0) ds.push(c.district); });
     var n = d.circs.filter(function (c) { return c.gift; }).length, mo = d.months || {};
     sub('回覧元', '<div class="card"><h2>商品券</h2><div class="big">' + n + '<small style="font-size:18px"> / ' + d.circs.length + '人</small></div><p class="muted" style="margin:4px 0 0"><span class="dot2 on" style="width:14px;height:14px;vertical-align:-2px"></span> が商品券あり、<span class="dot2 off" style="width:14px;height:14px;vertical-align:-2px"></span> がなしです</p></div>' +
+      '<div style="margin:0 0 10px"><button class="sbtn" id="clog" type="button" style="min-height:48px;font-size:17px">📜 変更履歴(今月・先月)</button></div>' +
       '<div class="chips" id="cmon" role="group" aria-label="月"><button data-m="cur" aria-pressed="true">今月' + (mo.cur ? '(' + mo.cur + '月)' : '') + '</button><button data-m="prev" aria-pressed="false">先月' + (mo.prev ? '(' + mo.prev + '月末)' : '') + '</button></div>' +
       '<div class="chips one" id="cchips" role="group" aria-label="丁目(続けて押すと、複数選べます)"><button data-d="" aria-pressed="true">全体</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="false">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px"><input id="cq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 会員名から検索(例: 田中)" aria-label="会員名から検索" style="flex:1;min-width:0;font-size:17px;padding:10px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px"></div>' +
       '<div style="margin-bottom:12px"><button class="sbtn" id="cnear" type="button">📍現在地から検索</button> <button class="sbtn" id="cclr" type="button" style="display:none">しぼり込みをやめる</button></div>' +
       '<div class="muted" id="cinfo" style="margin:0 2px 8px" role="status"></div><div id="clist"></div>', 'officer');
+    var clg = $('#clog'); if (clg) clg.onclick = function () { CL.m = 1; go('o_circlog2'); };
     Array.prototype.forEach.call(document.querySelectorAll('#cmon button'), function (b) { b.onclick = function () { C.month = b.dataset.m; C.near = null; Array.prototype.forEach.call(document.querySelectorAll('#cmon button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawCirc(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#cchips button'), function (b) { b.onclick = function () {
       var v = b.dataset.d;
@@ -8135,11 +8137,12 @@ function circLogInto_(box) {
   }).catch(function () { box.innerHTML = '<div class="card"><p class="muted" style="margin:0">読み込めませんでした。</p></div>'; });
 }
 function circLogView() {
-  sub('回覧元変更済み一覧', '<div class="skel" style="height:260px"></div>', 'officer');
+  sub('回覧元 変更履歴', '<div class="skel" style="height:260px"></div>', 'o_circ');
   api('o_circlog').then(function (d) {
+    d.months = d.months.slice(0, 2);   // 先月・今月だけ
     var draw = function () {
       var m = d.months[CL.m];
-      sub('回覧元変更済み一覧', '<div style="display:flex;gap:6px;margin:0 0 8px">' + d.months.map(function (x, i) { return '<button type="button" class="btn' + (i === CL.m ? '' : ' ghost') + ' clm" data-i="' + i + '" style="flex:1;min-height:48px;font-size:17px;margin:0">' + x.name + '<br><span style="font-size:12px;font-weight:400">' + esc(x.label) + ' ' + x.items.length + '件</span></button>'; }).join('') + '</div>' +
+      sub('回覧元 変更履歴', '<div style="display:flex;gap:6px;margin:0 0 8px">' + d.months.map(function (x, i) { return '<button type="button" class="btn' + (i === CL.m ? '' : ' ghost') + ' clm" data-i="' + i + '" style="flex:1;min-height:48px;font-size:17px;margin:0">' + x.name + '<br><span style="font-size:12px;font-weight:400">' + esc(x.label) + ' ' + x.items.length + '件</span></button>'; }).join('') + '</div>' +
         (m.items.length ? m.items.map(function (it) {
           return '<div class="card" style="margin:0 0 8px"><div class="small">' + esc(it.at) + (it.by ? ' ・ 申請元: ' + esc(it.by) : '') + '</div><div style="font-size:17px;font-weight:800;margin:2px 0">' + esc(it.grp || '(班不明)') + '</div>' +
             '<div>前: ' + esc(it.old || '(なし)') + ' → <b>新: ' + esc(it.now) + '</b>(会員番号 ' + esc(it.no) + ')</div>' + (it.addr ? '<div class="small">住所: ' + esc(it.addr) + '</div>' : '') + (it.note ? '<div class="small">連絡事項: ' + esc(it.note) + '</div>' : '') + '</div>';
