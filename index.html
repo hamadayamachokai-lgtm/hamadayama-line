@@ -1514,7 +1514,7 @@ function tileNote_(m) {
 function glMark_(k) { var m = (S.me.menu || []).filter(function (x) { return x.key === k; })[0], g = glowSig_(m); if (g && g.sig) glSeen(k, g.sig); }
 /** ボタンの「設定」: 見せない・並べ替え・クイック操作(この端末に保存) */
 function tpGet_(k, def) { try { var v = JSON.parse(localStorage.getItem('hmd_tp_' + k) || 'null'); return v == null ? def : v; } catch (e) { return def; } }
-function tpSet_(k, v) { try { localStorage.setItem('hmd_tp_' + k, JSON.stringify(v)); } catch (e) { toast('この端末では設定を保存できませんでした'); } if (k === 'hide' || k === 'quick' || k === 'style') setTimeout(trkFlush_, 2500); }
+function tpSet_(k, v) { try { localStorage.setItem('hmd_tp_' + k, JSON.stringify(v)); if (k === 'order') localStorage.setItem('hmd_tp_ordsig', JSON.stringify(((S.me && S.me.dock && S.me.dock.ord) || []).join(','))); } catch (e) { toast('この端末では設定を保存できませんでした'); } if (k === 'hide' || k === 'quick' || k === 'style') setTimeout(trkFlush_, 2500); }
 /* ボタンの利用(押した回数・非表示・★・ショートカット)を、管理システムの「分析」用に送る。個人が分かる形では保存されません */
 var trkBusy_ = false;
 function trkAdd_(k) { try { var b = lsGet_('hmd_trk', {}); b[k] = (b[k] || 0) + 1; lsSet_('hmd_trk', b); } catch (e) { /* 数えられなくても動く */ } }
@@ -1552,7 +1552,8 @@ var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event
   'a_notify', 'a_disaster', 'a_demo', 'a_cal', 'a_line', 'a_admin', 'a_keep', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics', 'a_join', 'a_sw'];
 var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
 function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key] && !(m.key === 'o_kanban' && isAdmin()); });   // 管理者の捨て看板は「申請・管理」に入れたので、ホームには出さない
-  var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
+  var ord = S.demo ? [] : tpGet_('order', []);
+  var asig = ((S.me && S.me.dock && S.me.dock.ord) || []).join(','); if (ord.length && asig && tpGet_('ordsig', '') !== asig) ord = [];   // 管理システムで順番を変えたら、前に自分で並べ替えた順より、管理システムの順を使う   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
   if (!ord.length) ord = (function () { var b; try { b = isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { b = DEF_ORD_; } var so = (S.me && S.me.dock && S.me.dock.ord) || []; return so.length ? so.concat(b.filter(function (k) { return so.indexOf(k) < 0; })) : b; })();   // 自分で並べ替えていないときは、管理システムで決めた並び → 初期の並び
   return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
@@ -1699,7 +1700,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-82 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-83 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
