@@ -1552,10 +1552,11 @@ function tpOrdered_(list) { list = list.filter(function (m) { return !HIDE_MERGE
   var ord = S.demo ? [] : tpGet_('order', []);   // デモ画面は、自分の並べ替えを使わず、初期の並びで見せる
   if (!ord.length) ord = (function () { try { return isOfficer() ? DEF_ORD_O_ : DEF_ORD_; } catch (e) { return DEF_ORD_; } })(); return list.map(function (m, i) { var p = ord.indexOf(m.key); return { m: m, o: p < 0 ? 1000 + i : p }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.m; }); }
 /** ホーム上の「クイック操作」: 役員は、管理システムで決めた「必須ボタン」(いつも・外せない)+ 自分で★をつけたお気に入り */
-function mustKeys_() { var me = S.me, inMenu = function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); };
-  if (isAdmin()) return (me.dock ? me.dock.bm : ['a_notify', 'a_line', 'a_admin']).filter(inMenu);   // 管理システムで決めた「固定ブックマーク」(管理者)
-  if (!isOfficer()) return ((me.dock && me.dock.bm) || []).filter(inMenu);   // 一般(会員本人・家族・回覧元)の固定ブックマーク。サーバーが、一般のボタンだけ返します   // 管理者の必須ブックマーク: 田辺へ通知・申請・管理・管理システム
-  var a = ((me && me.must) || []).concat(['o_chat', 'o_mama', 'o_join']).filter(function (k, i, z) { return z.indexOf(k) === i; }); return isOfficer() ? a.filter(function (k) { return (me.menu || []).some(function (m) { return m.key === k; }); }) : []; }   // チャット・スナックママ・町会加入は、役員メニューからはずして、いつもブックマークに置く
+function mustKeys_() { var me = S.me, inMenu = function (k) { return k === 'back' || (me.menu || []).some(function (m) { return m.key === k; }); };
+  if (me.dock && me.dock.bm) return me.dock.bm.filter(inMenu);   // 管理システム・「ボタン管理」で決めた「固定ブックマーク」(一般 / 役員 / 管理者ごと。サーバーが、その人のメニューにあるものだけ返します)
+  if (isAdmin()) return ['a_notify', 'a_line', 'a_admin'].filter(inMenu);
+  if (!isOfficer()) return [];
+  return ((me && me.must) || ['o_chat']).concat(['o_chat', 'o_mama', 'o_join']).filter(function (k, i, z) { return z.indexOf(k) === i && inMenu(k); }); }
 var QK_COL_ = { o_chat: ' qr', o_mama: ' qr', o_join: ' qb', a_join: ' qb', a_notify: ' qr', a_line: ' qb', a_admin: ' qb' };
 function quickList_() { var mu = mustKeys_(); return mu.concat(tpGet_('quick', []).filter(function (k) { return mu.indexOf(k) < 0; })); }
 /* 役員のメモ帳(この端末だけに保存。「役員へ送信」でチャットに書き写せる) */
@@ -1685,8 +1686,8 @@ function homeView() {
   tpOrdered_(me.menu).forEach(function (m) { if (m.key === 'mystery' || (m.key === 'help' && !m.ready)) return; /* 歴史推理は GAME の中にあります */ if (tpHide.indexOf(m.key) >= 0 && m.key !== 'a_admin') return; if (isOfficer() && m.section === 'common' && (m.key === 'headchg' || m.key === 'opq' || m.key === 'ctc')) return; if (isOfficer() && (m.key === 'o_chat' || m.key === 'o_join' || m.key === 'o_mama')) return; /* チャット・町会加入・スナックママは、ブックマークにあるので、役員メニューには出さない */ /* 役員のみんなのメニューには出さない */ if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); });
   order.sort(function (a, b) { return ['common', 'officer', 'admin'].indexOf(a) - ['common', 'officer', 'admin'].indexOf(b); });
   var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(一般会員の見え方)</span><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (function () {
-      var one = function (k) { var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk' + (QK_COL_[k] || '') + ((k === 'o_chat' || k === 'a_notify') ? kcGlow(q) : '') + '" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; };
-      var all3 = ['o_chat', 'o_mama', 'o_join'], mk = S.demo ? [] : mustKeys_(), mu = (isAdmin() || !isOfficer()) ? mk : all3.filter(function (k) { return mk.indexOf(k) >= 0; }), fr = tpQuick.filter(function (k) { return mu.indexOf(k) < 0; });   // 1行目=必須の3つ(横1列・小さめ) / 2行目=そのほか(自由ブックマーク)
+      var one = function (k) { if (k === 'back') return '<button type="button" class="qk qkb" data-k="back">' + DK_BACK_ + '<span>前回画面</span></button>'; var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk' + (QK_COL_[k] || '') + ((k === 'o_chat' || k === 'a_notify') ? kcGlow(q) : '') + '" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; };
+      var all3 = ['o_chat', 'o_mama', 'o_join'], mk = S.demo ? [] : mustKeys_(), mu = mk, fr = tpQuick.filter(function (k) { return mu.indexOf(k) < 0; });   // 1行目=必須の3つ(横1列・小さめ) / 2行目=そのほか(自由ブックマーク)
       return (mu.length ? '<div class="qkrow qkmust' + (isAdmin() ? ' qktag' : '') + '" aria-label="必須ボタン">' + mu.map(one).join('') + '</div>' : '') + '<div class="bkr"><button type="button" id="bkt" class="bkt" aria-expanded="' + !bkOff + '">★ ブックマーク' + (bkOff ? '▸' : '▾') + '</button><button type="button" id="calt" class="bkt" aria-expanded="' + WKC.open + '">📅 カレンダー' + (WKC.open ? '▾' : '▸') + '</button><button type="button" id="tsetbtn" class="bkt" aria-label="ボタンの設定">⚙設定</button></div>' + (bkOff ? '' : '<div class="qkrow" aria-label="自由ブックマーク">' + fr.map(one).join('') + (fr.length < 4 ? '<button type="button" class="qk" id="bkp" aria-label="ブックマークするボタンを選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>えらぶ</span></button>' : '') + '</div>' + (S.bkPick ? bkPicker_(me, mu) : ''));
     })() + '<div class="tsr" id="tsrow"' + (lsGet_('hmtSrOff', false) ? ' style="display:none"' : '') + '><input id="tgq" type="search" autocomplete="off" maxlength="60" placeholder="🔍 ワードで関係するボタンを出します" aria-label="ハッシュタグでボタンを探す"><button type="button" id="tgx" class="sbtn" style="display:none">全部出す</button></div><div id="tgm" class="muted" role="status" style="margin:-4px 2px 10px"></div>';
   order.forEach(function (sec) {
@@ -1694,7 +1695,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-75 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-76 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -1749,6 +1750,7 @@ function bkPicker_(me, mu) {   // ブックマークにするボタンを選ぶ(
   }).join('') + '</div>';
 }
 function openTile(k, noRe) {
+  if (k === 'back') return backLast_();
   if (k === 'x_profile') return go('profile');
   if (k === 'x_stop') return openTile('a_admin', 1);   // 会員の停止は、管理システムで行います
   var m = S.me.menu.filter(function (x) { return x.key === k; })[0];
@@ -2259,14 +2261,20 @@ function swView() {
           '<input class="inp smf" type="datetime-local" data-fid="' + esc(x.id) + '" value="' + esc(String(x.from || '').replace(' ', 'T')) + '" aria-label="SMSを出しはじめる日時"></div>';
         }).join('') : '<div class="card"><p class="small">これからのイベントチラシは、ありません。</p></div>');
     if (d.admin && !only) {
+      var DK = d.dock || { g: {}, o: {}, a: {} };
+      var sw1 = function (x, f, on) { return '<button type="button" class="sws sm' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(x.label) + ' ' + f + '" data-pk="' + esc(x.key) + '" data-pf="' + f + '"><i></i><span>' + (on ? 'ON' : 'OFF') + '</span></button>'; };
+      var sd = function (x, role, kind, lab) { var on = ((DK[role] || {})[kind] || []).indexOf(x.key) >= 0; return '<span class="plg"><span class="plc">' + lab + '</span><button type="button" class="sws sm' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(x.label) + ' ' + lab + '" data-dkey="' + esc(x.key) + '" data-dr="' + role + '" data-dkind="' + kind + '"><i></i><span>' + (on ? 'ON' : 'OFF') + '</span></button></span>'; };
       var pr = function (x, two) {
+        var R = x.group;
         return '<div class="card swr pl"><div class="swt"><b>' + esc(x.label) + '</b></div><div class="pls">' +
-          '<span class="plg"><span class="plc">出す</span>' + sw1(x, 'show', x.show) + '</span>' + (two ? '<span class="plg"><span class="plc">役員にも</span>' + sw1(x, 'off', x.off) + '</span>' : '') + '</div></div>';
+          '<span class="plg"><span class="plc">メニューに出す</span>' + sw1(x, 'show', x.show) + '</span>' + (two ? '<span class="plg"><span class="plc">役員にも</span>' + sw1(x, 'off', x.off) + '</span>' : '') +
+          sd(x, R, 'bm', '固定ブックマーク') + sd(x, R, 'fix', '浮かぶアイコンの固定') + '</div></div>';
       };
-      var sw1 = function (x, f, on) { return '<button type="button" class="sws sm' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(x.label) + ' ' + (f === 'show' ? '出す' : '役員にも出す') + '" data-pk="' + esc(x.key) + '" data-pf="' + f + '"><i></i><span>' + (on ? 'ON' : 'OFF') + '</span></button>'; };
+      var spr = function (key, label, role, rn, fixOnly) { var x = { key: key, label: label + '(' + rn + ')' }; x.key = key; return '<div class="card swr pl"><div class="swt"><b>' + esc(x.label) + '</b></div><div class="pls">' + (fixOnly ? '' : sd({ key: key, label: x.label }, role, 'bm', '固定ブックマーク')) + sd({ key: key, label: x.label }, role, 'fix', '浮かぶアイコンの固定') + '</div></div>'; };
       var P = d.place || [], grp = function (g, t, note, two) { return '<h2 class="hph" style="margin-top:18px">' + t + '</h2>' + (note ? '<p class="small" style="margin:0 2px 8px">' + note + '</p>' : '') + P.filter(function (x) { return x.group === g; }).map(function (x) { return pr(x, two); }).join(''); };
-      h += grp('g', '一般のボタン', '「出す」をOFFにすると、会員・役員・管理者のどの画面にも出ません。<br>※チャット: 一般は「操作質問」「役員へ連絡」「受信BOX」の3つ。役員・管理者は「チャット」だけです。', false) +
-        grp('o', '役員のボタン', '「役員にも」ON=役員メニュー / OFF=管理者メニューだけ。「出す」OFF=だれにも出しません。', true) +
+      h += '<h2 class="hph" style="margin-top:18px">特別なボタン</h2><p class="small" style="margin:0 2px 8px">「前回画面」は、固定ブックマークにも、浮かぶアイコンの固定にも入れられます。「📝メモ」は、役員・管理者の浮かぶアイコンだけです。</p>' + spr('back', '前回画面', 'g', '一般') + spr('back', '前回画面', 'o', '役員') + spr('back', '前回画面', 'a', '管理者') + spr('memo', '📝メモ', 'o', '役員', true) + spr('memo', '📝メモ', 'a', '管理者', true) +
+        grp('g', '一般のボタン', '「メニューに出す」をOFFにすると、会員・役員・管理者のどの画面にも出ません。<br>※チャット: 一般は「操作質問」「役員へ連絡」「受信BOX」の3つ。役員・管理者は「チャット」だけです。<br>固定ブックマークは、ホームの細長い固定ボタンです。(ふつうのブックマークは、ご本人が決めます)', false) +
+        grp('o', '役員のボタン', '「役員にも」ON=役員メニュー / OFF=管理者メニューだけ。', true) +
         grp('a', '管理者専用のボタン', '「役員にも」ONにすると、役員メニューにも出ます。(機能そのものが管理者だけのものは、役員が押すと「管理者だけ」と出ます)', true);
     }
     box().innerHTML = h; window.scrollTo(0, y);
@@ -2274,6 +2282,12 @@ function swView() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-fm]'), function (b) { b.onclick = function () { var m = b.dataset.fm; if (m === 'allon' && !confirm('これからのチラシ全部に、「SMSで申し込む」を出します。(開始の日時は消えます)\nよろしいですか?')) return; if (m === 'alloff' && !confirm('これからのチラシ全部から、「SMSで申し込む」を消します。\nよろしいですか?')) return; if (m === 'activeoff' && !confirm('いま受付中のものを、OFFにします。\nよろしいですか?')) return; b.disabled = true; fcall({ mode: m }, '変えました', b); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-fsw]'), function (b) { swBind_(b, function (on) { b.disabled = true; api('sw_fly', { mode: on ? 'selon' : 'seloff', ids: [b.dataset.fsw] }).then(function (r) { toast(on ? 'ONにしました' : 'OFFにしました'); draw(r); }).catch(function (e) { toast(e.message); swShow_(b, !on); b.disabled = false; }); }); });
     Array.prototype.forEach.call(document.querySelectorAll('.smf'), function (inp) { inp.onchange = function () { fcall({ id: inp.dataset.fid, from: inp.value }, inp.value ? '開始日時を決めました' : '開始日時を消しました'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dkey]'), function (b) {
+      swBind_(b, function (on) {
+        b.disabled = true;
+        api('sw_dock', { k: b.dataset.dkey, r: b.dataset.dr, kind: b.dataset.dkind, on: on }).then(function (r) { toast(on ? 'ONにしました' : 'OFFにしました'); draw(r); }).catch(function (e) { toast(e.message); swShow_(b, !on); b.disabled = false; });
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'), function (b) {
       swBind_(b, function (on) {
         b.disabled = true;
