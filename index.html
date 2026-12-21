@@ -1699,7 +1699,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + (m.key === 'help' && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-80 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261221-81 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -1746,6 +1746,23 @@ function homeView() {
   prefetchLists();
   try { wkHome_(); } catch (e) { /* カレンダーが出なくても、ホームは使えるように */ }
   welShow_();
+  try { hpAskShow_(); } catch (e) { console.error(e); }
+}
+/** マッチングから5日たっても完了が押されていない案件を、TOPに大きく聞く(完了しました / 対応中 / していない)。訓練中も同じ */
+function hpAskShow_() {
+  var me = S.me, a = me && me.hpAsk && me.hpAsk[0]; if (!a || S.demo || document.getElementById('hpask')) return;
+  var w = document.createElement('div'); w.id = 'hpask'; w.className = 'dlgx';
+  var bt = function (k, t, c) { return '<button type="button" data-ha="' + k + '" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:12px;padding:18px 10px;border-radius:14px;font-size:22px;font-weight:800;' + c + '">' + t + '</button>'; };
+  w.innerHTML = '<div class="dlgb" style="max-width:380px;padding:24px 18px 20px"><div style="font-size:15px;color:#7a5a10;font-weight:700">' + (a.demo ? '【訓練】' : '') + 'マッチングした案件について</div><div style="font-size:20px;font-weight:800;line-height:1.5;margin:8px 0">' + (a.no ? 'No.' + esc(a.no) + ' ' : '') + esc(a.title) + '</div><div style="font-size:26px;font-weight:900;line-height:1.4;margin:10px 0 4px">完了していますか?</div><div class="small" style="color:#777">' + esc(a.at) + ' にマッチングしました</div>' +
+    bt('done', '完了しました', 'background:#2e8b57;color:#fff;') + bt('doing', '対応中', 'background:#f3b43f;color:#3a2a00;') + bt('no', 'していない', 'background:#e8edf2;color:#33414f;') + '</div>';
+  document.body.appendChild(w);
+  Array.prototype.forEach.call(w.querySelectorAll('[data-ha]'), function (b) { b.onclick = function () {
+    Array.prototype.forEach.call(w.querySelectorAll('[data-ha]'), function (x) { x.disabled = true; });
+    api('help_ask_ans', { id: a.id, ans: b.dataset.ha }).then(function () {
+      w.remove(); me.hpAsk = []; delMail_(); MEM.help_list = null; try { refreshBadges(); } catch (e) { /* 無視 */ }
+      toast(b.dataset.ha === 'done' ? 'ありがとうございました。完了にしました' : b.dataset.ha === 'doing' ? 'わかりました。またおたずねします' : '終了にしました');
+    }).catch(function (e) { Array.prototype.forEach.call(w.querySelectorAll('[data-ha]'), function (x) { x.disabled = false; }); toast(e.message || '送れませんでした'); });
+  }; });
 }
 function bkPicker_(me, mu) {   // ブックマークにするボタンを選ぶ(押すと付く・もう一度押すと外れる。4つまで)
   var q = tpGet_('quick', []);
