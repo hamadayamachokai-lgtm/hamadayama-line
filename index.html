@@ -892,7 +892,7 @@ body.hxs #hnav .pl,body.hxs #hnav .pe{display:none}
 .hc label{font-size:18px}.hc .small{font-size:15px}.hc .rdel{font-size:15px;min-height:40px;padding:4px 14px}
 .hrate .hrs{margin-top:8px;min-height:60px;font-size:22px;letter-spacing:2px}
 .smb{display:flex;gap:8px}.smb .btn{flex:1;font-size:16px;padding:14px 6px}.card.smi{display:flex;flex-direction:column;align-items:stretch;gap:6px}.card.smi .smt{font-size:17px}.card.smi .smr{display:flex;align-items:center;justify-content:space-between;gap:10px}.card.smi.glow{border:2px solid #d9363e;background:#fff3f3;animation:smglow 1.4s ease-in-out infinite}@keyframes smglow{0%,100%{box-shadow:0 0 0 0 rgba(217,54,62,0)}50%{box-shadow:0 0 14px 3px rgba(217,54,62,.55)}}.smf{margin-top:2px;font-size:12.5px;padding-left:8px;padding-right:6px;width:100%;max-width:100%;box-sizing:border-box}.card.smi .sws{flex:none}
-body.hw2{padding-right:46vw!important}body.hw2 #hwbox{position:fixed;top:0;right:0;bottom:0;width:46vw;z-index:60;overflow:auto;background:#fffaf2;border-left:4px solid #e8830c;padding:10px;box-sizing:border-box}body.hw2 #hwbox .card{margin:0!important}
+body.hw2{padding-right:46vw!important}.cfbig{position:fixed;top:0;right:0;bottom:0;width:46vw;min-width:320px;z-index:80;background:#fffaf2;border-left:6px solid #e8830c;padding:18px;box-sizing:border-box;overflow:auto;box-shadow:-4px 0 16px rgba(0,0,0,.2)}.cfbig .sbtn{font-size:20px;padding:14px 16px}@media(max-width:700px){.cfbig{width:100vw;top:auto;height:78vh;border-left:0;border-top:6px solid #e8830c}}body.hw2 #hwbox{position:fixed;top:0;right:0;bottom:0;width:46vw;z-index:60;overflow:auto;background:#fffaf2;border-left:4px solid #e8830c;padding:10px;box-sizing:border-box}body.hw2 #hwbox .card{margin:0!important}
 </style>
 <style id="ctcss">.ctw{position:relative;margin:0 0 10px;border-radius:12px;overflow:hidden}.ctbg{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:800;color:#fff;font-size:15px;padding:0 18px;opacity:0;transition:opacity .15s}.ctbg.l{left:0;background:#64748b}.ctbg.r{right:0;background:#d9534f}.ctw.mr .ctbg.l,.ctw.ml .ctbg.r{opacity:1}
 .ctc{position:relative;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 1px 3px rgba(16,24,40,.08)}.ctc.hid{opacity:.55}
@@ -1061,7 +1061,7 @@ function maintShow_(msg) {
 /* ---- どの画面でも: 通信中は、上にゲージ。時間がかかるときは「読み込み中…」「送信中…」を出す ---- */
 var LG = { n: 0, w: 0, tm: 0, bar: null, pill: null, pr: 0, fade: 0 };
 var LG_WRITE_ = /(_post|_send|_reply|_save|_set|_update|_delete|_del|_add|_raise|_choose|_close|_ask|_pass|_mark|_apply|_submit|_create|_edit|_remove|_register|_push|_forward|_cancel|_confirm|_vote|_answer|_draw|_publish|_join|_request|_react|_checkin|_rate|_extend|_done|_complete|_upload|_rsvp|_entry|_enter)/;
-var LG_QUIET_ = /^(track|me|badges|mail_unseen)$/;
+var LG_QUIET_ = /^(track|me|badges|mail_unseen)$|^o_(hw_|cf_|queue_list)/;
 function lgEls_() {
   if (!LG.bar) {
     LG.bar = document.createElement('div'); LG.bar.id = 'lgbar'; LG.bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#34a574,#5bc795);z-index:99998;opacity:0;pointer-events:none;transition:width .4s ease,opacity .3s';
@@ -1752,7 +1752,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-152 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button> <button type="button" id="hcc" class="sbtn" style="min-height:40px;padding:6px 14px">キャッシュをクリア</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-153 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button> <button type="button" id="hcc" class="sbtn" style="min-height:40px;padding:6px 14px">キャッシュをクリア</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3386,7 +3386,7 @@ function padLock_(el) {
   return function () { h.style.overflow = o1; b.style.overflow = o2; h.style.overscrollBehavior = o3; };
 }
 function hwSmall_(cv) {
-  var sm = document.createElement('canvas'), sc = Math.min(1, 720 / cv.width); sm.width = Math.round(cv.width * sc); sm.height = Math.round(cv.height * sc);
+  var sm = document.createElement('canvas'), sc = Math.min(1, 560 / cv.width); sm.width = Math.round(cv.width * sc); sm.height = Math.round(cv.height * sc);
   var c2 = sm.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, sm.width, sm.height); c2.drawImage(cv, 0, 0, sm.width, sm.height);
   return sm.toDataURL('image/jpeg', 0.5);
 }
@@ -3398,12 +3398,15 @@ function hwPadGo_(onDone, dist) {
     '<div style="display:flex;gap:8px"><button class="sbtn" id="hwd" style="background:#e3eefb"></button><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto;font-size:clamp(18px,3.6vw,28px);padding-left:26px;padding-right:26px">検索</button></div>';
   document.body.appendChild(el);
   var unlock = padLock_(el), cv = $('#hwc', el), pad, tm = 0, pt = 0, tt = 0, base = -1, over = false, ti = $('#hwt', el);
-  function close() { over = true; clearInterval(tm); clearTimeout(pt); clearTimeout(tt); unlock(); el.remove(); }
+  function close() { over = true; clearInterval(tm); clearInterval(ptm); if (whoEl) whoEl.remove(); clearTimeout(pt); clearTimeout(tt); unlock(); el.remove(); }
   padFit_(cv); pad = padInit_(cv, 9);
   api('o_hw_live', { reset: true, dist: dist, by: 'c' }).catch(function () { /* 無視 */ });
   var pushImg = function () { if (over) return; api('o_hw_live', { img: pad.drew() ? hwSmall_(cv) : '', by: 'c' }).catch(function () { /* 無視 */ }); };
-  var typed = false, busyO = false;
-  cv.addEventListener('pointerup', function () { clearTimeout(pt); pt = setTimeout(function () { pushImg(); if (!typed) ocr(true); }, 1500); });
+  var typed = false, busyO = false, dirty = false, baseCf = 0, whoEl = null, whoSeq = 0, ptm = 0;
+  cv.addEventListener('pointerdown', function () { dirty = true; }); cv.addEventListener('pointermove', function () { dirty = true; });
+  ptm = setInterval(function () { if (dirty && !over) { dirty = false; pushImg(); } }, 1000);
+  cv.addEventListener('pointerup', function () { clearTimeout(pt); pt = setTimeout(function () { dirty = false; pushImg(); if (!typed) ocr(true); }, 700); });
+  api('o_cf_get').then(function (r) { baseCf = r && r.item ? r.item.seq : 0; }).catch(function () { /* 無視 */ });
   ti.addEventListener('input', function () { typed = true; clearTimeout(tt); tt = setTimeout(function () { if (!over) api('o_hw_live', { text: ti.value, by: 'c' }).catch(function () { /* 無視 */ }); }, 700); });
   hwDirBtn_($('#hwd', el), function () { padFit_(cv); pad.clear(); pushImg(); }); $('#hwu', el).onclick = function () { pad.undo(); pushImg(); }; $('#hwx', el).onclick = function () { pad.clear(); typed = false; ti.value = ''; pushImg(); }; $('#hwn', el).onclick = function () { api('o_hw_live', { clear: true }).catch(function () { /* 無視 */ }); close(); };
   function ocr(silent) {
@@ -3423,8 +3426,21 @@ function hwPadGo_(onDone, dist) {
     });
   }
   $('#hwg', el).onclick = search;
+  function whoOver(it) {
+    if (whoEl) whoEl.remove();
+    whoSeq = it.seq; whoEl = document.createElement('div'); whoEl.style.cssText = 'position:fixed;inset:0;z-index:140;background:#fff8ee;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box';
+    whoEl.innerHTML = '<div style="font-size:clamp(34px,8vw,64px);font-weight:900">' + esc(it.name) + ' 様</div><div style="font-size:clamp(22px,5vw,36px);margin:14px 0 26px">この会員様ですか?</div><div style="display:flex;gap:16px"><button class="btn" id="wy" style="font-size:clamp(24px,6vw,40px);padding:20px 44px;background:#1a7f4b;color:#fff;width:auto">はい</button><button class="btn" id="wn" style="font-size:clamp(24px,6vw,40px);padding:20px 44px;background:#6b7280;color:#fff;width:auto">いいえ</button></div>';
+    document.body.appendChild(whoEl);
+    var ans = function (a) { api('o_cf_ans', { ans: a }).catch(function () { /* 無視 */ }); if (whoEl) { whoEl.remove(); whoEl = null; } };
+    $('#wy', whoEl).onclick = function () { ans('yes'); }; $('#wn', whoEl).onclick = function () { ans('no'); };
+  }
   function poll() {
     if (over) return;
+    api('o_cf_get').then(function (r) {
+      var it = r && r.item; if (over) return;
+      if (it && it.kind === 'who' && it.state === 'wait' && it.seq !== baseCf && it.seq !== whoSeq) whoOver(it);
+      else if (whoEl && (!it || it.seq !== whoSeq || it.state !== 'wait')) { whoEl.remove(); whoEl = null; }
+    }).catch(function () { /* 次回 */ });
     api('o_hw_live_get', { seq: 0 }).then(function (r) {
       var L = r && r.live; if (over || !L) return;
       if (base < 0) base = L.item ? L.item.seq : 0;
@@ -3432,7 +3448,7 @@ function hwPadGo_(onDone, dist) {
       if (L.by === 'o' && document.activeElement !== ti && ti.value !== L.text) ti.value = L.text || '';
     }).catch(function () { /* 次回 */ });
   }
-  tm = setInterval(poll, 2000);
+  tm = setInterval(poll, 1500);
 }
 /** 役員の画面: 会員様が書いているものを、そのまま見る。文字も直せる。こちらから検索もできる(数秒ごとに見に行く) */
 function hwWatch_(onOpen) {
@@ -3442,13 +3458,24 @@ function hwWatch_(onOpen) {
     if ($('#hwlv', box)) return true;
     box.innerHTML = '<div id="hwlv" class="card" style="border:3px solid #e8830c;margin:0 0 10px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;color:#e8830c">会員様が書いています <span id="hwdi" style="font-size:.8em"></span></b><button class="sbtn" id="hw2">' + (lsGet_('hmtHw2') === '1' ? '1画面' : '2分割') + '</button><button class="sbtn" id="hwclr">消す</button></div>' +
       '<img id="hwim" alt="手書き" style="width:100%;max-height:260px;object-fit:contain;border:1px solid #ddd;border-radius:10px;margin:6px 0;background:#fff;display:none"><div id="hwem" class="mut" style="padding:10px 0">会員様が書くと、ここに出ます。文字を打って、検索もできます。</div>' +
-      '<div class="inrow"><input id="hwt" placeholder="読み取った文字(直せます・打てます)" aria-label="読み取った文字" autocomplete="off"><button class="sbtn fill" id="hwre">会員様に候補を出す</button></div><div style="margin-top:6px"><button class="sbtn" id="hwme">この文字で、自分で検索</button></div></div>';
+      '<div class="inrow"><input id="hwt" placeholder="読み取った文字(直せます・打てます)" aria-label="読み取った文字" autocomplete="off"><button class="sbtn fill" id="hwre">全件を候補として出す</button></div><div id="hwcl" style="margin-top:6px"></div><div style="margin-top:6px"><button class="sbtn" id="hwme">この文字で、自分で検索</button></div></div>';
     $('#hwclr').onclick = function () { api('o_hw_live', { clear: true }).catch(function () { /* 無視 */ }); api('o_hw_clear').catch(function () { /* 無視 */ }); cur = null; $('#hwim').style.display = 'none'; $('#hwem').style.display = ''; $('#hwt').value = ''; };
     var tt = 0; $('#hwt').addEventListener('input', function () { clearTimeout(tt); tt = setTimeout(function () { api('o_hw_live', { text: $('#hwt').value, by: 'o' }).catch(function () { /* 無視 */ }); }, 700); });
-    $('#hwre').onclick = function () { var x = $('#hwt').value.trim(); if (!x) return toast('文字を入れてください'); var b = $('#hwre'); b.disabled = true; api('o_hw_send', { text: x, dist: dist, event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼', by: 'o' }).then(function () { toast('会員様の画面に、候補を出しました'); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; }); };
+    $('#hwre').onclick = function () { var x = $('#hwt').value.trim(); if (!x) return toast('文字を入れてください'); var b = $('#hwre'); b.disabled = true; api('o_hw_send', { text: x, dist: dist, event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼', by: 'o' }).then(function () { toast('会員様の画面に、候補を全件出しました'); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; }); };
+    var ct = 0; $('#hwt').addEventListener('input', function () { clearTimeout(ct); ct = setTimeout(listC, 600); });
     $('#hwme').onclick = function () { var x = $('#hwt').value.trim(); if (!x) return toast('文字を入れてください'); onOpen({ name: x }); };
     $('#hw2').onclick = function () { lsSet_('hmtHw2', lsGet_('hmtHw2') === '1' ? '0' : '1'); $('#hw2').textContent = lsGet_('hmtHw2') === '1' ? '1画面' : '2分割'; side(); draw(); };
     return true;
+  }
+  var lastQ = '';
+  function listC() {
+    var el = $('#hwcl'), x = ($('#hwt') || {}).value || ''; x = x.trim(); if (!el || x === lastQ) return; lastQ = x;
+    if (!x) { el.innerHTML = ''; return; }
+    api('o_hw_find', { text: x }).then(function (r) {
+      var el2 = $('#hwcl'); if (!el2) return; var cs = ((r && r.cands) || []).slice(0, 6);
+      el2.innerHTML = cs.length ? '<div class="small" style="margin:2px 0">候補 ' + cs.length + '件。「この方だけ出す」で、1人だけを会員様に出せます。</div>' + cs.map(function (c, i) { return '<div class="mrow" style="margin-top:4px"><div><div class="nm">' + esc(c.name) + ' 様 <span class="tg">' + esc(c.status || '') + '</span></div><div class="ad">' + esc([c.district, c.group && c.group + '班', c.address].filter(Boolean).join(' ・ ')) + '</div></div><div class="acts"><button class="sbtn" data-one="' + i + '">この方だけ出す</button></div></div>'; }).join('') : '<div class="small">候補が見つかりません。</div>';
+      Array.prototype.forEach.call(el2.querySelectorAll('[data-one]'), function (b) { b.onclick = function () { var c = cs[+b.dataset.one]; b.disabled = true; api('o_hw_send', { text: ($('#hwt').value || '').trim(), only: c.memberNo, event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼', by: 'o' }).then(function () { toast(c.name + ' 様だけを、会員様に出しました'); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; }); }; });
+    }).catch(function () { /* 次回 */ });
   }
   function side() { document.body.classList.toggle('hw2', lsGet_('hmtHw2') === '1' && !!$('#hwbox')); }
   function draw() {
@@ -3459,7 +3486,7 @@ function hwWatch_(onOpen) {
     if (cur) {
       $('#hwdi').textContent = cur.dist ? '(' + cur.dist + ')' : ''; dist = cur.dist || '';
       if (cur.img) { $('#hwim').src = cur.img; $('#hwim').style.display = ''; $('#hwem').style.display = 'none'; } else { $('#hwim').style.display = 'none'; $('#hwem').style.display = ''; }
-      var ti = $('#hwt'); if (document.activeElement !== ti && ti.value !== (cur.text || '')) ti.value = cur.text || '';
+      var ti = $('#hwt'); if (document.activeElement !== ti && ti.value !== (cur.text || '')) { ti.value = cur.text || ''; listC(); }
     }
   }
   function tick() {
@@ -3470,7 +3497,7 @@ function hwWatch_(onOpen) {
       var first = !cur; cur = r.live; seq = r.live.seq; draw(); if (first && cur.img) toast('会員様が書いています');
     }).catch(function () { /* 次回 */ });
   }
-  clearInterval(tm); tm = setInterval(tick, 2000); draw(); tick();
+  clearInterval(tm); tm = setInterval(tick, 1200); draw(); tick();
 }
 function cfMemberView() {
   setView('<div id="cfm" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;background:#fff8ee"><div id="cfb" style="width:100%"></div><button class="sbtn" id="cfback" style="margin-top:36px;opacity:.55">役員の画面にもどる</button></div>');
@@ -4516,6 +4543,7 @@ function confMount_(compact) {
   function clear() { api('o_cf_clear').catch(function () { /* 無視 */ }); handled = {}; shown = ''; render(null); }
   function render(it) {
     var box = $('#cvbox'); if (!box) return;
+    var oldp = $('#cfbig'); if (oldp) oldp.remove();
     if (!it || it.kind !== 'pick') { box.innerHTML = compact ? '' : msgCard('会員様の選択待ちです', '会員様の画面で手書きして選んでもらうと、結果がここに出ます。'); return; }
     var ev = it.event, isE = ev === '演芸会', col = qrColor_(isE ? 'engeikai' : 'matsuri');
     if (it.state === 'wait') { box.innerHTML = msgCard('会員様が選んでいます…', it.hw && it.text ? '手書き: ' + esc(it.text) : esc((it.cands || []).map(function (c) { return c.name; }).join('、'))); return; }
@@ -4525,9 +4553,11 @@ function confMount_(compact) {
       $('#cvjoin').onclick = function () { clear(); go('o_join'); }; $('#cvstop').onclick = clear; return;
     }
     if (!list.length) { box.innerHTML = msgCard('処理が終わりました ✓', '<button class="sbtn" id="cvclr" style="margin-top:8px">画面をクリア</button>'); $('#cvclr').onclick = clear; return; }
-    box.innerHTML = '<p class="small" style="margin:0 4px 8px"><b>' + esc(ev) + '</b> 会員様が選んだ方です。数量を伺って、入力して「確定」を押してください。' + (isE ? '(演芸会は、確定で受取済になります)' : '(祭礼は、確定で受付待ちに入ります)') + '</p>' + list.map(function (c) {
-      return '<div class="card" style="margin:0 0 10px;border-left:6px solid ' + col + '"><div class="nm" style="font-size:20px;font-weight:800">' + esc(c.name) + ' 様</div><div class="ad">' + esc(c.group + (c.address ? ' ・ ' + c.address : '')) + '</div><div style="margin:6px 0">' + cfTags_(c) + '</div>' +
-        '<div style="display:flex;gap:8px;align-items:center"><span>数量</span><input type="number" inputmode="numeric" min="1" max="200" data-u="' + esc(c.no) + '" value="' + (c.units || '') + '" style="width:90px;font-size:24px;text-align:center;padding:6px" aria-label="数量"><span>個</span></div>' +
+    var pn = document.createElement('div'); pn.id = 'cfbig'; pn.className = 'cfbig'; document.body.appendChild(pn);
+    box.innerHTML = msgCard('会員様が選びました', '右の画面で、数量を入れて確定してください'); box = pn;
+    box.innerHTML = '<div style="font-size:clamp(26px,4vw,40px);font-weight:900;color:' + col + ';margin:0 0 4px">この方です</div><p class="small" style="margin:0 0 10px"><b>' + esc(ev) + '</b> ' + (isE ? '確定で、受取済になります' : '確定で、順番待ち(受付待ち)に入ります') + '</p>' + list.map(function (c) {
+      return '<div class="card" style="margin:0 0 10px;border-left:6px solid ' + col + '"><div class="nm" style="font-size:clamp(30px,5vw,48px);font-weight:900">' + esc(c.name) + ' 様</div><div class="ad" style="font-size:16px">' + esc(c.group + (c.address ? ' ・ ' + c.address : '')) + '</div><div style="margin:8px 0">' + cfTags_(c) + '</div>' +
+        '<div style="display:flex;gap:10px;align-items:center;font-size:24px;font-weight:800"><span>数量</span><input type="number" inputmode="numeric" min="1" max="200" data-u="' + esc(c.no) + '" value="' + (c.units || '') + '" style="width:130px;font-size:44px;text-align:center;padding:8px" aria-label="数量"><span>個</span></div>' +
         '<div class="acts" style="margin-top:8px">' + (c.fee === '未' ? '<button class="sbtn" data-fee="' + esc(c.no) + '" style="color:#d9363e;border-color:#d9363e">町会費を領収した</button>' : '') + (c.received ? '' : '<button class="sbtn fill" data-go="' + esc(c.no) + '">確定(' + (isE ? '受取済にする' : '受付待ちへ') + ')</button>') + '<button class="sbtn" data-no2="' + esc(c.no) + '">この方ではない</button></div></div>';
     }).join('') + '<div class="acts" style="margin-bottom:8px"><button class="sbtn" id="cvstop2">やめる(クリア)</button></div>';
     $('#cvstop2').onclick = clear;
@@ -4543,7 +4573,7 @@ function confMount_(compact) {
     }; });
   }
   function poll() {
-    if (!$('#cvbox')) return clearInterval(timer);
+    if (!$('#cvbox')) { var op = $('#cfbig'); if (op) op.remove(); return clearInterval(timer); }
     api('o_cf_get').then(function (r) { var it = r.item, k = it ? it.kind + ':' + it.seq + ':' + it.state : 'none'; if (k === shown) return; if (it && String(shown).indexOf(':' + it.seq + ':') < 0) handled = {}; shown = k; render(it); }).catch(function () { /* 次回 */ });
   }
   poll(); timer = setInterval(poll, 2500);
