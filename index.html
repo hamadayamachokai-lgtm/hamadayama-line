@@ -902,7 +902,7 @@ body.hxs #hnav .pl,body.hxs #hnav .pe{display:none}
 <body>
 <div id="app" aria-live="polite"><div class="pad"><div class="skel"></div><div class="skel"></div></div></div>
 <div id="toast" role="status"></div>
-<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://static.line-scdn.net"><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <script src="config.js"></script>
 <script src="qr.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -1405,23 +1405,6 @@ function welMark_() { try { if (localStorage.getItem(welKey_()) !== 'd') localSt
 /** 案内の窓: 文の中の[ガイドボタン]→[検索窓]→[説明書]の順に光らせ、同時に、画面の本物のボタンも同じ色で光らせる(くり返し) */
 var WEL_ST_ = 0, WEL_I_ = 0, WEL_PAD_ = 0;
 function welTargets_() { return [document.getElementById('gdbtn'), document.getElementById('tgq'), document.querySelector('#bnav [data-h="manual"]')]; }
-function welStep_(i) {
-  var cl = ['wa', 'wb2', 'wc'], chips = ['welc0', 'welc1', 'welc2'], tg = welTargets_();
-  for (var k = 0; k < 3; k++) {
-    var c = document.getElementById(chips[k]), el = tg[k];
-    if (c) { c.classList.remove('welhi', cl[k]); if (k === i) c.classList.add('welhi', cl[k]); }
-    if (el) { el.classList.remove('welhi', cl[k]); if (k === i) el.classList.add('welhi', cl[k]); }
-  }
-  var el2 = tg[i]; if (!el2) return;
-  var card = document.querySelector('#wel .wb');
-  if (i === 2) { var n = document.getElementById('bnav'); if (n && n.scrollTo) { try { n.scrollTo({ left: n.scrollWidth, behavior: 'smooth' }); } catch (e) { n.scrollLeft = n.scrollWidth; } } }
-  else if (card) {   // 窓の下に、そのボタンが見えるように、画面を少しずらす(上に余白を足す/スクロール)
-    var app = document.getElementById('app'), need = el2.getBoundingClientRect().top - (card.getBoundingClientRect().bottom + 14), pad = WEL_PAD_;
-    if (need < 0) { WEL_PAD_ = pad - need; } else if (need > 0 && pad > 0) { WEL_PAD_ = Math.max(0, pad - need); need -= (pad - WEL_PAD_); }
-    if (app) app.style.paddingTop = WEL_PAD_ ? WEL_PAD_ + 'px' : '';
-    if (need > 4) window.scrollBy(0, need);
-  }
-}
 /** 光っているボタン以外を、グレーにする(丸いくり抜きが、いまの本物のボタンに付いて動く) */
 function welSpot_() {
   var sp = document.getElementById('welsp'); if (!sp) return;
@@ -1756,7 +1739,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-137 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-139 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -2479,19 +2462,45 @@ function wkRoku_(ds) {
     return m && d ? ['大安', '赤口', '先勝', '友引', '先負', '仏滅'][(m + d) % 6] : '';
   } catch (e) { return ''; }
 }
+/* ---- 祝日・二十四節気・今日は何の日(日本。2099年まで) ---- */
+var WKH_ = {};
+function wkHol_(y) {
+  if (WKH_[y]) return WKH_[y];
+  var h = {}, k = y - 1980, ad = function (m, d, n) { h[y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2)] = n; };
+  var nth = function (m, n, dow) { var d = new Date(y, m - 1, 1), f = (dow - d.getDay() + 7) % 7; return 1 + f + 7 * (n - 1); };
+  ad(1, 1, '元日'); ad(1, nth(1, 2, 1), '成人の日'); ad(2, 11, '建国記念の日'); if (y >= 2020) ad(2, 23, '天皇誕生日');
+  ad(3, Math.floor(20.8431 + 0.242194 * k - Math.floor(k / 4)), '春分の日'); ad(4, 29, '昭和の日'); ad(5, 3, '憲法記念日'); ad(5, 4, 'みどりの日'); ad(5, 5, 'こどもの日');
+  ad(7, nth(7, 3, 1), '海の日'); ad(8, 11, '山の日'); ad(9, nth(9, 3, 1), '敬老の日'); ad(9, Math.floor(23.2488 + 0.242194 * k - Math.floor(k / 4)), '秋分の日');
+  ad(10, nth(10, 2, 1), 'スポーツの日'); ad(11, 3, '文化の日'); ad(11, 23, '勤労感謝の日');
+  var ks = Object.keys(h), key = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  ks.forEach(function (x) {
+    var d = wkDt_(x);
+    if (d.getDay() === 0) { var n = new Date(d.getTime() + 864e5); while (h[key(n)]) n = new Date(n.getTime() + 864e5); if (n.getFullYear() === y && !h[key(n)]) h[key(n)] = '振替休日'; }
+  });
+  Object.keys(h).forEach(function (x) {   // 祝日にはさまれた平日は「国民の休日」
+    var d = wkDt_(x), n = new Date(d.getTime() + 864e5), n2 = new Date(d.getTime() + 2 * 864e5);
+    if (h[key(n2)] && !h[key(n)] && n.getDay() !== 0 && n.getFullYear() === y) h[key(n)] = '国民の休日';
+  });
+  WKH_[y] = h; return h;
+}
+var WKT_ = { '01-05': '小寒', '01-07': '七草', '01-11': '鏡開き', '01-15': '小正月', '01-20': '大寒', '02-03': '節分', '02-04': '立春', '02-14': 'バレンタインデー', '02-19': '雨水', '03-03': 'ひな祭り', '03-06': '啓蟄', '03-14': 'ホワイトデー', '04-05': '清明', '04-20': '穀雨', '05-02': '八十八夜', '05-05': '立夏', '05-21': '小満', '06-06': '芒種', '06-21': '夏至', '07-07': '七夕', '07-23': '大暑', '08-07': '立秋', '08-15': '終戦の日', '08-23': '処暑', '09-01': '防災の日', '09-08': '白露', '10-08': '寒露', '10-23': '霜降', '10-31': 'ハロウィン', '11-07': '立冬', '11-15': '七五三', '11-22': '小雪', '12-07': '大雪', '12-24': 'クリスマスイブ', '12-25': 'クリスマス', '12-31': '大晦日' };
+function wkDay_(ds) {   // { hol: 祝日名, names: [二十四節気・行事…] }
+  var y = +ds.slice(0, 4), md = ds.slice(5), k = y - 1980, out = { hol: wkHol_(y)[ds] || '', names: [] }, d = wkDt_(ds);
+  var nm = WKT_[md]; if (nm) out.names.push(nm);
+  if (md === '12-21' || md === '12-22') { var tj = Math.floor(22.6587 + 0.242194 * k - Math.floor(k / 4)); out.names = out.names.filter(function (x) { return x !== '冬至'; }); if (+md.slice(3) === tj) out.names.unshift('冬至'); }
+  if (+md.slice(0, 2) === 5 && d.getDay() === 0 && Math.ceil(d.getDate() / 7) === 2) out.names.push('母の日');
+  if (+md.slice(0, 2) === 6 && d.getDay() === 0 && Math.ceil(d.getDate() / 7) === 3) out.names.push('父の日');
+  if (out.hol && out.names.indexOf(out.hol) >= 0) out.names = out.names.filter(function (x) { return x !== out.hol; });
+  return out;
+}
 function wkCell_(ds, o) {
-  var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
+  var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 || wkDay_(ds).hol ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
   var q = (x.q || []).length, ev = (x.ev || []).length, of = wkOfList_(ds).length + (x.on || []).length;
   var dots = (of ? '<span class="cwc of"></span>' : '') + (ev ? '<span class="cwc"></span>' : '') + (q && mo ? '<span class="cwc q"></span>' : '');
   return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + dt.getDate() + '</span>' + (!mo && w && w.icon ? wi(w.icon, 'cwi') : '') +
     (!mo && q ? '<span class="cwq" data-eq="1">' + esc(x.q[0].t.split(' ')[0]) + '</span>' : '') + '<span class="cwcs">' + dots + '</span></div>';
 }
 function wkOfList_(ds) { return (WKC.o && WKC.o[ds]) || []; }
-function wkOf_(ds, mo) {   // 役員以上だけ: 役員の予定が、タグで出る。押すと「役員の予定」へ
-  var l = wkOfList_(ds); if (!l.length) return '';
-  if (mo) return '<span class="cwcs"><span class="cwc of"></span></span>';
-  return l.slice(0, 2).map(function (e) { return '<span class="cwc of" data-go="o_sched">' + esc(String(e.title || '').replace(/[\s　]+/g, '').slice(0, 5)) + '</span>'; }).join('') + (l.length > 2 ? '<span class="cwc of" data-go="o_sched">他' + (l.length - 2) + '</span>' : '');
-}
 function wkRe_(v) { return v >= 2019 ? '令和' + (v === 2019 ? '元' : v - 2018) + '年' : v + '年'; }
 function wkFull_(ds) {   // 2026年（令和8年）12月21日(月)です
   var d = wkDt_(ds); return d.getFullYear() + '年（' + wkRe_(d.getFullYear()) + '）' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + DOW[d.getDay()] + ')です';
@@ -2499,7 +2508,7 @@ function wkFull_(ds) {   // 2026年（令和8年）12月21日(月)です
 function wkFy_(ds) { var y = +ds.slice(0, 4), m = +ds.slice(5, 7); return wkRe_(m >= 4 ? y : y - 1).replace(/年$/, '年度'); }   // 4月はじまり
 function wkDetail_(ds) {
   var x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w || {}, rk = wkRoku_(ds), rows = [];
-  rows.push('<div><span class="cwtag rk">六曜</span> ' + (rk || '―') + '</div>');
+  var dy = wkDay_(ds); rows.push('<div><span class="cwtag rk">六曜</span> ' + (rk || '―') + (dy.hol ? ' <b style="color:#d9363e">・' + esc(dy.hol) + '</b>' : '') + (dy.names.length ? ' ・ ' + dy.names.map(esc).join(' ・ ') : '') + '</div>');
   if (w.icon || w.text || w.max != null) rows.push('<div><button type="button" data-go="weather" class="cwtag wt">天気</button> ' + esc(w.text || '') + ((w.max != null || w.min != null) ? ' 最高 ' + (w.max != null ? w.max + '℃' : '―') + ' / 最低 ' + (w.min != null ? w.min + '℃' : '―') : '') + (w.pop != null ? ' 雨 ' + w.pop + '%' : '') + (w.wind ? '<br><span class="muted">風: ' + esc(w.wind) + '</span>' : '') + '</div>');
   (x.q || []).forEach(function (q) { rows.push('<div style="color:#b02a30"><button type="button" data-eq="1" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#fde4e4;color:#b02a30">地震</button> ' + esc(q.t) + ' <span class="muted">(押すと全国の地震情報)</span></div>'); });
   wkOfList_(ds).forEach(function (e) { rows.push('<div><button type="button" class="cwc of" data-go="o_sched" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#dbe8ff;color:#1f4fb0">役員</button> ' + esc(e.title || '') + (e.start ? ' <span class="muted">' + esc(e.start) + '</span>' : '') + '</div>'); });
@@ -2832,16 +2841,6 @@ function swipeCards_(box, sel, onLeft, onRight, labL, labR) {
 }
 function rSwipe_() {
   swipeCards_($('#rlist'), '[data-rno]', function (el) { var m = R.data.members.filter(function (x) { return x.no === el.dataset.rno; })[0]; if (m) rChange_(m); }, function (el) { var m = R.data.members.filter(function (x) { return x.no === el.dataset.rno; })[0]; if (!m) return; if (R.grps.length === 1) go('o_circ'); else rGroupSheet_(m); }, '◀ 在籍・休会・退会の切り替え', function () { return R.grps.length === 1 ? '回覧元の画面へ戻る ▶' : '同じ班の方を見る ▶'; });
-}
-function rSwipeOld_() {
-  var box = $('#rlist'), x0 = 0, y0 = 0, el = null;
-  box.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; el = e.target.closest ? e.target.closest('[data-rno]') : null; }, { passive: true });
-  box.addEventListener('touchend', function (e) {
-    if (!el) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, no = el.dataset.rno; el = null;
-    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-    var m = R.data.members.filter(function (x) { return x.no === no; })[0]; if (!m) return;
-    if (dx < 0) rChange_(m); else rGroupSheet_(m);
-  }, { passive: true });
 }
 function rChange_(m) {
   var LEAVE = ['未納', '理由なし', '高齢・体調不良', '逝去', '一時転居', '転居・閉店', 'その他'], st = m.status === '休会' ? '休会' : m.status === '退会' ? '退会' : '在籍';
@@ -4509,8 +4508,6 @@ var PIN_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 function pinsGet() { try { var a = JSON.parse(localStorage.getItem('hmd_chat_pins') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return PINS_MEM || []; } }
 function pinsSet(a) { try { localStorage.setItem('hmd_chat_pins', JSON.stringify(a.slice(-100))); } catch (e) { /* 保存できなくても使える(この画面の間だけ) */ PINS_MEM = a; } }
 var PINS_MEM = null, HIDE_MEM = null;
-function hidGet() { return []; try { var a = JSON.parse(localStorage.getItem('hmd_chat_hide') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return HIDE_MEM || []; } }
-function hidSet(a) { try { localStorage.setItem('hmd_chat_hide', JSON.stringify(a.slice(-200))); } catch (e) { HIDE_MEM = a; } }
 /** 役員のチャット: 「重要」(薄い赤)の印は、この端末に覚えます */
 function locHidGet_() { try { var o = JSON.parse(localStorage.getItem('hmd_chat_hide') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 function locHidClr_(m) { var o = locHidGet_(); delete o[m.id]; try { localStorage.setItem('hmd_chat_hide', JSON.stringify(o)); } catch (e) { /* 無視 */ } }
@@ -4901,18 +4898,6 @@ function mailMoreSheet(d, id, redraw) {
 var GNAME_ = { gox: '○×ゲーム', gatama2: 'あたまおしり', gcards: 'カードゲーム', gcube: 'ルービックキューブ', ghun: '100万円ゲーム', gtrip: '日本一周スゴロク', gmys: '歴史推理', gdraw: 'おえかきを完成させろ', gwhich: 'どっちが正解?', goth: 'オセロ', gshg: '将棋', gito: 'ito', gjin: '人狼(会話つき)', gpuyo: 'ぽよぽよ', gblk: 'ブロック組み立て', gmj: '麻雀' };
 var GSUB_ = { gbaba: 'baba', gsev: 'sev', gpk: 'pk', gmem: 'mem', gkar: 'kar', gsol: 'sol' };
 var CNAME_ = { baba: 'ババ抜き', sev: '7並べ', pk: 'ポーカー', mem: '神経衰弱', kar: 'カルタ', sol: 'ソリティア' };
-function gSetupKey_() {
-  var q = function (x) { return document.querySelector(x); };
-  if (q('#oxMode')) return 'gox';
-  if (q('#sMode')) { var h = q('#qz .hph'), t = h ? h.textContent.trim() : '', k = ''; Object.keys(CNAME_).forEach(function (c) { if (CNAME_[c] === t) k = c; }); return k && k !== 'sol' ? k : ''; }
-  if ((q('#adsel') && q('#aplay')) || q('.apick')) return 'gatama2';
-  if (q('#cbMd') && q('#cbgo')) return 'gcube';
-  if (q('#hdstart')) return 'ghun';
-  if (q('#trmd') && q('#trgo')) return 'gtrip';
-  if (q('#drsolo') && q('#drvs')) return 'gdraw';
-  if (q('#mgo')) return 'gmys';
-  return '';
-}
 function mailDetailView(id) {
   sub('チャット', '<div class="skel" style="height:300px"></div>', 'mail');
   api('mail_get', { id: id }).then(function (m) { setBadge(m.badge); drawMail(m); if (m.kind === '助け合い') { try { refreshBadges(); } catch (e) { /* 無視 */ } } }).catch(function (e) { offErr('チャット', e, 'mail'); });
@@ -5478,7 +5463,6 @@ function mymTakenHtml(sNew, i) {
     (sNew === 10 ? '<p style="margin:10px 0 0;font-weight:700;color:var(--ok)">天下統一! 次は中国です。</p>' : sNew === 20 ? '<p style="margin:10px 0 0;font-weight:700;color:var(--ok)">中華統一!</p>' : '') + '</div>';
 }
 function mymStage(s) { s = Math.max(0, s || 0); return s <= 10 ? { cn: false, n: s } : { cn: true, n: Math.min(10, s - 10) }; }
-function mymNewIdx(s) { return s <= 10 ? s - 1 : (s - 10 <= 10 ? s - 11 : -1); }
 function mymMapSvg(streak, nick, newIdx) {
   var st = mymStage(streak); if (st.cn) return mymCnSvg(st.n, nick, newIdx);
   var cp = mymCaps(streak), n = Math.max(0, Math.min(10, st.n)), nm = (nick || 'あなた'), o = [];
@@ -6002,7 +5986,6 @@ function schedAdminView(keep) {
 /* ---------- 総会: 事業報告・事業計画 ---------- */
 var RP = { dept: '', year: null, kind: '報告', data: null, edit: null };
 function reiwaY(y) { return '令和' + y + '年度'; }
-function rpLabel() { var y = RP.data ? RP.data.year : RP.year; return RP.kind === '報告' ? reiwaY(y - 2019) + ' 事業報告' : reiwaY(y - 2018) + ' 事業計画'; }
 function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 記憶できなくてもよい */ } }
 function reportView() {
@@ -6012,272 +5995,10 @@ function reportView() {
 }
 var RP_MODE = { '町会長業務': 'check', '防災部': 'check', '施設部': 'check', '防犯部': 'tally', '事業部': 'event', '庶務部': 'note', 'その他': 'event' };
 RP.seeded = {}; RP.editing = {};
-function repSlash(v) { return String(v || '').replace(/-/g, '/'); }
-function repDash(v) { var m = String(v || '').match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})$/); return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : ''; }
-function repBind(d) {
-  var save = function (id, patch, el) {
-    patch.year = d.year; patch.id = id;
-    api('o_report_fill', patch).then(function (r) { RP.data = r; d = r; toast('保存しました'); }).catch(function (e) { toast(e.message); if (el && el.type === 'checkbox') el.checked = !el.checked; });
-  };
-  Array.prototype.forEach.call(document.querySelectorAll('.rpc'), function (card) {
-    var dep = card.dataset.dept;
-    var rowId = function (el) { var r = el.closest('[data-id]'); return r ? r.dataset.id : ''; };
-    Array.prototype.forEach.call(card.querySelectorAll('.rk'), function (c) { c.onchange = function () { save(rowId(c), { checked: c.checked ? '1' : '' }, c); }; });
-    Array.prototype.forEach.call(card.querySelectorAll('.rt'), function (c) { c.onchange = function () { save(rowId(c), { content: c.value }); }; });
-    Array.prototype.forEach.call(card.querySelectorAll('.dd'), function (c) { c.onchange = function () { save(rowId(c), { date: repSlash(c.value) }); }; });
-    Array.prototype.forEach.call(card.querySelectorAll('.pp'), function (c) { c.onchange = function () { save(rowId(c), { people: c.value }); }; });
-    Array.prototype.forEach.call(card.querySelectorAll('.cc'), function (c) { c.onchange = function () { save(rowId(c), { count: c.value }); }; });
-    Array.prototype.forEach.call(card.querySelectorAll('.nt'), function (c) { c.onchange = function () { save(rowId(c), { note: c.value }); }; });
-    var refresh = function (r, msg) { RP.data = r; reportDraw(); if (msg) toast(msg); };
-    var rowsOf = function (c) { return d.items.filter(function (i) { return i.kind === '報告' && i.dept === dep && i.content === c; }); };
-    Array.prototype.forEach.call(card.querySelectorAll('.x[data-a=excl]'), function (b) {
-      b.onclick = function () { api('o_report_fill', { year: d.year, id: rowId(b), excluded: b.dataset.on === '1' ? '1' : '' }).then(function (r) { refresh(r, b.dataset.on === '1' ? '今回は対象外にしました(報告書に載りません)' : '戻しました'); }).catch(function (e) { toast(e.message); }); };
-    });
-    Array.prototype.forEach.call(card.querySelectorAll('.x[data-a=gexcl]'), function (b) {
-      b.onclick = function () { var on = b.dataset.on === '1', ch = Promise.resolve(), last; rowsOf(b.dataset.c).forEach(function (i) { ch = ch.then(function () { return api('o_report_fill', { year: d.year, id: i.id, excluded: on ? '1' : '' }); }).then(function (r) { last = r; }); }); ch.then(function () { if (last) refresh(last, on ? '今回は対象外にしました(報告書に載りません)' : '戻しました'); }).catch(function (e) { toast(e.message); }); };
-    });
-    Array.prototype.forEach.call(card.querySelectorAll('.x[data-a=gdel]'), function (b) {
-      b.onclick = function () {
-        var tpl = b.dataset.tpl === '1', rows = rowsOf(b.dataset.c).slice().sort(function (x, y) { return (x.person === '追加') - (y.person === '追加'); });
-        cf(tpl ? '「' + b.dataset.c.slice(0, 20) + '」を、報告書から削除します。次回以降も出ません。よろしいですか?(今回だけ外すなら「今回は対象外」を使ってください)' : 'この項目を削除します。よろしいですか?', function () {
-          var ch = Promise.resolve(), last; rows.forEach(function (i) { ch = ch.then(function () { return api('o_report_delete', { year: d.year, id: i.id }); }).then(function (r) { last = r; }); });
-          ch.then(function () { if (last) refresh(last, '削除しました'); }).catch(function (e) { toast(e.message); });
-        });
-      };
-    });
-    Array.prototype.forEach.call(card.querySelectorAll('.x[data-a=del]'), function (b) {
-      b.onclick = function () { var id = rowId(b); cf(b.dataset.tpl === '1' ? 'この項目を、報告書から削除します。次回以降も出ません。よろしいですか?(今回だけ外すなら「今回は対象外」を使ってください)' : 'この項目を削除します。よろしいですか?', function () { api('o_report_delete', { year: d.year, id: id }).then(function (r) { RP.data = r; reportDraw(); toast('削除しました'); }).catch(function (e) { toast(e.message); }); }); };
-    });
-    var add = function (content, type, person, extra) {
-      var p = { year: d.year, kind: '報告', dept: dep, type: type, person: person || '追加', content: content, date: '', count: '', people: '', note: '' }; for (var k in (extra || {})) p[k] = extra[k];
-      return api('o_report_save', p).then(function (r) { RP.data = r; reportDraw(); toast('追加しました'); }).catch(function (e) { toast(e.message); });
-    };
-    Array.prototype.forEach.call(card.querySelectorAll('.aok'), function (b) {
-      b.onclick = function () {
-        var inp = b.parentNode.querySelector('.ain'), v = inp.value.trim(), x = b.dataset.x || ''; if (!v) { toast('内容を入れてください'); return; }
-        if (x.indexOf('text:') === 0) add(v, 'text', x.slice(5)); else add(v, x, '追加', x === 'check' ? { checked: '1' } : {});
-      };
-    });
-    Array.prototype.forEach.call(card.querySelectorAll('.ad'), function (b) { b.onclick = function () { add(b.dataset.c, 'event', '追加'); }; });
-  });
-}
 function repMine(d) { return d.myDepts && d.myDepts.length ? d.myDepts : (d.myDept ? [d.myDept] : []); }
-function repScopeDept(d) { if (!d.admin) { var mm = repMine(d); return mm.indexOf(RP.dept) >= 0 ? RP.dept : (mm[0] || ''); } var pick = lsGet('rpShow') || d.myDept || ''; return pick && pick !== '*' ? pick : ''; }
-function repTimeLabel(t) { return t ? String(t).slice(5, 16).replace('-', '/') : ''; }
-/** ①事業報告 → ②事業計画 → ③提出 の進み具合 */
-/** 兼部の人: 部を切り替えるボタン。部ごとに「提出」して完了にする */
-function repMineTabs(d) {
-  var mm = repMine(d); if (d.admin || mm.length < 2) return '';
-  var left = mm.filter(function (k) { var sb = (d.subs || {})[k]; return !(sb && !sb.dirty); });
-  return '<div class="card rpmine" style="padding:10px"><div class="muted" style="font-size:12.5px;margin:0 0 6px">兼部のため、部ごとに「提出」して完了します。</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + mm.map(function (k) {
-    var sb = (d.subs || {})[k], done = sb && !sb.dirty, on = k === repScopeDept(d);
-    return '<button type="button" data-d="' + esc(k) + '" style="flex:1;min-width:30%;padding:10px 6px;border-radius:12px;font:inherit;font-weight:700;border:1.5px solid ' + (on ? 'var(--brand,#06c755)' : '#cfd6dd') + ';background:' + (on ? 'var(--brand,#06c755)' : '#fff') + ';color:' + (on ? '#fff' : '#333') + '">' + esc(k) + '<br><small style="font-weight:400">' + (done ? '✓ 提出済み' : '未提出') + '</small></button>';
-  }).join('') + '</div>' + (left.length ? '<div class="muted" style="font-size:12.5px;margin-top:6px">まだ提出していない部: ' + esc(left.join('・')) + '</div>' : '<div style="font-size:13px;margin-top:6px;color:var(--brand,#06c755);font-weight:700">すべての部を提出しました。ありがとうございました。</div>') + '</div>';
-}
-function repFlowHtml(d, dep) {
-  var pg = (d.prog || {})[dep] || { reportTotal: 0, unanswered: 0, planCount: 0, reportOk: false, planOk: false }, sb = (d.subs || {})[dep];
-  var started = (pg.reportTotal - pg.unanswered) > 0 || pg.planCount > 0 || !!pg.noneR || !!pg.noneP;
-  var s3 = sb ? (sb.dirty ? '提出済(提出後に修正あり)' : '提出済 ' + repTimeLabel(sb.at)) : (started ? '途中保存中' : '未提出');
-  var cur = RP.kind === '報告' ? 1 : (pg.planOk && pg.reportOk ? 3 : 2);
-  var badge = '<i class="here">イマココ</i>';
-  return '<div class="rpflow"><div class="st ' + (pg.reportOk ? 'ok ' : '') + (cur === 1 ? 'now' : '') + '">' + (cur === 1 ? badge : '') + '<b>① 事業報告</b>' + (pg.reportOk ? (pg.reportTotal ? '入力済み' : '項目なし') : pg.unanswered + '件 未提出') + '</div><span class="ar">▶</span>' +
-    '<div class="st ' + (pg.planOk ? 'ok ' : '') + (cur === 2 ? 'now' : '') + '">' + (cur === 2 ? badge : '') + '<b>② 事業計画</b>' + (pg.planOk ? (pg.planCount ? pg.planCount + '件' : '項目なし') : '未登録') + '</div><span class="ar">▶</span>' +
-    '<div class="st ' + (sb && !sb.dirty ? 'ok ' : '') + (cur === 3 ? 'now' : '') + '">' + (cur === 3 ? badge : '') + '<b>③ 提出</b>' + esc(s3) + '</div></div>';
-}
-/** その部に確認する項目が1つもないとき(施設部・その他など)のチェック。入れると、そのまま次へ(完了)に進める */
-function repNoneHtml(d, dep, rep) {
-  var pg = (d.prog || {})[dep] || {}, n = rep ? pg.reportTotal : pg.planCount, auto = rep ? pg.autoR : pg.autoP;
-  if (n || auto || !d.canEdit) return '';
-  var on = rep ? pg.noneR : pg.noneP;
-  return '<label class="cx rpnone" style="display:flex;margin:0 0 8px;padding:10px;border:1.5px solid #cfd6dd;border-radius:12px;background:#fff"><input type="checkbox" id="rpnone"' + (on ? ' checked' : '') + '> ' + (rep ? '確認する項目なしのまま次へ' : '確認する項目なしのまま完了') + '</label>';
-}
-function repNextHtml(d, dep) {
-  var pg = (d.prog || {})[dep] || {};
-  return '<div class="rpnext">' + repNoneHtml(d, dep, true) + '<button class="rpyel" id="rpgoplan"' + (pg.reportOk ? '' : ' disabled') + '>次へ(事業報告完了) ▶</button><button class="rptmp" id="rpsave" type="button">一時保存</button>' +
-    '<div class="why">' + (pg.reportOk ? '次は、来年度の計画を登録します(今年の報告をもとに下書きができます)。' : (pg.reportTotal ? '「実施済」か「やらない」にしていない項目が ' + pg.unanswered + ' 件あります。' : '事業報告の項目がありません。「確認する項目なしのまま次へ」にチェックすると進めます。')) + '</div></div>';
-}
-function repNoneBind(d, sd) {
-  if (!$('#rpnone')) return;
-  $('#rpnone').onchange = function () { var c = this; c.disabled = true; api('o_report_none', { year: d.year, dept: sd, kind: RP.kind, on: c.checked }).then(function (r) { RP.data = r; reportDraw(); }).catch(function (e) { c.disabled = false; c.checked = !c.checked; toast(e.message); }); };
-}
-function repSubmitHtml(d, dep) {
-  var pg = (d.prog || {})[dep] || {}, sb = (d.subs || {})[dep], ok = pg.reportOk && pg.planOk;
-  var why = !pg.reportOk ? '事業報告に、まだ入力していない項目があります。' : !pg.planOk ? '事業計画を登録すると、提出できます(項目がなければ「確認する項目なしのまま完了」にチェック)。' : '';
-  return '<div class="rpsubm' + (sb && !sb.dirty ? ' done' : '') + '"><b>提出</b>' + repNoneHtml(d, dep, false) + (sb ? '<div style="margin:4px 0">' + (sb.dirty ? '提出後に修正があります。再提出すると、管理システムに反映されます。' : '提出済みです(' + esc(sb.at) + ' ' + esc(sb.by) + ')。') + 'あとから直して、再提出もできます。</div>' : '<div style="margin:4px 0">報告と計画がそろうと提出できます。入力した内容は、そのつど自動で保存されています(途中でやめても、続きから再開できます)。</div>') +
-    '<button class="btn" id="rpsubmit"' + (ok && (!sb || sb.dirty) ? '' : ' disabled') + ' style="margin-top:6px">' + (sb ? (sb.dirty ? '修正を再提出する' : '提出済み') : '提出する') + '</button>' +
-    '<button class="sbtn" id="rpsave" style="margin-top:6px;width:100%">一時保存</button>' + (why ? '<div class="why">' + esc(why) + '</div>' : '') + '</div>';
-}
-function repBindBottom(d, sd, rep) {
-  repNoneBind(d, sd);
-  if ($('#rpgoplan')) $('#rpgoplan').onclick = function () { var b = this; b.disabled = true; api('o_report_plan_seed', { year: d.year, dept: sd }).then(function (r) { RP.data = r; RP.kind = '計画'; reportDraw(); window.scrollTo(0, 0); toast(r.seeded ? '今年の報告をもとに、計画の下書きを入れました。時期などを入れてください' : '事業計画の登録へ進みました'); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
-  if ($('#rpsubmit')) $('#rpsubmit').onclick = function () { var b = this; b.disabled = true; api('o_report_submit', { year: d.year, dept: sd }).then(function (r) { RP.data = r; reportDraw(); window.scrollTo(0, 0); toast('提出しました。管理システムに届きました'); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
-  if ($('#rpsave')) $('#rpsave').onclick = function () { toast('一時保存しました。続きは、いつでもここから再開できます'); setTimeout(function () { go('home'); }, 400); };
-}
-/** 入力のたびに、上の進み具合と下のボタンだけを新しくする(入力中の欄を消さないため) */
-function repRefreshFlow(r) {
-  RP.data = r; var d = r, sd = repScopeDept(d), rep = RP.kind === '報告';
-  var fb = $('.rpflow'); if (fb && sd) { var tmp = document.createElement('div'); tmp.innerHTML = repFlowHtml(d, sd); fb.parentNode.replaceChild(tmp.firstChild, fb); }
-  var bt = $('#rpbottom'); if (bt && sd && d.canEdit) { bt.innerHTML = rep ? repNextHtml(d, sd) : repSubmitHtml(d, sd); repBindBottom(d, sd, rep); }
-}
 var RP_FLAB = { date: ['開催日', '例: 5/3・5/10 ／ 通年', ''], count: ['開催回数', '例: 3 ／ 年6回×2(場所名)', '回'], people: ['参加人数', '', '人'], note: ['備考', '', ''] };
 /** 防災部・防災会: もう片方が先に回答した(または片方だけのタグの)項目は、ここには出ない。そのことを赤い枠で知らせる */
-/** 各カードの「実施済(計画は実施予定)」「やらない」のチェック。どちらかにチェックが入ればそのカードは対応済 */
-function repCheckRow(i, rep, ro) {
-  var dis = ro ? ' disabled' : '';
-  return '<div class="cxrow"><label class="cx"><input type="checkbox" data-w="done"' + (i.checked ? ' checked' : '') + dis + '> ' + (rep ? '実施済' : '実施予定') + '</label><label class="cx skip"><input type="checkbox" data-w="skip"' + (i.excluded ? ' checked' : '') + dis + '> やらない</label></div>';
-}
 var PT_LABEL = { '共通防災部': '共通業務(防災部)', '共通防災会': '共通業務(防災会)', '単独防災部': '単独業務(防災部)', '単独防災会': '単独業務(防災会)', '両方': '防災部/防災会' };
-function repPoolBadge(dep, i) {   // 防災部・防災会のカードに、区分を小さく出す
-  if (dep !== '防災部' || !i.ptag || !PT_LABEL[i.ptag]) return '';
-  return ' <span class="ptb">' + esc(PT_LABEL[i.ptag] + (i.ptag === '両方' && i.claim ? '・' + i.claim + 'の分' : '')) + '</span>';
-}
-function repPoolGrey(dep, d, rep) {   // 相手の部(防災部と防災会)で入力するカードは、グレーで見るだけ+赤い枠の案内
-  if (dep !== '防災部' || !(d.poolOther || []).length) return '';
-  var kind = rep ? '報告' : '計画';
-  return d.poolOther.filter(function (x) { return x.kind === kind && x.side; }).map(function (x) {
-    return '<div class="fc poolg" aria-disabled="true"><div class="gt">' + esc(String(x.content).replace(/\s*\n\s*/g, ' ')) + '</div><div class="poolnote">このカードは' + esc(x.side) + 'で入力します</div></div>';
-  }).join('');
-}
-/** カードに「欄を足す」: 管理者がONにしていない欄(開催日・回数・人数・備考)を、担当者がこのカードだけに足せる */
-function repAddFieldHtml(i, f, ro, rep) {
-  if (ro || i.excluded) return '';
-  var miss = ['date', 'count', 'people', 'note'].filter(function (k) { return f.indexOf(k) < 0; }); if (!miss.length) return '';
-  var nm = { date: rep ? '日付' : '時期', count: '回数', people: '人数', note: '備考' };
-  return '<div class="fadd"><button type="button" class="fadd-t" title="入力する欄を足します">＋ 入力欄を足す</button><span class="fadd-l" style="display:none">' + miss.map(function (k) { return '<button type="button" data-f="' + k + '">' + nm[k] + '</button>'; }).join('') + '</span></div>';
-}
-/** カードの1つの欄。入っている値は文字で表示して、横に ✏(編集)。空の欄は、そのまま入力できる。edit=true なら入力欄 */
-function repRowHtml(i, k, rep, ro, edit) {
-  var lab = RP_FLAB[k], v = k === 'date' ? i.date : k === 'count' ? i.count : k === 'people' ? i.people : i.note, has = String(v || '').trim() !== '';
-  var name = !rep && k === 'date' ? '時期' : (k === 'count' && i.unit ? '数' : lab[0]), lock = ro || i.excluded;
-  if (has && !edit) return '<div class="fr pv" data-k="' + k + '"><label>' + name + '</label><div class="pvt">' + esc(v) + '</div>' + (lock ? '' : '<button type="button" class="ped" data-a="fedit" data-k="' + k + '" title="編集">✏️</button>') + '</div>';
-  var dis = lock ? ' disabled' : '', ok = has && !lock ? '<button type="button" class="ped fok" data-a="fok" title="入力を終わる">✓</button>' : '';
-  if (k === 'count' && i.unit) {   // 数字だけ入れるカード(単位は管理者が決める)
-    var nv = String(v || '').replace(i.unit, '').trim();
-    return '<div class="fr" data-k="count"><label>数</label><input type="text" class="fi fu" data-k="count" data-unit="' + esc(i.unit) + '" inputmode="numeric" maxlength="12" placeholder="数字だけ入れてください" value="' + esc(nv) + '"' + dis + '><span class="u">' + esc(i.unit) + '</span>' + ok + '</div>';
-  }
-  return '<div class="fr" data-k="' + k + '"><label>' + name + '</label><input type="text" class="fi" data-k="' + k + '" maxlength="' + (k === 'note' ? 300 : k === 'date' ? 200 : k === 'count' ? 120 : 40) + '"' + (k === 'people' ? ' inputmode="numeric"' : '') + ' placeholder="' + esc(lab[1]) + '" value="' + esc(v) + '"' + dis + '>' + (lab[2] && (k !== 'count' || !v || /^\d+$/.test(String(v).trim())) ? '<span class="u">' + lab[2] + '</span>' : '') + (k === 'count' && !lock ? '<button type="button" class="cal ccb" title="年◯回×場所の数 などを組み立てる">✏️</button>' : '') + (k === 'date' && !lock ? '<button type="button" class="cal" title="カレンダーから選ぶ(複数可)">📅</button>' : '') + ok + '</div>';
-}
-/** 報告・計画の、1つの活動=1枚のカード。管理者がONにした欄(開催日・開催回数・参加人数・備考)だけを、穴埋め式で聞く */
-function repFillCard(dep, d, list, sums, rep) {
-  var ro = !d.canEdit, dis = ro ? ' disabled' : '';
-  var h = '<div class="card rpc2" data-dept="' + esc(dep) + '"><h2>' + esc(dep === '防災部' ? '防災部・防災会' : dep) + '　' + (rep ? reiwaY(d.year - 2019) + '活動報告' : reiwaY(d.year - 2018) + ' 事業計画') + '</h2>' +
-    '<p class="rphint">' + (rep ? '各カードの「実施済」か「やらない」に、チェックを入れてください(数字などがあれば入れます)。' : '各カードの「実施予定」か「やらない」に、チェックを入れてください(時期などがあれば入れます)。') + '</p>';
-  h += list.length ? list.map(function (i) {
-    var f = i.fields || ['date', 'count', 'people', 'note'], tpl = rep && i.person !== '追加' && i.type && i.type !== 'text';
-    var body = f.map(function (k) { return repRowHtml(i, k, rep, ro, false); }).join('');
-    return '<div class="fc' + (i.excluded ? ' ex' : '') + '" data-id="' + esc(i.id) + '"><div class="gt">' + esc(i.content) + (i.excluded ? '(やらない)' : '') + repPoolBadge(dep, i) + '</div>' + (i.hasPre && !i.excluded ? '<p class="muted" style="margin:0 0 6px;font-size:12px">管理者が先に入れてあります。違いがなければ、そのまま次へ進めます。直すときは、横の ✏️ を押してください。</p>' : '') + body + repAddFieldHtml(i, f, ro, rep) + repCheckRow(i, rep, ro) +
-      (ro ? '' : '<button class="xb" type="button" data-a="xmenu" data-pt="' + esc(i.ptag || '') + '" data-ex="' + (i.excluded ? '1' : '0') + '" data-tpl="' + (tpl ? '1' : '0') + '" title="対象外・削除">✕</button><div class="rpbt"><button class="x pe" data-a="savequit" type="button" title="いまの内容を保存して、ホームに戻ります">💾 一旦保存して終了</button>' + '</div>') + '</div>';
-  }).join('') : '<p class="muted" style="margin:0 0 8px">まだ項目がありません。' + (rep ? '' : '「報告が終わりました」から進むと、今年の報告をもとに下書きが入ります。') + '</p>';
-  h += repPoolGrey(dep, d, rep);
-  if (!ro) h += '<button type="button" class="addtog" style="all:unset;cursor:pointer;display:block;font-weight:700;color:var(--brand,#06c755);border:1.5px dashed currentColor;border-radius:12px;padding:10px;text-align:center;margin:6px 0">＋ 確認項目を追加</button><div class="rpadd2 addrow" style="display:none"><input type="text" class="ain" maxlength="200" placeholder="活動内容の名称を入力"><button class="aok" type="button">登録</button></div><p class="muted" style="margin:4px 2px 0;font-size:12px">ほかの活動は、20件以上(80件まで)入れられます。</p>';
-  return h + '</div>';
-}
-/** カレンダーで日付を複数えらぶ。入力欄には「2026/10/19,2026/11/12」の形で入る */
-function repCalOpen(cur, done) {
-  var sel = {}, now = new Date(), vy = now.getFullYear(), vm = now.getMonth(), m, re = /(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/g;
-  var f2 = function (n) { return (n < 10 ? '0' : '') + n; }, key = function (y, mo, dd) { return y + '/' + f2(mo) + '/' + f2(dd); };
-  while ((m = re.exec(cur || ''))) sel[key(+m[1], +m[2], +m[3])] = 1;
-  var ks = Object.keys(sel).sort(); if (ks.length) { vy = +ks[0].slice(0, 4); vm = +ks[0].slice(5, 7) - 1; }
-  var ov = document.createElement('div'); ov.className = 'calov'; document.body.appendChild(ov);
-  var draw = function () {
-    var first = new Date(vy, vm, 1).getDay(), days = new Date(vy, vm + 1, 0).getDate(), g = '';
-    ['日', '月', '火', '水', '木', '金', '土'].forEach(function (w) { g += '<div class="w">' + w + '</div>'; });
-    for (var e = 0; e < first; e++) g += '<button class="e" type="button" tabindex="-1"></button>';
-    for (var x = 1; x <= days; x++) { var k = key(vy, vm + 1, x); g += '<button type="button" data-k="' + k + '" class="' + (sel[k] ? 'sel' : '') + '">' + x + '</button>'; }
-    var cs = Object.keys(sel).sort();
-    ov.innerHTML = '<div class="calbx"><div class="ch"><button type="button" id="calp">◀</button><span>' + vy + '年' + (vm + 1) + '月</span><button type="button" id="caln">▶</button></div><div class="calg">' + g + '</div><div class="calsel">' + (cs.length ? '選んだ日(' + cs.length + '日): ' + cs.join(', ') : '日をタップして選びます(何日でも選べます・もう一度押すと外れます)') + '</div><div class="calbt"><button type="button" id="calc" style="background:#eef1f4">やめる</button><button type="button" id="calok" style="background:var(--brand,#06c755);color:#fff">決定</button></div></div>';
-    ov.querySelector('#calp').onclick = function () { vm--; if (vm < 0) { vm = 11; vy--; } draw(); };
-    ov.querySelector('#caln').onclick = function () { vm++; if (vm > 11) { vm = 0; vy++; } draw(); };
-    Array.prototype.forEach.call(ov.querySelectorAll('.calg button[data-k]'), function (b) { b.onclick = function () { if (sel[b.dataset.k]) delete sel[b.dataset.k]; else sel[b.dataset.k] = 1; draw(); }; });
-    ov.querySelector('#calc').onclick = function () { ov.remove(); };
-    ov.querySelector('#calok').onclick = function () { ov.remove(); done(Object.keys(sel).sort().join(',')); };
-  };
-  ov.onclick = function (ev) { if (ev.target === ov) ov.remove(); };
-  draw();
-}
-/** 回数の組み立て: 「年6回×2(浜田山1丁目公園、浜田山南公園)」のような書き方を、数字を入れるだけで作る */
-function repCountOpen(cur, done) {
-  var ov = document.createElement('div'); ov.className = 'calov'; document.body.appendChild(ov);
-  var m = /年\s*(\d+)\s*回\s*[×x*]\s*(\d+)\s*[((]?([^))]*)/.exec(cur || '') || /^\s*(\d+)\s*$/.exec(cur || '');
-  var n1 = m ? m[1] : '', n2 = m && m[2] ? m[2] : '1', pl = m && m[3] ? m[3] : '';
-  ov.innerHTML = '<div class="calbx"><div class="ch"><span>開催回数を組み立てる</span></div>' +
-    '<div class="fr" style="display:flex;gap:8px;align-items:center;margin:6px 0"><label style="flex:0 0 7.5em;font-size:13px">1か所の年間回数</label><input id="cc1" type="number" inputmode="numeric" min="0" value="' + esc(n1) + '" style="flex:1;padding:9px;border:1.5px solid var(--line);border-radius:10px;font:inherit"><span>回</span></div>' +
-    '<div class="fr" style="display:flex;gap:8px;align-items:center;margin:6px 0"><label style="flex:0 0 7.5em;font-size:13px">場所の数</label><input id="cc2" type="number" inputmode="numeric" min="1" value="' + esc(n2) + '" style="flex:1;padding:9px;border:1.5px solid var(--line);border-radius:10px;font:inherit"><span>か所</span></div>' +
-    '<div class="fr" style="display:flex;gap:8px;align-items:center;margin:6px 0"><label style="flex:0 0 7.5em;font-size:13px">場所の名前</label><input id="cc3" type="text" maxlength="80" placeholder="例: 浜田山1丁目公園、浜田山南公園" value="' + esc(pl) + '" style="flex:1;padding:9px;border:1.5px solid var(--line);border-radius:10px;font:inherit"></div>' +
-    '<div class="calsel" id="ccv"></div><p class="muted" style="margin:0 0 8px;font-size:12px">月は「開催日」の欄に「5月、9月、1月」のように書きます。</p>' +
-    '<div class="calbt"><button type="button" id="ccx" style="background:#eef1f4">やめる</button><button type="button" id="ccok" style="background:var(--brand,#06c755);color:#fff">決定</button></div></div>';
-  var val = function () {
-    var a = ov.querySelector('#cc1').value.trim(), b = parseInt(ov.querySelector('#cc2').value, 10) || 1, p = ov.querySelector('#cc3').value.trim();
-    if (!a) return ''; if (b <= 1 && !p) return a;
-    return '年' + a + '回' + (b > 1 ? '×' + b : '') + (p ? '(' + p + ')' : '');
-  };
-  var upd = function () { ov.querySelector('#ccv').textContent = '入る内容: ' + (val() || '(回数を入れてください)'); };
-  Array.prototype.forEach.call(ov.querySelectorAll('input'), function (x) { x.oninput = upd; }); upd();
-  ov.querySelector('#ccx').onclick = function () { ov.remove(); };
-  ov.querySelector('#ccok').onclick = function () { var v = val(); if (!v) { toast('回数を入れてください'); return; } ov.remove(); done(v); };
-  ov.onclick = function (ev) { if (ev.target === ov) ov.remove(); };
-}
-function repFillBind(d, rep) {
-  Array.prototype.forEach.call(document.querySelectorAll('.rpc2'), function (card) {
-    var dep = card.dataset.dept, rowId = function (el) { var r = el.closest('[data-id]'); return r ? r.dataset.id : ''; };
-    var itemOf = function (id) { return (d.items || []).filter(function (x) { return x.id === id; })[0]; };
-    // 1つの欄を、表示(値+✏)と入力のあいだで入れ替える。入れ替えても、ほかの欄の入力は消えない
-    var swapRow = function (id, k, edit) {
-      var it = itemOf(id), el = card.querySelector('.fc[data-id="' + id + '"] .fr[data-k="' + k + '"]'); if (!it || !el) return;
-      var tmp = document.createElement('div'); tmp.innerHTML = repRowHtml(it, k, rep, !d.canEdit, edit); var ne = tmp.firstChild; el.parentNode.replaceChild(ne, el); bindRow(ne); if (edit) { var fi = ne.querySelector('.fi'); if (fi) fi.focus(); }
-    };
-    var save = function (id, patch, el, after) { patch.year = d.year; patch.id = id; api('o_report_fill', patch).then(function (r) { repRefreshFlow(r); d = r; toast('保存しました'); if (after) after(); }).catch(function (e) { toast(e.message); if (el && el.type === 'checkbox') el.checked = !el.checked; }); };
-    var valOf = function (c) { if (c.dataset.unit) { var dg = String(c.value || '').normalize('NFKC').replace(/[^0-9.,]/g, ''); c.value = dg; return dg ? dg + c.dataset.unit : ''; } return c.value; };
-    var bindRow = function (row) {
-      var k = row.dataset.k, id = rowId(row), fi = row.querySelector('.fi');
-      var done = function () { swapRow(id, k, false); };
-      if (fi) fi.onchange = function () { var p = {}; p[k] = valOf(fi); save(id, p, null, done); };
-      var ok = row.querySelector('.fok'); if (ok) ok.onclick = function () { var p = {}; p[k] = valOf(fi); var cur = String((itemOf(id) || {})[k === 'date' ? 'date' : k === 'count' ? 'count' : k === 'people' ? 'people' : 'note'] || ''); if (p[k] === cur) done(); else save(id, p, null, done); };
-      var pe = row.querySelector('.ped[data-a=fedit]'); if (pe) pe.onclick = function () { swapRow(id, k, true); };
-      var cb = row.querySelector('.ccb'); if (cb) cb.onclick = function () { repCountOpen(fi.value, function (v) { fi.value = v; save(id, { count: v }, null, done); }); };
-      var cl = row.querySelector('.cal:not(.ccb)'); if (cl) cl.onclick = function () { repCalOpen(fi.value, function (v) { fi.value = v; save(id, { date: v }, null, done); }); };
-    };
-    Array.prototype.forEach.call(card.querySelectorAll('.fc .fr[data-k]'), bindRow);
-    Array.prototype.forEach.call(card.querySelectorAll('.x[data-a=savequit]'), function (b) { b.onclick = function () { toast('一旦保存しました。続きは、いつでもここから再開できます'); setTimeout(function () { go('home'); }, 400); }; });
-    Array.prototype.forEach.call(card.querySelectorAll('.fc'), function (fc) {
-      var tt = fc.querySelector('.fadd-t'); if (tt) tt.onclick = function () { var l = fc.querySelector('.fadd-l'); l.style.display = l.style.display === 'none' ? 'inline' : 'none'; };
-      Array.prototype.forEach.call(fc.querySelectorAll('.fadd-l button'), function (b) { b.onclick = function () { api('o_report_fill', { year: d.year, id: fc.dataset.id, addField: b.dataset.f }).then(function (r) { RP.data = r; toast('入力欄を足しました'); reportDraw(); }).catch(function (e) { toast(e.message); }); }; });
-    });
-    var tg = card.querySelector('.addtog'); if (tg) tg.onclick = function () { var r = card.querySelector('.addrow'); r.style.display = r.style.display === 'none' ? 'flex' : 'none'; if (r.style.display !== 'none') r.querySelector('.ain').focus(); };
-    Array.prototype.forEach.call(card.querySelectorAll('.fk'), function (c) { c.onchange = function () { save(rowId(c), { checked: c.checked ? '1' : '' }, c); }; });
-    var refresh = function (r, msg) { RP.data = r; reportDraw(); if (msg) toast(msg); };
-    Array.prototype.forEach.call(card.querySelectorAll('.cx input'), function (c) {   // 「実施済(実施予定)」か「やらない」: どちらか片方だけ。チェックが入れば対応済
-      c.onchange = function () {
-        var p = { year: d.year, id: rowId(c) }; if (c.dataset.w === 'done') p.checked = c.checked ? '1' : ''; else p.excluded = c.checked ? '1' : '';
-        api('o_report_fill', p).then(function (r) { refresh(r); }).catch(function (e) { toast(e.message); reportDraw(); });
-      };
-    });
-    Array.prototype.forEach.call(card.querySelectorAll('.xb'), function (b) {
-      b.onclick = function () {
-        var id = rowId(b), ex = b.dataset.ex === '1', tpl = b.dataset.tpl === '1', ov = document.createElement('div'); ov.className = 'calov'; document.body.appendChild(ov);
-        ov.innerHTML = '<div class="calbx"><div class="ch"><span>この項目をどうしますか?</span></div>' + (dep === '防災部' && d.pool && d.pool.length && d.canEdit ? '<div class="ptsec">区分(防災部・防災会)</div>' + [['共通防災部', '共通業務(防災部)', '防災部が代表で答える'], ['共通防災会', '共通業務(防災会)', '防災会が代表で答える'], ['単独防災部', '単独業務(防災部)', '防災部だけの業務'], ['単独防災会', '単独業務(防災会)', '防災会だけの業務'], ['両方', '防災部/防災会', 'どちらも報告書・計画書に載せる']].map(function (x) { return '<button type="button" class="xm pt' + (b.dataset.pt === x[0] ? ' on' : '') + '" data-w="pt:' + x[0] + '">' + (b.dataset.pt === x[0] ? '✓ ' : '') + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + (b.dataset.pt ? '<button type="button" class="xm pt" data-w="pt:">区分をなしにする(先に入力した側が代表)</button>' : '') : '') + '<button type="button" class="xm" data-w="del" style="display:block;width:100%;margin:8px 0;padding:12px;border:1.5px solid #e5b4b4;border-radius:12px;background:#fff;color:#c0392b;font:inherit">削除する' + (rep && tpl ? '(次回以降も出さない)' : '') + '</button><div class="calbt"><button type="button" id="xmx" style="background:#eef1f4">やめる</button></div></div>';
-        ov.onclick = function (ev) { if (ev.target === ov || ev.target.id === 'xmx') ov.remove(); };
-        Array.prototype.forEach.call(ov.querySelectorAll('.xm'), function (m) { m.onclick = function () {
-          var w = m.dataset.w; ov.remove();
-          if (w.indexOf('pt:') === 0) { api('o_report_tag', { year: d.year, id: id, tag: w.slice(3) }).then(function (r) { refresh(r, w.length > 3 ? '「' + PT_LABEL[w.slice(3)] + '」にしました' : '区分をなしにしました'); }).catch(function (e) { toast(e.message); }); return; }
-          if (w === 'ex') { api('o_report_fill', { year: d.year, id: id, excluded: ex ? '' : '1' }).then(function (r) { refresh(r, ex ? '戻しました' : '今回は対象外にしました(報告書に載りません)'); }).catch(function (e) { toast(e.message); }); }
-          else cf(tpl && rep ? 'この項目を、報告書から削除します。次回以降も出ません。よろしいですか?(今回だけ外すなら「対象外」を使ってください)' : 'この項目を削除します。よろしいですか?', function () { api('o_report_delete', { year: d.year, id: id }).then(function (r) { refresh(r, '削除しました'); }).catch(function (e) { toast(e.message); }); });
-        }; });
-      };
-    });
-    Array.prototype.forEach.call(card.querySelectorAll('.x[data-a=excl]'), function (b) { b.onclick = function () { api('o_report_fill', { year: d.year, id: rowId(b), excluded: b.dataset.on === '1' ? '1' : '' }).then(function (r) { refresh(r, b.dataset.on === '1' ? '今回は対象外にしました(報告書に載りません)' : '戻しました'); }).catch(function (e) { toast(e.message); }); }; });
-    Array.prototype.forEach.call(card.querySelectorAll('.x[data-a=del]'), function (b) {
-      b.onclick = function () {
-        var id = rowId(b), tpl = b.dataset.tpl === '1';
-        cf(tpl ? 'この項目を、報告書から削除します。次回以降も出ません。よろしいですか?(今回だけ外すなら「今回は対象外」を使ってください)' : 'この項目を削除します。よろしいですか?', function () { api('o_report_delete', { year: d.year, id: id }).then(function (r) { refresh(r, '削除しました'); }).catch(function (e) { toast(e.message); }); });
-      };
-    });
-    var ab = card.querySelector('.aok'); if (ab) ab.onclick = function () {
-      var inp = card.querySelector('.ain'), v = inp.value.trim(); if (!v) { toast('内容を入れてください'); return; }
-      api('o_report_save', { year: d.year, kind: rep ? '報告' : '計画', dept: dep, type: '', person: '追加', content: v, date: '', count: '', people: '', note: '' }).then(function (r) { RP.data = r; reportDraw(); toast('追加しました'); }).catch(function (e) { toast(e.message); });
-    };
-  });
-}
 /* ---------- かんたん報告(事業報告 → 送信 → 事業計画書(案) → 送信)。選んで、自由に書くだけ ---------- */
 function reportDraw() {
   var d0 = RP.data; if (d0.modes) RP_MODE = d0.modes;
@@ -6378,86 +6099,6 @@ function reportDraw() {
   };
   if ($('#rsback')) $('#rsback').onclick = function () { save().then(function (r) { RP.data = r; RP.kind = '報告'; reportDraw(); window.scrollTo(0, 0); }).catch(fail); };
   $('#rssave').onclick = function () { var b = this; b.disabled = true; save().then(function () { toast('保存しました。続きは、いつでも、ここから再開できます'); setTimeout(function () { go('home'); }, 400); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
-}
-function reportDrawOld() {
-  var d0 = RP.data; if (d0.modes) RP_MODE = d0.modes;
-  if (d0.canEdit && !RP.seeded[d0.year]) {
-    var need = RP.kind === '報告' && (d0.admin ? Object.keys(RP_MODE) : repMine(d0).filter(function (k) { return RP_MODE[k]; })).some(function (k) { return !d0.items.some(function (i) { return i.kind === '報告' && i.dept === k; }); });
-    RP.seeded[d0.year] = 1;
-    if (!need) api('o_report_seed', { year: d0.year }).then(function (r) { if (r.seeded) { RP.data = r; reportDraw(); } }).catch(function () { /* 取り込めなくても、いまの内容で使える */ });
-    if (need) { sub('事業報告・計画', '<div class="skel" style="height:240px"></div>', 'officer'); api('o_report_seed', { year: d0.year }).then(function (r) { RP.data = r; reportDraw(); }).catch(function () { reportDraw(); }); return; }
-  }
-  var d = RP.data, rep = RP.kind === '報告';
-  var items = d.items.filter(function (i) { return i.kind === RP.kind; }), by = {}, order = [], sums = rep ? (d.summaries || {}) : (d.goals || {});
-  items.forEach(function (i) { if (!by[i.dept]) { by[i.dept] = []; order.push(i.dept); } by[i.dept].push(i); });
-  if (!d.admin) repMine(d).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });            // 自分の部(兼部ならぜんぶ)は、まだ何もなくても出す
-  if (d.admin) Object.keys(sums).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
-  { var fx = Object.keys(RP_MODE); order = fx.filter(function (k) { return order.indexOf(k) >= 0 || (d.admin ? true : repMine(d).indexOf(k) >= 0); }).concat(order.filter(function (k) { return fx.indexOf(k) < 0; })); }
-  if (!d.admin) { var sd0 = repScopeDept(d); if (sd0) order = [sd0]; }   // 兼部の人は、上のボタンで選んだ部だけを出す
-  if (d.admin) { var pick = lsGet('rpShow') || d.myDept || ''; if (pick && pick !== '*') order = order.filter(function (k) { return k === pick; }).concat(order.indexOf(pick) < 0 ? [pick] : []); }
-  var h = '<p class="muted" style="margin:0 4px 8px">総会で配る「事業報告書」「事業計画書」の元になります。' + (d.admin ? '管理者は、すべての部を見られます。' : 'ここには、あなたの職務(<b>' + esc(d.job || d.myDept) + '</b>)の分だけが出ます。') + 'あとから何度でも直せます。</p>' +
-    '<p class="muted" style="margin:0 4px 10px">' + d.year + '年の総会(' + reiwaY(d.year - 2019) + 'の報告 / ' + reiwaY(d.year - 2018) + 'の計画)の分です。今日の日付から、自動で決まります。</p>' +
-    repMineTabs(d) + (repScopeDept(d) ? repFlowHtml(d, repScopeDept(d)) : '') + '<div class="rpseg"><button data-k="報告" class="' + (RP.kind === '報告' ? 'on' : '') + '">' + reiwaY(d.year - 2019) + ' 事業報告</button><button data-k="計画" class="' + (RP.kind === '計画' ? 'on' : '') + '">' + reiwaY(d.year - 2018) + ' 事業計画</button></div>' +
-    (d.admin ? '<div class="card"><label class="muted" style="display:block;margin-bottom:4px">表示する部(管理者は選べます。職務を設定すると、その部が最初に出ます)</label><select id="rpshow" style="width:100%;font:inherit;padding:9px;border-radius:10px;border:1.5px solid var(--line)"><option value="*">すべての部</option>' + d.depts.map(function (x) { return '<option' + (x === (lsGet('rpShow') || d.myDept || '*') ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' : '') +
-    (d.canEdit && rep && d.prevPlanCount && order.some(function (k) { return !RP_MODE[k]; }) ? '<button class="btn" id="rpcarry" style="margin-bottom:8px;background:#fff;color:var(--brand,#06c755);border:1.5px solid currentColor">' + (d.year - 1) + '年の事業計画(' + d.prevPlanCount + '件)から取り込む</button><p class="muted" style="margin:0 4px 10px;font-size:12px">前の年に入れた「計画」を、この報告の下書きにします。あとから回数・参加人数・備考を入れてください。</p>' : '') +
-    (false ? '<button class="btn" id="rpadd" style="margin-bottom:12px">＋ ' + (rep ? '報告' : '計画') + 'を追加する</button>' : (!d.canEdit ? '<div class="card"><p class="muted" style="margin:0">この年(' + d.year + '年)の分は、見るだけです(' + d.minYear + '年の総会の分から入力できます)。</p></div>' : '')) + '<div id="rpform"></div>';
-  h += order.length ? order.map(function (dep) {
-    var list = by[dep] || [];
-    return repFillCard(dep, d, list, sums, rep);
-    return '<div class="card" data-dept="' + esc(dep) + '"><h2>' + esc(dep) + '</h2>' +
-      ((rep && dep === '防犯部') ? '' : '<div class="rpsum"><label class="muted" style="display:block;margin-bottom:4px">' + (rep ? '今年度達成できたこと・注視したこと(任意)' : '事業部目標(任意)') + '</label><textarea class="rpsx" rows="3" maxlength="800" placeholder="' + (rep ? '例) 他の町会と連携を図り、昨今の町会の在り方について話し合う機会を設けた。' : '例) 会員が安心して暮らせるよう、防災意識の向上と地域の絆づくりに努める。') + '"' + (d.canEdit ? '' : ' disabled') + '>' + esc(sums[dep] || '') + '</textarea>' + (d.canEdit ? '<button class="sbtn rpsb" style="margin:6px 0 4px">この文章を保存</button><p class="muted" style="margin:0 0 10px;font-size:12px">未記載の場合は、管理者(田辺)が対応します。</p>' : '') + '</div>') +
-      (list.length ? list.map(function (i) {
-        var meta = [i.count ? '回数: ' + i.count : '', i.people ? '参加: ' + i.people : ''].filter(Boolean).join('　');
-        return '<div class="rpitem" data-id="' + esc(i.id) + '">' + (!rep && d.canEdit ? '<input class="pd" type="text" maxlength="40" placeholder="時期(例: 5月・9月 ／ 通年)" value="' + esc(i.date) + '" aria-label="時期">' : (i.date ? '<div class="rd">' + esc(i.date) + '</div>' : '')) + '<div class="rc">' + esc(i.content) + '</div>' + (meta ? '<div class="rm">' + esc(meta) + '</div>' : '') + (i.note ? '<div class="rm">備考: ' + esc(i.note) + '</div>' : '') +
-          (d.canEdit ? '<div class="rb"><button data-a="edit">内容を直す</button><button data-a="del">' + (rep ? '削除' : 'やらない(削除)') + '</button></div>' : '') + '</div>';
-      }).join('') : '<p class="muted" style="margin:0">まだ入力がありません。' + (d.canEdit ? '「＋ 追加する」から入れてください。' : '') + '</p>') + '</div>';
-  }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ入力がありません。「＋ 追加する」から入れてください。</p></div>';
-  var sd = repScopeDept(d);
-  if (sd && d.canEdit) h += '<div id="rpbottom">' + (rep ? repNextHtml(d, sd) : repSubmitHtml(d, sd)) + '</div>';
-  h += '<p class="muted" style="text-align:center;font-size:11px;margin:10px 0 0">画面の版 20261101-m / カードは管理システムの最新の設定にそろえています</p>';
-  sub('事業報告・計画', h, 'officer');
-  repBindBottom(d, sd, rep);
-  repFillBind(d, rep);
-  Array.prototype.forEach.call(document.querySelectorAll('.rpitem .pd'), function (inp) { inp.onchange = function () { var id = inp.closest('.rpitem').dataset.id; api('o_report_fill', { year: d.year, id: id, date: inp.value }).then(function (r) { RP.data = r; toast('保存しました'); }).catch(function (e) { toast(e.message); }); }; });
-  Array.prototype.forEach.call(document.querySelectorAll('.rpmine button'), function (b) { b.onclick = function () { RP.dept = b.dataset.d; reportDraw(); window.scrollTo(0, 0); }; });
-  Array.prototype.forEach.call(document.querySelectorAll('.rpseg button'), function (b) { b.onclick = function () { RP.kind = b.dataset.k; reportDraw(); }; });
-  if ($('#rpadd')) $('#rpadd').onclick = function () { reportForm(null); };
-  repBind(d);
-  if ($('#rpshow')) $('#rpshow').onchange = function () { lsSet('rpShow', this.value); reportDraw(); };
-  if ($('#rpcarry')) $('#rpcarry').onclick = function () { var b = this; cf((d.year - 1) + '年の事業計画を、この事業報告の下書きとして入れます。よろしいですか?', function () { b.disabled = true; api('o_report_carry', { year: d.year }).then(function (r) { RP.data = r; reportDraw(); toast(r.carried ? r.carried + '件を入れました。数字などを入れてください' : '取り込めるものはありませんでした'); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); };
-  Array.prototype.forEach.call(document.querySelectorAll('.rpsx'), function (x) {   // 総括・目標は、入力すると自動で保存
-    x.onchange = function () { var card = x.closest('.card'), dep = card.dataset.dept; api(rep ? 'o_report_summary' : 'o_report_goal', { year: d.year, dept: dep, text: x.value }).then(function (r) { RP.data = r; toast('保存しました'); }).catch(function (e) { toast(e.message); }); };
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('.rpitem button'), function (b) {
-    b.onclick = function () {
-      var id = b.closest('.rpitem').dataset.id, it = d.items.filter(function (x) { return x.id === id; })[0];
-      if (b.dataset.a === 'edit') return reportForm(it);
-      cf('「' + (it.content || '').slice(0, 20) + '」を削除します。よろしいですか?', function () { api('o_report_delete', { year: d.year, id: id }).then(function (r) { RP.data = r; reportDraw(); toast('削除しました'); }).catch(function (e) { toast(e.message); }); });
-    };
-  });
-}
-function reportForm(it) {
-  var d = RP.data, f = it || { dept: d.admin ? (lsGet('rpDept') || d.depts[0]) : d.myDept, person: '', date: '', content: '', count: '', people: '', note: '' };
-  var inList = d.depts.indexOf(f.dept) >= 0;
-  var box = $('#rpform');
-  box.innerHTML = '<div class="card rpform"><h2>' + (it ? '内容を直す' : esc(rpLabel()) + 'を追加') + '</h2>' +
-    (d.admin ? '<label>部(担当)</label><select id="rfd">' + d.depts.map(function (x) { return '<option' + (inList && x === f.dept ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '<option value="__o"' + (inList ? '' : ' selected') + '>その他(自分で入力)</option></select>' +
-      '<input id="rfo" type="text" maxlength="20" placeholder="部の名前" style="margin-top:6px;' + (inList ? 'display:none' : '') + '" value="' + (inList ? '' : esc(f.dept)) + '">'
-      : '<label>部(担当)</label><div style="font-weight:700;padding:6px 0">' + esc(d.myDept) + '</div><input id="rfd" type="hidden" value="' + esc(d.myDept) + '">') +
-    '<label>開催日・時期(例: 2026/12/07 ／ 5月・9月・1月 ／ 通年)</label><div style="display:flex;gap:6px"><input id="rfh" type="text" maxlength="40" value="' + esc(f.date) + '"><input id="rfhp" type="date" style="width:46px;padding:0" aria-label="日付をカレンダーから選ぶ"></div>' +
-    '<label>内容(何をしたか・する予定か)</label><textarea id="rfc" rows="4" maxlength="1500">' + esc(f.content) + '</textarea>' +
-    '<div class="two"><div><label>回数</label><input id="rfn" type="text" maxlength="40" value="' + esc(f.count) + '" placeholder="例: 12回"></div><div><label>参加人数</label><input id="rfq" type="text" maxlength="40" value="' + esc(f.people) + '" placeholder="例: 約200人"></div></div>' +
-    '<label>備考(自由記載。そのまま報告書に載ります)</label><textarea id="rfm" rows="2" maxlength="500">' + esc(f.note) + '</textarea>' +
-    '<div style="display:flex;gap:8px;margin-top:12px"><button class="sbtn" id="rfx">やめる</button><button class="btn" id="rfs" style="flex:1">' + (it ? '保存する' : '追加する') + '</button></div></div>';
-  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if ($('#rfo')) $('#rfd').onchange = function () { $('#rfo').style.display = this.value === '__o' ? '' : 'none'; };
-  $('#rfhp').onchange = function () { if (this.value) $('#rfh').value = this.value.replace(/-/g, '/'); };
-  $('#rfx').onclick = function () { box.innerHTML = ''; };
-  $('#rfs').onclick = function () {
-    var dept = $('#rfd').value === '__o' ? $('#rfo').value.trim() : $('#rfd').value, b = this; b.disabled = true;
-    api('o_report_save', { year: d.year, id: it ? it.id : '', kind: it ? it.kind : RP.kind, dept: dept, person: it ? it.person : '', date: $('#rfh').value, content: $('#rfc').value, count: $('#rfn').value, people: $('#rfq').value, note: $('#rfm').value })
-      .then(function (r) { lsSet('rpDept', dept); if (r.movedTo) { toast('保存しました。日付から、令和' + (r.year - 2019) + '年度定期総会の分に入れました'); reportView(); return; } RP.data = r; RP.year = r.year; reportDraw(); toast(r.movedTo ? '保存しました。日付から、令和' + (r.year - 2019) + '年度定期総会の分に入れました' : '保存しました'); }).catch(function (e) { b.disabled = false; toast(e.message); });
-  };
 }
 
 /* ---------- 総会資料(PDF・写真を横にスライドして見る) ---------- */
@@ -7246,7 +6887,6 @@ function tipsViewOld() {
 /* ---------- つぶやき(町会掲示板): LINEのトークのような吹き出し。名前は出さない ---------- */
 var BD = { sex: '', age: '', cat: '', open: false };
 try { var _ba = JSON.parse(localStorage.getItem('hmt_bdattr') || '{}'); BD.sex = _ba.sex || ''; BD.age = _ba.age || ''; BD.cat = _ba.cat || ''; } catch (e) {}
-function bdSave() { try { localStorage.setItem('hmt_bdattr', JSON.stringify({ sex: BD.sex, age: BD.age, cat: BD.cat })); } catch (e) {} }
 function bdAttrHtml(a) {
   if (!a) return '';
   var t = [a.sex ? '<span class="at s' + (a.sex === '男' ? 'm' : a.sex === '女' ? 'f' : 'n') + '">' + (a.sex === '男' ? '♂' : a.sex === '女' ? '♀' : '－') + '</span>' : '', a.age ? '<span class="at">' + esc(a.age) + '</span>' : '', a.cat ? '<span class="at c">' + esc(a.cat) + '</span>' : ''].join('');
@@ -7653,17 +7293,6 @@ function chickWrap_(msg, p, jii) {
   return p.then(wait(function (v) { return v; }), wait(function (e) { throw e; }));
 }
 function bdToBottom() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }
-/** 消えるまでを、ストップウォッチで見せる。白い扇が「あとこれぐらい」(1日で消える) */
-function blTimer_(p, d, delay) {
-  var total = (d.keepHours || 24) * 3600000, left = Math.max(0, blExp(p, d) - Date.now()), f = Math.min(1, left / total), a = f * 2 * Math.PI, cx = 50, cy = 58, r = 34;
-  var pie = f >= .999 ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#fff"/>' : f <= 0 ? '' : '<path d="M' + cx + ' ' + cy + 'L' + cx + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 ' + (a > Math.PI ? 1 : 0) + ' 1 ' + (cx + r * Math.sin(a)).toFixed(2) + ' ' + (cy - r * Math.cos(a)).toFixed(2) + 'Z" fill="#fff"/>';
-  var ticks = ''; for (var i = 0; i < 12; i++) { var t = i * Math.PI / 6; ticks += '<line x1="' + (cx + 31 * Math.sin(t)).toFixed(1) + '" y1="' + (cy - 31 * Math.cos(t)).toFixed(1) + '" x2="' + (cx + 36 * Math.sin(t)).toFixed(1) + '" y2="' + (cy - 36 * Math.cos(t)).toFixed(1) + '" stroke="#8a8f98" stroke-width="' + (i % 3 ? 1.2 : 2.2) + '"/>'; }
-  return '<div class="gtm" style="animation-delay:' + delay.toFixed(1) + 's" role="img" aria-label="' + esc(blLeft(left)) + '"><svg viewBox="0 0 100 100" width="92" height="92" aria-hidden="true">' +
-    '<rect x="42" y="3" width="16" height="9" rx="2" fill="#111"/><rect x="46" y="10" width="8" height="8" fill="#111"/>' +
-    '<rect x="14" y="20" width="12" height="7" rx="2" fill="#111" transform="rotate(-42 20 23)"/><rect x="74" y="20" width="12" height="7" rx="2" fill="#111" transform="rotate(42 80 23)"/>' +
-    '<circle cx="' + cx + '" cy="' + cy + '" r="40" fill="#111"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#111"/>' + pie + ticks + '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#8a8f98"/></svg>' +
-    '<b>' + esc(blLeft(left)) + '</b></div>';
-}
 function blExp(p, d) { var t = Date.parse(String(p.date || '').replace(' ', 'T') + '+09:00'); return (isNaN(t) ? Date.now() : t) + (d.keepHours || 24) * 3600000; }
 function blLeft(ms) { if (ms <= 0) return 'まもなく消えます'; var m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return 'あと' + (h ? h + '時間' : '') + (m % 60 ? (m % 60) + '分' : '') + 'で消えます'; }
 var CLOUD = '<svg class="cl" viewBox="0 0 100 74" preserveAspectRatio="none" aria-hidden="true"><path d="M22 66C9 66 3 54 8 45C1 38 6 26 17 27C19 14 33 8 44 14C50 5 66 5 72 14C83 11 94 19 92 31C99 36 99 52 88 57C85 66 73 68 66 63C58 70 45 68 40 62C34 67 25 68 22 66Z"/></svg>';
@@ -8098,7 +7727,6 @@ document.addEventListener('click', function (e) {
   try { var b = e.target && e.target.closest ? e.target.closest('.pcmode button[data-g], .hmg[data-g]') : null; var k = b ? b.getAttribute('data-g') : ''; if (k && CNAME_[k]) trk_('g', k); } catch (x) { /* 無視 */ }
 }, true);
 var TRK_LASTG_ = '';
-function trkSetup_() { try { var k = gSetupKey_(); if (k && k !== 'gcards' && !CNAME_[k]) { if (k !== TRK_LASTG_) { TRK_LASTG_ = k; trk_('g', k); } } else if (!k) TRK_LASTG_ = ''; } catch (e) { /* 無視 */ } }
 /* ---------- 管理者: LINEの分析 ---------- */
 var AN = { days: 30, per: '', tab: 'acc', cal: '', day: '', rng: 14, d: null, open: '', q: '', gm: 'g' };
 function analyticsView() {
@@ -8823,9 +8451,6 @@ function helpView() {
 /* ============ 助け合い(シンプル版) ============ */
 var HM = { d: null, scr: 'home', kind: '', sel: [], mid: '', tm: 0, helpers: null };
 function hmStop_() { if (HM.tm) { clearInterval(HM.tm); HM.tm = 0; } }
-function helpViewHm() {   /* 以前のシンプル版(今は使っていません) */
-  hmStop_(); HM.scr = 'home'; HM.helpers = null; hmDraw_(true);
-}
 function hmDraw_(load) {
   var done = function (d) {
     HM.d = d; var h = '';
@@ -8866,14 +8491,6 @@ function hmPick_() {
   HM.scr = 'pick'; HM.helpers = null; hmDraw_(); hmStop_();
   var load = function () { api('hm_helpers').then(function (r) { HM.helpers = r; if (HM.scr === 'pick') hmDraw_(); }).catch(function (e) { toast(e.message); }); };
   load(); HM.tm = setInterval(function () { if (HM.scr !== 'pick' || !document.getElementById('hmrl') && !document.querySelector('.hmch')) { hmStop_(); return; } api('hm_helpers').then(function (r) { if (HM.scr === 'pick' && (!HM.helpers || r.list.length !== HM.helpers.list.length)) { HM.helpers = r; hmDraw_(); } }).catch(function () {}); }, 8000);
-}
-function hmProfForm_(d) {
-  var chips = function (cls, list, cur) { return '<div class="opts" role="radiogroup">' + list.map(function (a) { return '<label class="opt"><input type="radio" name="' + cls + '" value="' + esc(a) + '"' + (cur === a ? ' checked' : '') + '><span>' + esc(a) + '</span></label>'; }).join('') + '</div>'; };
-  return '<div class="card" style="margin:0 0 10px"><b>はじめに、性別と年代を選んでください</b><div class="small" style="margin:2px 0 6px">相手に表示されます(一度きめると、会員登録に保存されます)。</div><div class="l" style="font-weight:700">性別</div>' + chips('hps', d.sexOpts, d.sex) + '<div class="l" style="font-weight:700;margin-top:6px">年代</div>' + chips('hpa', d.ageOpts, d.age) + '<button type="button" class="btn" id="hmps" style="margin-top:8px">保存</button></div>';
-}
-function hmProfBind_() {
-  var b = document.getElementById('hmps'); if (!b) return;
-  b.onclick = function () { var s1 = document.querySelector('input[name=hps]:checked'), a1 = document.querySelector('input[name=hpa]:checked'); if (!s1 || !a1) return toast('性別と年代を選んでください'); b.disabled = true; api('hm_profile', { sex: s1.value, age: a1.value }).then(function () { hmDraw_(true); }).catch(function (e) { b.disabled = false; toast(e.message); }); };
 }
 /** マッチング連絡: 連絡中のマッチを開く(複数あれば選ぶ)→ 連絡・完了・辞退 */
 function hmChatView() {
@@ -8919,7 +8536,6 @@ function hpMatched(r) {
   var id = r && r.chatId, until = r && r.until ? String(r.until).slice(5).replace('-', '/') + 'まで(5日間)' : '5日間';
   nt((trnOn_() ? '【訓練】' : '') + 'つながりました。連絡は、「助け合い連絡BOX」から、' + until + 'できます。', function () { helpReload(); go(id ? 'mail/' + id : 'hpbox'); });
 }
-function hpKindLabel(x) { return x.kind === 'お願い' ? 'この案件いけます' : 'お願いしたい'; }
 function hpChips(attr, list, on, multi) { return '<div class="hpchs">' + list.map(function (v) { var o = multi ? on.indexOf(v) >= 0 : on === v; return '<button type="button" class="hpch' + (o ? ' on' : '') + '" ' + attr + '="' + esc(v) + '" aria-pressed="' + o + '">' + esc(v) + '</button>'; }).join('') + '</div>'; }
 /* 助け合いの最初の画面の、大きなボタン(c: red / yellow / green。glow=光る) */
 function hp3Btn_(attr, c, t, sub, glow, n) {
