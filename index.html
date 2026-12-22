@@ -1754,7 +1754,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-126 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-127 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -5563,10 +5563,10 @@ function schedView() {
     if (d.admin) $('#sgo').onclick = function () { go('a_sched'); };
   }).catch(function (e) { sub('役員の予定', errCard(e), 'officer'); });
 }
-var SF = { id: '', date: '', start: '', end: '', title: '', place: '', tags: [], memo: '', ym: '', officers: [] };
+var SF = { id: '', date: '', start: '', end: '', title: '', place: '', tags: [], memo: '', remark: '', ym: '', officers: [], hist: { titles: [], places: [] } };
 function sfToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function sfReset(ev) {
-  SF.id = ev ? ev.id : ''; SF.date = ev ? ev.date : ''; SF.start = ev ? ev.start || '' : ''; SF.end = ev ? ev.end || '' : ''; SF.title = ev ? ev.title || '' : ''; SF.place = ev ? ev.place || '' : ''; SF.tags = ev ? (ev.tags || []).slice() : []; SF.memo = ev ? ev.memo || '' : '';
+  SF.id = ev ? ev.id : ''; SF.date = ev ? ev.date : ''; SF.start = ev ? ev.start || '' : ''; SF.end = ev ? ev.end || '' : ''; SF.title = ev ? ev.title || '' : ''; SF.place = ev ? ev.place || '' : ''; SF.tags = ev ? (ev.tags || []).slice() : []; SF.memo = ev ? ev.memo || '' : ''; SF.remark = ev ? ev.remark || '' : '';
   SF.ym = (SF.date || sfToday()).slice(0, 7);
 }
 function sfCalHtml() {
@@ -5578,21 +5578,24 @@ function sfCalHtml() {
 }
 function sfRead() {
   if (!$('#sft')) return;
-  SF.start = $('#sfs').value; SF.end = $('#sfe').value; SF.title = $('#sft').value; SF.place = $('#sfp').value; SF.memo = $('#sfm').value;
+  SF.start = $('#sfs').value; SF.end = $('#sfe').value; SF.title = $('#sft').value; SF.place = $('#sfp').value; SF.memo = $('#sfm').value; SF.remark = $('#sfr') ? $('#sfr').value : SF.remark;
+}
+function sfHist_(f, list) {   // 内容・開催場所の候補(タグ)。いままで登録したものが、自動でたまります
+  return list && list.length ? '<div class="chips" style="margin-top:6px">' + list.map(function (v) { return '<button type="button" class="sfo sfh" data-f="' + f + '" data-v="' + esc(v) + '" aria-pressed="false">' + esc(v) + '</button>'; }).join('') + '</div>' : '';
 }
 function sfFormHtml() {
   return '<div class="card" id="sfc"><h2>' + (SF.id ? '予定を直す' : '予定を入れる') + '</h2><p class="muted" style="margin:0 0 10px">質問に答えてください。わからないところは、空のままでもかまいません。(日付と内容だけは必要です)</p>' +
     '<div class="sfq">① いつですか?</div><div id="sfcal">' + sfCalHtml() + '</div>' +
     '<div class="sfrow"><label>開始<input type="time" id="sfs" value="' + esc(SF.start) + '"></label><label>終了<input type="time" id="sfe" value="' + esc(SF.end) + '"></label></div>' +
-    '<div class="sfq">② 内容を教えてください</div><input type="text" id="sft" maxlength="60" value="' + esc(SF.title) + '" placeholder="例: 役員会 第一回" style="width:100%">' +
-    '<div class="sfq">③ 開催場所(待ち合わせ)はどこですか?</div><input type="text" id="sfp" maxlength="60" value="' + esc(SF.place) + '" placeholder="例: 第1・第2集会室" style="width:100%">' +
+    '<div class="sfq">② 内容を教えてください</div><input type="text" id="sft" maxlength="60" value="' + esc(SF.title) + '" placeholder="例: 役員会 第一回" style="width:100%">' + sfHist_('t', SF.hist.titles) +
+    '<div class="sfq">③ 開催場所(待ち合わせ)はどこですか?</div><input type="text" id="sfp" maxlength="60" value="' + esc(SF.place) + '" placeholder="例: 第1・第2集会室" style="width:100%">' + sfHist_('p', SF.hist.places) +
     '<div class="sfq">④ 該当する人を選んでください(またはテキスト入力)</div>' +
     '<p class="small" style="margin:0 0 6px">選んだ人には、開催の3週間前から、ホームで「出席できますか?」とたずねます。</p>' +
-    '<div class="chips" id="sfo">' + (SF.officers.length ? SF.officers.map(function (o) { return '<button type="button" class="sfo" data-id="' + esc(o.id) + '" aria-pressed="' + (SF.tags.indexOf(o.id) >= 0) + '">' + '<span style="' + lkStyle_(o.lk) + '">' + esc(o.name) + '</span>' + (o.job ? '<small> ' + esc(o.job) + '</small>' : '')  + (o.wait ? '<small> 承認待ち</small>' : '') + '</button>'; }).join('') : '<span class="small">選べる役員がいません</span>') + '</div>' +
+    '<div class="chips" id="sfo">' + (SF.officers.length ? '<button type="button" class="sfo" id="sfallc" aria-pressed="' + (SF.tags.length >= SF.officers.length) + '" style="font-weight:800">全員</button>' + SF.officers.map(function (o) { return '<button type="button" class="sfo" data-id="' + esc(o.id) + '" aria-pressed="' + (SF.tags.indexOf(o.id) >= 0) + '">' + '<span style="' + lkStyle_(o.lk) + '">' + esc(o.name) + '</span>' + (o.job ? '<small> ' + esc(o.job) + '</small>' : '')  + (o.wait ? '<small> 承認待ち</small>' : '') + '</button>'; }).join('') : '<span class="small">選べる役員がいません</span>') + '</div>' +
     '<p class="small" style="margin:4px 0 0">名前の色: <b style="color:#000">濃い黒=連携OK</b>(2週間以内に開いた) ・ 黒=しばらく開いていない ・ <b style="color:#d00">赤=未連携</b>(新しいLINEをまだ開いていない=再連携がまだかも)</p>' +
-    '<div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="sbtn" id="sfall">全員を選ぶ</button><button type="button" class="sbtn" id="sfnone">選びなおす</button></div>' +
-    '<input type="text" id="sfm" maxlength="200" value="' + esc(SF.memo) + '" placeholder="文字で入れる(例: 会長・副会長・防犯部)" style="width:100%">' +
-    '<div class="sfq">⑤ 写真・PDFから入れる(スクショもOK)</div><label class="sbtn" style="cursor:pointer;margin:0;display:inline-block">写真・PDFをえらぶ<input type="file" id="sfile" accept="image/*,application/pdf" hidden></label>' +
+    '<input type="text" id="sfm" maxlength="200" value="' + esc(SF.memo) + '" placeholder="文字で入れる(例: 会長・副会長・防犯部)" style="width:100%;margin-top:8px">' +
+    '<div class="sfq">⑤ 備考(あれば)</div><textarea id="sfr" rows="3" maxlength="1000" placeholder="例: 駐車場なし / 持ち物 / 服装 など" style="width:100%;box-sizing:border-box">' + esc(SF.remark) + '</textarea>' +
+    '<div class="sfq">⑥ 写真・PDFから入れる(スクショもOK)</div><label class="sbtn" style="cursor:pointer;margin:0;display:inline-block">写真・PDFをえらぶ<input type="file" id="sfile" accept="image/*,application/pdf" hidden></label>' +
     '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="sfsave" style="flex:1">' + (SF.id ? '直して保存する' : '登録する') + '</button>' + (SF.id ? '<button class="sbtn" id="sfcancel">やめる</button>' : '') + '</div></div>' +
     '<details class="card" style="margin-top:0"><summary style="cursor:pointer;font-weight:700">まとめて貼り付けて入れる(エクセルなど)</summary><p class="muted" style="margin:8px 0">1行に1つの予定を書きます。<br>例:2027年4月26日(月) 17:00〜21:00 役員会 第一回 第1・第2集会室</p><textarea id="sx" rows="6" style="width:100%" placeholder="ここに貼り付け"></textarea><div style="margin-top:8px"><button class="sbtn" id="sparse">確認する</button></div><div id="spv"></div></details>';
 }
@@ -5600,7 +5603,7 @@ function schedAdminView(keep) {
   var items = [];
   sub('予定の登録', '<div class="skel" style="height:260px"></div>', 'officer');
   Promise.all([api('o_sched_list'), api('a_sched_get', {})]).then(function (rs) {
-    var d = rs[0]; SF.officers = rs[1].officers || [];
+    var d = rs[0]; SF.officers = rs[1].officers || []; SF.hist = rs[1].hist || { titles: [], places: [] };
     if (!keep) sfReset(null);
     var h = sfFormHtml() +
       '<div class="card"><h2>登録ずみの予定(これから)</h2>' + (d.events.length ? d.events.map(function (e) {
@@ -5615,13 +5618,13 @@ function schedAdminView(keep) {
       Array.prototype.forEach.call(document.querySelectorAll('.sfd'), function (b) { b.onclick = function () { SF.date = b.dataset.d; bindCal(); }; });
     }
     bindCal();
-    Array.prototype.forEach.call(document.querySelectorAll('.sfo'), function (b) { b.onclick = function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); var i = SF.tags.indexOf(b.dataset.id); if (on && i < 0) SF.tags.push(b.dataset.id); if (!on && i >= 0) SF.tags.splice(i, 1); }; });
-    $('#sfall').onclick = function () { SF.tags = SF.officers.map(function (o) { return o.id; }); Array.prototype.forEach.call(document.querySelectorAll('.sfo'), function (b) { b.setAttribute('aria-pressed', 'true'); }); };
-    $('#sfnone').onclick = function () { SF.tags = []; Array.prototype.forEach.call(document.querySelectorAll('.sfo'), function (b) { b.setAttribute('aria-pressed', 'false'); }); };
+    Array.prototype.forEach.call(document.querySelectorAll('.sfo[data-id]'), function (b) { b.onclick = function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); var i = SF.tags.indexOf(b.dataset.id); if (on && i < 0) SF.tags.push(b.dataset.id); if (!on && i >= 0) SF.tags.splice(i, 1); var ac = $('#sfallc'); if (ac) ac.setAttribute('aria-pressed', SF.tags.length >= SF.officers.length); }; });
+    var sfac = $('#sfallc'); if (sfac) sfac.onclick = function () { var on = sfac.getAttribute('aria-pressed') !== 'true'; SF.tags = on ? SF.officers.map(function (o) { return o.id; }) : []; sfac.setAttribute('aria-pressed', on); Array.prototype.forEach.call(document.querySelectorAll('.sfo[data-id]'), function (b) { b.setAttribute('aria-pressed', on); }); };   // 「全員」タグ
+    Array.prototype.forEach.call(document.querySelectorAll('.sfh'), function (b) { b.onclick = function () { var el = $(b.dataset.f === 't' ? '#sft' : '#sfp'); el.value = b.dataset.v; Array.prototype.forEach.call(document.querySelectorAll('.sfh[data-f="' + b.dataset.f + '"]'), function (z) { z.setAttribute('aria-pressed', z === b); }); }; });
     $('#sfsave').onclick = function () {
       sfRead(); if (!SF.date) return toast('「いつですか?」の日付を選んでください'); if (!SF.title.trim()) return toast('「内容」を入れてください');
       var b = $('#sfsave'); b.disabled = true;
-      var body = { date: SF.date, start: SF.start, end: SF.end, title: SF.title.trim(), place: SF.place.trim(), memo: SF.memo.trim(), tags: SF.tags };
+      var body = { date: SF.date, start: SF.start, end: SF.end, title: SF.title.trim(), place: SF.place.trim(), memo: SF.memo.trim(), remark: SF.remark.trim(), tags: SF.tags };
       var pr = SF.id ? dupRun_(function (dup) { return api('a_sched_update', Object.assign({ id: SF.id, dup: dup }, body)); }, false) : dupRun_(function (dup) { return api('a_sched_save', { items: [body], dup: dup }); }, false);
       pr.then(function (r) { if (!r) { b.disabled = false; return; } toast(SF.id ? '直しました' : r.added ? '登録しました' : '同じ予定がすでにあります(新しくは作っていません)'); if (SF.back) { SF.back = false; go('o_sched'); } else schedAdminView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
