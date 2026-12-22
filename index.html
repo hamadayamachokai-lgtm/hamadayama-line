@@ -1739,7 +1739,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-139 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-140 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -2535,13 +2535,13 @@ function wkHtml_() {
     grid += '</div>';
   }
   var det = WKC.sel ? wkDetail_(WKC.sel) : '';
-  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button><button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div style="overflow:hidden;margin:0 -2px;padding:0 2px"><div id="wkg" style="touch-action:pan-y">' + grid + '</div></div>' + det +
+  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button>' + ((WKC.mon ? WKC.mo : WKC.off) ? '<button type="button" data-c="t" aria-label="今日にもどる" style="font-size:11px;font-weight:400;color:#7a8594;background:#eef1f5;border:0;border-radius:10px;padding:3px 8px;margin-left:4px">今日</button>' : '') + '<button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div style="overflow:hidden;margin:0 -2px;padding:0 2px"><div id="wkg" style="touch-action:pan-y">' + grid + '</div></div>' + det +
     (WKC.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
 }
 function wkDraw_() {
   var box = document.getElementById('wkcal'); if (!box) return;
   box.innerHTML = wkHtml_();
-  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else { wkSlide_(c === 'n' ? 1 : -1); return; } wkDraw_(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else if (c === 't') { WKC.off = 0; WKC.mo = 0; WKC.sel = wkTd_(); } else { wkSlide_(c === 'n' ? 1 : -1); return; } wkDraw_(); }; });
   wkTagBind_(box);
   var hb = box.querySelector('.cwh b'); if (hb) { var fs = 17; hb.style.fontSize = fs + 'px'; while (hb.scrollWidth > hb.clientWidth && fs > 10) { fs--; hb.style.fontSize = fs + 'px'; } }
   var g = document.getElementById('wkg'), x0 = 0, y0 = 0, dx = 0, hz = 0;
