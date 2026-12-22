@@ -1756,7 +1756,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-130 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-131 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -5494,13 +5494,14 @@ var TK = { list: [], admin: false, ym0: '', form: null, byD: {} };
 function tkIndex_() { TK.byD = {}; TK.list.forEach(function (t) { if (t.date) (TK.byD[t.date] = TK.byD[t.date] || []).push(t); }); }
 function tkYm_() { return CAL.mode === 'month' ? CAL.y + '-' + ('0' + CAL.m).slice(-2) : TK.ym0; }
 function tkRow_(t) {
-  return '<div class="sch tkitem' + (t.done ? ' dn' : '') + '"><div class="hd"><span class="dt">' + (t.date ? (+t.date.slice(5, 7)) + '月' + (+t.date.slice(8)) + '日まで' : 'いつでも') + '</span>' + (t.target === '一般' ? '<span class="small">一般のカレンダーにも表示</span>' : '') + (TK.admin ? '<button type="button" class="tkx" data-tkd="' + esc(t.id) + '" aria-label="このタスクを消す">✕</button>' : '') + '</div>' +
+  return '<div class="sch tkitem' + (t.done ? ' dn' : '') + '" data-tid="' + esc(t.id) + '" data-done="' + (t.done ? '1' : '0') + '"><div class="hd"><span class="dt">' + (t.date ? (+t.date.slice(5, 7)) + '月' + (+t.date.slice(8)) + '日まで' : 'いつでも') + '</span>' + (t.target === '一般' ? '<span class="small">一般のカレンダーにも表示</span>' : '') + (TK.admin ? '<button type="button" class="tkx" data-tkd="' + esc(t.id) + '" aria-label="このタスクを消す">✕</button>' : '') + '</div>' +
     '<div class="tt">' + esc(t.title) + '</div>' + (t.body ? '<div class="pl">' + esc(t.body).replace(/\n/g, '<br>') + '</div>' : '') +
     '<div class="tkt"><button type="button" class="tkdn' + (t.done ? ' on' : '') + '" data-tk="' + esc(t.id) + '" data-d="' + (t.done ? '0' : '1') + '">' + (t.done ? '✓ 完了' : '完了にする') + '</button>' + (t.done && t.doneBy ? '<span class="small">' + esc(t.doneBy) + ' ' + esc(String(t.doneAt || '').slice(5, 16)) + '</span>' : '') + '</div></div>';
 }
 function tkFormHtml_() {
   var f = TK.form; if (!f) return '';
-  return '<div class="cwf"><div class="cwtg"><button type="button" class="on b" data-tt="役員">役員だけ</button><button type="button" data-tt="一般">一般のカレンダーにも出す</button></div><input id="tkh" maxlength="60" placeholder="タスクの名前(例: 夏祭り 会場の手配)"><textarea id="tkb" rows="2" maxlength="500" placeholder="内容(なくてもOK)"></textarea><label class="cwfl">期限の日(なくてもOK)<input type="date" id="tkdt" value="' + esc(f.date || '') + '"></label><div style="display:flex;gap:6px"><button type="button" class="sbtn" id="tks" style="flex:1;min-height:44px;font-weight:800">タスクを作る</button><button type="button" class="sbtn ghost" id="tkc" style="min-height:44px">やめる</button></div></div>';
+  var g1 = f.target === '一般';
+  return '<div class="cwf"><div class="cwtg"><button type="button" class="' + (g1 ? '' : 'on b') + '" data-tt="役員">役員だけ</button><button type="button" class="' + (g1 ? 'on y' : '') + '" data-tt="一般">一般のカレンダーにも出す</button></div><input id="tkh" maxlength="60" value="' + esc(f.title || '') + '" placeholder="タスクの名前(例: 夏祭り 会場の手配)"><textarea id="tkb" rows="2" maxlength="500" placeholder="内容(なくてもOK)">' + esc(f.body || '') + '</textarea><label class="cwfl">期限の日(なくてもOK)<input type="date" id="tkdt" value="' + esc(f.date || '') + '"></label><div style="display:flex;gap:6px"><button type="button" class="sbtn" id="tks" style="flex:1;min-height:44px;font-weight:800">' + (f.id ? '保存する' : 'タスクを作る') + '</button><button type="button" class="sbtn ghost" id="tkc" style="min-height:44px">やめる</button></div></div>';
 }
 function tkDraw_() {
   var box = $('#tkm'); if (!box) return;
@@ -5511,18 +5512,43 @@ function tkDraw_() {
   mtkBind_(box);
 }
 function mtkBind_(box) {
-  var tg = '役員', a = box.querySelector('#tka');
+  var tg = (TK.form && TK.form.target) || '役員', a = box.querySelector('#tka');
   if (a) a.onclick = function () { TK.form = { date: '' }; tkDraw_(); };
   Array.prototype.forEach.call(box.querySelectorAll('[data-tt]'), function (b) { b.onclick = function () { tg = b.dataset.tt; Array.prototype.forEach.call(box.querySelectorAll('[data-tt]'), function (z) { z.className = z.dataset.tt === tg ? 'on ' + (tg === '一般' ? 'y' : 'b') : ''; }); }; });
   var c = box.querySelector('#tkc'); if (c) c.onclick = function () { TK.form = null; tkDraw_(); calDetail_(); };
   var s = box.querySelector('#tks');
   if (s) s.onclick = function () {
     var ti = $('#tkh').value.trim(); if (!ti) { toast('タスクの名前を入れてください', true); return; }
-    s.disabled = true; api('a_task_add', { title: ti, body: $('#tkb').value.trim(), date: $('#tkdt').value, ym: tkYm_(), target: tg }).then(function (r) { TK.list = r.tasks; tkIndex_(); TK.form = null; tkDraw_(); calDraw_(); toast('タスクを作りました'); }).catch(function (e) { s.disabled = false; toast(e.message || '作れませんでした', true); });
+    var eid = TK.form && TK.form.id; s.disabled = true; api(eid ? 'a_task_update' : 'a_task_add', { id: eid || undefined, title: ti, body: $('#tkb').value.trim(), date: $('#tkdt').value, ym: tkYm_(), target: tg }).then(function (r) { TK.list = r.tasks; tkIndex_(); TK.form = null; tkDraw_(); calDraw_(); toast(eid ? '直しました' : 'タスクを作りました'); }).catch(function (e) { s.disabled = false; toast(e.message || '作れませんでした', true); });
   };
   tkActBind_(box);
 }
+/** タスクのカード: 右から左へスワイプ=編集(管理者) / 左から右へスワイプ=完了(もう一度で、もどす) */
+function tkSwipe_(box) {
+  Array.prototype.forEach.call(box.querySelectorAll('.tkitem'), function (el) {
+    var x0 = 0, y0 = 0, dx = 0, hz = 0;
+    el.style.touchAction = 'pan-y'; el.style.transition = 'transform .18s, background .18s';
+    el.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; hz = 0; el.style.transition = 'none'; }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      var t = e.changedTouches[0], mx = t.clientX - x0, my = t.clientY - y0;
+      if (!hz && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.4) hz = 1;
+      if (!hz) return; dx = Math.max(-110, Math.min(110, mx)); el.style.transform = 'translateX(' + dx + 'px)';
+      el.style.background = dx > 0 ? '#e3f6ea' : (TK.admin ? '#e3edff' : '');
+    }, { passive: true });
+    var end = function () {
+      if (!hz) return; hz = 0; var d = dx; el.style.transition = 'transform .18s, background .18s'; el.style.transform = 'translateX(0)'; el.style.background = '';
+      if (d > 70) { var b = el.querySelector('[data-tk]'); if (b) b.click(); }
+      else if (d < -70) {
+        if (!TK.admin) { toast('編集できるのは管理者だけです'); return; }
+        var t = TK.list.filter(function (z) { return z.id === el.dataset.tid; })[0]; if (!t) return;
+        TK.form = { id: t.id, title: t.title, body: t.body, date: t.date, target: t.target }; tkDraw_(); var m = $('#tkm'); if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    el.addEventListener('touchend', end, { passive: true }); el.addEventListener('touchcancel', end, { passive: true });
+  });
+}
 function tkActBind_(box) {
+  tkSwipe_(box);
   Array.prototype.forEach.call(box.querySelectorAll('[data-tk]'), function (b) { b.onclick = function () { b.disabled = true; api('o_task_done', { id: b.dataset.tk, done: b.dataset.d === '1' }).then(function (r) { TK.list = r.tasks; tkIndex_(); tkDraw_(); calDetail_(); toast(b.dataset.d === '1' ? '完了にしました' : '完了を取り消しました'); }).catch(function (e) { b.disabled = false; toast(e.message || '変えられませんでした', true); }); }; });
   Array.prototype.forEach.call(box.querySelectorAll('[data-tkd]'), function (b) { b.onclick = function () { cf('このタスクを消しますか?', function () { api('a_task_del', { id: b.dataset.tkd }).then(function (r) { TK.list = r.tasks; tkIndex_(); tkDraw_(); calDraw_(); toast('消しました'); }).catch(function (e) { toast(e.message || '消せませんでした', true); }); }); }; });
 }
