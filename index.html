@@ -1752,7 +1752,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-153 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button> <button type="button" id="hcc" class="sbtn" style="min-height:40px;padding:6px 14px">キャッシュをクリア</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-154 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button> <button type="button" id="hcc" class="sbtn" style="min-height:40px;padding:6px 14px">キャッシュをクリア</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3403,16 +3403,18 @@ function hwPadGo_(onDone, dist) {
   api('o_hw_live', { reset: true, dist: dist, by: 'c' }).catch(function () { /* 無視 */ });
   var pushImg = function () { if (over) return; api('o_hw_live', { img: pad.drew() ? hwSmall_(cv) : '', by: 'c' }).catch(function () { /* 無視 */ }); };
   var typed = false, busyO = false, dirty = false, baseCf = 0, whoEl = null, whoSeq = 0, ptm = 0;
-  cv.addEventListener('pointerdown', function () { dirty = true; }); cv.addEventListener('pointermove', function () { dirty = true; });
+  cv.addEventListener('pointerdown', function () { dirty = true; clearTimeout(pt); }); cv.addEventListener('pointermove', function () { dirty = true; });
   ptm = setInterval(function () { if (dirty && !over) { dirty = false; pushImg(); } }, 1000);
   cv.addEventListener('pointerup', function () { clearTimeout(pt); pt = setTimeout(function () { dirty = false; pushImg(); if (!typed) ocr(true); }, 700); });
   api('o_cf_get').then(function (r) { baseCf = r && r.item ? r.item.seq : 0; }).catch(function () { /* 無視 */ });
   ti.addEventListener('input', function () { typed = true; clearTimeout(tt); tt = setTimeout(function () { if (!over) api('o_hw_live', { text: ti.value, by: 'c' }).catch(function () { /* 無視 */ }); }, 700); });
   hwDirBtn_($('#hwd', el), function () { padFit_(cv); pad.clear(); pushImg(); }); $('#hwu', el).onclick = function () { pad.undo(); pushImg(); }; $('#hwx', el).onclick = function () { pad.clear(); typed = false; ti.value = ''; pushImg(); }; $('#hwn', el).onclick = function () { api('o_hw_live', { clear: true }).catch(function () { /* 無視 */ }); close(); };
+  var again = false;
   function ocr(silent) {
-    if (!pad.drew() || busyO || over) return Promise.resolve();
+    if (!pad.drew() || over) return Promise.resolve();
+    if (busyO) { again = true; return Promise.resolve(); }
     busyO = true; var b = $('#hwr', el); b.disabled = true; b.textContent = '読んでいます…';
-    return api('o_hw_send', { data: hwSmall_(cv), ocrOnly: true, dist: dist, vertical: hwVert_() }).then(function (r) { if (over) return; typed = false; ti.value = (r && r.text) || ''; ti.placeholder = ti.value ? '' : ((r && r.why) || '読み取れませんでした') + '。文字を打ってください'; if (!ti.value && silent !== true) toast(((r && r.why) || '読み取れませんでした') + '。文字を打ってください'); }).catch(function (e) { if (silent !== true) toast(e.message); }).then(function () { busyO = false; if (over) return; b.disabled = false; b.textContent = '読み取る'; });
+    return api('o_hw_send', { data: hwSmall_(cv), ocrOnly: true, dist: dist, vertical: hwVert_() }).then(function (r) { if (over || again) return; typed = false; ti.value = (r && r.text) || ''; ti.placeholder = ti.value ? '' : ((r && r.why) || '読み取れませんでした') + '。文字を打ってください'; if (!ti.value && silent !== true) toast(((r && r.why) || '読み取れませんでした') + '。文字を打ってください'); }).catch(function (e) { if (silent !== true) toast(e.message); }).then(function () { busyO = false; if (over) return; b.disabled = false; b.textContent = '読み取る'; if (again) { again = false; ocr(true); } });
   }
   $('#hwr', el).onclick = function () { ocr(); };
   function search() {
@@ -3436,12 +3438,10 @@ function hwPadGo_(onDone, dist) {
   }
   function poll() {
     if (over) return;
-    api('o_cf_get').then(function (r) {
-      var it = r && r.item; if (over) return;
+    api('o_hw_live_get', { seq: 0 }).then(function (r) {
+      var it = r && r.cf; if (over) return;
       if (it && it.kind === 'who' && it.state === 'wait' && it.seq !== baseCf && it.seq !== whoSeq) whoOver(it);
       else if (whoEl && (!it || it.seq !== whoSeq || it.state !== 'wait')) { whoEl.remove(); whoEl = null; }
-    }).catch(function () { /* 次回 */ });
-    api('o_hw_live_get', { seq: 0 }).then(function (r) {
       var L = r && r.live; if (over || !L) return;
       if (base < 0) base = L.item ? L.item.seq : 0;
       if (L.item && L.item.seq > base && L.by === 'o') { close(); onDone(true, L.item); return; }
