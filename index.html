@@ -64,7 +64,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .cwd.su .n,.cwd.su small:first-child{color:#c0392b}.cwd.sa .n,.cwd.sa small:first-child{color:#2c4fd0}
 .cwi{width:20px;height:20px;display:block;margin:0 auto}.cwq{display:block;font-size:10px;font-weight:700;color:#d9363e;line-height:1.2}
 .cwcs{display:block;height:10px;margin-top:3px;line-height:10px}.cwc{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 1px;background:#f5b800}
-.cwc.of{background:#2563eb}.cwc.st{background:#f5b800}.cwc.q{background:#d9363e}.cwq{cursor:pointer}.cwtag{all:unset;cursor:pointer;display:inline-block;padding:2px 10px;border-radius:6px;font-weight:700;font-size:14px}.cwtag.rk{cursor:default;background:#ece6f8;color:#5a3f9a}.cwtag.wt{background:#dcecff;color:#1f5fa8}.cwtag.ev{background:#fff3c4;color:#7a5a00}.cwn{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff8dc;border:1px solid #f0dc8a;font-size:14px}.cwn.o{background:#eaf1ff;border-color:#b9d0fa}.cwn b{display:block}.cwn .cwx{all:unset;cursor:pointer;float:right;color:#8a94a6;font-size:16px;padding:0 4px}.cwadd{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;margin-top:8px;padding:0;border-radius:50%;font-size:28px;line-height:1;font-weight:800;background:#eaf1ff;color:#1f4fb0;border:2px solid #b9d0fa;text-align:center;cursor:pointer}.cwf{margin-top:8px;padding:10px;border-radius:12px;background:#f7f8fb;border:1px solid #d9dde6}.cwf input,.cwf textarea{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cbd2de;border-radius:8px;margin:4px 0;font-family:inherit}.cwf .cwtg{display:flex;gap:6px}.cwf .cwtg button{flex:1;padding:9px;border-radius:10px;font-weight:800;font-size:15px;border:2px solid #d9dde6;background:#fff;cursor:pointer}.cwf .cwtg button.on.y{background:#fff3c4;border-color:#f5b800}.cwf .cwtg button.on.b{background:#dbe8ff;border-color:#2563eb}
+.cwc.of{background:#2563eb}.cwc.st{background:#f5b800}.cwc.q{background:#d9363e}.cwq{cursor:pointer}.cwtag{all:unset;cursor:pointer;display:inline-block;padding:2px 10px;border-radius:6px;font-weight:700;font-size:14px}.cwtag.rk{cursor:default;background:#ece6f8;color:#5a3f9a}.cwtag.wt{background:#dcecff;color:#1f5fa8}.cwtag.ev{background:#fff3c4;color:#7a5a00}.cwn{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff8dc;border:1px solid #f0dc8a;font-size:14px}.cwn.o{background:#eaf1ff;border-color:#b9d0fa}.cwn b{display:block}.cwn .cwx{all:unset;cursor:pointer;float:right;color:#8a94a6;font-size:16px;padding:0 4px}.cwadd{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;margin-top:8px;padding:0;border-radius:8px;font-size:17px;line-height:1;font-weight:400;background:#fff;color:#6b7280;border:1px solid #d3d8e2;text-align:center;cursor:pointer}.cwadd:active{background:#f1f3f7}.cwfl{display:block;margin:4px 0;font-size:13px;color:#4b5563}.cwfl input{font-size:13px;padding:4px 0;border:0}.cwatt{display:block;margin:5px 0 0;font-size:13px}.cwatt a{color:#1f4fb0;font-weight:700;text-decoration:none;display:inline-block;padding:3px 9px;border-radius:7px;background:#eef3ff;margin:0 4px 3px 0}.cwf{margin-top:8px;padding:10px;border-radius:12px;background:#f7f8fb;border:1px solid #d9dde6}.cwf input,.cwf textarea{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cbd2de;border-radius:8px;margin:4px 0;font-family:inherit}.cwf .cwtg{display:flex;gap:6px}.cwf .cwtg button{flex:1;padding:9px;border-radius:10px;font-weight:800;font-size:15px;border:2px solid #d9dde6;background:#fff;cursor:pointer}.cwf .cwtg button.on.y{background:#fff3c4;border-color:#f5b800}.cwf .cwtg button.on.b{background:#dbe8ff;border-color:#2563eb}
 .cwdt{margin:10px 6px 0;font-size:14px}.cwdt div{margin:4px 0}
 .cwg.mo .cwd{min-height:54px;padding:4px 0}.cwg.mo .n{font-size:19px}.cwdw{font-size:12px;text-align:center;color:#555;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
@@ -1754,7 +1754,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-128 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-129 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -2502,10 +2502,11 @@ function wkDetail_(ds) {
   (x.q || []).forEach(function (q) { rows.push('<div style="color:#b02a30"><button type="button" data-eq="1" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#fde4e4;color:#b02a30">地震</button> ' + esc(q.t) + ' <span class="muted">(押すと全国の地震情報)</span></div>'); });
   wkOfList_(ds).forEach(function (e) { rows.push('<div><button type="button" class="cwc of" data-go="o_sched" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#dbe8ff;color:#1f4fb0">役員</button> ' + esc(e.title || '') + (e.start ? ' <span class="muted">' + esc(e.start) + '</span>' : '') + '</div>'); });
   var adm = !!(WKC.d && WKC.d.admin), xb = function (id) { return adm && id ? '<button type="button" class="cwx" data-cnd="' + esc(id) + '" aria-label="この追加情報を消す">✕</button>' : ''; };
-  (x.on || []).forEach(function (e) { rows.push('<div class="cwn o">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + '<span class="muted" style="display:block;font-size:12px">役員だけに見えます</span></div>'); });
-  (x.ev || []).forEach(function (e) { rows.push(e.k === 'ad' ? '<div class="cwn">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + '</div>' : '<div><button type="button" data-go="' + (e.s === 'event' ? 'event' : 'flyer') + '" class="cwtag ev">イベント</button> ' + esc(e.t) + '</div>'); });
+  var att = function (e) { return (e.f && e.f.length) ? '<span class="cwatt">' + e.f.map(function (f) { return '<a href="' + esc(f.view) + '" data-ext="1">' + (f.img ? '🖼 ' : '📄 ') + esc(f.name || 'ファイル') + '</a>'; }).join('') + '</span>' : ''; };
+  (x.on || []).forEach(function (e) { rows.push('<div class="cwn o">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + att(e) + '<span class="muted" style="display:block;font-size:12px">役員だけに見えます</span></div>'); });
+  (x.ev || []).forEach(function (e) { rows.push(e.k === 'ad' ? '<div class="cwn">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + att(e) + '</div>' : '<div><button type="button" data-go="' + (e.s === 'event' ? 'event' : 'flyer') + '" class="cwtag ev">イベント</button> ' + esc(e.t) + '</div>'); });
   if (!(x.ev || []).length && !(x.on || []).length && !wkOfList_(ds).length) rows.push('<div class="muted">イベントはありません</div>');
-  if (adm) rows.push('<button type="button" class="cwadd" data-cna="' + ds + '" aria-label="この日に、予定・追加情報を書く">＋</button><div id="cwf"></div>');
+  if (adm) rows.push('<button type="button" class="cwadd" data-cna="' + ds + '" aria-label="この日に、予定・追加情報を書く">+</button><div id="cwf"></div>');
   return '<div class="cwdt"><b style="font-size:15px">' + wkFull_(ds) + '</b><div class="muted">年度は' + wkFy_(ds) + 'です</div>' + rows.join('') + '</div>';
 }
 function wkHtml_() {
@@ -2557,17 +2558,21 @@ function wkDraw_() {
 var WK_QUAKE_URL_ = 'https://www.jma.go.jp/bosai/map.html#contents=earthquake_map';   // 全国の地震情報(気象庁)
 function wkTagBind_(box) {
   Array.prototype.forEach.call(box.querySelectorAll('.cwdt [data-go]'), function (b) { b.onclick = function () { openTile(b.dataset.go); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('.cwdt a[data-ext]'), function (a) { a.onclick = function (ev) { ev.preventDefault(); openExternal(a.getAttribute('href')); }; });
   Array.prototype.forEach.call(box.querySelectorAll('.cwdt [data-eq]'), function (b) { b.onclick = function () { openExternal(WK_QUAKE_URL_); }; });
   Array.prototype.forEach.call(box.querySelectorAll('[data-cnd]'), function (b) { b.onclick = function () { if (!confirm('この追加情報を消しますか?')) return; api('cal_note_del', { id: b.dataset.cnd }).then(function () { wkHomeReload_(); toast('消しました'); }).catch(function (e) { toast(e.message || '消せませんでした', true); }); }; });
   var ad = box.querySelector('[data-cna]');
   if (ad) ad.onclick = function () {
     var ds = ad.dataset.cna, f = document.getElementById('cwf'), tg = '一般';
-    f.innerHTML = '<div class="cwf"><div class="cwtg"><button type="button" class="on y" data-t="一般">一般の会員に見せる(黄)</button><button type="button" data-t="役員">役員だけ(青)</button></div><input id="cwh" maxlength="40" placeholder="見出し(例: 夏祭り 準備のお知らせ)"><textarea id="cwb" rows="3" maxlength="1000" placeholder="追加情報(なくてもOK)"></textarea><button type="button" class="sbtn" id="cws" style="width:100%;min-height:48px;font-weight:800">書き込む</button></div>';
+    f.innerHTML = '<div class="cwf"><div class="cwtg"><button type="button" class="on y" data-t="一般">一般の会員に見せる(黄)</button><button type="button" data-t="役員">役員だけ(青)</button></div><input id="cwh" maxlength="40" placeholder="見出し(例: 夏祭り 準備のお知らせ)"><textarea id="cwb" rows="3" maxlength="1000" placeholder="追加情報(なくてもOK)"></textarea><label class="cwfl">PDF・写真を付ける(なくてもOK・3MBまで)<input type="file" id="cwfi" multiple accept="application/pdf,image/*"></label><button type="button" class="sbtn" id="cws" style="width:100%;min-height:48px;font-weight:800">書き込む</button></div>';
     ad.style.display = 'none';
     Array.prototype.forEach.call(f.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { tg = b.dataset.t; Array.prototype.forEach.call(f.querySelectorAll('[data-t]'), function (z) { z.className = z.dataset.t === tg ? 'on ' + (tg === '役員' ? 'b' : 'y') : ''; }); }; });
     document.getElementById('cws').onclick = function () {
-      var hd = document.getElementById('cwh').value.trim(), bd = document.getElementById('cwb').value.trim(); if (!hd && !bd) { toast('見出しか追加情報を入れてください', true); return; }
-      this.disabled = true; api('cal_note_add', { date: ds, target: tg, head: hd, body: bd }).then(function () { wkHomeReload_(); toast('書き込みました'); }).catch(function (e) { toast(e.message || '書き込めませんでした', true); });
+      var hd = document.getElementById('cwh').value.trim(), bd = document.getElementById('cwb').value.trim(), fl = Array.prototype.slice.call(document.getElementById('cwfi').files || [], 0, 3); if (!hd && !bd && !fl.length) { toast('見出し・追加情報・ファイルのどれかを入れてください', true); return; }
+      var sv = this; sv.disabled = true; if (fl.length) toast('ファイルを送っています…');
+      fl.reduce(function (pr, file) { return pr.then(function (acc) { return readFileData(file).then(function (d) { return api('a_sched_file', { name: file.name, data: d }); }).then(function (x) { acc.push(x); return acc; }); }); }, Promise.resolve([]))
+        .then(function (fs) { return api('cal_note_add', { date: ds, target: tg, head: hd, body: bd, files: fs }); })
+        .then(function () { wkHomeReload_(); toast('書き込みました'); }).catch(function (e) { sv.disabled = false; toast(e.message || '書き込めませんでした', true); });
     };
   };
 }
@@ -7714,6 +7719,13 @@ function numView() {
         return '<div class="nmr"><span>' + esc(a.label) + '</span><span>' + fmt(a) + '</span></div>';
       }).join('') + '</div>';
     }).join('');
+    var evc = (d.evnum || []).map(function (e) {
+      return '<div class="card"><h2>' + esc(e.event) + ' <span class="tg">' + e.year + '年 手で足せます</span></h2>' +
+        '<div class="nmr" style="font-size:12px"><span></span><span>自動 + 手動 = 合計</span></div>' + e.rows.map(function (r) {
+          return '<div class="nmr"><span>' + esc(r.label) + (r.hint ? '<br><span class="small">' + esc(r.hint) + '</span>' : '') + '</span><span>' + r.auto + ' + <input class="inp evn" inputmode="numeric" maxlength="5" style="width:64px;text-align:right" data-e="' + esc(e.event) + '" data-f="' + esc(r.f) + '" value="' + (r.man || '') + '" placeholder="0"> = <b>' + r.total + '</b>' + esc(r.unit) + '</span></div>';
+        }).join('') + '<div class="nmr"><span>お菓子の用意数</span><span><input class="inp evn" inputmode="numeric" maxlength="5" style="width:64px;text-align:right" data-e="' + esc(e.event) + '" data-f="お菓子用意数" value="' + esc(e.prepared) + '"> 個</span></div>' +
+        '<div style="margin:10px 0 0">' + sldHtml('data-evs="' + esc(e.event) + '"') + '</div></div>';
+    }).join('');
     var ed = NM.edit, glist = '<datalist id="nmg">' + d.groups.concat(['その他']).filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (g) { return '<option value="' + esc(g) + '">'; }).join('') + '</datalist>';
     var form = '<div class="card" id="nmf"><h2>' + (ed ? '手で入れた数字を直す' : '＋ 数字を手で追加') + '</h2>' + glist +
       '<label class="muted" for="nmgrp">区分(例: 会員・イベント・その他)</label><input class="inp" id="nmgrp" list="nmg" maxlength="20" value="' + esc(ed ? ed.group : '') + '" placeholder="区分">' +
@@ -7724,7 +7736,7 @@ function numView() {
     var man = '<div class="card"><h2>手で入れた数字 <span class="tg">' + d.year + '年</span></h2>' + (d.manual.length ? d.manual.map(function (m) {
       return '<div class="nmr"><span><b>' + esc(m.group) + '</b> ' + esc(m.label) + (m.note ? '<br><span class="small">' + esc(m.note) + '</span>' : '') + '</span><span><b>' + esc(m.value) + '</b> ' + esc(m.unit) + '<br><button type="button" class="bq" data-ne="' + esc(m.id) + '">直す</button> <button type="button" class="bq" data-nd="' + esc(m.id) + '">削除</button></span></div>';
     }).join('') : '<p class="muted" style="margin:0">まだありません。下の「＋ 数字を手で追加」から入れられます。</p>') + '</div>';
-    sub('数値管理', yb + '' + auto + man + form, 'officer');
+    sub('数値管理', yb + evc + auto + man + form, 'officer');
     Array.prototype.forEach.call(document.querySelectorAll('[data-ny]'), function (b) { b.onclick = function () { NM.year = +b.dataset.ny; NM.d = null; NM.edit = null; load(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('.nmin'), function (inp) {
       var sl = inp.closest('.nmr').nextElementSibling.querySelector('.sld');
@@ -7732,6 +7744,13 @@ function numView() {
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ne]'), function (b) { b.onclick = function () { NM.edit = d.manual.filter(function (m) { return m.id === b.dataset.ne; })[0]; draw(); var f = $('#nmf'); if (f) f.scrollIntoView({ behavior: 'smooth' }); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-nd]'), function (b) { b.onclick = function () { cf('この数字を削除します。よろしいですか?', function () { api('a_num_delete', { id: b.dataset.nd }).then(function () { toast('削除しました'); NM.d = null; load(); }).catch(function (e) { toast(e.message); }); }); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-evs]'), function (sl) {
+      var ev = sl.getAttribute('data-evs');
+      sldBind(sl, function () {
+        var vals = {}; Array.prototype.forEach.call(document.querySelectorAll('.evn[data-e="' + ev + '"]'), function (i) { vals[i.dataset.f] = i.value; });
+        return api('a_evnum_save', { event: ev, year: d.year, values: vals }).then(function () { NM.d = null; setTimeout(load, 900); });
+      });
+    });
     if ($('#nmcx')) $('#nmcx').onclick = function () { NM.edit = null; draw(); };
     sldBind($('#nmsv'), function () {
       return api('a_num_save', { id: ed ? ed.id : '', year: d.year, group: $('#nmgrp').value, label: $('#nmlb').value, value: $('#nmv').value, unit: $('#nmu').value, note: $('#nmn').value }).then(function () { NM.edit = null; NM.d = null; setTimeout(load, 900); });
