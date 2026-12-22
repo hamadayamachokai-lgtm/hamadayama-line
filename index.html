@@ -1756,7 +1756,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-136 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-137 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3231,7 +3231,7 @@ function appRowsHtml(apps, first) {
     return '<div class="mrow' + (i === 0 && first ? ' first' : '') + '" style="margin-top:8px"><div><div class="nm">' + (a.event ? '<span class="tg">' + esc(a.event) + '</span> ' : '') + a.units + '個 ／ ' + esc(a.guardian || a.people.join('、')) + (paper ? ' <span class="tg">紙の申込(引換券)</span>' : ' <span class="tg">' + esc(a.channel) + '</span>') + '</div>' +
       (a.kids && a.kids.length && a.guardian ? '<div class="ad">' + esc(a.kids.map(function (k) { return k.name + (k.grade ? '(' + k.grade + ')' : ''); }).join('、')) + '</div>' : '') +
       (a.note ? '<div class="ad">連絡事項: ' + esc(a.note) + '</div>' : '') +
-      (a.received ? (a.voucher ? '<div class="ad" style="color:#fff;background:#d9363e;border-radius:8px;padding:6px 10px;font-weight:800;font-size:16px">⚠ 引換券配布済 確認してください</div>' : '') + '<div class="ad" style="color:var(--bad);font-weight:700">受取済み ' + esc(a.receivedAt) + (a.byOther ? '(' + esc(a.via) + 'の申込で受取済み)' : '') + '</div>' : '') + '</div><div class="acts"><button class="sbtn ' + (a.received ? '' : 'ok') + '" data-id="' + esc(a.id) + '" data-r="' + (a.received ? 0 : 1) + '">' + (a.received ? '受取を取り消す' : '渡した(受取済みにする)') + '</button>' + (a.received ? '' : '<button class="sbtn" data-q="' + esc(a.id) + '">受付待ちへ</button>') + (!a.received && qrCat_() === 'engeikai' && a.channel !== '紙申込書' ? '<button class="sbtn" data-vo="' + esc(a.id) + '">紙の引換券を渡した</button>' : '') + (!a.received && qrCat_() === 'engeikai' ? '<button class="sbtn fill" data-cf="' + esc(a.id) + '">会員様画面で確認</button>' : '') + '<button class="sbtn" data-eu="' + esc(a.id) + '" data-u0="' + a.units + '">個数を直す</button></div></div>';
+      (a.received ? (a.voucher ? '<div class="ad" style="color:#fff;background:#d9363e;border-radius:8px;padding:6px 10px;font-weight:800;font-size:16px">⚠ 引換券配布済 確認してください</div>' : '') + '<div class="ad" style="color:var(--bad);font-weight:700">受取済み ' + esc(a.receivedAt) + (a.byOther ? '(' + esc(a.via) + 'の申込で受取済み)' : '') + '</div>' : '') + '</div><div class="acts">' + (a.byOther && a.voucher ? '<button class="sbtn ok" data-fo="' + esc(a.id) + '">そのまま受付済にする</button>' : '<button class="sbtn ' + (a.received ? '' : 'ok') + '" data-id="' + esc(a.id) + '" data-r="' + (a.received ? 0 : 1) + '">' + (a.received ? '受取を取り消す' : '渡した(受取済みにする)') + '</button>') + (a.received ? '' : '<button class="sbtn" data-q="' + esc(a.id) + '">受付待ちへ</button>') + (!a.received && qrCat_() === 'engeikai' && a.channel !== '紙申込書' ? '<button class="sbtn" data-vo="' + esc(a.id) + '">紙の引換券を渡した</button>' : '') + (!a.received && qrCat_() === 'engeikai' ? '<button class="sbtn fill" data-cf="' + esc(a.id) + '">会員様画面で確認</button>' : '') + '<button class="sbtn" data-eu="' + esc(a.id) + '" data-u0="' + a.units + '">個数を直す</button></div></div>';
   }).join('');
 }
 function euAsk_(id, u0, done) {   // 個数の手動修正
@@ -3242,6 +3242,11 @@ function euAsk_(id, u0, done) {   // 個数の手動修正
   });
 }
 function bindRecv(box, apps, how, redraw) {
+  Array.prototype.forEach.call(box.querySelectorAll('[data-fo]'), function (b) {
+    b.onclick = function () {
+      b.disabled = true; api('o_receive', { id: b.dataset.fo, received: true, how: '受付画面', force: true }).then(function (x) { apps.forEach(function (a) { if (a.id === x.id) { a.received = true; a.receivedAt = x.receivedAt; a.byOther = false; a.voucher = false; } }); redraw(); toast('受付済にしました'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    };
+  });
   Array.prototype.forEach.call(box.querySelectorAll('[data-vo]'), function (b) {
     b.onclick = function () {
       cf('紙の引換券をお渡しします(紙の申込書の方)。この申込は「引換券配布済」になります。よろしいですか?', function () {
@@ -3331,27 +3336,46 @@ function cfWatch_(item, after) {
   }, 2000);
 }
 /** お客様用の手書き画面(大きい)。送信すると、役員の画面に出る */
-function hwPad_(onDone) {
-  var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;padding:16px;box-sizing:border-box;gap:10px';
-  el.innerHTML = '<div style="font-size:clamp(24px,5vw,40px);font-weight:900;text-align:center">お名前か、ご住所を<br>書いてください</div><canvas id="hwc" width="900" height="500" style="flex:1;min-height:0;width:100%;border:4px solid #e8830c;border-radius:18px;background:#fff;touch-action:none"></canvas>' +
-    '<div style="display:flex;gap:10px"><button class="btn" id="hwx" style="flex:1;font-size:24px;background:#6b7280;color:#fff">消す</button><button class="btn" id="hwn" style="flex:1;font-size:24px;background:#bbb;color:#fff">やめる</button><button class="btn" id="hwg" style="flex:2;font-size:28px;background:#e8830c;color:#fff">送信</button></div>';
-  document.body.appendChild(el);
-  var cv = $('#hwc', el), cx = cv.getContext('2d'), down = false, drew = false;
-  function fit() { var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 1.5); cv.height = Math.round(r.height * 1.5); clr(); }
-  function clr() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.lineWidth = 9; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111'; drew = false; }
-  fit();
+/** 手書き用の共通部品: 書く・一つもどる・全部消す。書いている間は後ろの画面を動かさない */
+function padInit_(cv, lw) {
+  var cx = cv.getContext('2d'), strokes = [], cur = null;
+  function base() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.lineWidth = lw; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111'; }
+  function redraw() {
+    base();
+    strokes.forEach(function (st) { cx.beginPath(); cx.moveTo(st[0][0], st[0][1]); cx.lineTo(st[0][0] + 0.1, st[0][1] + 0.1); for (var i = 1; i < st.length; i++) cx.lineTo(st[i][0], st[i][1]); cx.stroke(); });
+  }
   function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
-  cv.onpointerdown = function (e) { e.preventDefault(); down = true; drew = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } var q = pt(e); cx.beginPath(); cx.moveTo(q[0], q[1]); cx.lineTo(q[0] + 0.1, q[1] + 0.1); cx.stroke(); };
-  cv.onpointermove = function (e) { if (!down) return; e.preventDefault(); var q = pt(e); cx.lineTo(q[0], q[1]); cx.stroke(); };
-  cv.onpointerup = cv.onpointercancel = function () { down = false; };
-  $('#hwx', el).onclick = clr; $('#hwn', el).onclick = function () { el.remove(); };
+  cv.style.touchAction = 'none';
+  cv.onpointerdown = function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } cur = [pt(e)]; strokes.push(cur); redraw(); };
+  cv.onpointermove = function (e) { if (!cur) return; e.preventDefault(); var q = pt(e); cur.push(q); var a = cur[cur.length - 2]; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(q[0], q[1]); cx.stroke(); };
+  cv.onpointerup = cv.onpointercancel = function () { cur = null; };
+  ['touchstart', 'touchmove'].forEach(function (n) { cv.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  base();
+  return { redraw: redraw, drew: function () { return strokes.length > 0; }, clear: function () { strokes = []; cur = null; redraw(); }, undo: function () { strokes.pop(); cur = null; redraw(); } };
+}
+/** 手書きの画面を出している間、後ろの画面が動かないようにする。戻り値を呼ぶと元に戻る */
+function padLock_(el) {
+  var h = document.documentElement, b = document.body, o1 = h.style.overflow, o2 = b.style.overflow, o3 = h.style.overscrollBehavior;
+  h.style.overflow = 'hidden'; b.style.overflow = 'hidden'; h.style.overscrollBehavior = 'none';
+  el.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  return function () { h.style.overflow = o1; b.style.overflow = o2; h.style.overscrollBehavior = o3; };
+}
+function hwPad_(onDone) {
+  var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:clamp(18px,3.4vw,28px);font-weight:900">お名前か、ご住所を書いてください</div><button class="sbtn" id="hwn">やめる</button></div><canvas id="hwc" width="900" height="500" style="flex:1;min-height:0;width:100%;border:3px solid #e8830c;border-radius:14px;background:#fff;touch-action:none"></canvas>' +
+    '<div style="display:flex;gap:8px"><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto">送信</button></div>';
+  document.body.appendChild(el);
+  var unlock = padLock_(el), cv = $('#hwc', el), pad;
+  function close() { unlock(); el.remove(); }
+  var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 1.5); cv.height = Math.round(r.height * 1.5); pad = padInit_(cv, 9);
+  $('#hwu', el).onclick = pad.undo; $('#hwx', el).onclick = pad.clear; $('#hwn', el).onclick = close;
   $('#hwg', el).onclick = function () {
-    if (!drew) return toast('先に、書いてください');
+    if (!pad.drew()) return toast('先に、書いてください');
     var b = $('#hwg', el); b.disabled = true; b.textContent = '送っています…';
     var sm = document.createElement('canvas'), sc = Math.min(1, 720 / cv.width); sm.width = Math.round(cv.width * sc); sm.height = Math.round(cv.height * sc);
     var c2 = sm.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, sm.width, sm.height); c2.drawImage(cv, 0, 0, sm.width, sm.height);
     var data = sm.toDataURL('image/jpeg', 0.55);
-    api('o_hw_send', { data: data }).then(function () { el.remove(); onDone(true); }).catch(function (e) { b.disabled = false; b.textContent = '送信'; toast(e.message); });
+    api('o_hw_send', { data: data }).then(function () { close(); onDone(true); }).catch(function (e) { b.disabled = false; b.textContent = '送信'; toast(e.message); });
   };
 }
 /** 役員の画面: お客様が書いたものと、候補を出す(数秒ごとに見に行く) */
@@ -4128,23 +4152,19 @@ function recvListView() {
 }
 /** 手書きパッド: 指やApple Pencilで書く → 文字にして渡す(iPhoneの手書きキーボードを出せなくても使える) */
 function handPad_(onText) {
-  var el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.innerHTML = '<div class="box"><h3>手書きで入れる</h3><canvas id="hpc" width="640" height="300" style="width:100%;height:auto;aspect-ratio:640/300;border:2px solid #999;border-radius:12px;background:#fff;touch-action:none"></canvas><p class="muted" id="hpm" style="margin:6px 0">名前を書いてください(1〜数文字でも読めます)</p>' +
-    '<div class="inrow"><button class="sbtn" id="hpx">消す</button><button class="sbtn" id="hpn">やめる</button><button class="sbtn fill" id="hpg">読み取る</button></div></div>';
+  var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#f4f6f8;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px" id="hpm">手書きで入れる(名前や住所を書く)</b><button class="sbtn" id="hpn">やめる</button></div><canvas id="hpc" width="900" height="500" style="flex:1;min-height:0;width:100%;border:2px solid #999;border-radius:12px;background:#fff;touch-action:none"></canvas>' +
+    '<div style="display:flex;gap:8px"><button class="sbtn" id="hpu">一つもどる</button><button class="sbtn" id="hpx">全部消す</button><button class="sbtn fill" id="hpg" style="margin-left:auto">読み取る</button></div>';
   document.body.appendChild(el);
-  var cv = $('#hpc', el), cx = cv.getContext('2d'), down = false, drew = false;
-  function clr() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.lineWidth = 7; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111'; drew = false; }
-  clr();
-  function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
-  cv.onpointerdown = function (e) { e.preventDefault(); down = true; drew = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } var q = pt(e); cx.beginPath(); cx.moveTo(q[0], q[1]); cx.lineTo(q[0] + 0.1, q[1] + 0.1); cx.stroke(); };
-  cv.onpointermove = function (e) { if (!down) return; e.preventDefault(); var q = pt(e); cx.lineTo(q[0], q[1]); cx.stroke(); };
-  cv.onpointerup = cv.onpointercancel = function () { down = false; };
-  $('#hpx', el).onclick = clr; $('#hpn', el).onclick = function () { el.remove(); };
+  var unlock = padLock_(el), cv = $('#hpc', el), pad;
+  function close() { unlock(); el.remove(); }
+  var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 1.5); cv.height = Math.round(r.height * 1.5); pad = padInit_(cv, 8);
+  $('#hpu', el).onclick = pad.undo; $('#hpx', el).onclick = pad.clear; $('#hpn', el).onclick = close;
   $('#hpg', el).onclick = function () {
-    if (!drew) return toast('先に、書いてください');
+    if (!pad.drew()) return toast('先に、書いてください');
     var b = $('#hpg', el); b.disabled = true; $('#hpm', el).textContent = '読み取っています…';
-    api('o_hand_ocr', { data: cv.toDataURL('image/png') }).then(function (r) {
-      el.remove(); if (!r.text) return toast('読み取れませんでした。もう少し大きく書いてください'); onText(r.text);
+    api('o_hand_ocr', { data: cv.toDataURL('image/png') }).then(function (r2) {
+      close(); if (!r2.text) return toast('読み取れませんでした。もう少し大きく書いてください'); onText(r2.text);
     }).catch(function (e) { b.disabled = false; $('#hpm', el).textContent = e.message; });
   };
 }
