@@ -892,6 +892,7 @@ body.hxs #hnav .pl,body.hxs #hnav .pe{display:none}
 .hc label{font-size:18px}.hc .small{font-size:15px}.hc .rdel{font-size:15px;min-height:40px;padding:4px 14px}
 .hrate .hrs{margin-top:8px;min-height:60px;font-size:22px;letter-spacing:2px}
 .smb{display:flex;gap:8px}.smb .btn{flex:1;font-size:16px;padding:14px 6px}.card.smi{display:flex;flex-direction:column;align-items:stretch;gap:6px}.card.smi .smt{font-size:17px}.card.smi .smr{display:flex;align-items:center;justify-content:space-between;gap:10px}.card.smi.glow{border:2px solid #d9363e;background:#fff3f3;animation:smglow 1.4s ease-in-out infinite}@keyframes smglow{0%,100%{box-shadow:0 0 0 0 rgba(217,54,62,0)}50%{box-shadow:0 0 14px 3px rgba(217,54,62,.55)}}.smf{margin-top:2px;font-size:12.5px;padding-left:8px;padding-right:6px;width:100%;max-width:100%;box-sizing:border-box}.card.smi .sws{flex:none}
+body.hw2{padding-right:46vw!important}body.hw2 #hwbox{position:fixed;top:0;right:0;bottom:0;width:46vw;z-index:60;overflow:auto;background:#fffaf2;border-left:4px solid #e8830c;padding:10px;box-sizing:border-box}body.hw2 #hwbox .card{margin:0!important}
 </style>
 <style id="ctcss">.ctw{position:relative;margin:0 0 10px;border-radius:12px;overflow:hidden}.ctbg{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:800;color:#fff;font-size:15px;padding:0 18px;opacity:0;transition:opacity .15s}.ctbg.l{left:0;background:#64748b}.ctbg.r{right:0;background:#d9534f}.ctw.mr .ctbg.l,.ctw.ml .ctbg.r{opacity:1}
 .ctc{position:relative;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 1px 3px rgba(16,24,40,.08)}.ctc.hid{opacity:.55}
@@ -1739,7 +1740,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-147 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-148 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3371,9 +3372,14 @@ function padLock_(el) {
   el.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
   return function () { h.style.overflow = o1; b.style.overflow = o2; h.style.overscrollBehavior = o3; };
 }
+function hwSmall_(cv) {
+  var sm = document.createElement('canvas'), sc = Math.min(1, 720 / cv.width); sm.width = Math.round(cv.width * sc); sm.height = Math.round(cv.height * sc);
+  var c2 = sm.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, sm.width, sm.height); c2.drawImage(cv, 0, 0, sm.width, sm.height);
+  return sm.toDataURL('image/jpeg', 0.5);
+}
 function hwPad_(onDone) {
   var d0 = document.createElement('div'); d0.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box';
-  d0.innerHTML = '<div style="font-size:clamp(24px,5vw,40px);font-weight:900">あなたは何丁目ですか</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(560px,100%)">' + ['1丁目', '2丁目', '3丁目', '4丁目'].map(function (d) { return '<button class="sbtn fill" data-hd="' + d + '" style="font-size:clamp(24px,5vw,38px);padding:22px 0">' + d + '</button>'; }).join('') + '</div><button class="sbtn" id="hdx" style="font-size:18px">わからない・その他</button><button class="sbtn" id="hdn">やめる</button>';
+  d0.innerHTML = '<div style="font-size:clamp(24px,5vw,40px);font-weight:900">あなたは何丁目ですか</div><div style="display:flex;gap:10px;width:min(900px,100%)">' + ['1丁目', '2丁目', '3丁目', '4丁目', '永福町'].map(function (d) { return '<button class="sbtn fill" data-hd="' + d + '" style="flex:1;min-width:0;font-size:clamp(16px,4vw,32px);padding:22px 0">' + d + '</button>'; }).join('') + '</div><button class="sbtn" id="hdx" style="font-size:18px">わからない・その他</button><button class="sbtn" id="hdn">やめる</button>';
   document.body.appendChild(d0);
   Array.prototype.forEach.call(d0.querySelectorAll('[data-hd]'), function (b) { b.onclick = function () { d0.remove(); hwPadGo_(onDone, b.dataset.hd); }; });
   $('#hdx', d0).onclick = function () { d0.remove(); hwPadGo_(onDone, ''); };
@@ -3381,49 +3387,83 @@ function hwPad_(onDone) {
 }
 function hwPadGo_(onDone, dist) {
   var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
-  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:clamp(18px,3.4vw,28px);font-weight:900">お名前か、ご住所を書いてください</div><button class="sbtn" id="hwn">やめる</button></div><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><canvas id="hwc" style="border:3px solid #e8830c;border-radius:14px;background:#fff;touch-action:none"></canvas></div>' +
-    '<div style="display:flex;gap:8px"><button class="sbtn" id="hwd" style="background:#e3eefb"></button><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto">送信</button></div>';
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:clamp(18px,3.4vw,28px);font-weight:900">お名前か、ご住所を書いてください <span style="font-size:.7em;color:#a8681f">(' + esc(dist || '全体') + ')</span></div><button class="sbtn" id="hwn">やめる</button></div><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><canvas id="hwc" style="border:3px solid #e8830c;border-radius:14px;background:#fff;touch-action:none"></canvas></div>' +
+    '<div style="display:flex;gap:8px;align-items:center"><span style="font-weight:800;white-space:nowrap">読み取り</span><input id="hwt" style="flex:1;min-width:0;font-size:clamp(18px,3.6vw,28px);padding:8px 10px;border:2px solid #e8830c;border-radius:10px;touch-action:auto" placeholder="ここに文字が出ます。キーボードで直せます" autocomplete="off" aria-label="読み取った文字"><button class="sbtn" id="hwr">読み取る</button></div>' +
+    '<div style="display:flex;gap:8px"><button class="sbtn" id="hwd" style="background:#e3eefb"></button><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto;font-size:clamp(18px,3.6vw,28px);padding-left:26px;padding-right:26px">検索</button></div>';
   document.body.appendChild(el);
-  var unlock = padLock_(el), cv = $('#hwc', el), pad;
-  function close() { unlock(); el.remove(); }
+  var unlock = padLock_(el), cv = $('#hwc', el), pad, tm = 0, pt = 0, tt = 0, base = -1, over = false, ti = $('#hwt', el);
+  function close() { over = true; clearInterval(tm); clearTimeout(pt); clearTimeout(tt); unlock(); el.remove(); }
   padFit_(cv); pad = padInit_(cv, 9);
-  hwDirBtn_($('#hwd', el), function () { padFit_(cv); pad.clear(); }); $('#hwu', el).onclick = pad.undo; $('#hwx', el).onclick = pad.clear; $('#hwn', el).onclick = close;
-  $('#hwg', el).onclick = function () {
-    if (!pad.drew()) return toast('先に、書いてください');
-    var b = $('#hwg', el); b.disabled = true; b.textContent = '送っています…';
-    var sm = document.createElement('canvas'), sc = Math.min(1, 720 / cv.width); sm.width = Math.round(cv.width * sc); sm.height = Math.round(cv.height * sc);
-    var c2 = sm.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, sm.width, sm.height); c2.drawImage(cv, 0, 0, sm.width, sm.height);
-    var data = sm.toDataURL('image/jpeg', 0.55);
-    el.innerHTML = '<div style="margin:auto;text-align:center"><div class="hwspin" style="width:90px;height:90px;border:10px solid #eadfcb;border-top-color:#e8830c;border-radius:50%;margin:0 auto;animation:hwsp 1s linear infinite"></div><div style="font-size:clamp(24px,5vw,40px);font-weight:900;margin-top:22px;color:#a8681f">さがしています…</div></div><style>@keyframes hwsp{to{transform:rotate(360deg)}}</style>';
-    api('o_hw_send', { data: data, dist: dist, vertical: hwVert_(), event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼' }).then(function (r) { close(); onDone(true, r && r.item); }).catch(function (e) { close(); toast(e.message); });
-  };
+  api('o_hw_live', { reset: true, dist: dist, by: 'c' }).catch(function () { /* 無視 */ });
+  var pushImg = function () { if (over) return; api('o_hw_live', { img: pad.drew() ? hwSmall_(cv) : '', by: 'c' }).catch(function () { /* 無視 */ }); };
+  cv.addEventListener('pointerup', function () { clearTimeout(pt); pt = setTimeout(pushImg, 1200); });
+  ti.addEventListener('input', function () { clearTimeout(tt); tt = setTimeout(function () { if (!over) api('o_hw_live', { text: ti.value, by: 'c' }).catch(function () { /* 無視 */ }); }, 700); });
+  hwDirBtn_($('#hwd', el), function () { padFit_(cv); pad.clear(); pushImg(); }); $('#hwu', el).onclick = function () { pad.undo(); pushImg(); }; $('#hwx', el).onclick = function () { pad.clear(); pushImg(); }; $('#hwn', el).onclick = function () { api('o_hw_live', { clear: true }).catch(function () { /* 無視 */ }); close(); };
+  function ocr() {
+    if (!pad.drew()) return Promise.resolve();
+    var b = $('#hwr', el); b.disabled = true; b.textContent = '読んでいます…';
+    return api('o_hw_send', { data: hwSmall_(cv), ocrOnly: true, dist: dist, vertical: hwVert_() }).then(function (r) { ti.value = (r && r.text) || ''; }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; b.textContent = '読み取る'; });
+  }
+  $('#hwr', el).onclick = ocr;
+  function search() {
+    if (!ti.value.trim() && !pad.drew()) return toast('書くか、文字を入れてください');
+    var b = $('#hwg', el); b.disabled = true;
+    (ti.value.trim() ? Promise.resolve() : ocr()).then(function () {
+      var txt = ti.value.trim(); if (!txt) { b.disabled = false; return toast('文字が読み取れませんでした。文字を入れてください'); }
+      var h = el.innerHTML; over = true;
+      el.innerHTML = '<div style="margin:auto;text-align:center"><div class="hwspin" style="width:90px;height:90px;border:10px solid #eadfcb;border-top-color:#e8830c;border-radius:50%;margin:0 auto;animation:hwsp 1s linear infinite"></div><div style="font-size:clamp(24px,5vw,40px);font-weight:900;margin-top:22px;color:#a8681f">さがしています…</div></div><style>@keyframes hwsp{to{transform:rotate(360deg)}}</style>';
+      api('o_hw_send', { text: txt, dist: dist, event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼', by: 'c' }).then(function (r) { close(); onDone(true, r && r.item); }).catch(function (e) { close(); toast(e.message); });
+    });
+  }
+  $('#hwg', el).onclick = search;
+  function poll() {
+    if (over) return;
+    api('o_hw_live_get', { seq: 0 }).then(function (r) {
+      var L = r && r.live; if (over || !L) return;
+      if (base < 0) base = L.item ? L.item.seq : 0;
+      if (L.item && L.item.seq > base && L.by === 'o') { close(); onDone(true, L.item); return; }
+      if (L.by === 'o' && document.activeElement !== ti && ti.value !== L.text) ti.value = L.text || '';
+    }).catch(function () { /* 次回 */ });
+  }
+  tm = setInterval(poll, 2000);
 }
-/** 役員の画面: お客様が書いたものと、候補を出す(数秒ごとに見に行く) */
+/** 役員の画面: 会員様が書いているものを、そのまま見る。文字も直せる。こちらから検索もできる(数秒ごとに見に行く) */
 function hwWatch_(onOpen) {
-  var seq = 0, tm = 0, cur = null;
+  var seq = 0, tm = 0, cur = null, dist = '';
+  function build() {
+    var box = $('#hwbox'); if (!box) return false;
+    if ($('#hwlv', box)) return true;
+    box.innerHTML = '<div id="hwlv" class="card" style="border:3px solid #e8830c;margin:0 0 10px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;color:#e8830c">会員様が書いています <span id="hwdi" style="font-size:.8em"></span></b><button class="sbtn" id="hw2">' + (lsGet_('hmtHw2') === '1' ? '1画面' : '2分割') + '</button><button class="sbtn" id="hwclr">消す</button></div>' +
+      '<img id="hwim" alt="手書き" style="width:100%;max-height:260px;object-fit:contain;border:1px solid #ddd;border-radius:10px;margin:6px 0;background:#fff;display:none"><div id="hwem" class="mut" style="padding:10px 0">会員様が書くと、ここに出ます。文字を打って、検索もできます。</div>' +
+      '<div class="inrow"><input id="hwt" placeholder="読み取った文字(直せます・打てます)" aria-label="読み取った文字" autocomplete="off"><button class="sbtn fill" id="hwre">会員様に候補を出す</button></div><div style="margin-top:6px"><button class="sbtn" id="hwme">この文字で、自分で検索</button></div></div>';
+    $('#hwclr').onclick = function () { api('o_hw_live', { clear: true }).catch(function () { /* 無視 */ }); api('o_hw_clear').catch(function () { /* 無視 */ }); cur = null; $('#hwim').style.display = 'none'; $('#hwem').style.display = ''; $('#hwt').value = ''; };
+    var tt = 0; $('#hwt').addEventListener('input', function () { clearTimeout(tt); tt = setTimeout(function () { api('o_hw_live', { text: $('#hwt').value, by: 'o' }).catch(function () { /* 無視 */ }); }, 700); });
+    $('#hwre').onclick = function () { var x = $('#hwt').value.trim(); if (!x) return toast('文字を入れてください'); var b = $('#hwre'); b.disabled = true; api('o_hw_send', { text: x, dist: dist, event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼', by: 'o' }).then(function () { toast('会員様の画面に、候補を出しました'); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; }); };
+    $('#hwme').onclick = function () { var x = $('#hwt').value.trim(); if (!x) return toast('文字を入れてください'); onOpen({ name: x }); };
+    $('#hw2').onclick = function () { lsSet_('hmtHw2', lsGet_('hmtHw2') === '1' ? '0' : '1'); $('#hw2').textContent = lsGet_('hmtHw2') === '1' ? '1画面' : '2分割'; side(); draw(); };
+    return true;
+  }
+  function side() { document.body.classList.toggle('hw2', lsGet_('hmtHw2') === '1' && !!$('#hwbox')); }
   function draw() {
-    var box = $('#hwbox'); if (!box) return clearInterval(tm);
-    if (!cur) { box.innerHTML = ''; return; }
-    box.innerHTML = '<div class="card" style="border:3px solid #e8830c;margin:0 0 10px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;color:#e8830c">お客様が書きました ' + esc(fmtMd(cur.at)) + '</b><button class="sbtn" id="hwclr">消す</button></div>' +
-      '<img src="' + esc(cur.img) + '" alt="手書き" style="width:100%;max-height:200px;object-fit:contain;border:1px solid #ddd;border-radius:10px;margin:6px 0;background:#fff">' +
-      '<div class="inrow"><input id="hwt" value="' + esc(cur.text || '') + '" placeholder="読み取った文字(直せます)" aria-label="読み取った文字"><button class="sbtn" id="hwre">候補を出す</button></div><div id="hwc">' + candHtml(cur.cands) + '</div></div>';
-    $('#hwclr').onclick = function () { api('o_hw_clear').catch(function () { /* 無視 */ }); cur = null; draw(); };
-    $('#hwre').onclick = function () { api('o_hw_find', { text: $('#hwt').value }).then(function (r) { cur.cands = r.cands; cur.text = $('#hwt').value; $('#hwc').innerHTML = candHtml(r.cands); bindC(); }).catch(function (e) { toast(e.message); }); };
-    bindC();
-  }
-  function candHtml(c) {
-    return c && c.length ? c.map(function (x, i) { return '<div class="mrow' + (i === 0 ? ' first' : '') + '" style="margin-top:6px"><div><div class="nm">' + esc(x.name) + ' 様 <span class="tg">' + esc(x.status) + '</span></div><div class="ad">' + esc([x.district, x.group && x.group + '班', x.address].filter(Boolean).join(' ・ ')) + '</div></div><div class="acts"><button class="sbtn fill" data-hq="' + i + '">この方ですか?</button><button class="sbtn" data-ho="' + i + '">検索で開く</button></div></div>'; }).join('') : '<p class="muted" style="margin:6px 0 0">候補が見つかりません。読み取りの文字を直して「候補を出す」を押すか、画像を見て検索してください。</p>';
-  }
-  function bindC() {
-    var box = $('#hwbox'); if (!box || !cur) return;
-    Array.prototype.forEach.call(box.querySelectorAll('[data-hq]'), function (b) { b.onclick = function () { var x = cur.cands[+b.dataset.hq]; whoAsk_(x.name, x.memberNo); }; });
-    Array.prototype.forEach.call(box.querySelectorAll('[data-ho]'), function (b) { b.onclick = function () { var x = cur.cands[+b.dataset.ho]; onOpen(x); }; });
+    if (!$('#hwbox')) { document.body.classList.remove('hw2'); return clearInterval(tm); }
+    var two = lsGet_('hmtHw2') === '1', has = cur && (cur.img || cur.text);
+    var box = $('#hwbox'); if (!two && !has) { box.innerHTML = ''; return; }
+    build(); side();
+    if (cur) {
+      $('#hwdi').textContent = cur.dist ? '(' + cur.dist + ')' : ''; dist = cur.dist || '';
+      if (cur.img) { $('#hwim').src = cur.img; $('#hwim').style.display = ''; $('#hwem').style.display = 'none'; } else { $('#hwim').style.display = 'none'; $('#hwem').style.display = ''; }
+      var ti = $('#hwt'); if (document.activeElement !== ti && ti.value !== (cur.text || '')) ti.value = cur.text || '';
+    }
   }
   function tick() {
-    if (!$('#hwbox')) return clearInterval(tm);
-    api('o_hw_get', { seq: seq }).then(function (r) { if (r.same || !r.item) { if (!r.item && cur) { cur = null; draw(); } return; } cur = r.item; seq = r.item.seq; draw(); toast('お客様が手書きしました'); }).catch(function () { /* 次回 */ });
+    if (!$('#hwbox')) { document.body.classList.remove('hw2'); return clearInterval(tm); }
+    api('o_hw_live_get', { seq: seq }).then(function (r) {
+      if (r.same) return;
+      if (!r.live) { if (cur) { cur = null; draw(); } return; }
+      var first = !cur; cur = r.live; seq = r.live.seq; draw(); if (first && cur.img) toast('会員様が書いています');
+    }).catch(function () { /* 次回 */ });
   }
-  clearInterval(tm); tm = setInterval(tick, 3000); tick();
+  clearInterval(tm); tm = setInterval(tick, 2000); draw(); tick();
 }
 function cfMemberView() {
   setView('<div id="cfm" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;background:#fff8ee"><div id="cfb" style="width:100%"></div><button class="sbtn" id="cfback" style="margin-top:36px;opacity:.55">役員の画面にもどる</button></div>');
@@ -4567,12 +4607,13 @@ function deskView() {
     if (!it && DK.off !== 0) { DK.off = 0; it = DK.items[0]; cur = true; }
     if (now) {
       if (!it) now.innerHTML = '<div style="text-align:center;padding:12vh 16px"><div style="font-size:clamp(32px,6vw,64px);font-weight:800;color:#8a94a3">お待ちの方はいません</div><div style="margin-top:12px;font-size:clamp(16px,2.4vw,24px)" class="muted">本日 受取 ' + DK.done + '件</div></div>';
-      else now.innerHTML = '<div style="text-align:center;padding:1vh 8px;display:flex;flex-direction:column;min-height:72vh;justify-content:center"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="sbtn" id="dprev"' + (DK.off <= -Math.min(5, DK.recent.length) ? ' disabled' : '') + ' style="font-size:20px;padding:6px 18px">◀</button><div style="flex:1;font-weight:800;color:' + (cur ? '#1a7f4b' : '#d9363e') + '">' + (cur ? 'いまの方' : DK.off > 0 ? '次の方(' + DK.off + '人先)' : '前の方(' + (-DK.off) + '人前・受取済)') + '</div><button class="sbtn" id="dnextb"' + (DK.off >= Math.min(5, DK.items.length - 1) ? ' disabled' : '') + ' style="font-size:20px;padding:6px 18px">▶</button></div><div><span class="tg" style="font-size:clamp(14px,2vw,22px)">' + esc(it.event) + '</span> <span class="tg" style="font-size:clamp(14px,2vw,22px)">' + (it.channel === '紙申込書' ? '紙の申込(引換券)' : esc(it.channel)) + '</span></div>' +
+      else now.innerHTML = '<div style="text-align:center;padding:1vh 8px;display:flex;flex-direction:column;min-height:72vh;justify-content:center"><div><span class="tg" style="font-size:clamp(14px,2vw,22px)">' + esc(it.event) + '</span> <span class="tg" style="font-size:clamp(14px,2vw,22px)">' + (it.channel === '紙申込書' ? '紙の申込(引換券)' : esc(it.channel)) + '</span></div>' +
         '<div class="muted" style="font-size:clamp(18px,3vw,30px);margin-top:2vh">申込者</div><div style="font-size:clamp(48px,11vw,150px);font-weight:900;line-height:1.1;word-break:break-all">' + esc(it.name) + ' 様</div>' +
         '<div class="muted" style="font-size:clamp(18px,3vw,30px);margin-top:3vh">個数</div><div style="font-size:clamp(96px,26vw,300px);font-weight:900;line-height:1;color:#1a7f4b">' + it.units + '<span style="font-size:.3em">個</span></div>' +
         (it.people.length ? '<div class="muted" style="font-size:clamp(14px,2.4vw,24px);margin-top:10px">' + esc(it.people.join('、')) + '</div>' : '') + (it.note ? '<div class="small" style="margin-top:6px">連絡事項: ' + esc(it.note) + '</div>' : '') +
         (cur ? '<button class="btn" id="ddone" style="margin:4vh auto 0;width:100%;max-width:900px;font-size:clamp(28px,6vw,64px);padding:clamp(18px,4vw,44px);background:#1a7f4b;color:#fff">受取済(次の方へ)</button>' +
-        '<div class="inrow" style="justify-content:center;margin-top:14px"><button class="sbtn" id="dlater">後にする</button><button class="sbtn" id="dcancel" style="color:var(--bad);border-color:var(--bad)">取り消す</button></div>' : '<div class="inrow" style="justify-content:center;margin-top:4vh"><button class="btn" id="dhome" style="font-size:clamp(20px,4vw,36px);padding:16px 28px">いまの方にもどる</button></div>') + '</div>';
+        '<div class="inrow" style="justify-content:center;margin-top:14px"><button class="sbtn" id="dlater">後にする</button><button class="sbtn" id="dcancel" style="color:var(--bad);border-color:var(--bad)">取り消す</button></div>' : '') +
+        '<div style="display:flex;gap:8px;margin-top:4vh"><button class="sbtn" id="dprev"' + (DK.off <= -Math.min(5, DK.recent.length) ? ' disabled' : '') + ' style="flex:1;font-size:clamp(16px,3vw,26px);padding:14px 4px">◀ 前の方</button><button class="sbtn' + (cur ? ' fill' : '') + '" id="dhome" style="flex:1.4;font-size:clamp(16px,3vw,26px);padding:14px 4px">現在お渡し中の方' + (cur ? '' : '<br><small>' + (DK.off > 0 ? '次の方(' + DK.off + '人先)を表示中' : '前の方(' + (-DK.off) + '人前・受取済)を表示中') + '</small>') + '</button><button class="sbtn" id="dnextb"' + (DK.off >= Math.min(5, DK.items.length - 1) ? ' disabled' : '') + ' style="flex:1;font-size:clamp(16px,3vw,26px);padding:14px 4px">次の方 ▶</button></div></div>';
       if ($('#dprev')) $('#dprev').onclick = function () { DK.off--; draw(); };
       if ($('#dnextb')) $('#dnextb').onclick = function () { DK.off++; draw(); };
       if ($('#dhome')) $('#dhome').onclick = function () { DK.off = 0; draw(); };
