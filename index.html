@@ -1506,6 +1506,18 @@ function hardRefresh() {
   toast('最新の画面を取りに行っています…');
   Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () { return null; }); })).then(function () { location.reload(); }, function () { location.reload(); });
 }
+/** 端末に残っている「控え(キャッシュ)」を消して、最初から読み直す。並び順・お気に入り・ログインは残す */
+function clearCache_() {
+  if (!confirm('この端末の「控え(キャッシュ)」を消して、読み直します。\n(並び順とお気に入りは、そのまま残ります)\nよろしいですか?')) return;
+  var keep = { hmtFav: 1, hmtNav: 1, hmtNavCol: 1, hmtNavOrd: 1 };
+  try { var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.forEach(function (k) { if (!keep[k] && !/^(liff|LIFF|line)/i.test(k)) localStorage.removeItem(k); }); } catch (e) { /* 消せなくても続ける */ }
+  try { sessionStorage.clear(); } catch (e) { /* 続ける */ }
+  var jobs = [];
+  try { if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) { /* 続ける */ }
+  try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) { /* 続ける */ }
+  toast('控えを消しています…');
+  Promise.all(jobs).catch(function () { /* 続ける */ }).then(function () { hardRefresh(); });
+}
 function lastScr_() { var l = S.lastH || ''; if (!l) { try { l = localStorage.getItem('hmtLast') || ''; } catch (e) { l = ''; } } return /^[A-Za-z0-9_\-\/%]+$/.test(l) ? l : ''; }
 /** イベント日〜1週間、「掲示板・口コミ」ボタンを光らせる。いちど開いたら(その期間は)止める */
 function kcSeen(v) { try { if (v === undefined) return localStorage.getItem('kc_seen') || ''; localStorage.setItem('kc_seen', v); } catch (e) { return ''; } return ''; }
@@ -1740,7 +1752,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-151 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-152 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button> <button type="button" id="hcc" class="sbtn" style="min-height:40px;padding:6px 14px">キャッシュをクリア</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -1756,6 +1768,7 @@ function homeView() {
   memoDraw_();
   memoShow_(!!S.memoOpen);   // 役員のメモ帳: 浮かぶアイコンの📝を押すと開き、✕で閉じる
   var hr = $('#hrfr'); if (hr) hr.onclick = hardRefresh;
+  var hcc = $('#hcc'); if (hcc) hcc.onclick = clearCache_;
   var tq = $('#tgq'), tx = $('#tgx'), tsr = $('#tsrow'), tgm0 = $('#tgm'), gsx = document.querySelector('.sec.gsec');
   if (gsx && tsr) { gsx.insertAdjacentElement('afterend', tsr); tsr.insertAdjacentElement('afterend', tgm0); }   // 検索の欄は、「みんなのメニュー」の見出しのすぐ下に出す
   var tgb = $('#tgb'); if (tgb) tgb.onclick = function () { var off = !lsGet_('hmtSrOff', false); if (off) { tq.value = ''; tgFilter(); tq.blur(); tgHero(false); } lsSet_('hmtSrOff', off); tsr.style.display = off ? 'none' : ''; tgb.textContent = SECTION.common + ' ' + (off ? '▸' : '▾'); };
