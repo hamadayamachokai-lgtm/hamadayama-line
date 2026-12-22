@@ -1739,7 +1739,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-146 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-147 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3372,6 +3372,14 @@ function padLock_(el) {
   return function () { h.style.overflow = o1; b.style.overflow = o2; h.style.overscrollBehavior = o3; };
 }
 function hwPad_(onDone) {
+  var d0 = document.createElement('div'); d0.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box';
+  d0.innerHTML = '<div style="font-size:clamp(24px,5vw,40px);font-weight:900">あなたは何丁目ですか</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(560px,100%)">' + ['1丁目', '2丁目', '3丁目', '4丁目'].map(function (d) { return '<button class="sbtn fill" data-hd="' + d + '" style="font-size:clamp(24px,5vw,38px);padding:22px 0">' + d + '</button>'; }).join('') + '</div><button class="sbtn" id="hdx" style="font-size:18px">わからない・その他</button><button class="sbtn" id="hdn">やめる</button>';
+  document.body.appendChild(d0);
+  Array.prototype.forEach.call(d0.querySelectorAll('[data-hd]'), function (b) { b.onclick = function () { d0.remove(); hwPadGo_(onDone, b.dataset.hd); }; });
+  $('#hdx', d0).onclick = function () { d0.remove(); hwPadGo_(onDone, ''); };
+  $('#hdn', d0).onclick = function () { d0.remove(); };
+}
+function hwPadGo_(onDone, dist) {
   var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
   el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:clamp(18px,3.4vw,28px);font-weight:900">お名前か、ご住所を書いてください</div><button class="sbtn" id="hwn">やめる</button></div><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><canvas id="hwc" style="border:3px solid #e8830c;border-radius:14px;background:#fff;touch-action:none"></canvas></div>' +
     '<div style="display:flex;gap:8px"><button class="sbtn" id="hwd" style="background:#e3eefb"></button><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto">送信</button></div>';
@@ -3387,7 +3395,7 @@ function hwPad_(onDone) {
     var c2 = sm.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, sm.width, sm.height); c2.drawImage(cv, 0, 0, sm.width, sm.height);
     var data = sm.toDataURL('image/jpeg', 0.55);
     el.innerHTML = '<div style="margin:auto;text-align:center"><div class="hwspin" style="width:90px;height:90px;border:10px solid #eadfcb;border-top-color:#e8830c;border-radius:50%;margin:0 auto;animation:hwsp 1s linear infinite"></div><div style="font-size:clamp(24px,5vw,40px);font-weight:900;margin-top:22px;color:#a8681f">さがしています…</div></div><style>@keyframes hwsp{to{transform:rotate(360deg)}}</style>';
-    api('o_hw_send', { data: data, vertical: hwVert_(), event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼' }).then(function (r) { close(); onDone(true, r && r.item); }).catch(function (e) { close(); toast(e.message); });
+    api('o_hw_send', { data: data, dist: dist, vertical: hwVert_(), event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼' }).then(function (r) { close(); onDone(true, r && r.item); }).catch(function (e) { close(); toast(e.message); });
   };
 }
 /** 役員の画面: お客様が書いたものと、候補を出す(数秒ごとに見に行く) */
