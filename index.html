@@ -1739,7 +1739,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-141 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-142 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3336,6 +3336,12 @@ function cfWatch_(item, after) {
 }
 /** お客様用の手書き画面(大きい)。送信すると、役員の画面に出る */
 /** 手書き用の共通部品: 書く・一つもどる・全部消す。書いている間は後ろの画面を動かさない */
+function hwVert_() { return lsGet_('hmtHwV', false) === true; }
+/** 縦書き/横書きのスイッチ(この端末に覚えておく=ロック。はじめは横書き) */
+function hwDirBtn_(b) {
+  function paint() { b.textContent = (hwVert_() ? '縦書き' : '横書き') + ' 🔒'; }
+  paint(); b.onclick = function () { lsSet_('hmtHwV', !hwVert_()); paint(); };
+}
 function padInit_(cv, lw) {
   var cx = cv.getContext('2d'), strokes = [], cur = null;
   function base() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.lineWidth = lw; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111'; }
@@ -3362,19 +3368,19 @@ function padLock_(el) {
 function hwPad_(onDone) {
   var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
   el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:clamp(18px,3.4vw,28px);font-weight:900">お名前か、ご住所を書いてください</div><button class="sbtn" id="hwn">やめる</button></div><canvas id="hwc" width="900" height="500" style="flex:1;min-height:0;width:100%;border:3px solid #e8830c;border-radius:14px;background:#fff;touch-action:none"></canvas>' +
-    '<div style="display:flex;gap:8px"><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto">送信</button></div>';
+    '<div style="display:flex;gap:8px"><button class="sbtn" id="hwd" style="background:#e3eefb"></button><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto">送信</button></div>';
   document.body.appendChild(el);
   var unlock = padLock_(el), cv = $('#hwc', el), pad;
   function close() { unlock(); el.remove(); }
   var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 1.5); cv.height = Math.round(r.height * 1.5); pad = padInit_(cv, 9);
-  $('#hwu', el).onclick = pad.undo; $('#hwx', el).onclick = pad.clear; $('#hwn', el).onclick = close;
+  hwDirBtn_($('#hwd', el)); $('#hwu', el).onclick = pad.undo; $('#hwx', el).onclick = pad.clear; $('#hwn', el).onclick = close;
   $('#hwg', el).onclick = function () {
     if (!pad.drew()) return toast('先に、書いてください');
     var b = $('#hwg', el); b.disabled = true; b.textContent = '送っています…';
     var sm = document.createElement('canvas'), sc = Math.min(1, 720 / cv.width); sm.width = Math.round(cv.width * sc); sm.height = Math.round(cv.height * sc);
     var c2 = sm.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, sm.width, sm.height); c2.drawImage(cv, 0, 0, sm.width, sm.height);
     var data = sm.toDataURL('image/jpeg', 0.55);
-    api('o_hw_send', { data: data }).then(function () { close(); onDone(true); }).catch(function (e) { b.disabled = false; b.textContent = '送信'; toast(e.message); });
+    api('o_hw_send', { data: data, vertical: hwVert_() }).then(function () { close(); onDone(true); }).catch(function (e) { b.disabled = false; b.textContent = '送信'; toast(e.message); });
   };
 }
 /** 役員の画面: お客様が書いたものと、候補を出す(数秒ごとに見に行く) */
@@ -4153,16 +4159,16 @@ function recvListView() {
 function handPad_(onText) {
   var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#f4f6f8;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
   el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px" id="hpm">手書きで入れる(名前や住所を書く)</b><button class="sbtn" id="hpn">やめる</button></div><canvas id="hpc" width="900" height="500" style="flex:1;min-height:0;width:100%;border:2px solid #999;border-radius:12px;background:#fff;touch-action:none"></canvas>' +
-    '<div style="display:flex;gap:8px"><button class="sbtn" id="hpu">一つもどる</button><button class="sbtn" id="hpx">全部消す</button><button class="sbtn fill" id="hpg" style="margin-left:auto">読み取る</button></div>';
+    '<div style="display:flex;gap:8px"><button class="sbtn" id="hpd" style="background:#e3eefb"></button><button class="sbtn" id="hpu">一つもどる</button><button class="sbtn" id="hpx">全部消す</button><button class="sbtn fill" id="hpg" style="margin-left:auto">読み取る</button></div>';
   document.body.appendChild(el);
   var unlock = padLock_(el), cv = $('#hpc', el), pad;
   function close() { unlock(); el.remove(); }
   var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 1.5); cv.height = Math.round(r.height * 1.5); pad = padInit_(cv, 8);
-  $('#hpu', el).onclick = pad.undo; $('#hpx', el).onclick = pad.clear; $('#hpn', el).onclick = close;
+  hwDirBtn_($('#hpd', el)); $('#hpu', el).onclick = pad.undo; $('#hpx', el).onclick = pad.clear; $('#hpn', el).onclick = close;
   $('#hpg', el).onclick = function () {
     if (!pad.drew()) return toast('先に、書いてください');
     var b = $('#hpg', el); b.disabled = true; $('#hpm', el).textContent = '読み取っています…';
-    api('o_hand_ocr', { data: cv.toDataURL('image/png') }).then(function (r2) {
+    api('o_hand_ocr', { data: cv.toDataURL('image/png'), vertical: hwVert_() }).then(function (r2) {
       close(); if (!r2.text) return toast('読み取れませんでした。もう少し大きく書いてください'); onText(r2.text);
     }).catch(function (e) { b.disabled = false; $('#hpm', el).textContent = e.message; });
   };
@@ -4196,7 +4202,7 @@ function disListView() {
 }
 function searchView() {
   var ev = qrCat_() === 'engeikai' ? '演芸会' : '祭礼', col = qrColor_(ev === '演芸会' ? 'engeikai' : 'matsuri');
-  sub('QR 検索(' + ev + ')', '<div class="card"><div class="inrow"><input id="fq" lang="ja" autocomplete="off" enterkeyhint="search" style="font-size:20px" placeholder="お名前・住所・会員番号" aria-label="検索"><button class="sbtn" id="fhand" aria-label="手書き" style="font-size:20px">✍</button><button class="sbtn fill" id="fok" style="background:' + col + ';border-color:' + col + '">探す</button></div>' +
+  sub('QR 検索(' + ev + ')', '<div class="card"><div id="fdist" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px"></div><div class="inrow"><input id="fq" lang="ja" autocomplete="off" enterkeyhint="search" style="font-size:20px" placeholder="お名前・住所・会員番号" aria-label="検索"><button class="sbtn" id="fhand" aria-label="手書き" style="font-size:20px">✍</button><button class="sbtn fill" id="fok" style="background:' + col + ';border-color:' + col + '">探す</button></div>' +
     (ev === '演芸会' ? '<button class="sbtn" id="fcm" style="margin-top:8px;width:100%">会員様の画面にする(この端末を渡す)</button>' : '') + '</div><div id="hwbox"></div><div id="fres"></div>', 'o_scan');
   var JOINB = '<button class="sbtn fill" data-join="1" style="margin-top:8px">入会する</button>';
   function stBadge(g) { return g.member ? '<span class="tg">会員</span> <span class="tg"' + (g.nopay ? ' style="background:#d9363e;color:#fff"' : '') + '>' + esc(g.status || '') + '</span>' + (g.nopay ? ' <span class="tg" style="background:#d9363e;color:#fff">町会費 未徴収</span>' : '') : '<span class="tg">非会員</span>'; }
@@ -4207,12 +4213,17 @@ function searchView() {
       return api('o_quick_app', { memberNo: g.memberNo, event: ev, units: n }).then(function () { toast(g.memberName + ' 様 ' + n + '個を申込にして、受付待ちに入れました'); go1(); });
     }).catch(function (e) { toast(e.message); });
   }
-  var seq = 0;
+  var seq = 0, DS_ = ['1丁目', '2丁目', '3丁目', '4丁目', '永福町'];
+  function distTags() {
+    var cur = lsGet_('hmtQDist', ''), el = $('#fdist'); if (!el) return;
+    el.innerHTML = [''].concat(DS_).map(function (x) { var on = cur === x; return '<button type="button" class="sbtn' + (on ? ' fill' : '') + '" data-dd="' + esc(x) + '" style="font-size:12px;padding:3px 10px;min-height:0;border-radius:999px">' + (x || '全体') + '</button>'; }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-dd]'), function (b) { b.onclick = function () { lsSet_('hmtQDist', b.dataset.dd); distTags(); go1(true); }; });
+  }
   function go1(quiet) {
     var q = $('#fq').value.trim(); if (!q) { seq++; $('#fres').innerHTML = ''; return quiet === true ? 0 : toast('探したい言葉を入れてください'); }
     var my = ++seq;
     if (!$('#fres').innerHTML) $('#fres').innerHTML = '<div class="card"><div class="skel" style="height:80px"></div></div>';
-    api('o_find', { event: ev, q: q }).then(function (d) {
+    api('o_find', { event: ev, q: q, dist: lsGet_('hmtQDist', '') }).then(function (d) {
       if (my !== seq || !$('#fres')) return;
       var all = [], gs = d.results;
       $('#fres').innerHTML = gs.length ? gs.map(function (g, i) {
@@ -4232,7 +4243,7 @@ function searchView() {
       Array.prototype.forEach.call($('#fres').querySelectorAll('[data-qf]'), function (b) { b.onclick = function () { var g = gs[+b.dataset.qf]; cf(g.memberName + ' 様の町会費を領収しましたか?(在籍中・納入済みにして、申込へ進みます)', function () { api('o_fee_collect', { memberNo: g.memberNo }).then(function () { return askUnits(g); }).catch(function (e) { toast(e.message); }); }, '領収した'); }; });
     }).catch(function (e) { $('#fres').innerHTML = '<div class="card scanres warn"><b>探せませんでした</b><p>' + esc(e.message) + '</p></div>'; });
   }
-  var lt = 0;
+  var lt = 0; distTags();
   $('#fok').onclick = function () { go1(); }; $('#fq').onkeydown = function (e) { if (e.key === 'Enter') { clearTimeout(lt); go1(); } };
   $('#fq').oninput = function () { clearTimeout(lt); lt = setTimeout(function () { if ($('#fq')) go1(true); }, 350); };   // 打つだけで探す(空白で区切ると、すべてを含む方: 例「浜田山3 田中」)
   $('#fhand').onclick = function () { handPad_(function (t) { var f = $('#fq'); f.value = (f.value ? f.value.replace(/\s+$/, '') + ' ' : '') + t; go1(true); }); };
