@@ -1071,7 +1071,7 @@ function lgEls_() {
   }
 }
 function lgStart_(action) {
-  var w = LG_WRITE_.test(action), q = LG_QUIET_.test(action) || (/^(o_|a_)/.test(action) && !w) || /^board_/.test(action) || /^#(board|tips|mystery)/.test(location.hash || '') || /^(game_|cube_|atama_|hundred_|draw_|mys_|mystery_|room_|rm_)/.test(action), t = { w: w, q: q, tm: 0 }; if (q) return t;   // つぶやき・GAMEは、ゲージを出さない
+  var w = LG_WRITE_.test(action), q = LG_QUIET_.test(action) || ((/^(o_|a_)/.test(action) || /^#(o_|a_|q_)/.test(location.hash || '')) && !w) || /^board_/.test(action) || /^#(board|tips|mystery)/.test(location.hash || '') || /^(game_|cube_|atama_|hundred_|draw_|mys_|mystery_|room_|rm_)/.test(action), t = { w: w, q: q, tm: 0 }; if (q) return t;   // つぶやき・GAMEは、ゲージを出さない
 
   lgEls_(); LG.n++; if (w) LG.w++;
   clearTimeout(LG.fade); LG.bar.style.transition = 'width .4s ease,opacity .2s'; LG.bar.style.opacity = '1';
@@ -1739,7 +1739,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-143 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-144 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -3338,9 +3338,15 @@ function cfWatch_(item, after) {
 /** 手書き用の共通部品: 書く・一つもどる・全部消す。書いている間は後ろの画面を動かさない */
 function hwVert_() { return lsGet_('hmtHwV', false) === true; }
 /** 縦書き/横書きのスイッチ(この端末に覚えておく=ロック。はじめは横書き) */
-function hwDirBtn_(b) {
+function hwDirBtn_(b, cb) {
   function paint() { b.textContent = (hwVert_() ? '縦書き' : '横書き') + ' 🔒'; }
-  paint(); b.onclick = function () { lsSet_('hmtHwV', !hwVert_()); paint(); };
+  paint(); b.onclick = function () { lsSet_('hmtHwV', !hwVert_()); paint(); if (cb) cb(); };
+}
+/** 書く枠の形: 横書きは横長、縦書きは縦長(まわりの空きに合わせる)。形が変わるときは、書いたものは消えます */
+function padFit_(cv) {
+  var r = cv.parentNode.getBoundingClientRect(), w = r.width, h = r.height, cw, ch;
+  if (hwVert_()) { ch = h; cw = Math.min(w, h * 0.5); } else { cw = w; ch = Math.min(h, w * 0.5); }
+  cv.style.width = Math.round(cw) + 'px'; cv.style.height = Math.round(ch) + 'px'; cv.width = Math.round(cw * 1.5); cv.height = Math.round(ch * 1.5);
 }
 function padInit_(cv, lw) {
   var cx = cv.getContext('2d'), strokes = [], cur = null;
@@ -3367,13 +3373,13 @@ function padLock_(el) {
 }
 function hwPad_(onDone) {
   var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#fff8ee;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
-  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:clamp(18px,3.4vw,28px);font-weight:900">お名前か、ご住所を書いてください</div><button class="sbtn" id="hwn">やめる</button></div><canvas id="hwc" width="900" height="500" style="flex:1;min-height:0;width:100%;border:3px solid #e8830c;border-radius:14px;background:#fff;touch-action:none"></canvas>' +
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:clamp(18px,3.4vw,28px);font-weight:900">お名前か、ご住所を書いてください</div><button class="sbtn" id="hwn">やめる</button></div><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><canvas id="hwc" style="border:3px solid #e8830c;border-radius:14px;background:#fff;touch-action:none"></canvas></div>' +
     '<div style="display:flex;gap:8px"><button class="sbtn" id="hwd" style="background:#e3eefb"></button><button class="sbtn" id="hwu">一つもどる</button><button class="sbtn" id="hwx">全部消す</button><button class="sbtn fill" id="hwg" style="margin-left:auto">送信</button></div>';
   document.body.appendChild(el);
   var unlock = padLock_(el), cv = $('#hwc', el), pad;
   function close() { unlock(); el.remove(); }
-  var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 1.5); cv.height = Math.round(r.height * 1.5); pad = padInit_(cv, 9);
-  hwDirBtn_($('#hwd', el)); $('#hwu', el).onclick = pad.undo; $('#hwx', el).onclick = pad.clear; $('#hwn', el).onclick = close;
+  padFit_(cv); pad = padInit_(cv, 9);
+  hwDirBtn_($('#hwd', el), function () { padFit_(cv); pad.clear(); }); $('#hwu', el).onclick = pad.undo; $('#hwx', el).onclick = pad.clear; $('#hwn', el).onclick = close;
   $('#hwg', el).onclick = function () {
     if (!pad.drew()) return toast('先に、書いてください');
     var b = $('#hwg', el); b.disabled = true; b.textContent = '送っています…';
@@ -3820,8 +3826,8 @@ function feeScanDraw() {
   var gb = 'background:#e9ecf0;border-radius:18px;padding:6px 10px;display:flex;gap:6px;align-items:center;', sb = 'flex:none;font-size:12px;padding:0 8px;height:32px;min-height:0;line-height:30px;margin:0;cursor:pointer;white-space:nowrap;border-radius:12px;', sl = 'height:32px;min-height:0;padding:0 8px;font-size:14px;border-radius:12px;box-sizing:border-box;';
   var y0 = Number(FS.d && FS.d.year) || new Date().getFullYear(), YS = [y0 + 1, y0, y0 - 1, y0 - 2, y0 - 3]; if (FS.year && YS.indexOf(Number(FS.year)) < 0) YS.push(Number(FS.year));
   sub('スキャン読み込み', '<div style="' + gb + 'margin:0 0 8px"><select id="fs_dist" class="inp" aria-label="丁目を指定" style="flex:1;min-width:0;' + sl + '"><option value="">丁目を指定(全体)</option>' + DS.map(function (x) { return '<option' + (FS.dist === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select><select id="fs_year" class="inp" aria-label="回収年を指定" style="flex:1;min-width:0;' + sl + '">' + YS.map(function (y) { return '<option value="' + y + '"' + (String(FS.year) === String(y) ? ' selected' : '') + '>' + y + '年 回収</option>'; }).join('') + '</select></div>' +
-    '<div style="' + gb + 'margin:0 0 10px"><label class="sbtn" style="' + sb + '">📷 写真判定<input type="file" id="fs_f" accept="image/*" capture="environment" style="display:none"></label><button type="button" class="sbtn" id="fs_live" style="' + sb + '">🎥 連続スキャン</button>' +
-    '<input id="fs_q" class="inp" type="search" lang="ja" autocomplete="off" placeholder="🔍 名前・住所" aria-label="名前・住所・会員番号で探す" style="flex:1;min-width:0;' + sl + '"><button type="button" class="sbtn" id="fs_hand" aria-label="手書き" style="flex:none;font-size:16px;padding:0 7px;height:32px;min-height:0;margin:0;border-radius:12px">✍️</button><button type="button" class="sbtn" id="fs_plus" aria-label="会員追加" style="flex:none;font-size:16px;padding:0 9px;height:32px;min-height:0;margin:0;border-radius:12px">＋</button></div>' +
+    '<div style="' + gb + 'margin:0 0 8px"><label class="sbtn" style="' + sb + '">📷 写真判定<input type="file" id="fs_f" accept="image/*" capture="environment" style="display:none"></label><button type="button" class="sbtn" id="fs_live" style="' + sb + '">🎥 連続スキャン</button><span style="flex:1"></span><button type="button" class="sbtn" id="fs_hand" aria-label="手書き" style="flex:none;font-size:16px;padding:0 9px;height:32px;min-height:0;margin:0;border-radius:12px">✍️</button><button type="button" class="sbtn" id="fs_plus" aria-label="会員追加" style="flex:none;font-size:16px;padding:0 10px;height:32px;min-height:0;margin:0;border-radius:12px">＋</button></div>' +
+    '<div style="' + gb + 'margin:0 0 10px"><span style="flex:none;font-size:16px">🔍</span><input id="fs_q" class="inp" type="search" lang="ja" autocomplete="off" placeholder="名前・住所・会員番号" aria-label="名前・住所・会員番号で探す" style="flex:1;min-width:0;' + sl + '"></div>' +
     '<div id="fs_livebox"></div>' +
     '<div id="fs_yb" style="background:#fff3c4;border-radius:18px;padding:10px 12px;margin:0 0 10px"><b style="font-size:14px">読み取り結果</b><div class="small" id="fs_st" style="margin:4px 0">' + (FS.img ? '写真を取り込みました(格納書類にできます)。' : '写真判定・連続スキャン・検索の結果が、ここに出ます。') + '</div>' +
     '<textarea id="fs_t" rows="2" class="inp" aria-label="読み取った文字(直すと候補も変わります)" style="width:100%;box-sizing:border-box;font-size:14px;border-radius:12px' + (FS.text ? '' : ';display:none') + '" placeholder="読み取った文字(直せます)">' + esc(FS.text) + '</textarea><div id="fs_r"></div><div id="fs_qr"></div></div>' +
@@ -4160,13 +4166,13 @@ function recvListView() {
 /** 手書きパッド: 指やApple Pencilで書く → 文字にして渡す(iPhoneの手書きキーボードを出せなくても使える) */
 function handPad_(onText) {
   var el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:120;background:#f4f6f8;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px;touch-action:none;overscroll-behavior:none';
-  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px" id="hpm">手書きで入れる(名前や住所を書く)</b><button class="sbtn" id="hpn">やめる</button></div><canvas id="hpc" width="900" height="500" style="flex:1;min-height:0;width:100%;border:2px solid #999;border-radius:12px;background:#fff;touch-action:none"></canvas>' +
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px" id="hpm">手書きで入れる(名前や住所を書く)</b><button class="sbtn" id="hpn">やめる</button></div><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><canvas id="hpc" style="border:2px solid #999;border-radius:12px;background:#fff;touch-action:none"></canvas></div>' +
     '<div style="display:flex;gap:8px"><button class="sbtn" id="hpd" style="background:#e3eefb"></button><button class="sbtn" id="hpu">一つもどる</button><button class="sbtn" id="hpx">全部消す</button><button class="sbtn fill" id="hpg" style="margin-left:auto">読み取る</button></div>';
   document.body.appendChild(el);
   var unlock = padLock_(el), cv = $('#hpc', el), pad;
   function close() { unlock(); el.remove(); }
-  var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 1.5); cv.height = Math.round(r.height * 1.5); pad = padInit_(cv, 8);
-  hwDirBtn_($('#hpd', el)); $('#hpu', el).onclick = pad.undo; $('#hpx', el).onclick = pad.clear; $('#hpn', el).onclick = close;
+  padFit_(cv); pad = padInit_(cv, 8);
+  hwDirBtn_($('#hpd', el), function () { padFit_(cv); pad.clear(); }); $('#hpu', el).onclick = pad.undo; $('#hpx', el).onclick = pad.clear; $('#hpn', el).onclick = close;
   $('#hpg', el).onclick = function () {
     if (!pad.drew()) return toast('先に、書いてください');
     var b = $('#hpg', el); b.disabled = true; $('#hpm', el).textContent = '読み取っています…';
