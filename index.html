@@ -1901,7 +1901,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-176</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-178</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3140,13 +3140,12 @@ function circBuild_(d) {
     var ds = []; d.circs.forEach(function (c) { if (ds.indexOf(c.district) < 0) ds.push(c.district); });
     var n = d.circs.filter(function (c) { return c.gift; }).length, mo = d.months || {};
     sub('回覧元', '<div class="card"><h2>商品券</h2><div class="big">' + n + '<small style="font-size:18px"> / ' + d.circs.length + '人</small></div><p class="muted" style="margin:4px 0 0"><span class="dot2 on" style="width:14px;height:14px;vertical-align:-2px"></span> が商品券あり、<span class="dot2 off" style="width:14px;height:14px;vertical-align:-2px"></span> がなしです</p></div>' +
-      '<div style="margin:0 0 10px"><button class="sbtn" id="clog" type="button" style="min-height:48px;font-size:17px;background:var(--navy);border-color:var(--navy);color:#fff">📜 変更履歴(今月・先月)</button></div>' +
       '<div class="chips" id="cmon" role="group" aria-label="月"><button data-m="cur" aria-pressed="true">今月' + (mo.cur ? '(' + mo.cur + '月)' : '') + '</button><button data-m="prev" aria-pressed="false">先月' + (mo.prev ? '(' + mo.prev + '月末)' : '') + '</button></div>' +
       '<div class="chips one" id="cchips" role="group" aria-label="丁目(続けて押すと、複数選べます)"><button data-d="" aria-pressed="true">全体</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="false">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px"><input id="cq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 会員名から検索(例: 田中)" aria-label="会員名から検索" style="flex:1;min-width:0;font-size:17px;padding:10px;box-sizing:border-box;border:2px solid var(--line);border-radius:10px"></div>' +
       '<div style="margin-bottom:12px"><button class="sbtn" id="cnear" type="button">📍現在地から検索</button> <button class="sbtn" id="cvs" type="button" aria-expanded="false">⚙ 表示ボタン設定 ▾</button> <button class="sbtn" id="cclr" type="button" style="display:none">しぼり込みをやめる</button>' +
       '<div id="cvsp" class="card" style="display:none;margin:8px 0 0"><div class="muted" style="margin:0 0 6px">表示したいものに、チェックを入れてください(次回からも、この設定です)</div>' + CV_ITEMS.map(function (x) { return '<label style="display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px"><input type="checkbox" data-cv="' + x[0] + '" style="width:22px;height:22px"' + (cvOn_(x[0]) ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') + '<button class="sbtn" id="cvr" type="button" style="margin-top:6px">ぜんぶ表示にもどす</button></div></div>' +
-      '<div class="muted" id="cinfo" style="margin:0 2px 8px" role="status"></div><div id="clist"></div>', 'officer');
+      '<div style="display:flex;align-items:center;gap:8px;margin:0 2px 8px"><div class="muted" id="cinfo" style="flex:1;min-width:0" role="status"></div><button type="button" id="clog" style="all:unset;box-sizing:border-box;flex:none;cursor:pointer;white-space:nowrap;padding:5px 12px;border-radius:999px;background:#e5e7eb;color:#4b5563;font-size:13px;font-weight:700">今月変更履歴</button></div><div id="clist"></div>', 'officer');
     $('#cvs').onclick = function () { var p = $('#cvsp'), o = p.style.display === 'none'; p.style.display = o ? '' : 'none'; this.setAttribute('aria-expanded', o ? 'true' : 'false'); };
     Array.prototype.forEach.call(document.querySelectorAll('#cvsp [data-cv]'), function (k) { k.onchange = function () { cvSet_(k.dataset.cv, k.checked); drawCirc(); }; });
     $('#cvr').onclick = function () { try { localStorage.removeItem('hmt_circ_view'); } catch (e) { /* 無視 */ } Array.prototype.forEach.call(document.querySelectorAll('#cvsp [data-cv]'), function (k) { k.checked = true; }); drawCirc(); };
@@ -3207,7 +3206,7 @@ function drawCirc() {
     info.push('現在地から近い順に ' + rows.length + '人' + (C.near.pending ? '(場所をまだ調べ終えていない回覧元が' + C.near.pending + '人います。少し待って、もう一度押してください)' : ''));
   }
   info.unshift(prev ? '先月末の時点の回覧元です(そのあとに交代した班は、交代の日付を付けています)' : '今月の回覧元です');
-  $('#cinfo').textContent = info.join(' / '); $('#cclr').style.display = (C.find || C.near) ? '' : 'none';
+  $('#cinfo').textContent = info.join(' / '); var cl0 = $('#clog'); if (cl0) cl0.textContent = prev ? '先月変更履歴' : '今月変更履歴'; $('#cclr').style.display = (C.find || C.near) ? '' : 'none';
   $('#clist').innerHTML = rows.length ? rows.map(function (c, i) {
     var who = prev ? c.past : { name: c.name, address: c.address, map: c.map, no: c.no };
     var note = prev ? c.past.note : (c.prevHead ? '前回の回覧元: ' + c.prevHead + (c.swapDate ? '(' + c.swapDate.replace(/-/g, '/') + ' 交代)' : '') : '');
@@ -6339,7 +6338,7 @@ function reportDraw() {
   RP.draft = RP.draft || {};
   var sb = (d.subs || {})[sd], done = sb && !sb.dirty, noLb = rep ? 'やってない' : 'やらない';
   var yl = rep ? reiwaY(d.year - 2019) + ' 事業報告' : reiwaY(d.year - 2018) + ' 事業計画書(案)';
-  var ph = rep ? 'ここに内容を自由に記載してください　例）○回' : 'ここに内容を自由に記載してください　例）○月 ○回';
+  var ph = rep ? 'ここに内容を自由に記載してください（任意）　例）○回　延べ○人' : 'ここに内容を自由に記載してください（任意）　例）○月 ○回';
   var cardH = function (i) {
     var dr = RP.draft[i.id] || {}, ex = dr.ex !== undefined ? dr.ex : !!i.excluded, free = isFree(i);
     var val = dr.note !== undefined ? dr.note : (free ? i.content : (i.note || ''));
@@ -6351,7 +6350,7 @@ function reportDraw() {
   var h = (depts.length > 1 ? '<div class="card" style="padding:10px"><label style="display:block;font-weight:800;margin:0 0 4px">部を えらぶ</label><select id="rsdept" style="width:100%;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1.5px solid var(--line)">' + depts.map(function (k) { return '<option value="' + esc(k) + '"' + (k === sd ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></div>' : '') +
     '<div class="card"><div class="small" style="font-weight:800;margin:0 0 2px">' + (rep ? '①' : '②') + ' いまは ' + (rep ? '事業報告' : '事業計画書(案)') + '</div><h2 style="margin:0 0 6px;font-size:21px">' + esc(yl) + '<br><span style="font-size:17px">' + esc(sd) + '</span></h2>' +
     (done ? '<p style="margin:0 0 8px;font-weight:800;color:#0a7a3a">提出ずみです。ありがとうございました。(直して、もう一度送ることもできます)</p>' : '') +
-    '<p style="margin:0;font-size:16px;line-height:1.7">' + (rep ? 'やったことを、下の枠に自由に書いてください。<br>やっていないものは「やってない」を押します。' : '来年度の計画です。報告をもとに、案を入れてあります。直したり、「やらない」にしたりして、送信してください。') + '</p></div>' +
+    '<p style="margin:0;font-size:16px;line-height:1.7">' + (rep ? '枠の中に、管理者がわかるものは記載しました。間違いがあれば、好きに修正してください。<br>やっていない場合は「やってない」ボタンを押してください(報告書に記載されなくなります)。' : '来年度の計画です。報告をもとに、案を入れてあります。直したり、「やらない」にしたりして、送信してください。') + '</p></div>' +
     (d.canEdit ? '' : '<div class="card"><p class="muted" style="margin:0">この年の分は、見るだけです。</p></div>') +
     '<div id="rsl">' + (entries.length ? entries.map(cardH).join('') : '<div class="card"><p class="muted" style="margin:0;font-size:16px">まだ、ありません。「＋ ' + (rep ? '報告' : '計画') + '内容を追加します」を押してください。</p></div>') + '</div>' +
     (d.canEdit ? '<div id="rsform"></div><button type="button" class="btn" id="rsadd" style="margin:4px 0 12px;font-size:19px;min-height:58px">＋ ' + (rep ? '報告' : '計画') + '内容を追加します</button>' +
