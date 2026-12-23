@@ -1899,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-171</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-172</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -8160,6 +8160,7 @@ function paperView() {
   function top(msg) {
     PP.cand = null; PP.sel = null; liveStop_();
     sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px"><b>申込書の「回覧元様名」(印刷された名前)だけ</b>を、<b>アップで</b>写してください。その名前から、どの班かを探し、班の方を選んで登録します。回覧元が交代していても、班の方の名前から班を探します。<br></p>' +
+      '<button type="button" class="btn" id="ppqr" style="display:block;width:100%;margin-bottom:8px">🔳 申込書のQRを読む(連続)</button><div id="ppqrbox" style="margin-bottom:8px"></div><div id="ppqrl"></div>' +
       '<button type="button" class="btn" id="pplive" style="display:block;width:100%">🎥 カメラで連続スキャン(ピントが合ったら自動)</button><div id="pplivebox" style="margin-top:8px"></div>' +
       '<label class="btn ghost" for="ppf" style="display:block;text-align:center;cursor:pointer;margin-top:8px">📷 写真を撮る・選ぶ(何枚でも)</label><input type="file" id="ppf" accept="image/*" multiple hidden>' +
       '<div id="ppst" class="small" style="margin-top:8px">' + (msg || (PP.done ? 'このあと、' + PP.done + '件 登録しました。つづけて、次の申込書をどうぞ。' : '')) + '</div></div>' +
@@ -8177,6 +8178,25 @@ function paperView() {
     }
     $('#pplive').onclick = function () { if (LV.on) { liveStop_(); PP.live = false; $('#pplivebox').innerHTML = ''; this.textContent = '🎥 カメラで連続スキャン(ピントが合ったら自動)'; return; } startLive(); };
     if (PP.live) startLive();
+    /* QRを連続で読む: 読むたびに、下に班が並ぶ。タップで、その班の登録へ */
+    function qrDraw() {
+      var l = $('#ppqrl'); if (!l) return;
+      l.innerHTML = (PP.qrl && PP.qrl.length) ? '<div class="small" style="margin:4px 0">読んだ班(タップで登録へ)</div>' + PP.qrl.map(function (c, i) { return '<button type="button" class="ppc" data-q="' + i + '" style="display:block;width:100%;text-align:left"><b>' + esc(c.district) + ' ' + esc(c.group) + '班</b> (回覧元: ' + esc(c.head || '不明') + ' さん)</button>'; }).join('') : '';
+      Array.prototype.forEach.call(l.querySelectorAll('[data-q]'), function (b) { b.onclick = function () { var c = PP.qrl[+b.dataset.q]; PP.qrl.splice(+b.dataset.q, 1); camStop(); PP.img = ''; PP.cand = [c]; PP.sel = c; pick(); }; });
+    }
+    PP.qrl = PP.qrl || []; qrDraw();
+    $('#ppqr').onclick = function () {
+      if (CAM) { camStop(); $('#ppqrbox').innerHTML = ''; return; }
+      liveStop_(); PP.live = false; $('#ppqrbox').innerHTML = '';
+      camScan({ host: $('#ppqrbox'), keep: true, onCode: function (code) {
+        api('a_paper_qr', { code: code }).then(function (r) {
+          var c = r.cands && r.cands[0]; if (!c) return;
+          if (PP.qrl.some(function (x) { return x.headNo === c.headNo; })) { toast('もう読んでいます: ' + c.group + '班'); return; }
+          PP.qrl.unshift(c); qrDraw(); toast('読みました: ' + c.district + ' ' + c.group + '班');
+          api('a_paper_scanlog', { text: 'QR', cands: [c] }).catch(function () { /* 無視 */ });
+        }).catch(function (e) { toast(e.message || 'QRを読めませんでした'); });
+      } });
+    };
     $('#ppqb').onclick = function () { var q = $('#ppq').value.trim(); if (!q) return; PP.img = ''; api('a_paper_find', { q: q }).then(function (r) { cands(r.cands, ''); }).catch(function (e) { toast(e.message); }); };
   }
   var VIA = { head: '回覧元', prev: '前任の回覧元', member: '班員(回覧元は交代?)', han: '班の表記', names: '申込者の名前から' };
