@@ -1062,7 +1062,7 @@ function maintShow_(msg) {
 /* ---- どの画面でも: 通信中は、上にゲージ。時間がかかるときは「読み込み中…」「送信中…」を出す ---- */
 var LG = { n: 0, w: 0, tm: 0, bar: null, pill: null, pr: 0, fade: 0 };
 var LG_WRITE_ = /(_post|_send|_reply|_save|_set|_update|_delete|_del|_add|_raise|_choose|_close|_ask|_pass|_mark|_apply|_submit|_create|_edit|_remove|_register|_push|_forward|_cancel|_confirm|_vote|_answer|_draw|_publish|_join|_request|_react|_checkin|_rate|_extend|_done|_complete|_upload|_rsvp|_entry|_enter)/;
-var LG_QUIET_ = /^(track|me|badges|mail_unseen)$|^o_(hw_|cf_|queue_list)/;
+var LG_QUIET_ = /^(track|me|badges|mail_unseen)$|^o_(hw_|cf_|queue_list|fee_scanlog)/;
 function lgEls_() {
   if (!LG.bar) {
     LG.bar = document.createElement('div'); LG.bar.id = 'lgbar'; LG.bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#34a574,#5bc795);z-index:99998;opacity:0;pointer-events:none;transition:width .4s ease,opacity .3s';
@@ -1898,7 +1898,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-163</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-164</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2539,7 +2539,7 @@ function wkCell_(ds, o) {
   return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + dt.getDate() + '</span>' + (!mo && w && w.icon ? wi(w.icon, 'cwi') : '') +
     (!mo && q ? '<span class="cwq" data-eq="1">' + esc(x.q[0].t.split(' ')[0]) + '</span>' : '') + '<span class="cwcs">' + dots + '</span></div>';
 }
-function wkOfList_(ds) { return (WKC.o && WKC.o[ds]) || []; }
+function wkOfList_(ds) { return (isOfficer() && WKC.o && WKC.o[ds]) || []; }
 function wkRe_(v) { return v >= 2019 ? '令和' + (v === 2019 ? '元' : v - 2018) + '年' : v + '年'; }
 function wkFull_(ds) {   // 2026年（令和8年）12月21日(月)です
   var d = wkDt_(ds); return d.getFullYear() + '年（' + wkRe_(d.getFullYear()) + '）' + (d.getMonth() + 1) + '月' + d.getDate() + '日(' + DOW[d.getDay()] + ')です';
@@ -2553,7 +2553,7 @@ function wkDetail_(ds) {
   wkOfList_(ds).forEach(function (e) { rows.push('<div><button type="button" class="cwc of" data-go="o_sched" style="all:unset;cursor:pointer;display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;background:#dbe8ff;color:#1f4fb0">役員</button> ' + esc(e.title || '') + (e.start ? ' <span class="muted">' + esc(e.start) + '</span>' : '') + '</div>'); });
   var adm = !!(WKC.d && WKC.d.admin), xb = function (id) { return adm && id ? '<button type="button" class="cwx" data-cnd="' + esc(id) + '" aria-label="この追加情報を消す">✕</button>' : ''; };
   var att = function (e) { return (e.f && e.f.length) ? '<span class="cwatt">' + e.f.map(function (f) { return '<a href="' + esc(f.view) + '" data-ext="1">' + (f.img ? '🖼 ' : '📄 ') + esc(f.name || 'ファイル') + '</a>'; }).join('') + '</span>' : ''; };
-  (x.on || []).forEach(function (e) { rows.push('<div class="cwn o">' + xb(e.id) + (e.tk ? '<span class="cwtag tk">タスク</span>' + (e.done ? ' <span class="cwtag dn">完了</span>' : '') + ' ' : '') + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + att(e) + '<span class="muted" style="display:block;font-size:12px">役員だけに見えます</span></div>'); });
+  (isOfficer() ? (x.on || []) : []).forEach(function (e) { rows.push('<div class="cwn o">' + xb(e.id) + (e.tk ? '<span class="cwtag tk">タスク</span>' + (e.done ? ' <span class="cwtag dn">完了</span>' : '') + ' ' : '') + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + att(e) + '<span class="muted" style="display:block;font-size:12px">役員だけに見えます</span></div>'); });
   (x.ev || []).forEach(function (e) { rows.push(e.k === 'tk' ? '<div><span class="cwtag tk">タスク</span>' + (e.done ? ' <span class="cwtag dn">完了</span>' : '') + ' ' + esc(e.t) + (e.b ? '<span class="muted" style="display:block;font-size:12.5px">' + esc(e.b) + '</span>' : '') + '</div>' : e.k === 'ad' ? '<div class="cwn">' + xb(e.id) + '<b>' + esc(e.t) + '</b>' + (e.b ? esc(e.b).replace(/\n/g, '<br>') : '') + att(e) + '</div>' : '<div><button type="button" data-go="' + (e.s === 'event' ? 'event' : 'flyer') + '" class="cwtag ev">イベント</button> ' + esc(e.t) + '</div>'); });
   if (!(x.ev || []).length && !(x.on || []).length && !wkOfList_(ds).length) rows.push('<div class="muted">イベントはありません</div>');
   if (adm) rows.push('<button type="button" class="cwadd" data-cna="' + ds + '" aria-label="この日に、予定・追加情報を書く">+</button><div id="cwf"></div>');
@@ -3925,6 +3925,15 @@ function OCRX_bigram(t, whole) {
   for (i = 0; i < tot; i++) if (t.indexOf(whole.substr(i, 2)) >= 0) n++;
   return n >= 2 && n / tot >= 0.6 ? 3 : 0;
 }
+/** 読み取るたびに、結果を管理システムへ送る(共有シートに記録 → 管理システムの「町会費回収作業」に出る) */
+function feeLog_(text) {
+  try {
+    var cs = feeCands_(text).filter(function (x) { return x.sc >= 4; }).slice(0, 6), tx = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!tx && !cs.length) return;
+    FS.sent = (FS.sent || 0) + 1; var sn = $('#fs_sent'); if (sn) sn.textContent = '✓ 管理システムに送りました(' + FS.sent + '件目)';
+    api('o_fee_scanlog', { text: tx, year: String(FS.year || ''), cands: cs.map(function (x) { return { no: x.m.no, sc: x.sc }; }) }).catch(function () { /* 記録できなくても、読み取りは続ける */ });
+  } catch (e) { /* 無視 */ }
+}
 function feeCands_(text) {
   var t = OCRX_fixDigits(feeNorm_(text + '\n' + (FS.alt || ''))), out = [];
   if (!t) return out;
@@ -3943,6 +3952,7 @@ function feeCands_(text) {
 function feeScanView() {
   if (LV.on) liveStop_();
   sub('スキャン読み込み', '<div class="skel" style="height:200px"></div>', 'a_fee');
+  FS.main = lsGet_('hmtFsMain', true) !== false; FS.sent = 0;
   if (!FS.year) FS.year = String(lsGet_('hmtFsYear', '') || ''); if (!FS.dist) FS.dist = String(lsGet_('hmtFsDist', '') || '');
   api('o_unpaid', { all: true, year: FS.year || undefined }).then(function (d) { FS.d = d; if (!FS.year) FS.year = String(d.year); FS.text = ''; FS.alt = ''; FS.img = null; FS.sel = {}; FS.nj = false; FS.njl = []; FS.q = ''; FS.nf = { n: '', d: '', a: '', mode: 'A', p: true, sel: 0, near: null, seq: 0 }; feeScanDraw(); }).catch(function (e) { offErr('スキャン読み込み', e, 'a_fee'); });
 }
@@ -3952,9 +3962,9 @@ function feeScanDraw() {
   var gb = 'background:#e9ecf0;border-radius:18px;padding:6px 10px;display:flex;gap:6px;align-items:center;', sb = 'flex:none;font-size:12px;padding:0 8px;height:32px;min-height:0;line-height:30px;margin:0;cursor:pointer;white-space:nowrap;border-radius:12px;', sl = 'height:32px;min-height:0;padding:0 8px;font-size:14px;border-radius:12px;box-sizing:border-box;';
   var y0 = Number(FS.d && FS.d.year) || new Date().getFullYear(), YS = [y0 + 1, y0, y0 - 1, y0 - 2, y0 - 3]; if (FS.year && YS.indexOf(Number(FS.year)) < 0) YS.push(Number(FS.year));
   sub('スキャン読み込み', '<div style="' + gb + 'margin:0 0 8px"><select id="fs_dist" class="inp" aria-label="丁目を指定" style="flex:1;min-width:0;' + sl + '"><option value="">丁目を指定(全体)</option>' + DS.map(function (x) { return '<option' + (FS.dist === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select><select id="fs_year" class="inp" aria-label="回収年を指定" style="flex:1;min-width:0;' + sl + '">' + YS.map(function (y) { return '<option value="' + y + '"' + (String(FS.year) === String(y) ? ' selected' : '') + '>' + y + '年 回収</option>'; }).join('') + '</select></div>' +
-    '<div style="' + gb + 'margin:0 0 8px"><label class="sbtn" style="' + sb + '">📷 写真判定<input type="file" id="fs_f" accept="image/*" capture="environment" style="display:none"></label><button type="button" class="sbtn" id="fs_live" style="' + sb + '">🎥 連続スキャン</button><span style="flex:1"></span><button type="button" class="sbtn" id="fs_hand" aria-label="手書き" style="flex:none;font-size:16px;padding:0 9px;height:32px;min-height:0;margin:0;border-radius:12px">✍️</button><button type="button" class="sbtn" id="fs_plus" aria-label="会員追加" style="flex:none;font-size:16px;padding:0 10px;height:32px;min-height:0;margin:0;border-radius:12px">＋</button></div>' +
+    '<div style="' + gb + 'margin:0 0 8px"><label class="sbtn" style="' + sb + '">📷 写真判定<input type="file" id="fs_f" accept="image/*" capture="environment" style="display:none"></label><button type="button" class="sbtn" id="fs_live" style="' + sb + '">🎥 連続スキャン</button><button type="button" class="sbtn" id="fs_main" style="' + sb + '">' + (FS.main !== false ? '結果をここにも出す' : '結果を隠す') + '</button><span style="flex:1"></span><button type="button" class="sbtn" id="fs_hand" aria-label="手書き" style="flex:none;font-size:16px;padding:0 9px;height:32px;min-height:0;margin:0;border-radius:12px">✍️</button><button type="button" class="sbtn" id="fs_plus" aria-label="会員追加" style="flex:none;font-size:16px;padding:0 10px;height:32px;min-height:0;margin:0;border-radius:12px">＋</button></div>' +
     '<div style="' + gb + 'margin:0 0 10px"><span style="flex:none;font-size:16px">🔍</span><input id="fs_q" class="inp" type="search" lang="ja" autocomplete="off" placeholder="名前・住所・会員番号" aria-label="名前・住所・会員番号で探す" style="flex:1;min-width:0;' + sl + '"></div>' +
-    '<div id="fs_livebox"></div>' +
+    '<div class="small" id="fs_sent" style="margin:0 0 8px;font-weight:700;color:#1a7f4b">' + (FS.main !== false ? 'スキャン専用です。読み取った結果は、管理システムの「町会費回収作業」に出ます。' : '') + '</div><div id="fs_livebox"></div>' +
     '<div id="fs_yb" style="background:#fff3c4;border-radius:18px;padding:10px 12px;margin:0 0 10px"><b style="font-size:14px">読み取り結果</b><div class="small" id="fs_st" style="margin:4px 0">' + (FS.img ? '写真を取り込みました(格納書類にできます)。' : '写真判定・連続スキャン・検索の結果が、ここに出ます。') + '</div>' +
     '<textarea id="fs_t" rows="2" class="inp" aria-label="読み取った文字(直すと候補も変わります)" style="width:100%;box-sizing:border-box;font-size:14px;border-radius:12px' + (FS.text ? '' : ';display:none') + '" placeholder="読み取った文字(直せます)">' + esc(FS.text) + '</textarea><div id="fs_r"></div><div id="fs_qr"></div></div>' +
     (FS.nj || FS.njl.length ? '<div class="card" id="fs_new"><b>会員追加(名簿にない方)</b>' : '<div style="display:none">') + (FS.njl.length ? '<div class="small" style="margin:6px 0">追加ずみ: ' + FS.njl.map(esc).join('、') + '</div>' : '') +
@@ -4013,6 +4023,8 @@ function feeScanDraw() {
     Array.prototype.forEach.call(box.querySelectorAll('[data-gall]'), function (bt) { bt.onclick = function () { var g = FS.d.groups[+bt.dataset.gall], all = g.members.every(function (m) { return FS.sel[m.no]; }); g.members.forEach(function (m) { FS.sel[m.no] = !all; }); show(); srch(); }; });
   };
   $('#fs_q').value = FS.q || ''; $('#fs_q').oninput = function () { FS.q = this.value; srch(); };
+  ['fs_yb', 'fs_todo'].forEach(function (id) { var x = $('#' + id); if (x) x.style.display = FS.main !== false ? 'none' : ''; });
+  $('#fs_main').onclick = function () { FS.main = FS.main === false; lsSet_('hmtFsMain', FS.main); feeScanDraw(); };
   $('#fs_plus').onclick = function () { FS.nj = !FS.nj; if (FS.nj && FS.nf && !FS.nf.d && FS.dist) FS.nf.d = FS.dist; feeScanDraw(); };
   $('#fs_hand').onclick = function () { handPad_(function (t) { FS.q = (FS.q ? FS.q.replace(/\s+$/, '') + ' ' : '') + t; $('#fs_q').value = FS.q; srch(); }); };
   $('#fs_t').oninput = function () { FS.text = this.value; FS.alt = ''; show(); };
@@ -4020,7 +4032,7 @@ function feeScanDraw() {
     var f = this.files[0]; if (!f || FS.busy) return; FS.busy = true; var st = $('#fs_st'); st.textContent = '文字を読み取っています…(はじめては、時間がかかります)';
     shrinkImage(f, 2000).then(function (u) { FS.img = u; }).catch(function () { FS.img = null; });
     loadTess_().then(function (T) { return OCRX_run(T, f, function (m, pr) { if (st) st.textContent = m + (pr ? ' ' + Math.round(pr * 100) + '%' : '') + '(はじめては、時間がかかります)'; }); })
-      .then(function (r) { FS.busy = false; FS.sel = {}; FS.text = r.text; FS.alt = r.alt; st.textContent = FS.text ? '読み取りました。下の候補を確かめてください。' : '文字が読めませんでした。明るいところで、もう一度写してください。'; $('#fs_t').value = FS.text; $('#fs_t').style.display = FS.text ? '' : 'none'; show(); try { window.scrollTo(0, 0); } catch (e) { /* 無視 */ } })
+      .then(function (r) { FS.busy = false; FS.sel = {}; FS.text = r.text; FS.alt = r.alt; feeLog_(FS.text); st.textContent = FS.text ? '読み取りました。下の候補を確かめてください。' : '文字が読めませんでした。明るいところで、もう一度写してください。'; $('#fs_t').value = FS.text; $('#fs_t').style.display = FS.text ? '' : 'none'; show(); try { window.scrollTo(0, 0); } catch (e) { /* 無視 */ } })
       .catch(function (e) { FS.busy = false; st.textContent = '読み取れませんでした: ' + (e && e.message || e) + '(文字を手で入れても、候補を出せます)'; });
   };
   var todo = function () {
@@ -4039,7 +4051,7 @@ function feeScanDraw() {
   };
   /* 連続読み取り: カメラ映像を流し、ピントが合ってブレが止まったら自動で文字を読む。読めた方は✓がたまり、次の紙を映すと続けて読む */
   $('#fs_live').onclick = function () { if (LV.on) { liveStop_(); $('#fs_livebox').innerHTML = ''; $('#fs_live').textContent = '🎥 連続スキャン'; return; } liveStart_($('#fs_livebox'), function (text, frame) {
-    FS.text = text; FS.alt = ''; FS.sel = FS.sel || {}; if (frame) FS.img = frame;
+    FS.text = text; FS.alt = ''; FS.sel = FS.sel || {}; if (frame) FS.img = frame; feeLog_(text);
     var before = {}; Object.keys(FS.sel).forEach(function (k) { if (FS.sel[k]) before[k] = 1; });
     feeCands_(text).forEach(function (x) { if (x.sc >= 6 && !(x.m.no in FS.sel)) FS.sel[x.m.no] = true; });
     var added = []; Object.keys(FS.sel).forEach(function (k) { if (FS.sel[k] && !before[k] && byNo[k]) added.push(byNo[k].name); });
@@ -9851,7 +9863,7 @@ function route() {
   try { profAsk_(); } catch (e) { /* 無視 */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_wait|o_conf|o_cfm|o_dislist|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter|o_sw)$/.test(h);
-  if ((officerOnly && !isOfficer()) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_ku|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_contact|a_num|a_paper|a_analytics|a_demo|a_sw)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
+  if ((officerOnly && !isOfficer()) || (/^o_/.test(h) && !isOfficer()) || (/^a_/.test(h) && !isAdmin() && !me.menu.some(function (m) { return m.key === h; })) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_ku|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_contact|a_num|a_paper|a_analytics|a_demo|a_sw)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
   HUBG_ = HUBMAP_[h] && (!HUBS_[HUBMAP_[h]].admin || isAdmin()) ? HUBMAP_[h] : null; if (HUBG_) { try { localStorage.setItem('hmtHub_' + HUBG_, HUBALIAS_[h] || h); } catch (e) { /* なくても動く */ } }
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
