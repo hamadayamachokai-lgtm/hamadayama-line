@@ -1899,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-168</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-169</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2926,14 +2926,15 @@ function rClear_() {
 
 var U = { data: null, dist: '', grp: '', show: 'unpaid', pre: null, from: 'officer' };
 function unpaidView() {
+  if (U.year && Date.now() - (U.yearT || 0) > 600000) U.year = 0;   // 年度は、しばらくたつと、今年にもどる
   U.from = U.pre ? 'o_circ' : (U.only ? 'a_fee' : 'officer'); U.onlyNow = !!U.only; U.only = false; U.q = '';
   sub('未納者', '<div class="skel" style="height:300px"></div>', U.from);
-  api('o_unpaid').then(function (d) {
+  api('o_unpaid', U.year ? { year: U.year } : undefined).then(function (d) {
     U.data = d; U.dist = ''; U.grp = ''; U.show = 'unpaid';
     if (U.pre) { U.dist = U.pre.dist; U.grp = U.pre.grp; U.pre = null; }
     var ds = []; d.groups.forEach(function (g) { if (ds.indexOf(g.district) < 0) ds.push(g.district); });
     var left = 0, all = 0; d.groups.forEach(function (g) { all += g.members.length; left += g.members.length - g.paid; });
-    sub('未納者', '<div class="card"><h2>' + d.year + '年度 現金回収</h2><div class="big" id="ucnt"></div></div>' +
+    sub('未納者', '<div class="card"><h2>' + d.year + '年度 現金回収</h2><div class="big" id="ucnt"></div><div style="margin-top:8px"><label class="small" for="uyear">年度</label> <select id="uyear" class="inp" style="width:auto;display:inline-block">' + [0, 1, 2, 3, 4, 5].map(function (k) { var y = Number(d.nowYear || d.year) - k; return '<option value="' + y + '"' + (Number(d.year) === y ? ' selected' : '') + '>' + y + '年度' + (k === 0 ? '(今年)' : '') + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="card" style="padding:10px"><div class="qwrap"><input id="uq" class="inp" type="text" autocomplete="off" placeholder="🔍 名前・住所で探す" aria-label="名前・住所で探す" style="width:100%;box-sizing:border-box;padding-right:44px"><button type="button" class="qx" id="uqx" aria-label="検索の文字を、すべて消す" hidden>✕</button></div></div>' +
       '<div class="seg" id="useg"><button data-s="unpaid" aria-pressed="true">未納のみ</button>' + (U.onlyNow ? '' : '<button data-s="all" aria-pressed="false">納入済みも表示</button>') + '<button data-s="leave" aria-pressed="false">休会・退会者</button></div>' +
       '<div class="chips one" id="uchips"><button data-d="" aria-pressed="' + (!U.dist) + '">すべて</button>' + ds.map(function (x) { return '<button data-d="' + esc(x) + '" aria-pressed="' + (U.dist === x) + '">' + esc(x) + '</button>'; }).join('') + '</div><select id="uhead" class="hsel" aria-label="回覧元名で探す"></select><div id="ugrp"></div><div id="ulist"></div>', U.from);
@@ -2941,6 +2942,7 @@ function unpaidView() {
     Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (b) { b.onclick = function () { U.dist = b.dataset.d; U.grp = ''; Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawUnpaid(); }; });
     var uqT = 0; qClear_('#uq', '#uqx', function (v, now) { clearTimeout(uqT); uqT = setTimeout(function () { U.q = v; drawUnpaid(); }, now ? 0 : 150); });
     $('#uhead').onchange = function () { var v = this.value; if (!v) U.grp = ''; else { var p = v.split('|'); U.dist = p[0]; U.grp = p[1]; Array.prototype.forEach.call(document.querySelectorAll('#uchips button'), function (x) { x.setAttribute('aria-pressed', x.dataset.d === U.dist ? 'true' : 'false'); }); } drawUnpaid(); };
+    $('#uyear').onchange = function () { var y = Number(this.value); U.year = (y === Number(d.nowYear || d.year)) ? 0 : y; U.yearT = Date.now(); unpaidView(); };
     drawUnpaid();
   }).catch(function (e) { offErr('未納者', e, U.from); });
 }
@@ -2959,7 +2961,7 @@ function drawLeave_() {
       var p = b.dataset.rs.split('|'), m = L[+p[0]], paid = p[1] === '1';
       cf(m.name + ' さんを、「' + m.status + '」から在籍中にもどし、町会費を「' + (paid ? '納入済' : '未納') + '」にします。よろしいですか?', function () {
         b.disabled = true; upBusy_(true);
-        api('o_restore', { memberNo: m.no, paid: paid }).then(function () { return api('o_unpaid', U.onlyNow ? {} : {}); }).then(function (nd) { upBusy_(false); var y = window.scrollY; U.data = nd; drawUnpaid(); window.scrollTo(0, y); toast(m.name + ' さんを、在籍中の「' + (paid ? '納入済' : '未納') + '」にしました'); }).catch(function (e) { upBusy_(false); b.disabled = false; toast(e.message); });
+        api('o_restore', { memberNo: m.no, paid: paid }).then(function () { return api('o_unpaid', U.year ? { year: U.year } : {}); }).then(function (nd) { upBusy_(false); var y = window.scrollY; U.data = nd; drawUnpaid(); window.scrollTo(0, y); toast(m.name + ' さんを、在籍中の「' + (paid ? '納入済' : '未納') + '」にしました'); }).catch(function (e) { upBusy_(false); b.disabled = false; toast(e.message); });
       }, 'もどす');
     };
   });
@@ -3025,16 +3027,17 @@ function addrNote(m) { return m.addrNote ? '<div class="ad" style="color:#a15c00
 function docBtn(m) { return '<button class="sbtn doc" data-doc="' + esc(m.no) + '" data-n="' + (m.docs || 0) + '" data-nm="' + esc(m.name) + '"' + (m.docs ? '' : ' style="opacity:.55"') + '>格納書類' + (m.docs ? '(' + m.docs + ')' : '') + '</button>'; }
 function bindDocs(root) {
   Array.prototype.forEach.call((root || document).querySelectorAll('[data-doc]'), function (b) {
-    b.onclick = function () { if (b.dataset.n === '0') return toast('この方の格納書類は、見つかりませんでした'); DOCS.from = (location.hash || '#home').replace('#', ''); DOCS.name = b.dataset.nm; go('o_docs/' + encodeURIComponent(b.dataset.doc)); };
+    b.onclick = function () { if (b.dataset.n === '0') return toast('この方の格納書類は、見つかりませんでした'); DOCS.from = (location.hash || '#home').replace('#', ''); DOCS.year = (DOCS.from === 'o_unpaid' && U.data) ? U.data.year : ''; DOCS.name = b.dataset.nm; go('o_docs/' + encodeURIComponent(b.dataset.doc)); };
   });
 }
-var DOCS = { from: 'o_unpaid', name: '' };
+var DOCS = { from: 'o_unpaid', name: '', year: '' };
 function docsView(no, all) {
+  if (all === undefined) all = DOCS.from !== 'o_unpaid';   // 名簿・回覧元からは、直近5年ぶんをすべて。未納者からは、見ている年度
   var back = /^o_(unpaid|circ|roster)$/.test(DOCS.from) ? DOCS.from : 'o_unpaid';
   sub('格納書類', '<div class="skel" style="height:240px"></div>', back);
-  api('o_docs', { memberNo: no, all: !!all }).then(function (d) {
-    var title = d.all ? 'すべての年' : d.year + '年';
-    var more = d.all ? '<button class="btn ghost" id="dyr">今年(' + esc(d.year) + '年)だけにする</button>' : (d.otherYears ? '<button class="btn ghost" id="dyr">過去の年度も見る(' + d.otherYears + '件)</button>' : '');
+  api('o_docs', { memberNo: no, all: !!all, year: DOCS.year || undefined }).then(function (d) {
+    var title = d.all ? '直近5年のすべて' : d.year + '年';
+    var more = d.all ? '<button class="btn ghost" id="dyr">' + esc(d.year) + '年だけにする</button>' : (d.otherYears ? '<button class="btn ghost" id="dyr">過去の年度も見る(' + d.otherYears + '件)</button>' : '');
     var MAXF = 6, shown = d.files.slice(0, MAXF), rest = d.files.slice(MAXF);
     sub('格納書類', '<p class="muted" style="margin:0 4px 12px">' + esc(DOCS.name ? DOCS.name + ' さん' : '') + '(会員番号 ' + esc(d.memberNo) + (d.group ? ' ・ ' + esc(d.group) + '班' : '') + ') ・ ' + esc(title) + '</p>' +
       (shown.length ? shown.map(function (f, i) {
@@ -3927,13 +3930,33 @@ function OCRX_bigram(t, whole) {
   return n >= 2 && n / tot >= 0.6 ? 3 : 0;
 }
 /** 読み取るたびに、結果を管理システムへ送る(共有シートに記録 → 管理システムの「町会費回収作業」に出る) */
+/** 画像を小さくして(長辺1400px・JPEG)返す */
+function feeShrink_(u) {
+  return new Promise(function (ok, ng) {
+    var im = new Image(); im.onload = function () {
+      var r = Math.min(1, 1400 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * r); cv.height = Math.round(im.height * r);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.72));
+    }; im.onerror = function () { ng(new Error('画像')); }; im.src = u;
+  });
+}
+/** 管理システムへ記録を送る。新しい画像は、はじめの1回だけ送り、あとは画像のIDだけで知らせる */
+function feeSend_(payload) {
+  var img = FS.img;
+  if (img && FS.imgFor !== img) {
+    FS.imgFor = img;
+    FS.imgIdP = feeShrink_(img).then(function (u) { payload.img = u; return api('o_fee_scanlog', payload); }, function () { return api('o_fee_scanlog', payload); }).then(function (r) { return (r && r.imgId) || ''; });
+    return FS.imgIdP;
+  }
+  if (img && FS.imgIdP) return FS.imgIdP.then(function (id) { if (id) payload.imgId = id; return api('o_fee_scanlog', payload); });
+  return api('o_fee_scanlog', payload);
+}
 function feeLog_(text) {
   try {
     text = String(text || '') + (FS.alt ? '\n' + FS.alt : '');
     var cs = feeCands_(text).slice().sort(function (a, b) { return b.sc - a.sc; }).slice(0, 8), tx = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 450);
     if (!tx && !cs.length) return;
     FS.sent = (FS.sent || 0) + 1; var sn = $('#fs_sent'); if (sn) sn.textContent = '✓ 管理システムに送りました(' + FS.sent + '件目)';
-    api('o_fee_scanlog', { text: tx, year: String(FS.year || ''), cands: cs.map(function (x) { return { no: x.m.no, sc: x.sc }; }) }).catch(function () { /* 記録できなくても、読み取りは続ける */ });
+    feeSend_({ text: tx, year: String(FS.year || ''), cands: cs.map(function (x) { return { no: x.m.no, sc: x.sc }; }) }).catch(function () { /* 記録できなくても、読み取りは続ける */ });
   } catch (e) { /* 無視 */ }
 }
 /** 手書きに強いAI(Gemini)で、集金袋の氏名・回覧元・住所を読む。端末の文字認識で良い候補が出ないときに使う */
