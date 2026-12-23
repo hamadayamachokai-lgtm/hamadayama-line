@@ -48,6 +48,7 @@ h1,h2,h3{margin:0;line-height:1.35}
 .sheet{margin:-36px 12px 0;position:relative}
 .sheet.flat{margin-top:0}
 .hero.short{padding-bottom:28px}.hnotes{position:relative;margin-top:14px;display:grid;gap:8px}.hq{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff}.hqt{font-size:15px;line-height:1.5;font-weight:700}.hqb{display:flex;gap:10px;margin-top:8px}.hqy{all:unset;box-sizing:border-box;flex:1;text-align:center;cursor:pointer;padding:11px 8px;border-radius:12px;background:#fde4e4;border:2px solid #f0aaaa;color:#8a1c1c;font-weight:800;font-size:17px}.hqy:active{background:#f8cccc}.hqy[disabled]{opacity:.55}.hn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);cursor:pointer;color:#fff}.hnw{position:relative}.hnw .hn{padding-right:38px}.hnx{all:unset;position:absolute;top:5px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.18);color:#fff;font-size:17px;line-height:26px;text-align:center;cursor:pointer;font-weight:700}.hn.ntred+.hnx{background:rgba(0,0,0,.12);color:#8a1313}
+.hn.ntyel{background:#fff6cc;border-color:#e6c84a;color:#6b5200}.hn.ntyel .hni svg{stroke:#b58900}.hn.ntyel .hni small{opacity:1;color:#7a5d00}
 .hn.ntred{background:#fde6e6;border-color:#f0a3a3;color:#8a1313}.hn.ntred .hni svg{stroke:#c62828}.hn.ntred .hni small{opacity:1;color:#a31515}
 .ntc{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--card,#fff)}.ntc.red{background:#fde6e6;border-color:#f0a3a3}.ntc h3{margin:0 0 6px;font-size:15px}
 .sfq{font-weight:700;margin:14px 0 6px;color:var(--navy)}.sfch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.sfg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.sfw{font-size:12px;color:var(--sub)}.sfw.su{color:#c62828}.sfw.sa{color:#1565c0}.sfd{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 0;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:15px}.sfd.td{border-color:var(--navy);font-weight:800}.sfd.on{background:var(--navy);color:#fff}.sfrow{display:flex;gap:10px;margin-top:10px}.sfrow label{flex:1;font-size:13px;color:var(--sub)}.sfrow input{display:block;width:100%;margin-top:2px}.sfo{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px}.sfo[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.sfo small{opacity:.75}
@@ -1479,27 +1480,38 @@ function disKindText(k) {
   return k === 'その他' ? '' : k + 'です。';
 }
 function heroNotes(me) {
-  var b = me.badges || {}, n = [], sa = b.sched_ask;
-  if (me.disaster && me.drill) n.push({ k: 'help', t: '防災訓練中です。<br>助け合いがデモモードで使えます。', l: '助け合い' });
-  else if (me.disaster) n.push({ k: 'help', t: (disKindText(me.disasterKind) ? esc(disKindText(me.disasterKind)) + '<br>' : '') + '災害モードが発動しています。<br>身の安全を第一にしてください。', l: '助け合い' });
-  (me.hpNotes || []).slice(0, 2).forEach(function (x) { n.push({ nt: 'help', k: 'hpbox', red: 1, t: x.kind === 'pass' ? trnSp_() + '[たすけあい]<br>あなたが行けますと立候補した案件につきまして、ご連絡です。<br>すでに他の方に決まりました🙇‍♀️<br>立候補いただきありがとうございます<br>あなたのお心遣いに感謝致します!<br>またの機会にはぜひお願いいたします☺️' : trnSp_() + '[たすけあい]<br>マッチングしました❤️<br>あなたに、助け合い連絡BOXへ連絡がきてます<br>確認してください!', l: '助け合い連絡BOX' }); });
-  (me.tasks || []).forEach(function (x) { n.unshift({ nt: 'help', k: x.key, t: 'あなたにタスクがあります<br>(' + esc(x.title) + ')', l: x.title }); });
-  if (me.notifN > 0) n.push({ nt: 'approve', k: 'a_approve', red: 1, t: '承認待ちの申請が ' + me.notifN + '件 あります。<br>確認してください。', l: '承認申請' });
-  var mUn = mailUnseen_(), evU = mUn ? +b.evn || 0 : 0;
-  if (evU > 0) n.push({ nt: 'event', sg: 'mev' + evU, k: 'mail', t: 'イベントのお知らせ通知です。<br>チャットで確認してください。', l: 'チャット' });
-  if (mUn - evU > 0) n.push({ nt: 'chat', sg: 'mch' + (mUn - evU), k: 'mail', t: 'チャットに通知がきてます。<br>確認してください。', l: 'チャット' });
-  if (+b.o_kuchi > 0) n.push({ nt: 'kuchi', k: 'o_kuchi', red: 1, t: '口コミが入りました(' + (+b.o_kuchi) + '件)。<br>「各種口コミ」で読めます。', l: '各種口コミ' });
-  if (+b.helpTask > 0) n.push({ nt: 'help', k: 'help', tab: 'task', t: '助け合いの「あなたへのタスク」が ' + (+b.helpTask) + '件 あります。<br>終わったら「完了」を押してください。', l: '助け合い' });
+  var b = me.badges || {}, n = [], off = isOfficer();
+  if (me.disaster && !me.drill) n.push({ k: 'help', t: (disKindText(me.disasterKind) ? esc(disKindText(me.disasterKind)) + '<br>' : '') + '災害モードが発動しています。<br>身の安全を第一にしてください。', l: '助け合い' });
+  else if (!me.disaster && me.quake) n.push({ nt: 'quake', sg: 'qk' + me.quake.at, k: 'suginami', red: 1, t: '地震がありました。<br>東京 震度' + esc(me.quake.max) + (me.quake.where ? '(' + esc(me.quake.where) + ')' : '') + '<br>くわしくは「杉並(防災)」で確認してください。', l: '杉並(防災)' });
+  (me.hpNotes || []).slice(0, 2).forEach(function (x) { n.push({ nt: 'hmatch', k: 'hpbox', red: 1, t: x.kind === 'pass' ? trnSp_() + '[たすけあい]<br>あなたが行けますと立候補した案件につきまして、ご連絡です。<br>すでに他の方に決まりました🙇‍♀️<br>立候補いただきありがとうございます<br>あなたのお心遣いに感謝致します!<br>またの機会にはぜひお願いいたします☺️' : trnSp_() + '[たすけあい]<br>マッチングしました❤️<br>あなたに、助け合い連絡BOXへ連絡がきてます<br>確認してください!', l: '助け合い連絡BOX' }); });
+  if (off) (me.tasks || []).forEach(function (x) { n.unshift({ nt: 'task', k: x.key, t: 'あなたにタスクがあります<br>(' + esc(x.title) + ')', l: x.title }); });
+  if (isAdmin() && me.notifN > 0) n.push({ nt: 'approve', k: 'a_approve', red: 1, t: '承認待ちの申請が ' + me.notifN + '件 あります。<br>確認してください。', l: '承認申請' });
+  if (off && +b.o_kuchi > 0) n.push({ nt: 'kuchi', k: 'o_kuchi', red: 1, t: '口コミが入りました(' + (+b.o_kuchi) + '件)。<br>「各種口コミ」で読めます。', l: '各種口コミ' });
+  if (off && +b.helpTask > 0) n.push({ nt: 'task', k: 'help', tab: 'task', t: '助け合いの「あなたへのタスク」が ' + (+b.helpTask) + '件 あります。<br>終わったら「完了」を押してください。', l: '助け合い' });
   if (+b.board > 0) n.push({ nt: 'board', sg: 'bd' + (+b.board), k: 'board', t: 'あなたのつぶやきに返信がきてます。<br>確認してください。', l: 'つぶやき' });
-  if (sa && sa.n) n.push({ nt: 'sched', k: 'o_sched', t: '役員予定が' + (sa.days <= 0 ? '今日' : sa.days === 1 ? '明日' : sa.days + '日後') + 'にあります。<br>参加の表明ご協力お願いします。', l: '役員予定表' });
-  var tq = (b.sched_tag || []).map(function (e) {
+  var mUn = mailUnseen_(), evU = (mUn && !off) ? +b.evn || 0 : 0;
+  if (evU > 0) n.push({ nt: 'event', sg: 'mev' + evU, k: 'mail', t: 'イベント情報のお知らせです。<br>受信BOXで確認してください。', l: '受信BOX!' });
+  if (mUn - evU > 0) n.push({ nt: 'chat', sg: 'mch' + (mUn - evU), k: 'mail', t: off ? 'チャットに通知がきてます。<br>確認してください。' : '受信BOXに通知がきてます。<br>確認してください。', l: off ? 'チャット' : '受信BOX!' });
+  if (!off) { var evm = (me.menu || []).filter(function (m) { return m.key === 'event'; })[0]; if (evm && evm.gl && evm.gl.sig) n.push({ nt: 'evapp', sg: 'ea' + evm.gl.sig, k: 'event', t: 'イベント申込がはじまりました。<br>「イベント申込」から申し込めます。', l: 'イベント申込' }); }
+  var so = off ? b.sched_soon : null;
+  if (so) n.push({ nt: 'sched', sg: 'sc' + so.days + '|' + so.title, k: 'o_sched', red: so.days <= 1 ? 1 : 0, yel: so.days === 2 ? 1 : 0, t: '役員予定が' + (so.days <= 1 ? '明日' : 'あさって') + 'にあります。<br>' + esc(so.title || ''), l: '役員予定表' });
+  var ntOff = tpGet_('ntoff', {}), ntDone = tpGet_('nd', {});   // 設定で切った種類・開いた(または×で消した)通知(この端末だけ。内容が変わると、また出ます)
+  n.forEach(function (x) { if (x.nt) x.sg = x.sg || (x.k + '|' + x.t); });
+  S.hnAll = n.map(function (x) { return { k: x.k, sg: x.sg, nt: x.nt }; });
+  var tq = ntOff.schedask ? '' : (off ? (b.sched_tag || []) : []).map(function (e) {
     var md = parseInt(e.date.slice(5, 7), 10) + '/' + parseInt(e.date.slice(8, 10), 10) + '(' + e.dow + ')';
     return '<div class="hq" data-sid="' + esc(e.id) + '"><div class="hqt">' + md + ' ' + esc(e.title) + 'は、出席可能ですか?<small style="display:block;font-weight:600;font-size:12px;opacity:.7">(役員・管理者の確認です。対象外もえらべます)</small></div><div class="hqb"><button type="button" class="hqy" data-sans="参加">参加</button><button type="button" class="hqy" data-sans="不参加">不参加</button><button type="button" class="hqy" data-sans="対象外">対象外</button></div></div>';
   }).join('');
-  var cmd = new Date(), cmv = (cmd.getMonth() + 1) * 100 + cmd.getDate();
-  var ntOff = tpGet_('ntoff', {}), ntDone = tpGet_('nd', {});   // 設定で切った種類・×で消した通知(この端末だけ。内容が変わると、また出ます)
-  n = n.filter(function (x) { if (!x.nt) return true; x.sg = x.sg || (x.k + '|' + x.t); return !ntOff[x.nt] && !ntDone[x.sg]; });
-  return n.length || tq ? '<div class="hnotes">' + tq + n.map(function (x) { return '<div class="hnw"><button class="hn' + (x.red ? ' ntred' : '') + '" data-hk="' + x.k + '"' + (x.tab ? ' data-ht="' + x.tab + '"' : '') + (x.go ? ' data-hg="' + x.go + '"' : '') + (x.sk ? ' data-hs="' + x.sk + '"' : '') + ' aria-label="' + esc(x.l) + 'を開く"><span class="hnt">' + x.t + '</span><span class="hni">' + svg(x.k) + '<small>' + esc(x.l) + '</small></span></button>' + (x.nt ? '<button type="button" class="hnx" data-nx="' + esc(x.sg) + '" aria-label="この通知を消す">×</button>' : '') + '</div>'; }).join('') + '</div>' : '';
+  n = n.filter(function (x) { if (!x.nt) return true; return !ntOff[x.nt] && !ntDone[x.sg]; });
+  return n.length || tq ? '<div class="hnotes">' + tq + n.map(function (x) { return '<div class="hnw"><button class="hn' + (x.red ? ' ntred' : '') + (x.yel ? ' ntyel' : '') + '" data-hk="' + x.k + '"' + (x.tab ? ' data-ht="' + x.tab + '"' : '') + ' aria-label="' + esc(x.l) + 'を開く"><span class="hnt">' + x.t + '</span><span class="hni">' + svg(x.k) + '<small>' + esc(x.l) + '</small></span></button>' + (x.nt ? '<button type="button" class="hnx" data-nx="' + esc(x.sg) + '" aria-label="この通知を消す">×</button>' : '') + '</div>'; }).join('') + '</div>' : '';
+}
+/** ボタン(または通知)から開いたら、そのボタンの通知は消す。内容が変わると、また出ます */
+function ntSeen_(k) {
+  var nd = tpGet_('nd', {}), ch = false;
+  (S.hnAll || []).forEach(function (x) { if (x.nt && x.k === k && !nd[x.sg]) { nd[x.sg] = 1; ch = true; } });
+  if (!ch) return;
+  var ks = Object.keys(nd); if (ks.length > 80) ks.slice(0, ks.length - 80).forEach(function (q) { delete nd[q]; });
+  tpSet_('nd', nd);
 }
 function hardRefresh() {
   var urls = [location.pathname.split('?')[0]].concat(Array.prototype.map.call(document.querySelectorAll('script[src]'), function (x) { return x.getAttribute('src'); }));
@@ -1752,7 +1764,7 @@ function homeView() {
       return '<button class="tile' + (m.ready ? '' : ' soon') + (sec === 'officer' ? ' officer' : '') + (m.key === 'o_circlog' ? ' tdgr' : '') + (m.hot && !(m.key === 'help' && (S.demo || me.drill || !kcGlow(m))) ? ' hot' : '') + kcGlow(m) + '"' + tpStyle_(m.key) + ' data-k="' + m.key + '">' + (m.hot && m.urgent && m.key !== 'help' ? '<span class="tag urg">急募</span>' : '') + (m.ready ? '' : '<span class="tag">' + esc(m.note || '準備中') + '</span>') + ((m.key === 'help' || m.key === 'hpbox') && (S.demo || me.drill) ? '<span class="tag drl">訓練</span>' : '') + (m.key === 'o_circ' ? '<span class="tag chg">回覧元変更</span>' : '') + (m.key === 'flyer' && me.smsOn && !S.demo ? '<span class="tag pil">ピラティス受付中</span>' : '') + tileNote_(m) + (function (nn) { return nn ? '<b class="bdg' + bdgCls(m.key) + '">' + nn + '</b>' : ''; })(m.key === 'mail' ? mailUnseen_() : m.key === 'help' ? 0 : tbOf(m.key)) + svg(m.key) + '<span>' + (m.key === 'hpbox' ? '助け合い連絡<br>BOX' : esc(LABEL[m.key])) + '</span></button>';
     }).join('') + '</div>'; if (sec === 'officer' && isOfficer() && !S.demo) html += '<div id="memobox" class="memo memopop" style="display:none"></div>';
   });
-  html += '</div><p class="small" style="text-align:center;margin:18px 0 0;opacity:.6">画面 20261222-157 / API ' + esc(me.apiVer || '(古い)') + '</p><p style="text-align:center;margin:6px 0 0"><button type="button" id="hrfr" class="sbtn" style="min-height:40px;padding:6px 14px">画面を最新にする</button> <button type="button" id="hcc" class="sbtn" style="min-height:40px;padding:6px 14px">キャッシュをクリア</button></p><p class="small" style="text-align:center;margin:4px 0 0;opacity:.6">表示がおかしいときは、これを押してください</p><div style="height:28px"></div>';
+  html += '</div><div style="height:28px"></div>';
   if (!S.demo) html += '<div id="hdock" class="hdock"></div>';
   setView(html);
   try { dockDraw_(); } catch (e) { /* 浮かぶアイコンが出なくても、ホームは使えるように */ }
@@ -1826,6 +1838,7 @@ function bkPicker_(me, mu) {   // ブックマークにするボタンを選ぶ(
   }).join('') + '</div>';
 }
 function openTile(k, noRe) {
+  try { ntSeen_(k); } catch (e) { /* 通知を消せなくても開く */ }
   if (k === 'back') return backLast_();
   if (k === 'x_profile') return go('profile');
   if (k === 'x_stop') return openTile('a_admin', 1);   // 会員の停止は、管理システムで行います
@@ -1850,27 +1863,30 @@ function tpPanel_(k, st, list) {
   var opts = '<option value="">ふつう(このボタンの画面)</option>' + list.filter(function (m) { return m.key !== k; }).map(function (m) { return '<option value="' + m.key + '"' + (st.to === m.key ? ' selected' : '') + '>' + esc(LABEL[m.key]) + '</option>'; }).join('') + '<option value="x_profile"' + (st.to === 'x_profile' ? ' selected' : '') + '>会員証の編集</option>' + (list.some(function (m) { return m.key === 'a_admin'; }) ? '<option value="x_stop"' + (st.to === 'x_stop' ? ' selected' : '') + '>会員の停止(管理システム)</option>' : '');
   return '<div class="tpp" data-pk="' + k + '"><div class="small">ボタンの色(うすめ)</div><div class="tpcs">' + sw(TP_BG, st.bg || '', 'data-bg') + '</div><div class="small">わくの色</div><div class="tpcs">' + sw(TP_BD, st.bd || '', 'data-bd') + '</div><label class="small" style="display:block;margin-top:6px">おしたときに ひらく画面(ショートカット)<select class="tpsel" data-to>' + opts + '</select></label></div>';
 }
+var TSTAB_ = 'reg';
 function tsetView() {
+  TSTAB_ = 'reg';
   var tsNote = false; try { if (!localStorage.getItem('hmd_tsnote')) { tsNote = true; localStorage.setItem('hmd_tsnote', '1'); } } catch (e) { /* 覚えられなければ出さない */ }   // 使い方のメモは、はじめの1回だけ
   var me = S.me; var list = tpMenu_(), secs = ['common', 'officer', 'admin'], NM = { common: 'みんなのメニュー', officer: '役員専用', admin: '管理者専用' };
   var first = true;
   function draw() {
     var y0 = first ? 0 : window.scrollY; first = false;
-    var hide = tpGet_('hide', []), quick = quickList_(), h = '<button type="button" id="dkopen" class="gdb" style="margin:0 0 10px;padding:10px 16px;font-size:14px">🧷 浮かぶアイコンを設定する</button>' + (TPG_ ? '<div class="tpgb">「' + esc(LABEL[TPG_] || '') + '」を持ち上げ中です。<b>入れかえたい相手</b>をタップしてください(自分をタップで取りやめ)</div>' : '') + '<p class="small" style="margin:0 4px 8px;color:var(--sub);line-height:1.6">ボタンの順番は、▲▼ か、<b>名前を長押ししたまま 上下に動かして</b>(はなした場所に入ります)変えられます。</p><h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
+    var hide = tpGet_('hide', []), quick = quickList_(), hr = '', hn = '', hv = '', h, hs = '<button type="button" id="dkopen" class="gdb" style="margin:0 0 10px;padding:10px 16px;font-size:14px">🧷 浮かぶアイコンを設定する</button>' + (TPG_ ? '<div class="tpgb">「' + esc(LABEL[TPG_] || '') + '」を持ち上げ中です。<b>入れかえたい相手</b>をタップしてください(自分をタップで取りやめ)</div>' : '') + '<p class="small" style="margin:0 4px 8px;color:var(--sub);line-height:1.6">ボタンの順番は、▲▼ か、<b>名前を長押ししたまま 上下に動かして</b>(はなした場所に入ります)変えられます。</p>';
+    hr = '<h3 style="margin:6px 4px 6px">会員証</h3><div class="card"><button type="button" id="mscard" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:0 0 5px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + svg('card') + '会員証を開く</button>' +
       '<button type="button" class="lsw" role="switch" data-ms="pause" aria-checked="false"><span>停止<small class="small" style="display:block;font-weight:400">会員証を一時停止します(「再開する」で、いつでも もどせます)</small></span><i></i></button>' +
       '<button type="button" class="lsw" role="switch" data-ms="del" aria-checked="false"><span>削除<small class="small" style="display:block;font-weight:400">LINE会員登録を解除します(町会の退会ではありません)</small></span><i></i></button>' +
       '<button type="button" class="o" id="msedit" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + '編集(会員登録の内容・防災登録など)</button>' +
       '<button type="button" class="o" id="msev" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + 'イベント申込対象者登録</button></div>';
     var gz = tpGet_('gsz', 'm');
-    h += '<h3 style="margin:16px 4px 6px">つぶやきの文字の大きさ <span class="small">(雲をタップしたあとの文字)</span></h3><div class="card"><div class="cchips" id="gszb" style="padding:2px 0 6px">' + [['s', '小さめ'], ['m', '標準'], ['l', '大きめ']].map(function (x) { return '<button type="button" data-gsz="' + x[0] + '" aria-pressed="' + (gz === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><p style="margin:4px 2px 0;font-family:Yomogi,Zen Kurenaido,cursive,sans-serif;font-weight:700;color:#0c1b3a;font-size:' + ({ s: 18, m: 22, l: 28 }[gz] || 22) + 'px">こんにちは、いい天気ですね</p></div>';
+    hs += '<h3 style="margin:16px 4px 6px">つぶやきの文字の大きさ <span class="small">(雲をタップしたあとの文字)</span></h3><div class="card"><div class="cchips" id="gszb" style="padding:2px 0 6px">' + [['s', '小さめ'], ['m', '標準'], ['l', '大きめ']].map(function (x) { return '<button type="button" data-gsz="' + x[0] + '" aria-pressed="' + (gz === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><p style="margin:4px 2px 0;font-family:Yomogi,Zen Kurenaido,cursive,sans-serif;font-weight:700;color:#0c1b3a;font-size:' + ({ s: 18, m: 22, l: 28 }[gz] || 22) + 'px">こんにちは、いい天気ですね</p></div>';
     var gnk0 = ''; try { gnk0 = localStorage.getItem('hmt_gnick') || ''; } catch (e) { /* 無視 */ }
-    h += '<h3 style="margin:16px 4px 6px">ゲームの名前 <span class="small">(ランキングに出ます)</span></h3><div class="card"><input id="gnkin" maxlength="12" autocomplete="off" placeholder="ニックネーム(12文字まで)" value="' + esc(gnk0) + '" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--card);color:inherit"><p class="small" style="margin:6px 2px">空のままにすると「会員1」のように、番号になります。</p><button type="button" class="sbtn" id="gnkok">この名前にする</button></div>' +
+    hr += '<h3 style="margin:16px 4px 6px">ゲームの名前 <span class="small">(ランキングに出ます)</span></h3><div class="card"><input id="gnkin" maxlength="12" autocomplete="off" placeholder="ニックネーム(12文字まで)" value="' + esc(gnk0) + '" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--card);color:inherit"><p class="small" style="margin:6px 2px">空のままにすると「会員1」のように、番号になります。</p><button type="button" class="sbtn" id="gnkok">この名前にする</button></div>' +
       '<h3 style="margin:16px 4px 6px">ゲームの成績</h3><div class="card"><p class="small" style="margin:0 2px 8px;line-height:1.6">ポイント・連勝・勝ち負け・ブロックとぽよぽよの最高点・ランキングの点数を、ぜんぶ 0 に戻します。ゲームの名前・集めたカード・育てたキャラは そのままです。</p><button type="button" class="sbtn" id="gsrst">ゲームの成績をリセット</button></div>';
-    var NTS = [['event', 'イベント通知'], ['chat', 'チャット通知'], ['help', '助け合い通知'], ['board', 'つぶやきの返信通知']].concat(isOfficer() ? [['kuchi', '口コミ通知'], ['sched', '役員予定の通知']] : []).concat(isAdmin() ? [['approve', '承認待ちの通知']] : []), ntoff = tpGet_('ntoff', {});
-    h += '<h3 style="margin:16px 4px 6px">お知らせ(ホーム上部)の通知 <span class="small">(この端末だけ)</span></h3><div class="card" style="padding:6px 12px">' + NTS.map(function (x) { var on = !ntoff[x[0]]; return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><b style="font-size:16px">' + x[1] + '</b><span style="display:flex;align-items:center;gap:8px"><span class="small" style="min-width:2.2em;text-align:right">' + (on ? 'ON' : 'OFF') + '</span><button type="button" class="lsw tps" role="switch" data-nt="' + x[0] + '" aria-checked="' + on + '" aria-label="' + x[1] + '"><i></i></button></span></div>'; }).join('') + '<p style="margin:10px 0 4px;text-align:center"><button type="button" class="sbtn" id="ntback" style="min-height:40px;font-size:14px">×で消した通知を もとにもどす</button></p></div>';
+    var NTS = isOfficer() ? [['chat', 'チャットの通知'], ['schedask', '役員予定の参加・不参加のお願い'], ['sched', '予定日の2日前からの通知'], ['quake', '地震(東京 震度3以上)'], ['hmatch', '助け合いのマッチング'], ['task', 'あなたへのタスク']].concat(isAdmin() ? [['approve', '承認待ちの通知']] : []).concat([['kuchi', '口コミの通知'], ['board', 'つぶやきの返信']]) : [['chat', '受信BOXの通知'], ['event', 'イベント情報の通知'], ['evapp', 'イベント申込がはじまった通知'], ['quake', '地震(東京 震度3以上)'], ['hmatch', '助け合いのマッチング'], ['board', 'つぶやきの返信']], ntoff = tpGet_('ntoff', {});
+    hn += '<h3 style="margin:16px 4px 6px">お知らせ(ホーム上部)の通知 <span class="small">(この端末だけ。ボタンかお知らせから開くと、その通知は消えます)</span></h3><div class="card" style="padding:6px 12px">' + NTS.map(function (x) { var on = !ntoff[x[0]]; return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><b style="font-size:16px">' + x[1] + '</b><span style="display:flex;align-items:center;gap:8px"><span class="small" style="min-width:2.2em;text-align:right">' + (on ? 'ON' : 'OFF') + '</span><button type="button" class="lsw tps" role="switch" data-nt="' + x[0] + '" aria-checked="' + on + '" aria-label="' + x[1] + '"><i></i></button></span></div>'; }).join('') + '<p style="margin:10px 0 4px;text-align:center"><button type="button" class="sbtn" id="ntback" style="min-height:40px;font-size:14px">×で消した通知を もとにもどす</button></p></div>';
     secs.forEach(function (sc) {
       var items = tpOrdered_(list.filter(function (m) { return m.section === sc; })); if (!items.length) return;
-      h += '<h3 style="margin:16px 4px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px">' + NM[sc] + '<button type="button" class="sbtn" data-rs="' + sc + '" style="min-height:36px;padding:4px 12px;font-size:13px">この区分だけ もどす</button></h3>' + (sc === 'common' && tsNote ? '<p class="small" style="margin:-2px 4px 8px;color:var(--sub);line-height:1.6">▲▼ 順番入れ替え　★ ショートカット　🎨 カラー変更　スイッチボタン 表示・非表示切り替え</p>' : '') + '<div class="card tpl">' + items.map(function (m, i) {
+      hs += '<h3 style="margin:16px 4px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px">' + NM[sc] + '<button type="button" class="sbtn" data-rs="' + sc + '" style="min-height:36px;padding:4px 12px;font-size:13px">この区分だけ もどす</button></h3>' + (sc === 'common' && tsNote ? '<p class="small" style="margin:-2px 4px 8px;color:var(--sub);line-height:1.6">▲▼ 順番入れ替え　★ ショートカット　🎨 カラー変更　スイッチボタン 表示・非表示切り替え</p>' : '') + '<div class="card tpl">' + items.map(function (m, i) {
         var off = hide.indexOf(m.key) >= 0, q = quick.indexOf(m.key) >= 0;
         var stl2 = tpGet_('style', {})[m.key] || {}, op = TPO_ === m.key;
         return '<div class="tpr' + (TPG_ === m.key ? ' grab' : '') + '" data-k="' + m.key + '"><div class="tpn">' + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></div><div class="tpb">' +
@@ -1880,8 +1896,15 @@ function tsetView() {
           '<button type="button" class="lsw tps" role="switch" data-v="' + m.key + '" aria-checked="' + (!off) + '" aria-label="' + esc(LABEL[m.key]) + 'を表示"><i></i></button></div></div>' + (op ? tpPanel_(m.key, stl2, list) : '');
       }).join('') + '</div>';
     });
-    h += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    sub('ボタンの設定', h, 'home'); if (y0 > 0) window.scrollTo(0, y0);   // 押すたびに上へ戻らない
+    hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-161</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+      '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
+      '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
+    var TT = TSTAB_;
+    h = '<div class="cchips" id="tstabs" style="margin:0 0 12px">' + [['reg', '登録情報'], ['set', '設定'], ['not', '通知設定'], ['ver', 'バージョン']].map(function (x) { return '<button type="button" data-tst="' + x[0] + '" aria-pressed="' + (TT === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + (TT === 'set' ? hs : TT === 'not' ? hn : TT === 'ver' ? hv : hr);
+    sub('設定', h, 'home'); if (y0 > 0) window.scrollTo(0, y0);   // 押すたびに上へ戻らない
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tst]'), function (x) { x.onclick = function () { TSTAB_ = x.dataset.tst; first = true; draw(); }; });
+    var h1 = $('#hrfr'); if (h1) h1.onclick = hardRefresh; var h2c = $('#hcc'); if (h2c) h2c.onclick = clearCache_; var h3c = $('#mscard'); if (h3c) h3c.onclick = function () { go('card'); };
     var up = function (k, d) { var ord = tpOrdered_(list).map(function (m) { return m.key; }), sec = list.filter(function (m) { return m.key === k; })[0].section, inSec = ord.filter(function (x) { return list.filter(function (m) { return m.key === x; })[0].section === sec; }), i = inSec.indexOf(k), j = i + d; if (j < 0 || j >= inSec.length) return; var t = inSec[i]; inSec[i] = inSec[j]; inSec[j] = t; var rest = ord.filter(function (x) { return inSec.indexOf(x) < 0; }); tpSet_('order', rest.concat(inSec)); draw(); };
     var gr = document.getElementById('gsrst'); if (gr) gr.onclick = function () { cf('ゲームの成績を、ぜんぶ 0 に戻します。\nもとには もどせません。よろしいですか?', function () { api('game_reset', {}).catch(function () { }).then(function () { try { if (window.HmtQuiz && HmtQuiz.resetScores) HmtQuiz.resetScores(); else { localStorage.removeItem('hmt_puzzle_v1'); } } catch (e) { /* 無視 */ } toast('ゲームの成績を リセットしました'); }); }, 'リセットする'); };
     var gk = document.getElementById('gnkok'); if (gk) gk.onclick = function () { var v = (document.getElementById('gnkin').value || '').trim(); api('game_nick', { nick: v }).then(function (r) { try { localStorage.setItem('hmt_gnick', r.nick || ''); localStorage.setItem('hmt_gname', r.name || ''); } catch (e) { /* 無視 */ } toast(r.nick ? 'ゲームの名前を「' + r.nick + '」にしました' : 'ゲームの名前は「' + r.name + '」になりました'); }).catch(function (e) { toast(e.message || '保存できませんでした'); }); };
@@ -1978,7 +2001,7 @@ function tsetView() {
         toast('「' + NM[sc] + '」を もとにもどしました'); draw();
       });
     }; });
-    $('#tpreset').onclick = function () { cf('ボタンの 表示・並び順・クイック操作・色・行き先を、ぜんぶ もとにもどします。よろしいですか?', function () { tpSet_('hide', []); tpSet_('order', []); tpSet_('quick', []); tpSet_('style', {}); toast('もとにもどしました'); draw(); }); };
+    var tpr = $('#tpreset'); if (tpr) tpr.onclick = function () { cf('ボタンの 表示・並び順・クイック操作・色・行き先を、ぜんぶ もとにもどします。よろしいですか?', function () { tpSet_('hide', []); tpSet_('order', []); tpSet_('quick', []); tpSet_('style', {}); toast('もとにもどしました'); draw(); }); };
   }
   draw();
 }
@@ -4639,15 +4662,16 @@ function deskView() {
   function draw() {
     var it = DK.off > 0 ? DK.items[DK.off] : DK.off < 0 ? DK.recent[-DK.off - 1] : DK.items[0], now = $('#dnow'), cur = DK.off === 0;
     if (!it && DK.off !== 0) { DK.off = 0; it = DK.items[0]; cur = true; }
+    var navH = '<div style="display:flex;gap:8px;margin-top:2vh"><button class="sbtn" id="dprev"' + (DK.off <= -Math.min(5, DK.recent.length) ? ' disabled' : '') + ' style="flex:1;font-size:clamp(16px,3vw,26px);padding:14px 4px">◀ 前の方</button><button class="sbtn' + (cur ? ' fill' : '') + '" id="dhome" style="flex:1.4;font-size:clamp(16px,3vw,26px);padding:14px 4px">現在お渡し中の方' + (cur ? '' : '<br><small>' + (DK.off > 0 ? '次の方(' + DK.off + '人先)を表示中' : '前の方(' + (-DK.off) + '人前・受取済)を表示中') + '</small>') + '</button><button class="sbtn" id="dnextb"' + (DK.off >= Math.min(5, DK.items.length - 1) ? ' disabled' : '') + ' style="flex:1;font-size:clamp(16px,3vw,26px);padding:14px 4px">次の方 ▶</button></div>';
     if (now) {
-      if (!it) now.innerHTML = '<div style="text-align:center;padding:12vh 16px"><div style="font-size:clamp(32px,6vw,64px);font-weight:800;color:#8a94a3">待機の方いません</div><div style="margin-top:12px;font-size:clamp(16px,2.4vw,24px)" class="muted">本日 受取 ' + DK.done + '件</div></div>';
-      else now.innerHTML = '<div style="text-align:center;padding:1vh 8px;display:flex;flex-direction:column;min-height:72vh;justify-content:center"><div><span class="tg" style="font-size:clamp(14px,2vw,22px)">' + esc(it.event) + '</span> <span class="tg" style="font-size:clamp(14px,2vw,22px)">' + (it.channel === '紙申込書' ? '紙の申込(引換券)' : esc(it.channel)) + '</span></div>' +
-        '<div class="muted" style="font-size:clamp(18px,3vw,30px);margin-top:2vh">申込者</div><div style="font-size:clamp(48px,11vw,150px);font-weight:900;line-height:1.1;word-break:break-all">' + esc(it.name) + ' 様</div>' +
-        '<div class="muted" style="font-size:clamp(18px,3vw,30px);margin-top:3vh">個数</div><div style="font-size:clamp(96px,26vw,300px);font-weight:900;line-height:1;color:#1a7f4b">' + it.units + '<span style="font-size:.3em">個</span></div>' +
+      if (!it) now.innerHTML = '<div style="display:flex;flex-direction:column;min-height:calc(100vh - 130px)"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2vh 16px"><div style="font-size:clamp(32px,6vw,64px);font-weight:800;color:#8a94a3">待機の方いません</div><div style="margin-top:12px;font-size:clamp(16px,2.4vw,24px)" class="muted">本日 受取 ' + DK.done + '件</div></div>' + navH + '</div>';
+      else now.innerHTML = '<div style="display:flex;flex-direction:column;min-height:calc(100vh - 130px);padding:1vh 8px"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center"><div><span class="tg" style="font-size:clamp(14px,2vw,22px)">' + esc(it.event) + '</span> <span class="tg" style="font-size:clamp(14px,2vw,22px)">' + (it.channel === '紙申込書' ? '紙の申込(引換券)' : esc(it.channel)) + '</span></div>' +
+        '<div class="muted" style="font-size:clamp(18px,3vw,30px);margin-top:2vh">申込者</div><div style="font-size:clamp(36px,min(11vw,9vh),150px);font-weight:900;line-height:1.1;word-break:break-all">' + esc(it.name) + ' 様</div>' +
+        '<div class="muted" style="font-size:clamp(18px,3vw,30px);margin-top:3vh">個数</div><div style="font-size:clamp(70px,min(26vw,20vh),300px);font-weight:900;line-height:1;color:#1a7f4b">' + it.units + '<span style="font-size:.3em">個</span></div>' +
         (it.people.length ? '<div class="muted" style="font-size:clamp(14px,2.4vw,24px);margin-top:10px">' + esc(it.people.join('、')) + '</div>' : '') + (it.note ? '<div class="small" style="margin-top:6px">連絡事項: ' + esc(it.note) + '</div>' : '') +
         (cur ? '<button class="btn" id="ddone" style="margin:4vh auto 0;width:100%;max-width:900px;font-size:clamp(28px,6vw,64px);padding:clamp(18px,4vw,44px);background:#1a7f4b;color:#fff">受取済(次の方へ)</button>' +
         '<div class="inrow" style="justify-content:center;margin-top:14px"><button class="sbtn" id="dlater">後にする</button><button class="sbtn" id="dcancel" style="color:var(--bad);border-color:var(--bad)">取り消す</button></div>' : '') +
-        '<div style="display:flex;gap:8px;margin-top:4vh"><button class="sbtn" id="dprev"' + (DK.off <= -Math.min(5, DK.recent.length) ? ' disabled' : '') + ' style="flex:1;font-size:clamp(16px,3vw,26px);padding:14px 4px">◀ 前の方</button><button class="sbtn' + (cur ? ' fill' : '') + '" id="dhome" style="flex:1.4;font-size:clamp(16px,3vw,26px);padding:14px 4px">現在お渡し中の方' + (cur ? '' : '<br><small>' + (DK.off > 0 ? '次の方(' + DK.off + '人先)を表示中' : '前の方(' + (-DK.off) + '人前・受取済)を表示中') + '</small>') + '</button><button class="sbtn" id="dnextb"' + (DK.off >= Math.min(5, DK.items.length - 1) ? ' disabled' : '') + ' style="flex:1;font-size:clamp(16px,3vw,26px);padding:14px 4px">次の方 ▶</button></div></div>';
+        '</div>' + navH + '</div>';
       if ($('#dprev')) $('#dprev').onclick = function () { DK.off--; draw(); };
       if ($('#dnextb')) $('#dnextb').onclick = function () { DK.off++; draw(); };
       if ($('#dhome')) $('#dhome').onclick = function () { DK.off = 0; draw(); };
@@ -8386,7 +8410,7 @@ function circLogInto_(box) {
       var m = d.months[CL.m] || d.months[0];
       box.innerHTML = '<div class="seg" id="clseg">' + d.months.map(function (x, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === CL.m) + '" style="font-size:14px;padding:10px 2px">変更済<br>(' + esc(x.name) + ')<br><span style="font-weight:400;font-size:12px">' + x.items.length + '件</span></button>'; }).join('') + '</div>' +
         (m.items.length ? m.items.map(function (it) {
-          return '<div class="card" style="margin:0 0 8px' + (CL.m === 1 ? ';background:#fde6e6;border:1px solid #f0a3a3' : '') + '"><div class="small">' + esc(it.at) + (it.by ? ' ・ 申請元: ' + esc(it.by) : '') + '</div><div style="font-size:17px;font-weight:800;margin:2px 0">' + esc(it.grp || '(班不明)') + '</div>' +
+          return '<div class="card" style="margin:0 0 8px' + (CL.m === 1 ? ';background:#fde6e6;border:1px solid #f0a3a3' : '') + '"><div class="small">' + esc(it.at) + ' ・ 変更した人: <b>' + esc(it.op || it.by || '不明') + '</b>' + (it.by && it.op ? '(' + esc(it.by) + ')' : '') + '</div><div style="font-size:17px;font-weight:800;margin:2px 0">' + esc(it.grp || '(班不明)') + '</div>' +
             '<div>前: ' + esc(it.old || '(なし)') + ' → <b>新: ' + esc(it.now) + '</b>(会員番号 ' + esc(it.no) + ')</div>' + (it.addr ? '<div class="small">住所: ' + esc(it.addr) + '</div>' : '') + (it.note ? '<div class="small">連絡事項: ' + esc(it.note) + '</div>' : '') + '</div>';
         }).join('') : '<div class="card"><p class="muted" style="margin:0">' + esc(m.name) + '(' + esc(m.label) + ')に、変更の申請はありません。</p></div>');
       Array.prototype.forEach.call(box.querySelectorAll('#clseg [data-i]'), function (b) { b.onclick = function () { CL.m = +b.dataset.i; draw(); }; });
@@ -8400,12 +8424,12 @@ function circLogView() {
     d.months = d.months.slice(0, 2);   // 先月・今月だけ
     var draw = function () {
       var m = d.months[CL.m];
-      sub('回覧元 変更履歴', '<div style="display:flex;gap:6px;margin:0 0 8px">' + d.months.map(function (x, i) { return '<button type="button" class="btn' + (i === CL.m ? '' : ' ghost') + ' clm" data-i="' + i + '" style="flex:1;min-height:48px;font-size:17px;margin:0">' + x.name + '<br><span style="font-size:12px;font-weight:400">' + esc(x.label) + ' ' + x.items.length + '件</span></button>'; }).join('') + '</div>' +
+      sub('回覧元 変更履歴', '<div class="seg" id="clseg">' + d.months.map(function (x, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === CL.m) + '" style="font-size:14px;padding:10px 2px">変更済<br>(' + esc(x.name) + ')<br><span style="font-weight:400;font-size:12px">' + x.items.length + '件</span></button>'; }).join('') + '</div>' +
         (m.items.length ? m.items.map(function (it) {
-          return '<div class="card" style="margin:0 0 8px"><div class="small">' + esc(it.at) + (it.by ? ' ・ 申請元: ' + esc(it.by) : '') + '</div><div style="font-size:17px;font-weight:800;margin:2px 0">' + esc(it.grp || '(班不明)') + '</div>' +
+          return '<div class="card" style="margin:0 0 8px"><div class="small">' + esc(it.at) + ' ・ 変更した人: <b>' + esc(it.op || it.by || '不明') + '</b>' + (it.by && it.op ? '(' + esc(it.by) + ')' : '') + '</div><div style="font-size:17px;font-weight:800;margin:2px 0">' + esc(it.grp || '(班不明)') + '</div>' +
             '<div>前: ' + esc(it.old || '(なし)') + ' → <b>新: ' + esc(it.now) + '</b>(会員番号 ' + esc(it.no) + ')</div>' + (it.addr ? '<div class="small">住所: ' + esc(it.addr) + '</div>' : '') + (it.note ? '<div class="small">連絡事項: ' + esc(it.note) + '</div>' : '') + '</div>';
         }).join('') : '<div class="card"><p class="muted" style="margin:0">' + esc(m.name) + '(' + esc(m.label) + ')に、変更の申請はありません。</p></div>'), 'officer');
-      Array.prototype.forEach.call(document.querySelectorAll('.clm'), function (b) { b.onclick = function () { CL.m = +b.dataset.i; draw(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#clseg [data-i]'), function (b) { b.onclick = function () { CL.m = +b.dataset.i; draw(); }; });
     };
     draw();
   }).catch(function (e) { offErr('回覧元変更済み一覧', e, 'officer'); });
