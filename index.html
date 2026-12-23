@@ -1898,7 +1898,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-164</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-165</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3928,7 +3928,7 @@ function OCRX_bigram(t, whole) {
 /** 読み取るたびに、結果を管理システムへ送る(共有シートに記録 → 管理システムの「町会費回収作業」に出る) */
 function feeLog_(text) {
   try {
-    var cs = feeCands_(text).filter(function (x) { return x.sc >= 4; }).slice(0, 6), tx = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    var cs = feeCands_(text).slice().sort(function (a, b) { return b.sc - a.sc; }).slice(0, 8), tx = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     if (!tx && !cs.length) return;
     FS.sent = (FS.sent || 0) + 1; var sn = $('#fs_sent'); if (sn) sn.textContent = '✓ 管理システムに送りました(' + FS.sent + '件目)';
     api('o_fee_scanlog', { text: tx, year: String(FS.year || ''), cands: cs.map(function (x) { return { no: x.m.no, sc: x.sc }; }) }).catch(function () { /* 記録できなくても、読み取りは続ける */ });
@@ -4023,7 +4023,7 @@ function feeScanDraw() {
     Array.prototype.forEach.call(box.querySelectorAll('[data-gall]'), function (bt) { bt.onclick = function () { var g = FS.d.groups[+bt.dataset.gall], all = g.members.every(function (m) { return FS.sel[m.no]; }); g.members.forEach(function (m) { FS.sel[m.no] = !all; }); show(); srch(); }; });
   };
   $('#fs_q').value = FS.q || ''; $('#fs_q').oninput = function () { FS.q = this.value; srch(); };
-  ['fs_yb', 'fs_todo'].forEach(function (id) { var x = $('#' + id); if (x) x.style.display = FS.main !== false ? 'none' : ''; });
+  ['fs_todo'].forEach(function (id) { var x = $('#' + id); if (x) x.style.display = FS.main !== false ? 'none' : ''; });
   $('#fs_main').onclick = function () { FS.main = FS.main === false; lsSet_('hmtFsMain', FS.main); feeScanDraw(); };
   $('#fs_plus').onclick = function () { FS.nj = !FS.nj; if (FS.nj && FS.nf && !FS.nf.d && FS.dist) FS.nf.d = FS.dist; feeScanDraw(); };
   $('#fs_hand').onclick = function () { handPad_(function (t) { FS.q = (FS.q ? FS.q.replace(/\s+$/, '') + ' ' : '') + t; $('#fs_q').value = FS.q; srch(); }); };
