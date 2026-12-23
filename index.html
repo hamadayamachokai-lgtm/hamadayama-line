@@ -1899,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-166</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-167</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3875,7 +3875,7 @@ function loadTess_() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   return new Promise(function (ok, ng) { var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = function () { window.Tesseract ? ok(window.Tesseract) : ng(new Error('文字読み取りの部品を読めませんでした')); }; sc.onerror = function () { ng(new Error('文字読み取りの部品を読めませんでした(通信を確かめてください)')); }; document.head.appendChild(sc); });
 }
-function feeNorm_(x) { return String(x == null ? '' : x).normalize('NFKC').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }).replace(/[\s　]+/g, '').replace(/[ー‐−―－–—]/g, '-').toLowerCase(); }
+function feeNorm_(x) { return String(x == null ? '' : x).normalize('NFKC').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }).replace(/[\s　]+/g, '').replace(/[ー‐−―－–—]/g, '-').replace(/(\d+)丁目(\d+)番地?(\d+)号?/g, '$1-$2-$3').replace(/(\d+)丁目(\d+)番地?/g, '$1-$2').replace(/(\d+)番地?(\d+)号?/g, '$1-$2').toLowerCase(); }
 /** 読み取った文字から、会員の候補を点数順に(名前の一致・番地の一致) */
 /* ---- スキャンの文字読み取り(精度アップ版) ----
  * 1) 写真を、読み取りやすく加工(向きをなおす・大きさをそろえる・白黒のコントラストを強める・影をならして文字だけ黒くする)
