@@ -1899,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-173</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-174</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -8206,25 +8206,38 @@ function paperView() {
   }
   function pick() {
     var c = PP.sel, any = c.members.some(function (m) { return m.inText; });
+    function chip(i, n, src, on) { return '<label class="ppchip" style="display:inline-flex;gap:4px;align-items:center;margin:3px 6px 3px 0;padding:6px 10px;border:1px solid #c7d0de;border-radius:16px;background:#fff"><input type="checkbox" class="ppcn" data-i="' + i + '" data-n="' + esc(n) + '"' + (on ? ' checked' : '') + '> ' + esc(n) + ' <small style="color:#667">' + src + '</small></label>'; }
     var rows = c.members.map(function (m, i) {
-      return '<div class="hcrow" style="display:block"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="ppck" data-i="' + i + '"' + (m.inText ? ' checked' : '') + '><span><b>' + esc(m.name) + '</b>' + (m.circ ? ' <span class="tg">回覧元</span>' : '') + (m.inText ? ' <span class="tg ok">写真に名前あり</span>' : '') + '</span></label>' +
-        '<div class="ppx" id="ppx' + i + '" style="' + (m.inText ? '' : 'display:none;') + 'margin:4px 0 2px 28px"><span class="small">個数</span> <input class="inp ppu" data-i="' + i + '" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block"> <input class="inp ppn" data-i="' + i + '" maxlength="60" placeholder="同じ世帯の追加の名前(あれば)" style="width:60%;display:inline-block">' +
-          '<div style="margin-top:4px"><input class="inp ppa" data-i="' + i + '" maxlength="100" value="' + esc(m.address || '') + '" placeholder="住所(直すときは、ここを書きかえる)" style="width:100%"></div>' +
+      if (m.applied) return '<div class="hcrow" style="display:block;opacity:.5;background:#eee"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" disabled><span><b>' + esc(m.name) + '</b> <span class="tg ok">LINEで申込済み</span></span></label></div>';
+      var seen = {}, ch = chip(i, m.name, '本人', true); seen[m.name] = 1;
+      (m.kin || []).forEach(function (n) { if (!seen[n]) { seen[n] = 1; ch += chip(i, n, 'LINE登録', false); } });
+      (m.past || []).forEach(function (n) { if (!seen[n]) { seen[n] = 1; ch += chip(i, n, '過去の申込', false); } });
+      return '<div class="hcrow" style="display:block"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="ppck" data-i="' + i + '"' + (m.inText ? ' checked' : '') + '><span><b>' + esc(m.name) + '</b>' + (m.circ ? ' <span class="tg">回覧元</span>' : '') + (m.paper ? ' <span class="tg">紙の申込あり</span>' : '') + '</span></label>' +
+        '<div class="ppx" id="ppx' + i + '" style="' + (m.inText ? '' : 'display:none;') + 'margin:4px 0 2px 8px"><span class="small">個数</span> <input class="inp ppu" data-i="' + i + '" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block">' +
+          '<div class="small" style="margin-top:6px">申込する方(チェックした方が申込に入ります)</div><div id="ppch' + i + '">' + ch + '</div>' +
+          '<div style="display:flex;gap:6px;margin-top:4px"><input class="inp ppnew" data-i="' + i + '" maxlength="30" placeholder="名前を追加" style="flex:1"><button type="button" class="btn ghost ppadd" data-i="' + i + '" style="width:auto;padding:0 14px">＋追加</button></div>' +
+          '<div style="margin-top:6px"><input class="inp ppa" data-i="' + i + '" maxlength="100" value="' + esc(m.address || '') + '" placeholder="住所(直すときは、ここを書きかえる)" style="width:100%"></div>' +
           '<div style="margin-top:4px"><input class="inp ppm" data-i="' + i + '" maxlength="100" placeholder="備考(あれば)" style="width:100%"></div></div></div>';
     }).join('') +
       '<div class="hcrow" style="display:block"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ppunk"><span><b>この班の方(お名前は わからない)</b></span></label><div id="ppxu" style="display:none;margin:4px 0 2px 28px"><span class="small">個数</span> <input class="inp" id="ppuu" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block"></div></div>';
-    sub('紙申込登録', '<div class="card"><h2>' + esc(c.district) + ' ' + esc(c.group) + '班' + (c.head ? '(回覧元: ' + esc(c.head) + ')' : '') + '</h2><p class="muted" style="margin:0 0 6px">申込した方に、チェックを入れてください(何人でも)。' + (any ? '写真に名前があった方には、先に印をつけています。' : '') + '<br></p><div id="ppl">' + rows + '</div></div>' +
+    sub('紙申込登録', '<div class="card"><h2>' + esc(c.district) + ' ' + esc(c.group) + '班' + (c.head ? '(回覧元: ' + esc(c.head) + ')' : '') + '</h2><p class="muted" style="margin:0 0 6px">申込した方に、チェックを入れてください(班の方ごとに、個数・名前・住所・備考を入れられます)。' + (any ? '写真に名前があった方には、先に印をつけています。' : '') + '<br></p><div id="ppl">' + rows + '</div></div>' +
       '<div class="card"><label class="muted" for="ppo">メモ(なくてもOK)</label><input class="inp" id="ppo" maxlength="100">' +
       '<button class="btn" id="ppgo" type="button" style="margin-top:10px">チェックした方を登録する</button><button class="btn ghost" id="ppbk" type="button" style="margin-top:8px">もどる</button></div>', 'officer');
     $('#ppbk').onclick = function () { cands(PP.cand, ''); };
     Array.prototype.forEach.call(document.querySelectorAll('.ppck'), function (k) { k.onchange = function () { $('#ppx' + k.dataset.i).style.display = k.checked ? '' : 'none'; }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.ppadd'), function (b) { b.onclick = function () {
+      var i = b.dataset.i, inp = document.querySelector('.ppnew[data-i="' + i + '"]'), n = inp.value.trim(); if (!n) return;
+      var ex = Array.prototype.filter.call(document.querySelectorAll('.ppcn[data-i="' + i + '"]'), function (x) { return x.dataset.n === n; })[0];
+      if (ex) ex.checked = true; else { var d = document.createElement('div'); d.innerHTML = chip(i, n, '追加', true); $('#ppch' + i).appendChild(d.firstChild); }
+      inp.value = '';
+    }; });
     $('#ppunk').onchange = function () { $('#ppxu').style.display = this.checked ? '' : 'none'; };
     $('#ppgo').onclick = function () {
       var items = [];
       Array.prototype.forEach.call(document.querySelectorAll('.ppck'), function (k) {
-        if (!k.checked) return; var i = +k.dataset.i, m = c.members[i], extra = document.querySelector('.ppn[data-i="' + i + '"]').value.trim();
+        if (!k.checked) return; var i = +k.dataset.i, m = c.members[i], nms = Array.prototype.filter.call(document.querySelectorAll('.ppcn[data-i="' + i + '"]'), function (x) { return x.checked; }).map(function (x) { return x.dataset.n; });
         var ad = document.querySelector('.ppa[data-i="' + i + '"]').value.trim(), nt = document.querySelector('.ppm[data-i="' + i + '"]').value.trim();
-        items.push({ memberNo: m.no, units: document.querySelector('.ppu[data-i="' + i + '"]').value, names: [m.name].concat(extra ? extra.split(/[、,\s]+/).filter(Boolean) : []), unknown: false, label: m.name, address: (ad && ad !== (m.address || '')) ? ad : '', note: nt });
+        items.push({ memberNo: m.no, units: document.querySelector('.ppu[data-i="' + i + '"]').value, names: nms.length ? nms : [m.name], unknown: false, label: m.name, address: (ad && ad !== (m.address || '')) ? ad : '', note: nt });
       });
       if ($('#ppunk').checked) items.push({ memberNo: c.headNo, units: $('#ppuu').value, names: ['(お名前 未確認)'], unknown: true, label: 'お名前不明' });
       if (!items.length) return toast('申込した方を選んでください');
