@@ -1461,12 +1461,13 @@ function statusView() {
   if (me.state !== 'suspended' && me.state !== 'removed') html += '<div class="card"><h2>申請した内容</h2>' + profileHtml(me.profile) + '</div>';
   if (me.state === 'pending') html += '<div class="notice-box">承認の連絡は届きません。数日後に、この画面を開き直してご確認ください。</div><div class="btns"><button class="btn" id="rl">承認されたか確認する</button><button class="btn ghost" id="ed">申請内容を修正する</button></div>';
   if (me.state === 'rejected') html += '<div class="card" style="border:2px solid #e9b6b6"><p style="margin:0 0 10px;font-size:18px;line-height:1.7;font-weight:700">「絶対に会員になっているはず」などの場合は、フォームから問い合わせをお願いします。</p><button class="btn" id="rjform">問い合わせフォームを開く</button><p class="small" style="margin:8px 0 0;word-break:break-all">フォームリンク: ' + esc(REJ_FORM_) + '</p></div><div class="notice-box">※マンション住まいの方などは、住所にマンション名の記載がないと、判定に影響します。</div><div class="btns"><button class="btn" id="ed">もう一度登録する</button></div>';
-  if (me.state === 'suspended' && me.selfPaused) html += '<div class="btns"><button class="btn" id="rsm">再開する</button></div>';
+  if (me.state === 'suspended' && me.selfPaused) html += '<div class="btns"><button class="btn" id="rsm">再開する</button><button class="btn ghost" id="psset">⚙ 設定</button></div>' + (me.menu && me.menu.length ? '<div class="card" style="text-align:center;opacity:.4;filter:grayscale(1);pointer-events:none" aria-hidden="true"><div style="font-size:54px;line-height:1">▦</div><div class="small">会員証のQR(停止中)</div></div><div class="grid" style="opacity:.45;filter:grayscale(1);pointer-events:none" aria-hidden="true">' + me.menu.filter(function (m) { return !m.blank && LABEL[m.key]; }).map(function (m) { return '<button type="button" class="tile soon" tabindex="-1" disabled>' + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>'; }).join('') + '</div>' : '');
   else if (me.state === 'removed' && me.selfClosed) html += '<div class="btns"><button class="btn" id="rg">もう一度登録する</button></div>';
   else if (me.state === 'suspended' || me.state === 'removed') html += '<div class="btns"><button class="btn ghost" id="rl">もう一度確認する</button></div>';
   setView('<div class="hero"><div class="brand">HAMADAYAMA</div><h1>浜田山町会</h1><div class="sub">LINE会員</div></div><div class="pad sheet">' + html + '</div>');
   var rl = $('#rl'), ed = $('#ed'), rg = $('#rg'), rjf = $('#rjform'); if (rjf) rjf.onclick = function () { openExternal(REJ_FORM_); };
   if (rg) rg.onclick = function () { formView(S.me.profile, false); };
+  var pss = $('#psset'); if (pss) pss.onclick = function () { go('tset'); };
   var rsm = $('#rsm'); if (rsm) rsm.onclick = function () { rsm.disabled = true; api('account_resume').then(function () { return loadMe(); }).then(function () { toast('会員証を再開しました'); route(); }).catch(function (e) { rsm.disabled = false; toast(e.message); }); };
   if (rl) rl.onclick = function () { rl.disabled = true; loadMe(true).then(function () { if (S.me.state === 'approved') route(); else { statusView(); toast('まだ承認待ちです'); } }).catch(function (e) { rl.disabled = false; toast(e.message); }); };
   if (ed) ed.onclick = function () { formView(S.me.profile, true); };
@@ -1872,8 +1873,8 @@ function tsetView() {
   function draw() {
     var y0 = first ? 0 : window.scrollY; first = false;
     var hide = tpGet_('hide', []), quick = quickList_(), hr = '', hn = '', hv = '', h, hs = '<button type="button" id="dkopen" class="gdb" style="margin:0 0 10px;padding:10px 16px;font-size:14px">🧷 浮かぶアイコンを設定する</button>' + (TPG_ ? '<div class="tpgb">「' + esc(LABEL[TPG_] || '') + '」を持ち上げ中です。<b>入れかえたい相手</b>をタップしてください(自分をタップで取りやめ)</div>' : '') + '<p class="small" style="margin:0 4px 8px;color:var(--sub);line-height:1.6">ボタンの順番は、▲▼ か、<b>名前を長押ししたまま 上下に動かして</b>(はなした場所に入ります)変えられます。</p>';
-    hr = '<h3 style="margin:6px 4px 6px">会員証</h3><div class="card"><button type="button" id="mscard" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:0 0 5px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + svg('card') + '会員証を開く</button>' +
-      '<button type="button" class="lsw" role="switch" data-ms="pause" aria-checked="false"><span>停止<small class="small" style="display:block;font-weight:400">会員証を一時停止します(「再開する」で、いつでも もどせます)</small></span><i></i></button>' +
+    hr = '<h3 style="margin:6px 4px 6px">会員証</h3><div class="card">' +
+      '<button type="button" class="lsw" role="switch" data-ms="pause" aria-checked="' + (!!me.selfPaused) + '"><span>停止<small class="small" style="display:block;font-weight:400">' + (me.selfPaused ? 'いま停止中です。スイッチを切ると、再開します' : '会員証を一時停止します(「再開する」で、いつでも もどせます)') + '</small></span><i></i></button>' +
       '<button type="button" class="lsw" role="switch" data-ms="del" aria-checked="false"><span>削除<small class="small" style="display:block;font-weight:400">LINE会員登録を解除します(町会の退会ではありません)</small></span><i></i></button>' +
       '<button type="button" class="o" id="msedit" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + '編集(会員登録の内容・防災登録など)</button>' +
       '<button type="button" class="o" id="msev" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:700">' + ICO_EDIT_ + 'イベント申込対象者登録</button></div>';
@@ -1897,7 +1898,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-162</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-163</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -1956,6 +1957,7 @@ function tsetView() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.onclick = function () { var h2 = tpGet_('hide', []), k = b.dataset.v, i = h2.indexOf(k); if (i >= 0) h2.splice(i, 1); else h2.push(k); tpSet_('hide', h2); draw(); }; });
     window.HMD_msBusy = false; var mp = document.querySelector('[data-ms=pause]');
     if (mp) mp.onclick = function () {
+      if (S.me.selfPaused) { mp.setAttribute('aria-checked', 'false'); api('account_resume').then(function () { return loadMe(); }).then(function () { toast('会員証を再開しました'); go('home'); route(); }).catch(function (e) { mp.setAttribute('aria-checked', 'true'); toast(e.message); }); return; }
       if (isOfficer()) return toast('役員・管理者の方は、先に管理者に役割を外してもらってから停止してください。');
       mp.setAttribute('aria-checked', 'true');
       var back = setInterval(function () { if (document.getElementById('dlgx')) return; clearInterval(back); if (location.hash === '#tset' && !window.HMD_msBusy) draw(); }, 300);
@@ -9844,6 +9846,7 @@ function route() {
   var me = S.me; if (!me) return;
   try { if (LV.on) liveStop_(); } catch (e) { /* 無視 */ }   // 画面を移ったら、カメラを止める
   if (document.querySelector('#app .tile')) S.homeY = window.scrollY;   // ホームを離れるとき、見ていた位置を覚える
+  if (me.state === 'suspended' && me.selfPaused && me.menu && (location.hash || '').replace('#', '').split('/')[0] === 'tset') return tsetView();   // 停止中は、設定の画面だけ開ける
   if (me.state !== 'approved') return me.state === 'none' ? noneView() : statusView();
   try { profAsk_(); } catch (e) { /* 無視 */ }
   var full = (location.hash || '').replace('#', ''), h = full.split('/')[0];
