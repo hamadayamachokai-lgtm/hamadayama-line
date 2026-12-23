@@ -1899,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-170</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-171</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -8159,7 +8159,7 @@ function paperView() {
   }
   function top(msg) {
     PP.cand = null; PP.sel = null; liveStop_();
-    sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px">紙の申込書を、写真に撮ってください。<b>印刷されている回覧元の名前</b>から、どの班の申込かを判定します。回覧元が交代していても、班の方の名前から班を探します。<br></p>' +
+    sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px"><b>申込書の「回覧元様名」(印刷された名前)だけ</b>を、<b>アップで</b>写してください。その名前から、どの班かを探し、班の方を選んで登録します。回覧元が交代していても、班の方の名前から班を探します。<br></p>' +
       '<button type="button" class="btn" id="pplive" style="display:block;width:100%">🎥 カメラで連続スキャン(ピントが合ったら自動)</button><div id="pplivebox" style="margin-top:8px"></div>' +
       '<label class="btn ghost" for="ppf" style="display:block;text-align:center;cursor:pointer;margin-top:8px">📷 写真を撮る・選ぶ(何枚でも)</label><input type="file" id="ppf" accept="image/*" multiple hidden>' +
       '<div id="ppst" class="small" style="margin-top:8px">' + (msg || (PP.done ? 'このあと、' + PP.done + '件 登録しました。つづけて、次の申込書をどうぞ。' : '')) + '</div></div>' +
@@ -8203,7 +8203,9 @@ function paperView() {
     var c = PP.sel, any = c.members.some(function (m) { return m.inText; });
     var rows = c.members.map(function (m, i) {
       return '<div class="hcrow" style="display:block"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="ppck" data-i="' + i + '"' + (m.inText ? ' checked' : '') + '><span><b>' + esc(m.name) + '</b>' + (m.circ ? ' <span class="tg">回覧元</span>' : '') + (m.inText ? ' <span class="tg ok">写真に名前あり</span>' : '') + '</span></label>' +
-        '<div class="ppx" id="ppx' + i + '" style="' + (m.inText ? '' : 'display:none;') + 'margin:4px 0 2px 28px"><span class="small">個数</span> <input class="inp ppu" data-i="' + i + '" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block"> <input class="inp ppn" data-i="' + i + '" maxlength="60" placeholder="同じ世帯の追加の名前(あれば)" style="width:60%;display:inline-block"></div></div>';
+        '<div class="ppx" id="ppx' + i + '" style="' + (m.inText ? '' : 'display:none;') + 'margin:4px 0 2px 28px"><span class="small">個数</span> <input class="inp ppu" data-i="' + i + '" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block"> <input class="inp ppn" data-i="' + i + '" maxlength="60" placeholder="同じ世帯の追加の名前(あれば)" style="width:60%;display:inline-block">' +
+          '<div style="margin-top:4px"><input class="inp ppa" data-i="' + i + '" maxlength="100" value="' + esc(m.address || '') + '" placeholder="住所(直すときは、ここを書きかえる)" style="width:100%"></div>' +
+          '<div style="margin-top:4px"><input class="inp ppm" data-i="' + i + '" maxlength="100" placeholder="備考(あれば)" style="width:100%"></div></div></div>';
     }).join('') +
       '<div class="hcrow" style="display:block"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ppunk"><span><b>この班の方(お名前は わからない)</b></span></label><div id="ppxu" style="display:none;margin:4px 0 2px 28px"><span class="small">個数</span> <input class="inp" id="ppuu" inputmode="numeric" maxlength="3" value="1" style="width:64px;display:inline-block"></div></div>';
     sub('紙申込登録', '<div class="card"><h2>' + esc(c.district) + ' ' + esc(c.group) + '班' + (c.head ? '(回覧元: ' + esc(c.head) + ')' : '') + '</h2><p class="muted" style="margin:0 0 6px">申込した方に、チェックを入れてください(何人でも)。' + (any ? '写真に名前があった方には、先に印をつけています。' : '') + '<br></p><div id="ppl">' + rows + '</div></div>' +
@@ -8216,12 +8218,13 @@ function paperView() {
       var items = [];
       Array.prototype.forEach.call(document.querySelectorAll('.ppck'), function (k) {
         if (!k.checked) return; var i = +k.dataset.i, m = c.members[i], extra = document.querySelector('.ppn[data-i="' + i + '"]').value.trim();
-        items.push({ memberNo: m.no, units: document.querySelector('.ppu[data-i="' + i + '"]').value, names: [m.name].concat(extra ? extra.split(/[、,\s]+/).filter(Boolean) : []), unknown: false, label: m.name });
+        var ad = document.querySelector('.ppa[data-i="' + i + '"]').value.trim(), nt = document.querySelector('.ppm[data-i="' + i + '"]').value.trim();
+        items.push({ memberNo: m.no, units: document.querySelector('.ppu[data-i="' + i + '"]').value, names: [m.name].concat(extra ? extra.split(/[、,\s]+/).filter(Boolean) : []), unknown: false, label: m.name, address: (ad && ad !== (m.address || '')) ? ad : '', note: nt });
       });
       if ($('#ppunk').checked) items.push({ memberNo: c.headNo, units: $('#ppuu').value, names: ['(お名前 未確認)'], unknown: true, label: 'お名前不明' });
       if (!items.length) return toast('申込した方を選んでください');
       for (var z = 0; z < items.length; z++) if (!(+items[z].units > 0)) return toast(items[z].label + ' の個数を入れてください');
-      $('#ppgo').disabled = true; var note = $('#ppo').value.trim(), photo = PP.img || '', ok = 0, dups = [];
+      $('#ppgo').disabled = true; var note = $('#ppo').value.trim(), photo = '', ok = 0, dups = [];   // 回覧元名のアップ写真は、格納書類にはしない
       (function one(n) {
         if (n >= items.length) {
           PP.done += ok; PP.img = ''; toast(ok + '件 登録しました' + (dups.length ? '(' + dups.length + '件は、すでに申込があります)' : ''));
@@ -8231,7 +8234,7 @@ function paperView() {
           }, '追加する');
           return;
         }
-        var it = items[n], req = { photo: photo, memberNo: it.memberNo, units: it.units, names: it.names, note: note, unknown: it.unknown, force: false };
+        var it = items[n], req = { photo: photo, memberNo: it.memberNo, units: it.units, names: it.names, note: [note, it.note].filter(Boolean).join(' '), address: it.address || '', unknown: it.unknown, force: false };
         api('a_paper_save', req).then(function (x) {
           if (x.duplicate) { req.photo = ''; dups.push({ label: it.label, req: req }); } else { ok++; photo = ''; }
           one(n + 1);
