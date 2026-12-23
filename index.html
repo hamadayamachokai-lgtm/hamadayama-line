@@ -1899,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-172</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-173</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -8159,25 +8159,10 @@ function paperView() {
   }
   function top(msg) {
     PP.cand = null; PP.sel = null; liveStop_();
-    sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px"><b>申込書の「回覧元様名」(印刷された名前)だけ</b>を、<b>アップで</b>写してください。その名前から、どの班かを探し、班の方を選んで登録します。回覧元が交代していても、班の方の名前から班を探します。<br></p>' +
+    sub('紙申込登録', '<div class="card"><p style="margin:0 0 8px">申込書の<b>QRコード</b>を読むと、その班が出ます。班の方を選んで登録します。<br></p>' +
       '<button type="button" class="btn" id="ppqr" style="display:block;width:100%;margin-bottom:8px">🔳 申込書のQRを読む(連続)</button><div id="ppqrbox" style="margin-bottom:8px"></div><div id="ppqrl"></div>' +
-      '<button type="button" class="btn" id="pplive" style="display:block;width:100%">🎥 カメラで連続スキャン(ピントが合ったら自動)</button><div id="pplivebox" style="margin-top:8px"></div>' +
-      '<label class="btn ghost" for="ppf" style="display:block;text-align:center;cursor:pointer;margin-top:8px">📷 写真を撮る・選ぶ(何枚でも)</label><input type="file" id="ppf" accept="image/*" multiple hidden>' +
       '<div id="ppst" class="small" style="margin-top:8px">' + (msg || (PP.done ? 'このあと、' + PP.done + '件 登録しました。つづけて、次の申込書をどうぞ。' : '')) + '</div></div>' +
-      '<div class="card"><h2>写真がうまくいかないとき</h2><div style="display:flex;gap:8px"><input class="inp" id="ppq" maxlength="30" placeholder="名前(一部でOK)" style="flex:1"><button class="btn" id="ppqb" type="button" style="width:auto;padding:0 16px">探す</button></div></div>', 'officer');
-    $('#ppf').onchange = function () { var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length) return; PP.q = fs; nextInQueue(); };
-    /* カメラで連続スキャン: 申込書を映す → ピントが合うと自動で読む → 班の候補 → 登録 → 自動でカメラにもどる */
-    function startLive() {
-      PP.live = true; var b = $('#pplive'); if (b) b.textContent = '⏹ スキャンを止める';
-      liveStart_($('#pplivebox'), function (text, frame) {
-        PP.img = frame || ''; liveStop_();
-        api('a_paper_match', { text: text }).then(function (r) { cands(r.cands, text); }).catch(function (e) { toast(e.message || '班を調べられませんでした'); top(''); });
-        return [];
-      });
-      var xb = document.querySelector('#pplivebox #lv_x'); if (xb) xb.addEventListener('click', function () { PP.live = false; var b2 = $('#pplive'); if (b2) b2.textContent = '🎥 カメラで連続スキャン(ピントが合ったら自動)'; });
-    }
-    $('#pplive').onclick = function () { if (LV.on) { liveStop_(); PP.live = false; $('#pplivebox').innerHTML = ''; this.textContent = '🎥 カメラで連続スキャン(ピントが合ったら自動)'; return; } startLive(); };
-    if (PP.live) startLive();
+      '<div class="card"><h2>名前で探す</h2><div style="display:flex;gap:8px"><input class="inp" id="ppq" maxlength="30" placeholder="名前(一部でOK)" style="flex:1"><button class="btn" id="ppqb" type="button" style="width:auto;padding:0 16px">探す</button></div></div>', 'officer');
     /* QRを連続で読む: 読むたびに、下に班が並ぶ。タップで、その班の登録へ */
     function qrDraw() {
       var l = $('#ppqrl'); if (!l) return;
