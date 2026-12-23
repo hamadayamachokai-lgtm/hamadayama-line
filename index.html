@@ -1517,6 +1517,7 @@ function ntSeen_(k) {
 function hardRefresh() {
   var urls = [location.pathname.split('?')[0]].concat(Array.prototype.map.call(document.querySelectorAll('script[src]'), function (x) { return x.getAttribute('src'); }));
   toast('最新の画面を取りに行っています…');
+  try { sessionStorage.setItem('hmt_keep', JSON.stringify({ h: location.hash, t: TSTAB_ })); } catch (e) { /* 戻せなくても更新はする */ }
   Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () { return null; }); })).then(function () { location.reload(); }, function () { location.reload(); });
 }
 /** 端末に残っている「控え(キャッシュ)」を消して、最初から読み直す。並び順・お気に入り・ログインは残す */
@@ -1866,7 +1867,7 @@ function tpPanel_(k, st, list) {
 }
 var TSTAB_ = 'reg';
 function tsetView() {
-  TSTAB_ = 'reg';
+  TSTAB_ = window.__keepTab || 'reg'; window.__keepTab = null;
   var tsNote = false; try { if (!localStorage.getItem('hmd_tsnote')) { tsNote = true; localStorage.setItem('hmd_tsnote', '1'); } } catch (e) { /* 覚えられなければ出さない */ }   // 使い方のメモは、はじめの1回だけ
   var me = S.me; var list = tpMenu_(), secs = ['common', 'officer', 'admin'], NM = { common: 'みんなのメニュー', officer: '役員専用', admin: '管理者専用' };
   var first = true;
@@ -1898,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-165</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-166</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9887,6 +9888,7 @@ window.addEventListener('hashchange', route);
 
 function boot() {
   var p;
+  try { var kp = JSON.parse(sessionStorage.getItem('hmt_keep') || 'null'); if (kp) { sessionStorage.removeItem('hmt_keep'); if (kp.t) window.__keepTab = kp.t; if (kp.h && !location.hash) { try { history.replaceState(null, '', location.pathname + location.search + kp.h); } catch (e2) { location.hash = kp.h; } } } } catch (e) { /* そのまま起動 */ }
   if (CFG.ALLOW_PREVIEW && /[?&]preview=/.test(location.search)) {
     var s = document.createElement('script'); s.src = 'preview.js';
     p = new Promise(function (ok, ng) { s.onload = ok; s.onerror = function () { ng(new Error('preview.js がありません')); }; document.head.appendChild(s); });
