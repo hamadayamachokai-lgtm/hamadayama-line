@@ -1062,7 +1062,7 @@ function maintShow_(msg) {
 /* ---- どの画面でも: 通信中は、上にゲージ。時間がかかるときは「読み込み中…」「送信中…」を出す ---- */
 var LG = { n: 0, w: 0, tm: 0, bar: null, pill: null, pr: 0, fade: 0 };
 var LG_WRITE_ = /(_post|_send|_reply|_save|_set|_update|_delete|_del|_add|_raise|_choose|_close|_ask|_pass|_mark|_apply|_submit|_create|_edit|_remove|_register|_push|_forward|_cancel|_confirm|_vote|_answer|_draw|_publish|_join|_request|_react|_checkin|_rate|_extend|_done|_complete|_upload|_rsvp|_entry|_enter)/;
-var LG_QUIET_ = /^(track|me|badges|mail_unseen)$|^o_(hw_|cf_|queue_list|fee_scanlog|fee_ocr)/;
+var LG_QUIET_ = /^(track|me|badges|mail_unseen|a_paper_scanlog)$|^o_(hw_|cf_|queue_list|fee_scanlog|fee_ocr)/;
 function lgEls_() {
   if (!LG.bar) {
     LG.bar = document.createElement('div'); LG.bar.id = 'lgbar'; LG.bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#34a574,#5bc795);z-index:99998;opacity:0;pointer-events:none;transition:width .4s ease,opacity .3s';
@@ -1899,7 +1899,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-169</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-170</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -8182,6 +8182,15 @@ function paperView() {
   var VIA = { head: '回覧元', prev: '前任の回覧元', member: '班員(回覧元は交代?)', han: '班の表記', names: '申込者の名前から' };
   function cands(list, text) {
     PP.cand = list;
+    try {   // 管理システムの「申込書登録」にも出す(画像は1枚につき1回だけ送る)
+      var pl = { text: String(text || '').replace(/\s+/g, ' ').slice(0, 400), cands: (list || []).slice(0, 3) };
+      if (list && list.length || pl.text) {
+        var im = PP.img || '';
+        if (im && PP.imgFor !== im) { PP.imgFor = im; PP.imgIdP = feeShrink_(im).then(function (u) { pl.img = u; return api('a_paper_scanlog', pl); }, function () { return api('a_paper_scanlog', pl); }).then(function (r) { return (r && r.imgId) || ''; }); PP.imgIdP.catch(function () { /* 送れなくても、登録はできる */ }); }
+        else if (im && PP.imgIdP) PP.imgIdP.then(function (id) { if (id) pl.imgId = id; return api('a_paper_scanlog', pl); }).catch(function () { /* 無視 */ });
+        else api('a_paper_scanlog', pl).catch(function () { /* 無視 */ });
+      }
+    } catch (e0) { /* 無視 */ }
     var h = list.length ? list.map(function (c, i) {
       return '<button type="button" class="ppc" data-i="' + i + '" style="display:block;width:100%;text-align:left"><b>' + esc(c.district) + ' ' + esc(c.group) + '班</b>' + (c.head ? ' (いまの回覧元: ' + esc(c.head) + ' さん)' : '') + ' <span class="tg' + (c.via === 'head' ? ' ok' : '') + '">' + esc(VIA[c.via] || '') + '</span><br><span class="small">' + esc(c.address || '') + (c.score < 100 ? ' ・ 似ている度 ' + c.score + '%' : '') + '</span>' + (c.note ? '<br><span class="small" style="color:#b45309">' + esc(c.note) + '</span>' : '') + '</button>';
     }).join('') : '<p class="muted" style="margin:0">班が、写真から見つかりませんでした。写真を撮りなおすか、名前を打って探してください。</p>';
