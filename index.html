@@ -1901,7 +1901,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-180</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-181</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -6929,9 +6929,9 @@ function pilFill_() {   // 「ピラティス申込」の枠: 直近のピラテ
     else {
       var fmtD = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[1] + '/' + m[2] + '/' + m[3] : ''; };
       var from = fmtD(f.smsFrom), dt = fmtD(f.date), stl = f.smsSt === 'before' ? '受付前' : f.smsSt === 'after' ? '受付終了' : '現在受付中';
-      var lb = 'font-size:14px;font-weight:700;color:#5b6b82;margin:10px 0 0', vl = 'font-size:20px;font-weight:800;margin:0';
+      var lb = 'font-size:14px;font-weight:700;color:#5b6b82;margin:10px 0 0', vl = 'font-size:16px;font-weight:700;margin:2px 0 0';
       h += '<div style="' + lb + '">開催日</div><div style="' + vl + '">' + esc(dt || f.title) + '</div>' +
-        (from ? '<div style="' + lb + '">申し込み開始　<span style="color:' + (f.smsSt ? '#8a6d00' : '#1b7f3b') + '">' + stl + '</span></div><div style="' + vl + '">' + esc(from) + '</div>' : '') +
+        (from ? '<div style="' + lb + '">申し込み開始　<span class="tg' + (f.smsSt ? '' : ' ok') + '">' + stl + '</span></div><div style="' + vl + '">' + esc(from) + '</div>' : '') +
         '<p style="margin:16px 0 8px;font-weight:700">お好きな方法でお申し込みください</p><div style="display:flex;flex-direction:column;gap:8px">' +
         (f.sms && !f.smsSt ? '<a class="btn" href="' + esc(smsHref_()) + '" style="text-align:center;text-decoration:none">SMS(メールでの申し込み)</a>' : f.sms ? '<button type="button" class="btn" disabled style="opacity:.4;filter:grayscale(1)">SMS(メールでの申し込み)</button>' : '') +
         (f.url ? '<a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">ホームページ</a>' : '') + '</div>';
