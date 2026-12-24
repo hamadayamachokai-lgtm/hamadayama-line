@@ -136,6 +136,11 @@ textarea.inp{min-height:96px;resize:vertical}
 .kv{display:grid;grid-template-columns:7.2em 1fr;gap:6px 10px;font-size:15px;margin:0}
 .kv dt{color:var(--sub)} .kv dd{margin:0;word-break:break-all}
 
+/* 書く・描く面は、指で動かしても画面を動かさない */
+canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (orientation:landscape) and (max-height:600px){body.hasdraw #app{max-width:none;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}body.hasdraw .top{max-width:none}}
+html.drawing,html.drawing body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.drawfr{position:absolute;z-index:60;pointer-events:none;box-sizing:border-box;border:18px solid rgba(224,135,58,.16);border-radius:6px}.drawfr i{display:block;width:100%;height:100%;box-sizing:border-box;border:3px dashed #e0873a;border-radius:4px}
 /* 初回の説明(全画面) */
 .introov{position:fixed;inset:0;z-index:100001;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .introin{max-width:520px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
@@ -1915,7 +1920,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-195</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-198</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -10365,6 +10370,49 @@ function route() {
   ({ a_year: yearView, o_dislist: disListView, o_cfm: cfMemberView, eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, hpbox: hpboxView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_wait: deskView, o_conf: confView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_contact: contactView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
+
+/* ---------- 書く・描く画面(100万円ゲーム/お絵描きなど)で、指を動かしても画面がぶれないように固定する ----------
+   ・書く面(canvas)に指を置いているあいだは、画面のスクロール・引っぱり・拡大を止める
+   ・書く面には「書く範囲」のわく(オレンジの点線)を出す。わくの外(ふち)から始めた指は、書いたことにしない */
+(function () {
+  var EDGE = 18, on = false, dead = false, marked = [], ovs = [];
+  var EVS = { touchstart: 1, touchmove: 1, pointerdown: 1, pointermove: 1, mousedown: 1, mousemove: 1 };
+  var add0 = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (t) {   // 指で書くための canvas を見つける(あとからゲームが読み込まれても効く)
+    try { if (this && this.tagName === 'CANVAS' && EVS[t] && marked.indexOf(this) < 0) marked.push(this); } catch (e) { /* 無視 */ }
+    return add0.apply(this, arguments);
+  };
+  var big = function (c) { return c.isConnected && c.clientWidth >= 120 && c.clientHeight >= 80; };
+  var pt = function (e) { var t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0] || e; return { x: t.clientX, y: t.clientY }; };
+  var near = function (c, e) { var r = c.getBoundingClientRect(), p = pt(e); return p.x < r.left + EDGE || p.x > r.right - EDGE || p.y < r.top + EDGE || p.y > r.bottom - EDGE; };
+  var cv = function (e) { var t = e.target; return t && t.tagName === 'CANVAS' && marked.indexOf(t) >= 0 && big(t) ? t : null; };
+  var start = function (e) {
+    var c = cv(e); on = !!c; dead = false;
+    if (!c) return;
+    document.documentElement.classList.add('drawing');
+    if (near(c, e)) { dead = true; e.stopImmediatePropagation(); }
+  };
+  var move = function (e) { if (on && e.cancelable && /^touch/.test(e.type)) e.preventDefault(); if (dead) e.stopImmediatePropagation(); };
+  var end = function (e) { if (dead) e.stopImmediatePropagation(); if (/^(touchend|touchcancel|pointerup|pointercancel|mouseup)$/.test(e.type)) { on = false; dead = false; document.documentElement.classList.remove('drawing'); } };
+  ['touchstart', 'pointerdown', 'mousedown'].forEach(function (n) { document.addEventListener(n, start, { passive: false, capture: true }); });
+  ['touchmove', 'pointermove', 'mousemove'].forEach(function (n) { document.addEventListener(n, move, { passive: false, capture: true }); });
+  ['touchend', 'touchcancel', 'pointerup', 'pointercancel', 'mouseup'].forEach(function (n) { document.addEventListener(n, end, { passive: false, capture: true }); });
+  ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { if (on) e.preventDefault(); }, { passive: false }); });
+  /* 「書く範囲」のわく: canvas の上に重ねて表示(さわれない) */
+  function frames() {
+    marked = marked.filter(function (c) { return c.isConnected; });
+    var use = marked.filter(big);
+    document.body.classList.toggle('hasdraw', use.length > 0);   // 書く面があるあいだ、横向きなら画面いっぱいに広げる
+    ovs = ovs.filter(function (o) { if (use.indexOf(o.c) < 0) { o.d.remove(); return false; } return true; });
+    use.forEach(function (c) {
+      var o = ovs.filter(function (x) { return x.c === c; })[0];
+      if (!o) { var d = document.createElement('div'); d.className = 'drawfr'; d.innerHTML = '<i></i>'; document.body.appendChild(d); o = { c: c, d: d }; ovs.push(o); }
+      var r = c.getBoundingClientRect(), s = o.d.style;
+      s.left = r.left + window.scrollX + 'px'; s.top = r.top + window.scrollY + 'px'; s.width = r.width + 'px'; s.height = r.height + 'px';
+    });
+  }
+  setInterval(frames, 400); window.addEventListener('scroll', frames, { passive: true }); window.addEventListener('resize', frames);
+})();
 
 function boot() {
   var p;
