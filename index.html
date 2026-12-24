@@ -1901,7 +1901,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-182</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-184</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -6339,21 +6339,26 @@ function reportDraw() {
   RP.draft = RP.draft || {};
   var sb = (d.subs || {})[sd], done = sb && !sb.dirty, noLb = rep ? 'やってない' : 'やらない';
   var yl = rep ? reiwaY(d.year - 2019) + ' 事業報告' : reiwaY(d.year - 2018) + ' 事業計画書(案)';
-  var ph = rep ? 'ここに内容を自由に記載してください（任意）　例）○回　延べ○人' : 'ここに内容を自由に記載してください（任意）　例）○月 ○回';
+  var ph = rep ? 'ここに内容を自由に記載してください　例）3回開催しました' : 'ここに内容を自由に記載してください　例）○月 ○回の予定です';
+  var yesLb = rep ? 'やった' : 'やる';
   var cardH = function (i) {
-    var dr = RP.draft[i.id] || {}, ex = dr.ex !== undefined ? dr.ex : !!i.excluded, free = isFree(i);
+    var dr = RP.draft[i.id] || {}, free = isFree(i);
+    var did = free ? 'y' : (dr.did !== undefined ? dr.did : (i.excluded ? 'n' : (i.checked ? 'y' : ''))), ex = did === 'n';
     var val = dr.note !== undefined ? dr.note : (free ? i.content : (i.note || ''));
     var pool = i.dept === '防災部' && !free, ans = pool && i.pans && !ex, pt = String(i.ptag || ''), pside = /^(共通|単独)/.test(pt) ? pt.slice(2) : '';
     var ptH = pool ? '<div class="ptr" style="margin:0 0 8px;font-size:16px;line-height:1.8"><label style="margin-right:16px;white-space:nowrap"><input type="radio" name="pt_' + esc(i.id) + '" data-pt="防災部"' + (pside === '防災部' ? ' checked data-was="1"' : '') + (d.canEdit ? '' : ' disabled') + '> 防災部が担当</label><label style="white-space:nowrap"><input type="radio" name="pt_' + esc(i.id) + '" data-pt="防災会"' + (pside === '防災会' ? ' checked data-was="1"' : '') + (d.canEdit ? '' : ' disabled') + '> 防災会が担当</label><div class="muted" style="font-size:13px">※基本は重複業務として登録されています</div></div>' : '';
+    var num = rep && sd === '防犯部' && !free, nv = function (k) { var x = dr[k] !== undefined ? dr[k] : (i[k] || ''); return esc(String(x).replace(/[^0-9]/g, '')); };
+    var numH = '<div style="font-size:19px;line-height:2.4;font-weight:700"><input type="number" inputmode="numeric" min="0" class="inp rsnum rscnt" value="' + nv('count') + '"' + (d.canEdit ? '' : ' readonly') + ' style="width:84px;font-size:21px;text-align:center;padding:8px 4px"> 回：参加人数 延べ <input type="number" inputmode="numeric" min="0" class="inp rsnum rspp" value="' + nv('people') + '"' + (d.canEdit ? '' : ' readonly') + ' style="width:96px;font-size:21px;text-align:center;padding:8px 4px"> 人</div>';
+    var dd = function (v, lb) { return '<label style="margin-right:22px;white-space:nowrap;font-size:19px;font-weight:800"><input type="radio" name="dd_' + esc(i.id) + '" data-d="' + v + '"' + (did === v ? ' checked' : '') + (d.canEdit ? '' : ' disabled') + ' style="width:22px;height:22px;vertical-align:-4px;margin-right:6px">' + lb + '</label>'; };
     return '<div class="card rsi' + (ex ? ' rsx0' : '') + '" data-id="' + esc(i.id) + '" style="padding:12px' + (ans ? ';opacity:.62;background:#f1f3f5' : '') + '">' +
-      '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><div style="flex:1;min-width:0;font-size:18px;font-weight:800;line-height:1.4;white-space:pre-wrap">' + esc(free ? (rep ? '追加した報告' : '追加した計画') : i.content.replace(/\s*\n\s*/g, ' ')) + (ans ? ' <span class="tg ok" style="white-space:nowrap">回答済み' + (i.claim ? '・' + esc(i.claim) : '') + '</span>' : '') + '</div>' +
-      (d.canEdit ? '<button type="button" class="sbtn rsno" data-a="no" aria-pressed="' + ex + '" style="flex:none;min-height:46px;font-size:16px;font-weight:800;padding:0 14px">' + (ex ? esc(noLb) + ' ✓' : esc(noLb)) + '</button>' : '') + '</div>' +
-      (ex ? '<div class="muted" style="font-size:15px">「' + esc(noLb) + '」にしました(もういちど押すと、もどります)</div>' : ptH + '<textarea class="inp rstxa" rows="3" maxlength="1500" placeholder="' + esc(ph) + '"' + (d.canEdit ? '' : ' readonly') + ' style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6">' + esc(val) + '</textarea>') + '</div>';
+      '<div style="margin:0 0 8px;font-size:19px;font-weight:800;line-height:1.4;white-space:pre-wrap">' + esc(free ? (rep ? '追加した報告' : '追加した計画') : i.content.replace(/\s*\n\s*/g, ' ')) + (ans ? ' <span class="tg ok" style="white-space:nowrap">回答済み' + (i.claim ? '・' + esc(i.claim) : '') + '</span>' : '') + '</div>' +
+      ptH + (free ? '' : '<div style="margin:0 0 8px">' + dd('y', yesLb) + dd('n', noLb) + '</div>') +
+      (ex ? '' : num ? numH : '<textarea class="inp rstxa" rows="3" maxlength="1500" placeholder="' + esc(ph) + '"' + (d.canEdit ? '' : ' readonly') + ' style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6">' + esc(val) + '</textarea>') + '</div>';
   };
   var h = (depts.length > 1 ? '<div class="card" style="padding:10px"><label style="display:block;font-weight:800;margin:0 0 4px">部を えらぶ</label><select id="rsdept" style="width:100%;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1.5px solid var(--line)">' + depts.map(function (k) { return '<option value="' + esc(k) + '"' + (k === sd ? ' selected' : '') + '>' + esc(rpDeptLab(k)) + '</option>'; }).join('') + '</select></div>' : '') +
     '<div class="card"><div class="small" style="font-weight:800;margin:0 0 2px">' + (rep ? '①' : '②') + ' いまは ' + (rep ? '事業報告' : '事業計画書(案)') + '</div><h2 style="margin:0 0 6px;font-size:21px">' + esc(yl) + '<br><span style="font-size:17px">' + esc(rpDeptLab(sd)) + '</span></h2>' +
     (done ? '<p style="margin:0 0 8px;font-weight:800;color:#0a7a3a">提出ずみです。ありがとうございました。(直して、もう一度送ることもできます)</p>' : '') +
-    '<p style="margin:0;font-size:16px;line-height:1.7">' + (rep ? '枠の中に、管理者がわかるものは記載しました。間違いがあれば、好きに修正してください。<br>やっていない場合は「やってない」ボタンを押してください(報告書に記載されなくなります)。' : '来年度の計画です。報告をもとに、案を入れてあります。直したり、「やらない」にしたりして、送信してください。') + '</p></div>' +
+    '<p style="margin:0;font-size:16px;line-height:1.7">' + (rep ? '項目ごとに「やった」か「やってない」を選んで、内容を自由に書いてください。<br>「やってない」を選ぶと、報告書に載りません。' : '来年度の計画です。報告をもとに、案を入れてあります。項目ごとに「やる」か「やらない」を選んで、内容を自由に書いてください。') + '</p></div>' +
     (d.canEdit ? '' : '<div class="card"><p class="muted" style="margin:0">この年の分は、見るだけです。</p></div>') +
     '<div id="rsl">' + (entries.length ? entries.map(cardH).join('') : '<div class="card"><p class="muted" style="margin:0;font-size:16px">まだ、ありません。「＋ ' + (rep ? '報告' : '計画') + '内容を追加します」を押してください。</p></div>') + '</div>' +
     (d.canEdit ? '<div id="rsform"></div><button type="button" class="btn" id="rsadd" style="margin:4px 0 12px;font-size:19px;min-height:58px">＋ ' + (rep ? '報告' : '計画') + '内容を追加します</button>' +
@@ -6370,9 +6375,13 @@ function reportDraw() {
     var rows = [];
     Array.prototype.forEach.call(document.querySelectorAll('#rsl .rsi'), function (card) {
       var id = card.dataset.id, it = d.items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
-      var dr = RP.draft[id] = RP.draft[id] || {}, ta = card.querySelector('.rstxa'), free = isFree(it);
-      if (ta) dr.note = ta.value; if (dr.ex === undefined) dr.ex = !!it.excluded;
-      var q = { id: id, note: dr.note !== undefined ? dr.note : (it.note || ''), ex: dr.ex ? '1' : '' };
+      var dr = RP.draft[id] = RP.draft[id] || {}, ta = card.querySelector('.rstxa'), free = isFree(it), rd = card.querySelector('input[data-d]:checked');
+      if (ta) dr.note = ta.value;
+      var nc = card.querySelector('.rscnt'), np = card.querySelector('.rspp'); if (nc) dr.count = nc.value; if (np) dr.people = np.value;
+      if (rd) dr.did = rd.dataset.d; else if (dr.did === undefined) dr.did = free ? 'y' : (it.excluded ? 'n' : (it.checked ? 'y' : ''));
+      dr.ex = dr.did === 'n';
+      var q = { id: id, note: dr.note !== undefined ? dr.note : (it.note || ''), ex: dr.ex ? '1' : '', did: dr.did === 'y' ? '1' : '' };
+      if (nc || np) { q.count = String(dr.count || ''); q.people = String(dr.people || ''); q.note = ''; }
       if (free) q.content = q.note || it.content;
       rows.push(q);
     });
@@ -6380,9 +6389,10 @@ function reportDraw() {
   };
   var save = function () { var rows = grab(); return rows.length ? api('o_report_bulk', { year: d.year, rows: rows }) : Promise.resolve(RP.data); };
   Array.prototype.forEach.call(document.querySelectorAll('#rsl .rsi'), function (card) {
-    var id = card.dataset.id, ta = card.querySelector('.rstxa'), nb = card.querySelector('[data-a=no]');
-    if (ta) ta.oninput = function () { (RP.draft[id] = RP.draft[id] || {}).note = ta.value; };
-    if (nb) nb.onclick = function () { grab(); var dr = RP.draft[id]; dr.ex = !dr.ex; reportDraw(); };
+    var id = card.dataset.id, ta = card.querySelector('.rstxa');
+    Array.prototype.forEach.call(card.querySelectorAll('.rsnum'), function (ni) { ni.oninput = function () { var dr = RP.draft[id] = RP.draft[id] || {}; if (ni.classList.contains('rscnt')) dr.count = ni.value; else dr.people = ni.value; if (!card.querySelector('input[data-d]:checked') && ni.value.trim()) { var yb = card.querySelector('input[data-d=y]'); if (yb) { yb.checked = true; dr.did = 'y'; } } }; });
+    if (ta) ta.oninput = function () { var dr = RP.draft[id] = RP.draft[id] || {}; dr.note = ta.value; if (!card.querySelector('input[data-d]:checked') && ta.value.trim()) { var yb = card.querySelector('input[data-d=y]'); if (yb) { yb.checked = true; dr.did = 'y'; } } };
+    Array.prototype.forEach.call(card.querySelectorAll('input[data-d]'), function (rb) { rb.onclick = function () { grab(); RP.draft[id].did = rb.dataset.d; RP.draft[id].ex = rb.dataset.d === 'n'; reportDraw(); }; });
     Array.prototype.forEach.call(card.querySelectorAll('input[data-pt]'), function (rb) {   // 防災部・防災会: どちらが担当か(もういちど押すと、重複業務にもどる)
       rb.onclick = function () {
         var was = rb.dataset.was === '1', it = d.items.filter(function (x) { return x.id === id; })[0], old = String((it && it.ptag) || ''), kindT = old.indexOf('単独') === 0 ? '単独' : '共通';
@@ -6411,6 +6421,8 @@ function reportDraw() {
     };
   };
   $('#rssend').onclick = function () {
+    grab(); var miss = entries.filter(function (i) { return !isFree(i) && !(RP.draft[i.id] && RP.draft[i.id].did); }).length;
+    if (miss) { toast('「' + yesLb + '」か「' + noLb + '」を選んでください(あと' + miss + '件)'); return; }
     var b = this; b.disabled = true;
     save().then(function () { return api('o_report_simple', { year: d.year, dept: sd, step: rep ? 'report' : 'plan' }); }).then(function (r) {
       RP.data = r; RP.draft = {}; if (rep) { RP.kind = '計画'; reportDraw(); window.scrollTo(0, 0); toast('事業報告を送信しました。つぎは、事業計画書(案)です'); }
