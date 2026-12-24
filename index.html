@@ -234,6 +234,8 @@ html.drawing,html.drawing body{overscroll-behavior:none;-webkit-user-select:none
 .pvrow{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding:8px 0}.pvrow .x{flex:none;border:0;background:#eee;border-radius:8px;padding:4px 10px;font-weight:700}
 .bnav button:active{background:var(--mute-bg)}
 body.hasnav #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.ingame .bnav{display:none!important}
+body.ingame.hasnav #app{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 /* 役員画面 */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--navy);border-radius:12px;overflow:hidden;margin-bottom:12px}
 .seg button{all:unset;text-align:center;padding:10px 4px;font-weight:700;color:var(--navy);cursor:pointer;min-height:24px;box-sizing:border-box;font-size:14px}
@@ -1330,7 +1332,7 @@ function renderNav(h) {
   });
   el.scrollLeft = keep;
   var c = el.querySelector('[aria-current]'); if (c && c.offsetLeft + c.offsetWidth > el.scrollLeft + el.clientWidth || c && c.offsetLeft < el.scrollLeft) el.scrollLeft = Math.max(0, c.offsetLeft - 40);
-  document.body.classList.add('hasnav');
+  document.body.classList.add('hasnav'); document.body.classList.toggle('ingame', /^tips/.test(h || ''));   // GAME(お絵描きなど)のあいだは、下の帯ボタンを出さない
 }
 function go(name) { if (location.hash !== '#' + name) location.hash = name; else route(); }
 function fatal(e) {
@@ -1920,7 +1922,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-201</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-203</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2319,10 +2321,10 @@ function sgDraw_() {
         var bq = q.big, bg = {}; (bq.prefs || []).forEach(function (x) { (bg[x.max] = bg[x.max] || []).push(x.name); });
         st += '<div class="card" style="margin:0 0 6px;padding:12px 14px;border:2px solid #f0a3a3;background:#fff6f6"><b style="font-size:17px">直近で最大震度4以上の地域(全国): 最大震度 ' + esc(bq.max) + '</b><div class="small" style="margin-top:4px">' + esc(bq.where) + (bq.mag ? ' ・ M' + esc(bq.mag) : '') + ' ・ ' + esc(fmtDt(bq.at)) + '</div>' + Object.keys(bg).map(function (k) { return '<div style="margin-top:6px;font-size:16px;line-height:1.6"><b>震度' + esc(k) + '</b> ' + bg[k].map(esc).join('・') + '</div>'; }).join('') + '<div class="small" style="margin-top:6px">発生から36時間だけ、表示します</div></div>';
       }
-      st += '<p class="small" style="margin:0 4px 12px">' + (w.checkedAt ? '最後に確認: ' + esc(fmtDt(w.checkedAt)) : '') + '</p>';
     }
     var pn = SG.posts ? SG.posts.length : 0;
-    h = eewCard_() + st + sgBtn_('red', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v5M12 16v.5"/>', '水害の時まずここ', '気象庁 防災情報(杉並区)', 'https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500') + '<div style="height:10px"></div>' +
+    var rf = '<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 2px 8px"><span class="small">' + (w && w.checkedAt ? '最後に確認: ' + esc(fmtDt(w.checkedAt)) : '') + '</span><button type="button" id="sg-ref" aria-label="最新に更新" style="all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:42px;border-radius:50%;border:2px solid var(--navy);background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;touch-action:manipulation' + (SG.ref ? ';opacity:.45' : '') + '">🔁</button></div>';
+    h = rf + eewCard_() + st + sgBtn_('red', '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v5M12 16v.5"/>', '水害の時まずここ', '気象庁 防災情報(杉並区)', 'https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1311500') + '<div style="height:10px"></div>' +
       sgBtn_('yel', '<path d="M3 12h4l2-6 4 12 2-6h6"/>', '地震の時まずここ', '浜田山の震度が見られます(気象庁)', 'https://www.jma.go.jp/bosai/map.html#11/35.6835/139.6155/&elem=int&contents=earthquake_map') + '<div style="height:10px"></div>' +
       sgBtn_('grn', '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>', '水害時ライブカメラ', '川のいまの様子', '', 'data-sg="cam"') + '<div style="height:10px"></div>' +
       sgBtn_('red', '<circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/>', '防災防犯関連サイト', '区・都・病院・防犯', '', 'data-sg="more"');
@@ -2336,16 +2338,17 @@ function sgDraw_() {
   var bk = $('#sg-back'); if (bk) bk.onclick = function () { go3('top'); };
   if (sc === 'posts') infoBind_(SG.posts || [], function () { sgLoad_(); });
   if (sc === 'top') {
+    var rfb = $('#sg-ref'); if (rfb) rfb.onclick = function () { if (SG.ref) return; SG.ref = 1; rfb.style.opacity = '.45'; toast('最新を取得しています…'); sgLoad_(true); };
     var ewc = $('#ew-card'); if (ewc) ewc.onclick = function () { if (EW.cur) eewLsAdd_('hmt_eew_card', EW.cur.id); sgDraw_(); };
     infoBind_(SG.posts || [], function () { sgLoad_(); });
     var ol = $('#sg-older'); if (ol) ol.onclick = function () { var y = window.scrollY; SG.shown = (SG.shown || 7) + 7; sgDraw_(); window.scrollTo(0, y); };
   }
 }
-function sgLoad_() {
+function sgLoad_(fresh) {
   HP.infoMine = undefined; try { eewTick_(true); } catch (e) { /* 無視 */ }
-  api('suginami').then(function (w) { SG.w = w; SG.werr = ''; }).catch(function (e) { SG.werr = e.message || 'x'; })
+  api('suginami', fresh ? { fresh: 1 } : undefined).then(function (w) { SG.w = w; SG.werr = ''; }).catch(function (e) { SG.werr = e.message || 'x'; })
     .then(function () { return infoApi_('info_list').then(function (r) { SG.posts = r.items; }).catch(function () { SG.posts = SG.posts || []; }); })
-    .then(function () { if (/^#?suginami/.test(location.hash) && SG.scr !== 'cam') sgDraw_(); });
+    .then(function () { SG.ref = 0; if (/^#?suginami/.test(location.hash) && SG.scr !== 'cam') sgDraw_(); if (fresh) toast(SG.werr ? '更新できませんでした' : '最新にしました'); });
 }
 
 /* ---------- ON/OFFスイッチ(申込SMS・事業報告ボタン) ---------- */
@@ -10325,7 +10328,7 @@ var INTRO_ = {
   mail: ['受信BOX!', ['町会や役員からのお知らせ・返事が届く箱です。', '新しいものには印がつきます。', '押すと、内容をくわしく読めます。']],
   board: ['つぶやき', ['ひとこと気軽に書ける、町会のみなさんの広場です。', '書いたものは、1日で消えます。名前は出ません。', '返信やスタンプで、気軽にやりとりしてください。']],
   help: ['助け合い', ['ちょっと困ったとき、手伝える人が助け合う画面です。', '「お願いしたい」「手伝える」を選んで、始めてください。', 'ご近所のささえあいにお使いください。']],
-  suginami: ['杉並(防災)', ['杉並区の防災・気象の情報を見る画面です。', '警報や地震など、いざというときの情報が出ます。', '日ごろから、ときどき見ておくと安心です。']]
+  suginami: ['杉並(防災)', ['杉並区の防災・気象の情報を見る画面です。', '警報や地震など、いざというときの情報が出ます。', '日ごろから、ときどき見ておくと安心です。', '最新は、更新ボタン(🔁)を押せば最新情報を取得します。']]
 };
 function introShow_(h) {
   var d = INTRO_[h]; if (!d || document.getElementById('introov')) return;
