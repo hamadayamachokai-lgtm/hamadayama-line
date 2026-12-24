@@ -140,7 +140,7 @@ textarea.inp{min-height:96px;resize:vertical}
 canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 @media (orientation:landscape) and (max-height:600px){body.hasdraw #app{max-width:none;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}body.hasdraw .top{max-width:none}}
 html.drawing,html.drawing body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-.drawfr{position:fixed;z-index:10000;pointer-events:none;box-sizing:border-box;border:18px solid rgba(224,135,58,.16);border-radius:6px}.drawfr i{display:block;width:100%;height:100%;box-sizing:border-box;border:3px dashed #e0873a;border-radius:4px}
+.drawfr{position:fixed;z-index:9991;pointer-events:none;box-sizing:border-box;border:18px solid rgba(224,135,58,.16);border-radius:6px}.drawfr i{display:block;width:100%;height:100%;box-sizing:border-box;border:3px dashed #e0873a;border-radius:4px}
 /* 初回の説明(全画面) */
 .introov{position:fixed;inset:0;z-index:100001;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .introin{max-width:520px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
@@ -1920,7 +1920,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-200</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-201</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -10411,9 +10411,11 @@ window.addEventListener('hashchange', route);
       if (!o) { var d = document.createElement('div'); d.className = 'drawfr'; d.innerHTML = '<i></i>'; document.body.appendChild(d); o = { c: c, d: d }; ovs.push(o); }
       var r = c.getBoundingClientRect(), s = o.d.style;
       s.left = r.left + 'px'; s.top = r.top + 'px'; s.width = r.width + 'px'; s.height = r.height + 'px';
+      var mx = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1), my = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1), top = document.elementFromPoint(mx, my);
+      s.display = top === c ? '' : 'none';   // 上に別の画面(保存の画面など)が出ているあいだは、わくを出さない
     });
   }
-  setInterval(frames, 400); window.addEventListener('scroll', frames, { passive: true }); window.addEventListener('resize', frames);
+  setInterval(frames, 250); window.addEventListener('scroll', frames, { passive: true }); document.addEventListener('pointerup', function () { setTimeout(frames, 30); }, true); document.addEventListener('click', function () { setTimeout(frames, 30); }, true); window.addEventListener('resize', frames);
 })();
 
 function boot() {
