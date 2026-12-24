@@ -6,12 +6,13 @@
   var A, W = 600, H = 600, land = false, cv, cx, tool = 'pen', color = '#e53935', size = 8, grid = 32, stamp = '⭐', hist = [], down = false, last = null;
   var COLORS = ['#000000', '#6d4c41', '#e53935', '#fb8c00', '#fdd835', '#7cb342', '#00897b', '#1e88e5', '#3949ab', '#8e24aa', '#ec407a', '#ffffff'];
   var STAMPS = ['⭐', '❤️', '🌸', '🌻', '🍀', '🐶', '🐱', '🐰', '🐼', '🦋', '🐟', '🚗', '🚀', '☀️', '🌈', '☁️', '🎈', '🍎', '🍰', '🎵'];
-  var TOOLS = [['pen', 'えんぴつ'], ['sharp', 'シャープペン'], ['fude', '筆ペン'], ['shuji', '習字'], ['water', '水彩'], ['dot', 'ドット'], ['stamp', 'スタンプ'], ['eraser', 'けしごむ']];
+  var TOOLS = [['pen', 'えんぴつ'], ['sharp', 'シャープ'], ['fude', '筆ペン'], ['shuji', '習字'], ['water', '水彩'], ['dot', 'ドット'], ['stamp', 'スタンプ'], ['eraser', 'けしごむ']];
   var CSS = '#qz .ptw{position:relative;width:min(100%,420px,max(240px,calc(100vh - 360px)));margin:6px auto;aspect-ratio:1}#qz .ptc{display:block;width:100%;height:100%;border:3px solid #7a6a4a;border-radius:10px;background:#fff;touch-action:none;box-sizing:border-box}' +
     '#qz #ptroot.ptl{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9990;background:#f6f1e4;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:12px;align-content:start;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}#qz #ptroot.ptl>*{grid-column:2;min-width:0}#qz #ptroot.ptl>.ptw{grid-column:1;grid-row:1/span 14;position:sticky;top:0;align-self:start;margin:0;max-width:none;width:100%;aspect-ratio:auto}#qz #ptroot.ptl .ptc{border-radius:8px}' +
     '#qz .ptg{position:absolute;left:3px;top:3px;right:3px;bottom:3px;pointer-events:none;border-radius:7px}' +
     '#qz .ptbar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#qz .ptbar button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;text-align:center;border:2px solid #cfc7b4;border-radius:12px;background:#fff;font-weight:800;font-size:14px;color:#222}#qz .ptbar button.on{background:#ffe9a8;border-color:#e0a800}#qz .ptbar button.g{background:#2d9a5f;border-color:#2d9a5f;color:#fff}#qz .ptbar button.p{background:#6a4bd6;border-color:#6a4bd6;color:#fff}#qz .ptbar button.k{background:#fff0ef;border-color:#e57373}' +
     '#qz .ptbar.row button{flex:1 1 0;min-width:0;padding:0 4px;white-space:nowrap;font-size:13px}#qz .ptset{display:flex;align-items:center;gap:8px;margin:6px 2px;font-weight:800;font-size:13px;color:#444;flex-wrap:wrap}#qz .ptset i{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #bbb;vertical-align:middle}#qz .ptset img{width:22px;height:22px;vertical-align:middle}#qz .ptset button{all:unset;cursor:pointer;margin-left:auto;min-height:30px;padding:0 10px;display:inline-flex;align-items:center;border-radius:9px;border:2px solid #cfc7b4;background:#fff;font-size:12px;font-weight:800}#qz .ptfoot{display:flex;gap:8px;margin:6px 0}#qz .ptfoot button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#6a4bd6;color:#fff;font-weight:900;font-size:15px}#qz .ptfoot button.g{background:#2d9a5f}' +
+    '#qz .ptpenrow{margin:6px 0}#qz .ptpenrow button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#ffe9a8;border:2px solid #e0a800;font-weight:900;font-size:15px}#qz .ptpenrow[hidden]{display:none}#qz .ptfoot{padding-right:60px}#qz .ptfl{position:fixed;right:10px;top:60%;z-index:9993;width:50px;height:50px;border-radius:50%;border:3px solid #fff;background:#6a4bd6;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;padding:0;line-height:1}#qz .ptmixgo{all:unset;box-sizing:border-box;width:100%;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid #cfc7b4;background:#fff;font-weight:800;margin:6px 0}' +
     '#qz .ptpop{display:flex;align-items:center;gap:10px;margin:4px 0;padding:8px 12px;border-radius:12px;background:#fff;border:2px solid #cfc7b4;font-weight:800}#qz .ptpop input[type=range]{flex:1;min-width:0}#qz .ptpop[hidden]{display:none}' +
     '#qz .ptsheet{position:fixed;left:0;right:0;bottom:0;max-height:48vh;overflow-y:auto;overscroll-behavior:contain;z-index:9992;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.3);padding:12px 14px calc(14px + env(safe-area-inset-bottom))}#qz .ptsheet[hidden]{display:none}#qz #ptroot.ptl .ptsheet{left:auto;top:0;width:min(340px,50vw);max-height:none;border-radius:0;padding-top:max(12px,env(safe-area-inset-top))}' +
     '#qz .ptsh{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-weight:900;font-size:1.1em}#qz .ptsh i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #bbb}#qz .ptsh button{all:unset;margin-left:auto;cursor:pointer;min-height:40px;padding:0 16px;display:inline-flex;align-items:center;border-radius:12px;background:#efeaff;border:2px solid #b9aee6;font-weight:800}' +
@@ -82,16 +83,21 @@
     Array.prototype.forEach.call(document.querySelectorAll('#pts b'), function (b) { b.className = b.dataset.s === stamp ? 'on' : ''; });
     Array.prototype.forEach.call(document.querySelectorAll('#ptd button'), function (b) { b.classList.toggle('on', Number(b.dataset.g) === grid); });
     var cu = $('#ptcur'); if (cu) cu.style.background = color;
-    var sx = $('#ptsetx'); if (sx) { var nm = (TOOLS.filter(function (t) { return t[0] === tool; })[0] || ['', ''])[1], dt = ''; if (tool === 'stamp') dt = SIMG[stamp] ? '<img alt="" src="' + SIMG[stamp].src + '">' : esc(stamp); else if (tool !== 'eraser') dt = '<i style="background:' + color + '"></i>'; sx.innerHTML = nm + ' ' + dt + ' ふとさ ' + size; }
-    var l = $('#ptrl'); if (l) l.textContent = tool === 'stamp' ? 'スタンプの大きさ' : 'ふとさ'; gridDraw(); mixUi();
+    var sx = $('#ptsetx'); if (sx) { var nm = (TOOLS.filter(function (t) { return t[0] === tool; })[0] || ['', ''])[1], dt = ''; if (tool === 'stamp') dt = SIMG[stamp] ? '<img alt="" src="' + SIMG[stamp].src + '">' : esc(stamp); else if (tool !== 'eraser') dt = '<i style="background:' + color + '"></i>'; sx.innerHTML = nm + ' ' + dt + ' 太さ・大きさ ' + size; }
+    var pr = $('#ptpenrow'); if (pr) pr.hidden = tool === 'pen'; placeFl();
+    var l = $('#ptrl'); if (l) l.textContent = '太さ・大きさ'; gridDraw(); mixUi();
   }
-  function resetAll() { tool = 'pen'; color = '#e53935'; size = 8; grid = 32; stamp = '⭐'; drops = []; var z = $('#ptz'); if (z) z.value = size; var sh = $('#ptsheet'); if (sh) { sh.dataset.m = ''; sh.hidden = true; } var pp = $('#ptpop'); if (pp) pp.hidden = true; var a = $('#ptpal'), b = $('#ptmixb'); if (a) a.classList.remove('on'); if (b) b.classList.remove('on'); ui(); }
+  function placeFl() {   // 🎨の浮かぶボタン: 画用紙には かぶらず、下の「画像にする」の列の右はしに おく
+    var f = $('#ptfl'), ft = document.querySelector('#ptroot .ptfoot'); if (!f || !ft) return;
+    var r = ft.getBoundingClientRect(), top = r.top + (r.height - 50) / 2; top = Math.max(4, Math.min(top, window.innerHeight - 130)); f.style.top = top + 'px';
+  }
+  function resetAll() { tool = 'pen'; color = '#e53935'; size = 8; grid = 32; stamp = '⭐'; drops = []; var z = $('#ptz'); if (z) z.value = size; var sh = $('#ptsheet'); if (sh) { sh.dataset.m = ''; sh.hidden = true; } var pp = $('#ptpop'); if (pp) pp.hidden = true; var a = $('#ptpal'); if (a) a.classList.remove('on'); ui(); }
   function sheet(mode) {   // mode: 'pal'(パレット) / 'mix'(絵の具) / ''(とじる)
     var sh = $('#ptsheet'), cur = sh.dataset.m || ''; if (cur === mode) mode = '';
     sh.dataset.m = mode; sh.hidden = !mode; $('#ptpop').hidden = true;
     $('#ptsec_pal').style.display = mode === 'pal' ? '' : 'none'; $('#ptsec_mix').style.display = mode === 'mix' ? '' : 'none';
     $('#ptsht').textContent = mode === 'mix' ? '絵の具(色を まぜる)' : 'パレット';
-    $('#ptpal').classList.toggle('on', mode === 'pal'); $('#ptmixb').classList.toggle('on', mode === 'mix'); ui();
+    $('#ptpal').classList.toggle('on', !!mode); ui();
   }
   function saveView() {
     var url = ''; try { url = cv.toDataURL('image/png'); } catch (e) { A.toast('画像にできませんでした'); return; }
@@ -103,18 +109,20 @@
     if (!document.getElementById('qzpaintcss')) { var s = document.createElement('style'); s.id = 'qzpaintcss'; s.textContent = CSS; document.head.appendChild(s); }
     else document.getElementById('qzpaintcss').textContent = CSS;
     A.draw('<div id="ptroot"><div class="ptbar row" id="ptbar"><button type="button" id="ptback">← GAME</button></div>' +
-      '<div class="ptbar row"><button type="button" class="p" id="ptpal">パレット</button><button type="button" id="ptsz">太さ</button><button type="button" id="ptmixb">絵の具</button></div>' +
+      '<div class="ptbar row"><button type="button" class="p" id="ptpal" aria-label="パレット" style="flex:.7 1 0;font-size:22px">🎨</button><button type="button" id="ptsz">太さ・大きさ</button></div>' +
       '<div class="ptbar row"><button type="button" data-t="eraser">消しゴム</button><button type="button" class="k" id="ptun">1つ戻る</button><button type="button" class="k" id="ptcl">全部消す</button></div>' +
-      '<div class="ptpop" id="ptpop" hidden><span id="ptrl">ふとさ</span><input type="range" id="ptz" min="2" max="40" value="' + size + '"></div>' +
+      '<div class="ptpop" id="ptpop" hidden><span id="ptrl">太さ・大きさ</span><input type="range" id="ptz" min="2" max="40" value="' + size + '"></div>' +
       '<div class="ptw"><canvas id="ptc" class="ptc" width="' + W + '" height="' + H + '"></canvas><div id="ptg" class="ptg"></div></div>' +
+      '<div class="ptpenrow" id="ptpenrow" hidden><button type="button" id="ptpen">えんぴつに もどす</button></div>' +
       '<div class="ptset" id="ptset"><span>あなたの設定:</span><span id="ptsetx"></span><button type="button" id="ptrst">全部解除</button></div>' +
       '<div class="ptfoot"><button type="button" id="ptsv">画像にする</button><button type="button" class="g" id="ptland">横画面モード</button></div>' +
-      '<div class="ptsheet" id="ptsheet" hidden><div class="ptsh"><b id="ptsht">パレット</b><i id="ptcur"></i><button type="button" id="ptshx">とじる</button></div>' +
+      '<button type="button" class="ptfl" id="ptfl" aria-label="パレット">🎨</button><div class="ptsheet" id="ptsheet" hidden><div class="ptsh"><b id="ptsht">パレット</b><i id="ptcur"></i><button type="button" id="ptshx">とじる</button></div>' +
       '<div id="ptsec_pal"><div class="ptt" id="ptt">' + TOOLS.filter(function (t) { return t[0] !== 'eraser'; }).map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="ptmixgo" id="ptmixgo">絵の具(色を まぜる)</button>' +
       '<div class="ptp" id="ptp">' + COLORS.map(function (c) { return '<i data-c="' + c + '" style="background:' + c + '" role="button" aria-label="色"></i>'; }).join('') + '</div>' +
       '<div class="pts" id="pts">' + STAMPS.map(function (c) { return '<b data-s="' + c + '" role="button">' + c + '</b>'; }).join('') + '</div>' +
       '<div class="ptr" id="ptd"><span>マスの数</span><span class="ptt" style="margin:0;flex:1"><button type="button" data-g="16">16×16</button><button type="button" data-g="32">32×32</button><button type="button" data-g="48">48×48</button></span></div></div>' +
-      '<div id="ptsec_mix" style="display:none"><div class="ptmsw" id="ptmsw"></div><div class="ptmx">' + MIXC.map(function (m, i) { return '<button type="button" class="dr" data-d="' + i + '" style="background:' + m[1] + '" aria-label="' + m[0] + '"></button>'; }).join('') + '</div><div class="ptr"><span id="ptmn"></span></div><div class="ptmx"><button type="button" class="ptmb" id="ptmr">まぜなおす</button><button type="button" class="ptmb" id="ptmok" style="background:#2d9a5f;color:#fff;border-color:#2d9a5f">この色で かく</button></div></div></div></div>');
+      '<div id="ptsec_mix" style="display:none"><div class="ptmsw" id="ptmsw"></div><div class="ptmx">' + MIXC.map(function (m, i) { return '<button type="button" class="dr" data-d="' + i + '" style="background:' + m[1] + '" aria-label="' + m[0] + '"></button>'; }).join('') + '</div><div class="ptr"><span id="ptmn"></span></div><div class="ptmx"><button type="button" class="ptmb" id="ptmr">まぜなおす</button><button type="button" class="ptmb" id="ptmback">← パレット</button><button type="button" class="ptmb" id="ptmok" style="background:#2d9a5f;color:#fff;border-color:#2d9a5f">この色で かく</button></div></div></div></div>');
     cv = $('#ptc'); cx = cv.getContext('2d'); blank(); bindCanvas();
     $('#ptback').onclick = function () { A.hub(); };
     Array.prototype.forEach.call(document.querySelectorAll('#ptroot [data-t]'), function (b) { b.onclick = function () { var t = b.dataset.t; tool = (tool === t && t !== 'pen' && (b.closest('.ptbar'))) ? 'pen' : t; if (tool === 'eraser' && color === '#ffffff') color = '#e53935'; $('#ptpop').hidden = true; ui(); }; });
@@ -123,8 +131,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('#ptd button'), function (b) { b.onclick = function () { grid = Number(b.dataset.g); ui(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#ptsec_mix [data-d]'), function (b) { b.onclick = function () { drops.push(hex2rgb(MIXC[+b.dataset.d][1])); color = mixHex(); if (tool === 'eraser' || tool === 'stamp') tool = 'pen'; ui(); }; });
     $('#ptmr').onclick = function () { drops = []; ui(); }; $('#ptmok').onclick = function () { sheet(''); };
-    $('#ptpal').onclick = function () { sheet('pal'); }; $('#ptmixb').onclick = function () { sheet('mix'); }; $('#ptshx').onclick = function () { sheet(''); };
-    $('#ptsz').onclick = function () { var pp = $('#ptpop'); pp.hidden = !pp.hidden; $('#ptsheet').hidden = true; $('#ptsheet').dataset.m = ''; $('#ptpal').classList.remove('on'); $('#ptmixb').classList.remove('on'); };
+    $('#ptpal').onclick = function () { sheet('pal'); }; $('#ptfl').onclick = function () { sheet($('#ptsheet').dataset.m ? '' : 'pal'); }; $('#ptmixgo').onclick = function () { sheet('mix'); }; $('#ptmback').onclick = function () { sheet('pal'); };
+    $('#ptpen').onclick = function () { tool = 'pen'; ui(); }; $('#ptshx').onclick = function () { sheet(''); };
+    $('#ptsz').onclick = function () { var pp = $('#ptpop'); pp.hidden = !pp.hidden; $('#ptsheet').hidden = true; $('#ptsheet').dataset.m = ''; $('#ptpal').classList.remove('on'); };
     cv.addEventListener('pointerdown', function () { $('#ptpop').hidden = true; });
     $('#ptz').oninput = function () { size = Number(this.value); ui(); };
     $('#ptrst').onclick = function () { resetAll(); A.toast('設定を ぜんぶ もとに もどしました'); };
@@ -136,6 +145,7 @@
     SLIST = []; loadStamps();
     draftLoad(function (ok) { if (ok) A.toast('前の絵の つづきです(自動で 一時保存されます)'); });
     $('#ptland').onclick = function () { setLand(!land); };
+    window.addEventListener('scroll', placeFl, { passive: true }); setTimeout(placeFl, 100); setTimeout(placeFl, 700);
     if (!window.__ptOr) { window.__ptOr = 1; var rf = function () { if (land && window.HmtPaint && window.HmtPaint._live && window.HmtPaint._live()) setTimeout(function () { fitLand(); }, 250); }; window.addEventListener('resize', rf); window.addEventListener('orientationchange', rf); }
     ui();
   }
@@ -151,14 +161,14 @@
     var ih = window.innerHeight - 20; w.style.height = ih + 'px';
     var r = w.getBoundingClientRect(); if (r.width < 50) return;
     var nw = Math.min(1400, Math.round(r.width * 2)), nh = Math.max(200, Math.round(nw * ih / r.width));
-    resizeTo(nw, nh); gridDraw();
+    resizeTo(nw, nh); gridDraw(); placeFl();
   }
   function setLand(on) {
     var root = $('#ptroot'), w = root.querySelector('.ptw'), b = $('#ptland'); land = !!on;
     root.classList.toggle('ptl', land);
     if (land) { b.textContent = 'ふつうの 画面'; setTimeout(fitLand, 60); }
     else { w.style.height = ''; b.textContent = '横画面モード'; resizeTo(600, 600); gridDraw(); }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); setTimeout(placeFl, 150);
   }
   window.HmtPaint = { start: start, _live: function () { return !!document.getElementById('ptroot'); } };
 })();
