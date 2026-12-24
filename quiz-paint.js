@@ -6,7 +6,7 @@
   var A, W = 600, H = 600, land = false, cv, cx, tool = 'pen', color = '#e53935', size = 8, grid = 32, stamp = '⭐', hist = [], down = false, last = null;
   var COLORS = ['#000000', '#6d4c41', '#e53935', '#fb8c00', '#fdd835', '#7cb342', '#00897b', '#1e88e5', '#3949ab', '#8e24aa', '#ec407a', '#ffffff'];
   var STAMPS = ['⭐', '❤️', '🌸', '🌻', '🍀', '🐶', '🐱', '🐰', '🐼', '🦋', '🐟', '🚗', '🚀', '☀️', '🌈', '☁️', '🎈', '🍎', '🍰', '🎵'];
-  var TOOLS = [['pen', 'えんぴつ'], ['water', '水彩'], ['dot', 'ドット'], ['stamp', 'スタンプ'], ['eraser', 'けしごむ']];
+  var TOOLS = [['pen', 'えんぴつ'], ['sharp', 'シャープペン'], ['fude', '筆ペン'], ['shuji', '習字'], ['water', '水彩'], ['dot', 'ドット'], ['stamp', 'スタンプ'], ['eraser', 'けしごむ']];
   var CSS = '#qz .ptw{position:relative;width:min(100%,420px,max(240px,calc(100vh - 360px)));margin:6px auto;aspect-ratio:1}#qz .ptc{display:block;width:100%;height:100%;border:3px solid #7a6a4a;border-radius:10px;background:#fff;touch-action:none;box-sizing:border-box}' +
     '#qz #ptroot.ptl{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9990;background:#f6f1e4;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:12px;align-content:start;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}#qz #ptroot.ptl>*{grid-column:2;min-width:0}#qz #ptroot.ptl>.ptw{grid-column:1;grid-row:1/span 14;position:sticky;top:0;align-self:start;margin:0;max-width:none;width:100%;aspect-ratio:auto}#qz #ptroot.ptl .ptc{border-radius:8px}' +
     '#qz .ptg{position:absolute;left:3px;top:3px;right:3px;bottom:3px;pointer-events:none;border-radius:7px}' +
@@ -38,14 +38,24 @@
   function dotAt(p, erase) { var c = W / grid, gx = Math.max(0, Math.min(grid - 1, Math.floor(p.x / c))), gy = Math.max(0, Math.min(Math.ceil(H / c) - 1, Math.floor(p.y / c))); cx.fillStyle = erase ? '#fff' : color; cx.fillRect(gx * c, gy * c, Math.ceil(c), Math.ceil(c)); }
   function hex2rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
   function wet(p) { var r = size * 1.8 + 6, c = hex2rgb(color), g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, 'rgba(' + c.join(',') + ',.16)'); g.addColorStop(.7, 'rgba(' + c.join(',') + ',.10)'); g.addColorStop(1, 'rgba(' + c.join(',') + ',0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 6.2832); cx.fill(); }
+  var lw = 0;   // 筆ペン・習字: 直前の 線の太さ(なめらかに かえる)
+  function brush(a, b) {   // 筆ペン / 習字: ゆっくり → 太く、はやく → 細く(はらい)
+    var sc = W / 600, d = Math.hypot(b.x - a.x, b.y - a.y) / sc, sp = Math.min(1, d / (tool === 'shuji' ? 22 : 30)), base = tool === 'shuji' ? size * 1.9 + 4 : size * 1.25 + 2, tw = base * (1 - sp * (tool === 'shuji' ? 0.82 : 0.6)) + (tool === 'shuji' ? 1 : 1.5);
+    lw = lw ? lw * 0.65 + tw * 0.35 : tw;
+    cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = color; cx.globalAlpha = tool === 'shuji' ? 0.93 : 1; cx.lineWidth = lw * sc; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+    if (tool === 'shuji' && sp > 0.45) { cx.globalAlpha = 0.35; cx.lineWidth = Math.max(1, lw * 0.18 * sc); [-0.28, 0.05, 0.3].forEach(function (o) { cx.beginPath(); cx.moveTo(a.x + o * lw * sc, a.y - o * lw * sc * .6); cx.lineTo(b.x + o * lw * sc, b.y - o * lw * sc * .6); cx.stroke(); }); }   // かすれ(かすかな すじ)
+    cx.globalAlpha = 1;
+  }
   function seg(a, b) {
+    if (tool === 'sharp') { cx.strokeStyle = color; cx.globalAlpha = 0.92; cx.lineWidth = Math.max(1.5, size * 0.28) * (W / 600); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); cx.globalAlpha = 1; return; }
+    if (tool === 'fude' || tool === 'shuji') { brush(a, b); return; }
     if (tool === 'pen' || tool === 'eraser') { cx.strokeStyle = tool === 'eraser' ? '#fff' : color; cx.lineWidth = tool === 'eraser' ? size * 2.2 : size; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
     else if (tool === 'water') { var d = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), st = Math.max(3, size / 3), n = Math.ceil(d / st); for (var i = 1; i <= n; i++) wet({ x: a.x + (b.x - a.x) * i / n + (Math.random() - .5) * 2, y: a.y + (b.y - a.y) * i / n + (Math.random() - .5) * 2 }); }
     else if (tool === 'dot') { var d2 = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), n2 = Math.ceil(d2 / (W / grid / 2)); for (var j = 1; j <= n2; j++) dotAt({ x: a.x + (b.x - a.x) * j / n2, y: a.y + (b.y - a.y) * j / n2 }, false); }
   }
   function placeStamp(p) { var fs = size * 5 + 30; if (SIMG[stamp]) { var im = SIMG[stamp], k = fs / Math.max(im.width, im.height); cx.drawImage(im, p.x - im.width * k / 2, p.y - im.height * k / 2, im.width * k, im.height * k); return; } cx.font = fs + 'px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#000'; cx.fillText(stamp, p.x, p.y); }
   function bindCanvas() {
-    cv.onpointerdown = function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } snap(); down = true; var p = pos(e); last = p;
+    cv.onpointerdown = function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } snap(); down = true; lw = 0; var p = pos(e); last = p;
       if (tool === 'stamp') { placeStamp(p); down = false; draftSave(); return; }
       if (tool === 'dot') dotAt(p, false); else if (tool === 'water') wet(p); else seg(p, { x: p.x + .01, y: p.y }); };
     cv.onpointermove = function (e) { if (!down) return; e.preventDefault(); var p = pos(e); seg(last, p); last = p; };
@@ -92,8 +102,8 @@
     A = api; hist = []; tool = 'pen'; down = false; land = false; W = 600; H = 600; drops = [];
     if (!document.getElementById('qzpaintcss')) { var s = document.createElement('style'); s.id = 'qzpaintcss'; s.textContent = CSS; document.head.appendChild(s); }
     else document.getElementById('qzpaintcss').textContent = CSS;
-    A.draw('<div id="ptroot"><div class="ptbar row" id="ptbar"><button type="button" id="ptback">← GAME</button><button type="button" class="p" id="ptpal">パレット</button><button type="button" id="ptsz">太さ</button></div>' +
-      '<div class="ptbar row"><button type="button" data-t="water">水彩</button><button type="button" data-t="dot">ドット</button><button type="button" id="ptmixb">絵の具</button></div>' +
+    A.draw('<div id="ptroot"><div class="ptbar row" id="ptbar"><button type="button" id="ptback">← GAME</button></div>' +
+      '<div class="ptbar row"><button type="button" class="p" id="ptpal">パレット</button><button type="button" id="ptsz">太さ</button><button type="button" id="ptmixb">絵の具</button></div>' +
       '<div class="ptbar row"><button type="button" data-t="eraser">消しゴム</button><button type="button" class="k" id="ptun">1つ戻る</button><button type="button" class="k" id="ptcl">全部消す</button></div>' +
       '<div class="ptpop" id="ptpop" hidden><span id="ptrl">ふとさ</span><input type="range" id="ptz" min="2" max="40" value="' + size + '"></div>' +
       '<div class="ptw"><canvas id="ptc" class="ptc" width="' + W + '" height="' + H + '"></canvas><div id="ptg" class="ptg"></div></div>' +
@@ -121,6 +131,8 @@
     $('#ptun').onclick = function () { var h = hist.pop(); if (h) { cx.putImageData(h, 0, 0); draftSave(); } else A.toast('これ以上 もどせません'); };
     $('#ptcl').onclick = function () { snap(); blank(); draftSave(); };
     $('#ptsv').onclick = saveView;
+    var top0 = function () { try { window.scrollTo(0, 0); (document.scrollingElement || document.documentElement).scrollTop = 0; } catch (e) { /* 無視 */ } };   // 開いた瞬間から、いちばん上(ボタンが全部見える位置)から始める
+    top0(); setTimeout(top0, 60); setTimeout(top0, 250); setTimeout(top0, 600);
     SLIST = []; loadStamps();
     draftLoad(function (ok) { if (ok) A.toast('前の絵の つづきです(自動で 一時保存されます)'); });
     $('#ptland').onclick = function () { setLand(!land); };
