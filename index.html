@@ -820,6 +820,7 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 .rpform .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rpck{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:10px 0}.rpck:first-of-type{border-top:0}.rpck label{flex:1;display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5;cursor:pointer}.rpck input[type=checkbox]{width:26px;height:26px;flex:none;margin-top:1px}.rpck .x{all:unset;cursor:pointer;color:#b3261e;font-size:13px;font-weight:700;padding:4px 8px;border-radius:8px;background:#fdecea}
 .rpck.ex,.rpgrp.ex{opacity:.5}.rpck.ex span,.rpgrp.ex .gt{text-decoration:line-through}.rpbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.rpck .rpbt{flex-direction:column;align-items:flex-end;margin:0}.rpbt .x.o{background:#eef2f9;color:var(--navy)}.rpgrp{border-top:1px solid var(--line);padding:10px 0}.rpgrp:first-of-type{border-top:0}.rpgrp .gt{font-weight:700;margin-bottom:6px}.rpgrp .gr{display:flex;gap:6px;align-items:center;margin:6px 0}.rpgrp input,.rpadd2 input,.rpck input[type=text]{font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;min-width:0;box-sizing:border-box}.rpgrp .gr input{flex:1 1 0;min-width:72px;width:0}.rpgrp .gr input[type=date]{flex:1.7 1 0;min-width:136px}.rpgrp .gr span{flex:none}.rpgrp .nt{width:100%}.rpsub{font-weight:700;margin:12px 0 2px;color:var(--navy)}.rpadd2{display:flex;gap:6px;margin:10px 0 2px}.rpadd2 input{flex:1}.rpadd2 button,.rpgrp .ad{all:unset;cursor:pointer;font-weight:700;color:var(--brand,#06c755);border:1.5px solid currentColor;border-radius:10px;padding:8px 12px;text-align:center;font-size:14px}.rphint{font-size:13px;color:var(--sub);margin:0 0 6px}
+.skav{color:#fff;font-size:12px;font-weight:800;padding:3px 7px;border-radius:8px}.skbb{display:flex;gap:8px;margin:8px 0}.skbb .skav{flex:none;align-self:flex-start;color:#fff;font-size:12px;font-weight:800;padding:3px 7px;border-radius:8px}.skbb.s .skav,.skav{background:#4a78c2}.skbb.g .skav{background:#2f9e66}.skbt{flex:1;min-width:0;border-radius:12px;padding:8px 12px;background:#eef3fb;font-size:17px;line-height:1.75}.skbb.g .skbt{background:#e9f6ef}.skbt p{margin:0 0 6px}.skbt p:last-child{margin:0}.skh{margin:18px 0 6px;font-size:18px;border-left:5px solid #c0392b;padding-left:8px}.sklab{margin:10px 0 4px;font-size:18px;font-weight:800;background:#fff3c4;padding:6px 10px;border-radius:10px}.sksep{margin:16px 0;text-align:center;font-weight:800;color:#2f9e66;border-top:2px dashed #2f9e66;border-bottom:2px dashed #2f9e66;padding:6px}.skcue{margin:4px 0 4px 44px;color:#8a5a00;font-weight:700;font-size:16px}
 .skdoc{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.skdoc:first-of-type{border-top:0}.skdoc img{width:54px;height:72px;object-fit:cover;border-radius:6px;background:#eee;border:1px solid var(--line)}
 .pgv{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;margin:0 -4px;padding:0 4px}.pgv .pgi{flex:0 0 100%;scroll-snap-align:center;overflow:auto;max-height:calc(100vh - 170px)}.pgv .pgi img{width:100%;display:block;border-radius:6px;background:#eee}
 .pgv.zm{scroll-snap-type:none}.pgv.zm .pgi img{width:220%;max-width:none}
@@ -1901,7 +1902,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-186</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-187</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -6846,7 +6847,7 @@ function sokaiView() {
 function sokaiDraw() {
   var d = SK.data, ys = [d.year - 1, d.year, d.year + 1].filter(function (y, i, a) { return a.indexOf(y) === i; });
   var h = '<div class="card"><label class="muted" style="display:block;margin-bottom:4px">総会を開く年</label><select id="sky" style="width:100%;font:inherit;padding:9px;border-radius:10px;border:1.5px solid var(--line)">' + ys.map(function (y) { return '<option value="' + y + '"' + (y === d.year ? ' selected' : '') + '>' + y + '年(' + reiwaY(y - 2019) + 'の総会)</option>'; }).join('') + '</select></div>' +
-    '<div class="card rpform"><h2>総会当日の出席者数</h2><p class="muted" style="margin:0 0 6px">当日の出席者数と、委任状の出席者数を入れます。管理システムの司会台本にも、同じ数字が入ります。</p><div class="two"><div><label for="sat">本日の出席者数</label><input id="sat" type="number" min="0" max="9999" inputmode="numeric" placeholder="0" value="' + esc(d.attend && d.attend.at !== undefined ? d.attend.at : '') + '"></div><div><label for="spr">委任状の出席者数</label><input id="spr" type="number" min="0" max="9999" inputmode="numeric" placeholder="0" value="' + esc(d.attend && d.attend.pr !== undefined ? d.attend.pr : '') + '"></div></div><p id="ssum" class="small" style="margin:8px 2px 0"></p><button class="btn" id="sgo" style="margin-top:10px">出席者数を保存する</button></div>' +
+    '<div class="card"><h2 style="margin:0 0 8px">総会のひらく画面</h2><div style="display:grid;gap:8px"><button type="button" class="btn" data-sk="script" style="font-size:19px;min-height:58px">🎤 司会台本</button><button type="button" class="btn" data-sk="recv" style="font-size:19px;min-height:58px;background:#c0392b">📋 当日受付</button><button type="button" class="btn" data-sk="set" style="font-size:19px;min-height:58px;background:#4a5568">⚙ 総会設定</button></div><p class="muted" style="margin:8px 0 0">管理システムの「総会関連資料」と、同じ内容です。</p></div>' +
     '<div class="card"><h2>資料</h2>' + (d.docs.length ? d.docs.map(function (x) {
       return '<div class="skdoc" data-id="' + esc(x.id) + '"><img src="' + esc(x.pages[0].thumb.replace('w1600', 'w200')) + '" alt="" loading="lazy"><div style="flex:1"><b>' + esc(x.title) + '</b><div class="muted">' + x.pages.length + 'ページ ・ ' + esc((x.at || '').slice(5, 10)) + ' ' + esc(x.by || '') + '</div></div><span class="muted">›</span></div>';
     }).join('') : '<p class="muted" style="margin:0">まだ資料がありません。</p>') + '</div>' +
@@ -6858,13 +6859,183 @@ function sokaiDraw() {
   $('#sky').onchange = function () { SK.year = +this.value; sokaiView(); };
   Array.prototype.forEach.call(document.querySelectorAll('.skdoc'), function (r) { r.onclick = function () { location.hash = '#o_sokai/' + encodeURIComponent(r.dataset.id); }; });
   $('#skgo').onclick = sokaiUpload;
-  var sum = function () { var a = $('#sat').value, b = $('#spr').value; $('#ssum').innerHTML = (a === '' && b === '') ? '' : '合計出席者数: <b>' + ((+a || 0) + (+b || 0)) + '名</b>'; };
-  $('#sat').oninput = sum; $('#spr').oninput = sum; sum();
-  $('#sgo').onclick = function () {
-    var a = $('#sat').value.trim(), b = $('#spr').value.trim(), btn = this;
-    if (a === '' && b === '') return toast('数字を入れてください');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sk]'), function (b) { b.onclick = function () { location.hash = '#o_sokai/' + b.dataset.sk; }; });
+}
+function skBlocks() {
+  var Y = SK.year, fy = Y - 2019, mem = skMembers(), at = Number(skSet('本日出席者数')) || 0, pr = Number(skSet('委任状出席者数')) || 0, B = [];
+  var blank = '＿＿＿＿', thanks = 'ありがとうございました。';
+  function h(s) { B.push({ t: 'h', s: s }); } function p(s) { B.push({ t: 'p', s: s }); } function b(s) { B.push({ t: 'b', s: s }); }
+  h('1．開会の言葉（' + skSet('庶務部長') + '）');
+  p('それでは、定刻となりましたので、始めさせていただきます。');
+  p('開会に先立ちまして、定足数のご報告を申し上げます。');
+  p('総会員数 ' + skNum(mem) + '名のうち、');
+  p('・本日ご出席者数　　' + (at ? at + '名' : blank + '名')); p('・委任状出席者数　' + (pr ? skNum(pr) + '名' : blank + '名'));
+  p('合計出席者数　' + (at || pr ? skNum(at + pr) + '名' : blank + '名'));
+  p('よって、会則第17条の規定に基づき、会員数の半数以上となりますので、本総会は成立しておりますことをご報告申し上げます。');
+  p('それでは、ただ今より、令和' + fy + '年度浜田山町会定期総会を開会いたします。');
+  h('2．会長挨拶');
+  p('はじめに、浜田山町会会長 ' + skSet('会長') + 'より、皆様にご挨拶申し上げます。'); p('会長、よろしくお願いいたします。'); p('（会長挨拶）'); p(thanks);
+  h('3．来賓の挨拶');
+  var gs = SK.sd.guests.filter(function (g) { return g.att === '来場'; });
+  if (gs.length) {
+    p('続きまして、ご来賓の皆様をご紹介いたします。');
+    p('お名前をお呼びいたしますので、恐れ入りますが、前方にてご挨拶を賜りますようお願いいたします。');
+    p('なお、ご来賓の皆様におかれましては、ご多用中のことと存じますので、ご挨拶終了後は、ご都合に応じてご退席いただいて結構でございます。');
+    p('それでは、ご紹介いたします。');
+    gs.forEach(function (g) { b((g.title ? g.title + '　' : '') + g.name + ' ' + g.honor); p('よろしくお願いいたします。'); p('（ご挨拶）'); p(thanks); });
+    p('ご来賓の皆様、誠にありがとうございました。');
+  } else p('（ご来場の来賓はありません。「来賓」のタブで「来場」にすると、ここに入ります）');
+  h('4．議長の選出');
+  p('続きまして、議長の選出に移ります。'); p('議長に立候補される方はいらっしゃいますでしょうか。'); p('（間）');
+  p('どなたもいらっしゃらないようですので、司会より指名させていただきたいと存じますが、ご異議ございませんでしょうか。'); p('（「異議なし」を確認）'); p('ありがとうございます。');
+  p('それでは、' + skSet('議長') + '様に議長をお願いしたいと存じますが、ご異議ございませんでしょうか。'); p('（「異議なし」を確認）'); p('ありがとうございます。');
+  p('それでは、' + skSet('議長') + '様、議長席へお願いいたします。'); p('以後の議事進行につきましては、議長にお願いいたします。');
+  B.push({ t: 'sep', s: '【ここから議長進行】' });
+  h('5．議案審議');
+  function agenda(n, name, who, full) {
+    b('第' + n + '号議案　' + name); p((who ? who + '様、' : '担当の方、') + (/監査/.test(name) ? '報告' : '説明') + 'をお願いいたします。');
+    if (full) { p('（説明）'); p('ご質問、ご意見等はございますでしょうか。'); p('（質疑応答）'); p('ほかにございませんでしょうか'); p('それでは、本議案にご承認いただける方は拍手をお願いいたします。'); p('（拍手確認）'); p('ありがとうございました。拍手多数により、本議案は承認されました。'); } else p('（以下同様）');
+  }
+  function sonota(n) { b('第' + n + '号議案　その他'); p('その他、ご意見、ご質問等はございますでしょうか。'); p('（質疑応答）'); p('ほかにございませんでしょうか。'); p('それでは、本日の議案審議を終了いたします。'); }
+  var props = skProps();
+  if (props.length) {   // 式次第PDFから取り込んだ議案
+    props.forEach(function (x, i) { if (/その他/.test(x.name)) sonota(x.n); else agenda(x.n, x.name, x.who, i === 0); });
+  } else {
+  agenda(1, '令和' + fy + '年度事業報告', skSet('事業部'), true);
+  agenda(2, '令和' + fy + '年度収支決算報告', skSet('会計'));
+  agenda(3, '令和' + fy + '年度監査報告', skSet('監査'));
+  agenda(4, '令和' + (fy + 1) + '年度事業計画（案）報告', skSet('事業部'));
+  agenda(5, '令和' + (fy + 1) + '年度収支予算（案）報告', skSet('会計'));
+  sonota(6);
+  }
+  h('6．議長の解任');
+  p('以上をもちまして、本日の議案審議をすべて終了いたしました。'); p('ここで、議長および書記の任を解かせていただきます。'); p('皆様のご協力に感謝申し上げます。'); p(thanks);
+  p('（司会）' + skSet('議長') + '様、ありがとうございました。');
+  h('7．閉会の言葉');
+  p('最後に、副会長 ' + skSet('副会長') + 'より閉会のご挨拶を申し上げます。'); p('副会長、よろしくお願いいたします。'); p('（閉会挨拶）'); p(thanks);
+  p('以上をもちまして、令和' + fy + '年度浜田山町会定期総会を終了いたします。'); p('お帰りの際は、座席下のお手荷物など、お忘れ物のないようお気をつけください。'); p('本日はご出席いただき、誠にありがとうございました。');
+  return B;
+}
+
+var SK_DEF = { 庶務部長: '庶務部長 田辺慈', 会長: '安藤清隆', 議長: '吉田寛', 事業部: '事業部 佐藤祐子', 会計: '会計 窪田夏目', 監査: '監査人 小宮一洋', 副会長: '安藤暢朗' };
+function skSet(k) { var v = SK.sd && SK.sd.settings[k]; return v !== undefined && v !== '' ? v : (SK_DEF[k] || ''); }
+function skMembers() { var v = SK.sd && SK.sd.settings['総会員数']; return v ? Number(v) : (SK.sd ? SK.sd.enrolled : 0); }
+function skNum(n) { return Number(n).toLocaleString('ja-JP'); }
+function skProps() {
+  var n = Number(skSet('議案数')) || 0, L = [];
+  for (var i = 1; i <= n && i <= 12; i++) { var v = String(skSet('議案' + i) || ''); if (!v) continue; var a = v.split('｜'); L.push({ n: i, name: a[0], who: a[1] || '' }); }
+  return L;
+}
+function skText() {
+  var fy = SK.year - 2019, L = ['令和' + fy + '年度 浜田山町会定期総会 司会進行台本' + (skSet('司会者') ? '（司会: ' + skSet('司会者') + '）' : ''), ''];
+  skBlocks().forEach(function (x) { L.push(x.t === 'h' ? '\n■' + x.s : x.t === 'b' ? '【' + x.s + '】' : x.t === 'sep' ? '\n――――' + x.s + '――――' : x.s); });
+  return L.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+/** 総会の3つの画面(司会台本・当日受付・総会設定)。管理システムの「総会関連資料」と同じシートを読み書きする */
+function skLoad(then) {
+  api('o_sokai_data', SK.year ? { year: SK.year } : {}).then(function (d) { SK.sd = d; SK.year = d.year; then(); }).catch(function (e) { sub('総会', errCard(e), 'o_sokai'); });
+}
+function skView(which) {
+  var ttl = which === 'script' ? '司会台本' : which === 'recv' ? '当日受付' : '総会設定';
+  sub(ttl, '<div class="skel" style="height:200px"></div>', 'o_sokai');
+  skLoad(function () { (which === 'script' ? skScriptDraw : which === 'recv' ? skRecvDraw : skSetDraw)(); });
+}
+function skScriptDraw() {
+  var fy = SK.year - 2019, sp = '司会', out = '', buf = [], mem = skMembers(), at = Number(skSet('本日出席者数')) || 0, pr = Number(skSet('委任状出席者数')) || 0;
+  var un = SK.sd.guests.filter(function (g) { return g.att === '未確認'; }).length;
+  function flush() { if (!buf.length) return; out += '<div class="skbb ' + (sp === '議長' ? 'g' : 's') + '"><div class="skav">' + sp + '</div><div class="skbt">' + buf.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div></div>'; buf = []; }
+  skBlocks().forEach(function (x) {
+    if (x.t === 'h') { flush(); out += '<h3 class="skh">' + esc(x.s) + '</h3>'; }
+    else if (x.t === 'b') { flush(); out += '<div class="sklab">' + esc(x.s) + '</div>'; }
+    else if (x.t === 'sep') { flush(); sp = '議長'; out += '<div class="sksep">' + esc(x.s) + '</div>'; }
+    else if (/^（司会）/.test(x.s)) { flush(); sp = '司会'; buf.push(x.s.replace(/^（司会）/, '')); }
+    else if (/^（.*）$/.test(x.s)) { flush(); out += '<div class="skcue">' + esc(x.s) + '</div>'; }
+    else buf.push(x.s);
+  });
+  flush();
+  sub('司会台本', '<div class="card"><h2 style="margin:0 0 4px;font-size:19px">令和' + fy + '年度 浜田山町会定期総会</h2><div class="muted">' + (skSet('司会者') ? '司会: ' + esc(skSet('司会者')) + '　' : '') + '出席 ' + at + '名 ／ 委任状 ' + pr + '名</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="sbtn" id="skreload">最新にする</button><button type="button" class="sbtn" id="skcopy">台本をコピー</button><button type="button" class="sbtn" id="skset">総会設定</button></div></div>' +
+    (un ? '<div class="card" style="border:2px solid #e6c200;background:#fffbe6"><b>来賓の出欠が「未確認」の方が ' + un + '名います。</b><div class="muted">「来場」の方だけが台本に入ります。「当日受付」で出席を押してください。</div></div>' : '') +
+    ((at || pr) && (at + pr) * 2 < mem ? '<div class="card" style="border:2px solid #c0392b;background:#fdecea"><b>合計出席者数(' + skNum(at + pr) + '名)が会員数(' + skNum(mem) + '名)の半数に届いていません。</b></div>' : '') +
+    '<div class="skp">' + out + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:13px" class="muted"><span class="skav" style="background:#4a78c2">司会</span>司会が読む　<span class="skav" style="background:#2f9e66">議長</span>議長が読む　（　）はその場でやること</div>', 'o_sokai');
+  $('#skreload').onclick = function () { skView('script'); };
+  $('#skset').onclick = function () { location.hash = '#o_sokai/set'; };
+  $('#skcopy').onclick = function () {
+    var t = skText();
+    try { navigator.clipboard.writeText(t).then(function () { toast('台本をコピーしました'); }, function () { throw new Error('x'); }); return; } catch (e) { /* 下で別の方法 */ }
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('台本をコピーしました'); } catch (e) { toast('コピーできませんでした'); } ta.remove();
+  };
+}
+var SKR = { tab: 'num', gk: '', gq: '', giin: null };
+function skKana(x) { return String(x || '').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/[\s\u3000]/g, ''); }
+function skRecvDraw() {
+  var d = SK.sd, at = d.settings['本日出席者数'], pr = Number(d.settings['委任状出席者数']) || 0, tab = SKR.tab;
+  var seg = '<div class="seg" style="display:flex;margin:0 0 10px">' + [['num', '出席者数'], ['vip', '来賓受付'], ['giin', '議員(当日)']].map(function (t) { return '<button type="button" data-skt="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '" style="flex:1;padding:12px 4px;font-size:16px">' + t[1] + '</button>'; }).join('') + '</div>';
+  var body = '';
+  if (tab === 'num') {
+    body = '<div class="card" style="text-align:center"><h2 style="margin:0 0 8px">総会当日 出席者数</h2><div style="display:flex;gap:8px;align-items:center;justify-content:center"><input id="skin" type="number" min="0" inputmode="numeric" value="' + esc(at == null ? '' : at) + '" placeholder="0" style="width:150px;font-size:34px;text-align:center;padding:10px;border-radius:12px;border:2px solid var(--line)"><span style="font-size:22px;font-weight:800">名</span></div>' +
+      '<button type="button" class="btn" id="skok" style="margin-top:12px;font-size:20px;min-height:56px">確定</button><p class="muted" style="margin:10px 0 0">司会台本にすぐ入ります。</p>' +
+      '<p style="margin:8px 0 0;font-size:17px">いまの出席者数 <b>' + (at === undefined || at === '' ? '未入力' : esc(at) + '名') + '</b><br>委任状 ' + pr + '名 ／ 合計 <b>' + skNum((Number(at) || 0) + pr) + '名</b></p></div>';
+  } else if (tab === 'vip') {
+    body = '<p class="muted" style="margin:0 0 8px">お名前のカードの「出席」を押してください。</p>' + (d.guests.filter(function (g) { return g.att !== '除外'; }).map(function (g) {
+      var here = g.att === '来場';
+      return '<div class="card" style="' + (here ? 'background:#e8f6ee;border:2px solid #1a7f4b' : '') + '"><div class="muted">' + esc(g.title) + (g.kind === '当日' ? '・当日' : '') + '</div><div style="font-size:24px;font-weight:800;margin:2px 0 8px">' + esc(g.name) + ' <small style="font-size:16px">' + esc(g.honor) + '</small></div>' +
+        (here ? '<div style="color:#1a7f4b;font-weight:800;font-size:18px">✔ 出席済み</div><button type="button" class="sbtn" data-un="' + esc(g.id) + '" style="margin-top:6px">取り消す</button>' : '<button type="button" class="btn" data-vip="' + esc(g.id) + '" style="font-size:20px;min-height:54px">出席</button>') + '</div>';
+    }).join('') || '<div class="card"><p class="muted" style="margin:0">来賓が登録されていません。管理システムの「来賓リスト」で登録してください。</p></div>');
+  } else {
+    if (!SKR.giin) { body = '<div class="skel" style="height:120px"></div>'; }
+    else {
+      var by = {}; d.guests.forEach(function (g) { by[skKana(g.name)] = g; });
+      var rows = []; ['to', 'ku'].forEach(function (k) { SKR.giin[k].forEach(function (x) { var g = by[skKana(x.name)]; if (g && g.kind !== '当日') return; rows.push({ k: k, x: x, g: g }); }); });
+      var q = skKana(SKR.gq), cat = SKR.gk, done = rows.filter(function (r) { return r.g; });
+      var m = q ? rows.filter(function (r) { return (!cat || r.k === cat) && (skKana(r.x.name) + ' ' + skKana(r.x.yomi)).indexOf(q) >= 0; }) : [];
+      body = '<div style="display:flex;gap:6px;margin:0 0 8px">' + [['to', '都議会議員'], ['ku', '区議会議員']].map(function (c) { return '<button type="button" data-gk="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '" class="sbtn" style="flex:1;font-size:16px' + (cat === c[0] ? ';background:#c0392b;color:#fff;border-color:#c0392b' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+        '<input type="search" id="skgq" placeholder="🔍 お名前を入れてください(ひらがなでもOK)" value="' + esc(SKR.gq) + '" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--line)"><div id="skgres" style="margin-top:8px">' +
+        (!q ? '<p class="muted">▲ お名前を入れてください。その方のカードが出ます。</p>' : !m.length ? '<p class="muted">「' + esc(SKR.gq) + '」の方は見つかりません。事前の来賓に入っている方は、ここには出ません。</p>' : m.slice(0, 6).map(function (r) {
+          return '<div class="card" style="' + (r.g ? 'background:#e8f6ee;border:2px solid #1a7f4b' : '') + '"><div class="muted">' + (r.k === 'to' ? '都議会議員' : '区議会議員') + '</div><div style="font-size:24px;font-weight:800;margin:2px 0 8px">' + esc(r.x.name) + ' <small style="font-size:16px">様</small></div>' +
+            (r.g ? '<div style="color:#1a7f4b;font-weight:800;font-size:18px">✔ ご出席済み</div><button type="button" class="sbtn" data-gun="' + esc(r.g.id) + '" style="margin-top:6px">取り消す</button>' : '<button type="button" class="btn" data-gin="' + r.k + '|' + esc(r.x.id) + '" style="font-size:20px;min-height:54px">ご出席</button>') + '</div>';
+        }).join('') + (m.length > 6 ? '<p class="muted">ほか' + (m.length - 6) + '名います。もう少しお名前を入れてください。</p>' : '')) + '</div>' +
+        (done.length ? '<div class="card"><b>本日ご出席(' + done.length + '名)</b><div style="margin-top:4px">' + done.map(function (r) { return '<span class="tg">' + esc(r.x.name) + '</span> '; }).join('') + '</div></div>' : '');
+    }
+  }
+  sub('当日受付', seg + body + '<p class="muted" style="margin:8px 2px">入れた内容は、数秒で管理システムの司会台本にも入ります。</p>', 'o_sokai');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-skt]'), function (b) { b.onclick = function () { SKR.tab = b.dataset.skt; skRecvDraw(); if (SKR.tab === 'giin' && !SKR.giin) skGiinLoad(); }; });
+  var upd = function (p) { return p.then(function (r) { SK.sd = r; skRecvDraw(); }).catch(function (e) { toast(e.message || '保存できませんでした'); }); };
+  if ($('#skok')) $('#skok').onclick = function () { var v = $('#skin').value.trim(); if (v === '') return toast('数字を入れてください'); this.disabled = true; upd(api('o_sokai_set', { year: SK.year, set: { '本日出席者数': v } })).then(function () { toast('出席者数を確定しました'); }); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-vip]'), function (b) { b.onclick = function () { b.disabled = true; upd(api('o_sokai_guest_att', { year: SK.year, id: b.dataset.vip, att: '来場' })); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-un]'), function (b) { b.onclick = function () { cf('「出席」を取り消して、未確認にもどします。よろしいですか?', function () { upd(api('o_sokai_guest_att', { year: SK.year, id: b.dataset.un, att: '未確認' })); }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gk]'), function (b) { b.onclick = function () { SKR.gk = SKR.gk === b.dataset.gk ? '' : b.dataset.gk; skRecvDraw(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gin]'), function (b) { b.onclick = function () { var a = b.dataset.gin.split('|'); b.disabled = true; upd(api('o_sokai_giin_add', { year: SK.year, kind: a[0], id: a[1] })); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gun]'), function (b) { b.onclick = function () { cf('「出席」を取り消して、台本からも外します。よろしいですか?', function () { upd(api('o_sokai_guest_del', { year: SK.year, id: b.dataset.gun })); }); }; });
+  var gq = $('#skgq'); if (gq) gq.oninput = function () { SKR.gq = gq.value; var pos = gq.selectionStart; skRecvDraw(); var g2 = $('#skgq'); if (g2) { g2.focus(); try { g2.setSelectionRange(pos, pos); } catch (e) { /* 無視 */ } } };
+}
+function skGiinLoad() { api('o_sokai_giin').then(function (g) { SKR.giin = g; if (SKR.tab === 'giin') skRecvDraw(); }).catch(function (e) { toast(e.message || '議員の名簿を読めませんでした'); }); }
+var SK_FIELDS = [
+  ['総会員数', '総会員数(空欄=自動: 回覧元の会員数の合計)', 'number'], ['本日出席者数', '本日のご出席者数(当日に入力)', 'number'], ['委任状出席者数', '委任状出席者数', 'number'],
+  ['司会者', '司会者', 'text'], ['庶務部長', '開会の言葉(役職 名前)', 'text'], ['会長', '会長の名前', 'text'], ['議長', '議長の名前', 'text'],
+  ['事業部', '事業報告・事業計画の説明者(役職 名前)', 'text'], ['会計', '収支の説明者(役職 名前)', 'text'], ['監査', '監査報告者(役職 名前)', 'text'], ['副会長', '閉会の挨拶(副会長の名前)', 'text']
+];
+function skSetDraw() {
+  var d = SK.sd, s = d.settings, props = skProps(), n = Math.max(props.length, Number(s['議案数']) || 0);
+  var f = SK_FIELDS.map(function (x) {
+    var v = s[x[0]]; var ph = x[0] === '総会員数' ? String(d.enrolled) : (SK_DEF[x[0]] || '');
+    return '<label style="display:block;margin:10px 0 2px;font-weight:700">' + esc(x[1]) + '</label><input class="inp skf" data-k="' + esc(x[0]) + '" type="' + (x[2] === 'number' ? 'number' : 'text') + '"' + (x[2] === 'number' ? ' min="0" inputmode="numeric"' : '') + ' maxlength="60" value="' + esc(v == null ? '' : v) + '" placeholder="' + esc(ph) + '" style="width:100%;box-sizing:border-box;font-size:17px">';
+  }).join('');
+  var ag = ''; for (var i = 1; i <= 12; i++) { var v = String(s['議案' + i] || '').split('｜'); ag += '<div class="skag" data-i="' + i + '" style="' + (i > Math.max(n, 1) ? 'display:none;' : '') + 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:10px"><b>第' + i + '号議案</b><input class="inp ska" data-f="n" maxlength="60" placeholder="議案の名前(例 令和' + (SK.year - 2019) + '年度事業報告)" value="' + esc(v[0] || '') + '" style="width:100%;box-sizing:border-box;margin:4px 0;font-size:16px"><input class="inp ska" data-f="w" maxlength="40" placeholder="説明する人(例 事業部 佐藤祐子)" value="' + esc(v[1] || '') + '" style="width:100%;box-sizing:border-box;font-size:16px"></div>'; }
+  sub('総会設定', '<div class="card"><h2 style="margin:0 0 4px">総会設定(令和' + (SK.year - 2019) + '年度の総会)</h2><p class="muted" style="margin:0">ここに入れた内容が、司会台本・総会のご案内・委任状に入ります。管理システムの「総会設定」と同じ内容です。</p></div>' +
+    '<div class="card"><h2 style="margin:0">台本に入れる数字・お名前</h2>' + f + '</div>' +
+    '<div class="card"><h2 style="margin:0">議案(式次第)</h2><p class="muted" style="margin:4px 0 0">空のままだと、いつもの5議案(事業報告・決算・監査・事業計画・予算)+その他になります。式次第のPDFから取り込むときは、管理システムで行います。</p>' + ag + '<button type="button" class="sbtn" id="skagadd">＋ 議案を足す</button></div>' +
+    '<button type="button" class="btn" id="sksave" style="font-size:19px;min-height:58px">保存する</button><button type="button" class="sbtn" id="skto" style="width:100%;margin-top:8px;min-height:46px">司会台本を見る</button>', 'o_sokai');
+  $('#skagadd').onclick = function () { var hid = Array.prototype.filter.call(document.querySelectorAll('.skag'), function (x) { return x.style.display === 'none'; })[0]; if (hid) hid.style.display = ''; else toast('議案は12件までです'); };
+  $('#skto').onclick = function () { location.hash = '#o_sokai/script'; };
+  $('#sksave').onclick = function () {
+    var set = {}, btn = this; Array.prototype.forEach.call(document.querySelectorAll('.skf'), function (i) { set[i.dataset.k] = i.value.trim(); });
+    var cnt = 0, last = 0, tmp = {}; Array.prototype.forEach.call(document.querySelectorAll('.skag'), function (g) { var a = g.querySelectorAll('.ska'), nm = a[0].value.trim(), w = a[1].value.trim(), i = Number(g.dataset.i); if (nm) { cnt++; tmp[cnt] = nm + '｜' + w; } last = i; });
+    set['議案数'] = String(cnt); for (var i = 1; i <= 12; i++) set['議案' + i] = tmp[i] || '';
     btn.disabled = true;
-    api('o_sokai_attend', { year: SK.year, at: a, pr: b }).then(function (r) { SK.data.attend = r.attend; toast('出席者数を保存しました'); btn.disabled = false; }).catch(function (e) { btn.disabled = false; toast(e.message || '保存できませんでした'); });
+    api('o_sokai_set', { year: SK.year, set: set }).then(function (r) { SK.sd = r; btn.disabled = false; toast('保存しました'); skSetDraw(); }).catch(function (e) { btn.disabled = false; toast(e.message || '保存できませんでした'); });
   };
 }
 function sokaiUpload() {
@@ -6887,6 +7058,7 @@ function sokaiUpload() {
   chain.then(function () { toast(done + 'ページを保存しました'); sokaiDraw(); }).catch(function (e) { btn.disabled = false; pr.textContent = ''; toast(e.message || '保存できませんでした'); if (done) sokaiView(); });
 }
 function sokaiDocView(id) {
+  if (id === 'script' || id === 'recv' || id === 'set') { if (id === 'recv' && SKR.tab === 'giin' && !SKR.giin) skGiinLoad(); return skView(id); }
   var run = function () {
     var x = SK.data.docs.filter(function (z) { return z.id === id; })[0];
     if (!x) return sub('総会', '<div class="card"><p class="muted">この資料は見つかりません。</p></div>', 'o_sokai');
