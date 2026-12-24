@@ -16,7 +16,15 @@
     '#qz .ptr{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:700}#qz .ptr input[type=range]{flex:1}' +
     '#qz .pta{display:flex;gap:8px;margin:8px 0}#qz .pta button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:46px;text-align:center;border-radius:12px;background:#efeaff;font-weight:800;border:2px solid #b9aee6}' +
     '#qz .ptov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;color:#fff;text-align:center}#qz .ptov img{max-width:92%;max-height:68vh;background:#fff;border-radius:8px}';
+  var DKEY = 'hmt_paint_draft_v1', dtm = 0;
   function $(s) { return document.querySelector(s); }
+  /* 一時保存: 1画ごとに、この端末に自動で保存。次に開いたとき、つづきから かけます */
+  function draftSave() { clearTimeout(dtm); dtm = setTimeout(function () { try { localStorage.setItem(DKEY, JSON.stringify({ w: W, h: H, u: cv.toDataURL('image/png') })); } catch (e) { /* 保存できなくても描ける */ } }, 400); }
+  function draftLoad(done) {
+    var d = null; try { d = JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch (e) { d = null; }
+    if (!d || !d.u) return done(false);
+    var im = new Image(); im.onload = function () { if (!cv || !cx) return; var k = Math.min(W / d.w, H / d.h), dw = d.w * k, dh = d.h * k; cx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); done(true); }; im.onerror = function () { done(false); }; im.src = d.u;
+  }
   function snap() { try { hist.push(cx.getImageData(0, 0, W, H)); if (hist.length > 12) hist.shift(); } catch (e) { /* 無視 */ } }
   function blank() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); }
   function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
@@ -31,10 +39,10 @@
   function placeStamp(p) { var fs = size * 5 + 30; cx.font = fs + 'px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#000'; cx.fillText(stamp, p.x, p.y); }
   function bindCanvas() {
     cv.onpointerdown = function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 無視 */ } snap(); down = true; var p = pos(e); last = p;
-      if (tool === 'stamp') { placeStamp(p); down = false; return; }
+      if (tool === 'stamp') { placeStamp(p); down = false; draftSave(); return; }
       if (tool === 'dot') dotAt(p, false); else if (tool === 'water') wet(p); else seg(p, { x: p.x + .01, y: p.y }); };
     cv.onpointermove = function (e) { if (!down) return; e.preventDefault(); var p = pos(e); seg(last, p); last = p; };
-    cv.onpointerup = cv.onpointercancel = function () { down = false; };
+    cv.onpointerup = cv.onpointercancel = function () { down = false; draftSave(); };
   }
   function gridDraw() { var g = $('#ptg'); if (!g) return; if (tool !== 'dot') { g.style.backgroundImage = 'none'; return; } var pc = 100 / grid; g.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px)'; g.style.backgroundSize = pc + '% ' + ((W / grid) / H * 100) + '%'; }
   function ui() {
@@ -69,9 +77,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('#pts b'), function (b) { b.onclick = function () { stamp = b.dataset.s; ui(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#ptd button'), function (b) { b.onclick = function () { grid = Number(b.dataset.g); ui(); }; });
     $('#ptz').oninput = function () { size = Number(this.value); };
-    $('#ptun').onclick = function () { var h = hist.pop(); if (h) cx.putImageData(h, 0, 0); else A.toast('これ以上 もどせません'); };
-    $('#ptcl').onclick = function () { snap(); blank(); };
+    $('#ptun').onclick = function () { var h = hist.pop(); if (h) { cx.putImageData(h, 0, 0); draftSave(); } else A.toast('これ以上 もどせません'); };
+    $('#ptcl').onclick = function () { snap(); blank(); draftSave(); };
     $('#ptsv').onclick = saveView;
+    draftLoad(function (ok) { if (ok) A.toast('前の絵の つづきです(自動で 一時保存されます)'); });
     $('#ptland').onclick = function () { setLand(!land); };
     if (!window.__ptOr) { window.__ptOr = 1; var rf = function () { if (land && window.HmtPaint && window.HmtPaint._live && window.HmtPaint._live()) setTimeout(function () { fitLand(); }, 250); }; window.addEventListener('resize', rf); window.addEventListener('orientationchange', rf); }
     ui();
