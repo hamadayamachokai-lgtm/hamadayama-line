@@ -1905,7 +1905,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-190</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-191</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -6855,7 +6855,7 @@ function sokaiDraw() {
       return '<div class="skdoc" data-id="' + esc(x.id) + '"><img src="' + esc(x.pages[0].thumb.replace('w1600', 'w200')) + '" alt="" loading="lazy"><div style="flex:1"><b>' + esc(x.title) + '</b><div class="muted">' + x.pages.length + 'ページ ・ ' + esc((x.at || '').slice(5, 10)) + ' ' + esc(x.by || '') + '</div></div><span class="muted">›</span></div>';
     }).join('') : '<p class="muted" style="margin:0">まだ資料がありません。</p>') + '</div>' +
     '<div class="card rpform"><h2>資料を入れる・足す</h2><p class="muted" style="margin:0 0 6px">PDFや、写真(何枚でも)を選べます。PDFは1ページずつ写真にして保存します(60ページまで)。</p>' +
-    '<label>資料の名前(既にある資料に足すときは、下で選びます)</label><input id="skt" type="text" maxlength="60" placeholder="例: 令和8年度 総会議案書">' +
+    '<label>資料の種類(名前の最後に、今日の日付が自動で入ります)</label><select id="skt" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line)"><option value="">えらんでください</option>' + SK_TYPES.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>' +
     (d.docs.length ? '<label>足す先</label><select id="skd"><option value="">新しい資料として入れる</option>' + d.docs.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.title) + ' に足す</option>'; }).join('') + '</select>' : '') +
     '<label>ファイル</label><input id="skf" type="file" accept="application/pdf,image/*" multiple><div id="skp" class="muted" style="margin-top:8px"></div><button class="btn" id="skgo" style="margin-top:10px">アップロードする</button></div>';
   sub('総会', h, 'officer');
@@ -7102,10 +7102,19 @@ function skSetDraw() {
     api('o_sokai_set', { year: SK.year, set: set }).then(function (r) { SK.sd = r; btn.disabled = false; toast('保存しました'); skSetDraw(); }).catch(function (e) { btn.disabled = false; toast(e.message || '保存できませんでした'); });
   };
 }
+var SK_TYPES = ['総会式次第', '役員一覧表', '委任状', '事業報告書', '事業計画書（案）', '事業計画書', '事業報告・計画（案）両面印刷用', '会計資料', '佐藤さん当日資料', 'その他総会資料'];
+/** 資料の名前: 種類 + _日付(例 総会式次第_20261019)。同じ日にもう1つ入れるときは、(1)(2)…をつける */
+function skDocTitle(base) {
+  var ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, '');
+  var head = base + '_' + ymd, n = 0;
+  ((SK.data && SK.data.docs) || []).forEach(function (x) { if (x.title === head || x.title.indexOf(head + '（') === 0) n++; });
+  return n ? head + '（' + n + '）' : head;
+}
 function sokaiUpload() {
   var files = Array.prototype.slice.call($('#skf').files || []), title = $('#skt').value.trim(), docId = $('#skd') ? $('#skd').value : '';
   if (!files.length) return toast('ファイルを選んでください');
-  if (!docId && !title) return toast('資料の名前を入れてください');
+  if (!docId && !title) return toast('資料の種類を えらんでください');
+  if (!docId) title = skDocTitle(title);
   var btn = $('#skgo'), pr = $('#skp'), done = 0; btn.disabled = true;
   function send(data, name) {
     var req = { year: SK.year, name: name, data: data }; if (docId) req.docId = docId; else req.title = title;
