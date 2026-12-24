@@ -1922,7 +1922,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-208</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-209</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2561,8 +2561,7 @@ function wkCell_(ds, o) {
   var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 || wkDay_(ds).hol ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
   var q = (x.q || []).length, ev = (x.ev || []).length, of = wkOfList_(ds).length + (x.on || []).length;
   var dots = (of ? '<span class="cwc of"></span>' : '') + (ev ? '<span class="cwc"></span>' : '') + (q && mo ? '<span class="cwc q"></span>' : '');
-  return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + dt.getDate() + '</span>' + (mo ? '' : '<i class="cwcr' + (WKC.sel === ds ? ' on' : '') + '" aria-hidden="true">' + (WKC.sel === ds ? '▲' : '▼') + '</i>') + (!mo && w && w.icon ? wi(w.icon, 'cwi') : '') +
-    (!mo && q ? '<span class="cwq' + (x.q[x.q.length - 1].h ? ' hot' : '') + '">' + esc(x.q[x.q.length - 1].t.split(' ')[0]) + '</span>' : '') + '<span class="cwcs">' + dots + '</span></div>';
+  return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + dt.getDate() + '</span>' + (!mo && q ? '<span class="cwq' + (x.q[x.q.length - 1].h ? ' hot' : '') + '">' + esc(x.q[x.q.length - 1].t.split(' ')[0]) + '</span>' : '') + (!mo && w && w.icon ? wi(w.icon, 'cwi') : '') + '<span class="cwcs">' + dots + '</span></div>';
 }
 function wkOfList_(ds) { return (isOfficer() && WKC.o && WKC.o[ds]) || []; }
 function wkRe_(v) { return v >= 2019 ? '令和' + (v === 2019 ? '元' : v - 2018) + '年' : v + '年'; }
@@ -2599,7 +2598,7 @@ function wkHtml_() {
     grid += '</div>';
   }
   var det = WKC.sel ? wkDetail_(WKC.sel) : '';
-  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button>' + ((WKC.mon ? WKC.mo : WKC.off) ? '<button type="button" data-c="t" aria-label="今日にもどる" style="font-size:11px;font-weight:400;color:#7a8594;background:#eef1f5;border:0;border-radius:10px;padding:3px 8px;margin-left:4px">今日</button>' : '') + '<button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div style="overflow:hidden;margin:0 -2px;padding:0 2px"><div id="wkg" style="touch-action:pan-y">' + grid + '</div></div>' + det +
+  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button>' + ((WKC.mon ? WKC.mo : WKC.off) ? '<button type="button" data-c="t" aria-label="今日にもどる" style="font-size:11px;font-weight:400;color:#7a8594;background:#eef1f5;border:0;border-radius:10px;padding:3px 8px;margin-left:4px">今日</button>' : '') + '<button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div style="overflow:hidden;margin:0 -2px;padding:0 2px"><div id="wkg" style="touch-action:pan-y">' + grid + '</div></div>' + '<div style="text-align:center;font-size:11px;color:#a3abb8;margin:6px 0 2px">日付を押すと詳細が出ます。閉じる時も数字を押してください</div>' + det +
     (WKC.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
 }
 function wkDraw_() {
