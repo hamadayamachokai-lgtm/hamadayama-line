@@ -1920,7 +1920,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-198</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-199</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -10383,9 +10383,10 @@ window.addEventListener('hashchange', route);
     return add0.apply(this, arguments);
   };
   var big = function (c) { return c.isConnected && c.clientWidth >= 120 && c.clientHeight >= 80; };
+  var inked = function (c) { return marked.indexOf(c) >= 0 || !!(c.onpointerdown || c.ontouchstart || c.onmousedown); };   // on〜 で付けた書く面も見つける
   var pt = function (e) { var t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0] || e; return { x: t.clientX, y: t.clientY }; };
   var near = function (c, e) { var r = c.getBoundingClientRect(), p = pt(e); return p.x < r.left + EDGE || p.x > r.right - EDGE || p.y < r.top + EDGE || p.y > r.bottom - EDGE; };
-  var cv = function (e) { var t = e.target; return t && t.tagName === 'CANVAS' && marked.indexOf(t) >= 0 && big(t) ? t : null; };
+  var cv = function (e) { var t = e.target; return t && t.tagName === 'CANVAS' && inked(t) && big(t) ? t : null; };
   var start = function (e) {
     var c = cv(e); on = !!c; dead = false;
     if (!c) return;
@@ -10401,6 +10402,7 @@ window.addEventListener('hashchange', route);
   /* 「書く範囲」のわく: canvas の上に重ねて表示(さわれない) */
   function frames() {
     marked = marked.filter(function (c) { return c.isConnected; });
+    Array.prototype.forEach.call(document.querySelectorAll('canvas'), function (c) { if (marked.indexOf(c) < 0 && inked(c)) marked.push(c); });
     var use = marked.filter(big);
     document.body.classList.toggle('hasdraw', use.length > 0);   // 書く面があるあいだ、横向きなら画面いっぱいに広げる
     ovs = ovs.filter(function (o) { if (use.indexOf(o.c) < 0) { o.d.remove(); return false; } return true; });
