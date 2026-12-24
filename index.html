@@ -136,6 +136,15 @@ textarea.inp{min-height:96px;resize:vertical}
 .kv{display:grid;grid-template-columns:7.2em 1fr;gap:6px 10px;font-size:15px;margin:0}
 .kv dt{color:var(--sub)} .kv dd{margin:0;word-break:break-all}
 
+/* 初回の説明(全画面) */
+.introov{position:fixed;inset:0;z-index:100001;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.introin{max-width:520px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.introt{font-size:28px;font-weight:900;text-align:center;margin-bottom:14px}
+.introb p{font-size:19px;line-height:1.7;margin:0 0 8px}
+.introkey{margin:18px 0 12px;padding:18px 14px;border-radius:16px;background:#fff6d6;border:4px solid #f5b800;text-align:center}
+.introk1{font-size:26px;font-weight:900;color:#b3261e;line-height:1.5;margin-bottom:10px}
+.introk2{font-size:22px;font-weight:900;color:#1f5f2e;line-height:1.5}
+.introm{font-size:18px;line-height:1.7;margin:0 0 18px;font-weight:700}
 /* 会員証 */
 .mcard{position:relative;border-radius:22px;overflow:hidden;color:#fff;padding:22px 20px 20px;box-shadow:0 14px 30px rgba(18,36,63,.35);
   background:radial-gradient(120% 80% at 100% 0%,rgba(184,147,74,.45),transparent 55%),linear-gradient(155deg,var(--navy3),var(--navy) 60%,var(--navy2))}
@@ -821,8 +830,8 @@ i.pin{position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20
 .rpck{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:10px 0}.rpck:first-of-type{border-top:0}.rpck label{flex:1;display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5;cursor:pointer}.rpck input[type=checkbox]{width:26px;height:26px;flex:none;margin-top:1px}.rpck .x{all:unset;cursor:pointer;color:#b3261e;font-size:13px;font-weight:700;padding:4px 8px;border-radius:8px;background:#fdecea}
 .rpck.ex,.rpgrp.ex{opacity:.5}.rpck.ex span,.rpgrp.ex .gt{text-decoration:line-through}.rpbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.rpck .rpbt{flex-direction:column;align-items:flex-end;margin:0}.rpbt .x.o{background:#eef2f9;color:var(--navy)}.rpgrp{border-top:1px solid var(--line);padding:10px 0}.rpgrp:first-of-type{border-top:0}.rpgrp .gt{font-weight:700;margin-bottom:6px}.rpgrp .gr{display:flex;gap:6px;align-items:center;margin:6px 0}.rpgrp input,.rpadd2 input,.rpck input[type=text]{font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;min-width:0;box-sizing:border-box}.rpgrp .gr input{flex:1 1 0;min-width:72px;width:0}.rpgrp .gr input[type=date]{flex:1.7 1 0;min-width:136px}.rpgrp .gr span{flex:none}.rpgrp .nt{width:100%}.rpsub{font-weight:700;margin:12px 0 2px;color:var(--navy)}.rpadd2{display:flex;gap:6px;margin:10px 0 2px}.rpadd2 input{flex:1}.rpadd2 button,.rpgrp .ad{all:unset;cursor:pointer;font-weight:700;color:var(--brand,#06c755);border:1.5px solid currentColor;border-radius:10px;padding:8px 12px;text-align:center;font-size:14px}.rphint{font-size:13px;color:var(--sub);margin:0 0 6px}
 .skav{color:#fff;font-size:12px;font-weight:800;padding:3px 7px;border-radius:8px}.bl .rch{background:linear-gradient(135deg,#7fb2ff,#2f6fe0 70%,#1a4fb3);box-shadow:0 12px 26px rgba(47,111,224,.28)}.skbtn{all:unset;display:block;width:100%;box-sizing:border-box;cursor:pointer;margin:0 0 12px}.skbtn .rch{text-align:left}
-.skbb[data-k]{touch-action:pan-y;position:relative;will-change:transform}#skp{overflow-x:clip}.skbb.skdrag::after{content:'来賓';position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:800;font-size:15px;color:#c0392b;opacity:var(--p,0)}.skbb.skdrag.skgo::after{content:'はなす';background:#c0392b;color:#fff;padding:6px 10px;border-radius:99px}.skbb.skdrag{box-shadow:0 6px 18px rgba(229,57,53,.35)}
-.skbb[data-k]{cursor:pointer;border-radius:14px;padding:3px;transition:opacity .2s}.skbb.skrd{opacity:.42;filter:grayscale(1)}.skbb.sknx{box-shadow:0 0 0 3px #f5b800,0 0 18px 5px rgba(245,184,0,.75);animation:sknx 1.4s ease-in-out infinite}.skbb.skarr{box-shadow:0 0 0 3px #e53935,0 0 18px 5px rgba(229,57,53,.7);background:#fdecea}.skbb.skarr.skrd{box-shadow:none}@keyframes sknx{50%{filter:brightness(1.08);box-shadow:0 0 0 3px #f5b800,0 0 26px 9px rgba(245,184,0,.9)}}.skbb.skarr.sknx{animation:none;box-shadow:0 0 0 3px #e53935,0 0 18px 5px rgba(229,57,53,.7)}.skbb.lab,.skbb.cue{display:block}.skbb.cue .skcue{margin:2px 8px}.skfab{all:unset;cursor:pointer;position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:60;background:#c0392b;color:#fff;font-weight:800;font-size:15px;padding:9px 16px;border-radius:99px;box-shadow:0 6px 14px rgba(0,0,0,.3)}.skfab2{bottom:calc(128px + env(safe-area-inset-bottom));background:#2f6fe0}.sksheet{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.skshin{background:var(--bg,#f3f0e8);width:100%;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+.skbb[data-k]{touch-action:pan-y;position:relative;will-change:transform}#skp{overflow-x:clip;padding:12px 12px 4px;margin:0 -4px}.skbb.skdrag::after{content:'来賓';position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:800;font-size:15px;color:#c0392b;opacity:var(--p,0)}.skbb.skdrag.skgo::after{content:'はなす';background:#c0392b;color:#fff;padding:6px 10px;border-radius:99px}.skbb.skdrag{box-shadow:0 6px 18px rgba(229,57,53,.35)}
+.skbb[data-k]{cursor:pointer;border-radius:14px;padding:3px;transition:opacity .2s}.skbb.skrd{opacity:.42;filter:grayscale(1)}.skbb.sknx{outline:4px solid #f5b800;outline-offset:2px;box-shadow:0 0 0 8px rgba(245,184,0,.28),0 0 22px 8px rgba(245,184,0,.7);animation:sknx 1.4s ease-in-out infinite}.skbb.skdrop{outline:3px dashed #e53935;outline-offset:3px;background:#fdecea}.skghost{position:fixed;z-index:500;pointer-events:none;transform:translate(-50%,-130%);background:#c0392b;color:#fff;font-weight:800;font-size:18px;padding:10px 16px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.4)}.skgrab{margin-top:8px;padding:12px;text-align:center;border:2px dashed #c0392b;border-radius:10px;color:#c0392b;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}.skbb.skarr{box-shadow:0 0 0 3px #e53935,0 0 18px 5px rgba(229,57,53,.7);background:#fdecea}.skbb.skarr.skrd{box-shadow:none}@keyframes sknx{50%{box-shadow:0 0 0 8px rgba(245,184,0,.4),0 0 30px 12px rgba(245,184,0,.95)}}.skbb.skarr.sknx{animation:none;outline:none;box-shadow:0 0 0 3px #e53935,0 0 18px 5px rgba(229,57,53,.7)}.skbb.lab,.skbb.cue{display:block}.skbb.cue .skcue{margin:2px 8px}.skfab{all:unset;cursor:pointer;position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:60;background:#c0392b;color:#fff;font-weight:800;font-size:15px;padding:9px 16px;border-radius:99px;box-shadow:0 6px 14px rgba(0,0,0,.3)}.skfab2{bottom:calc(128px + env(safe-area-inset-bottom));background:#2f6fe0}.sksheet{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.skshin{background:var(--bg,#f3f0e8);width:100%;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
 .skbb{display:flex;gap:8px;margin:8px 0}.skbb .skav{flex:none;align-self:flex-start;color:#fff;font-size:12px;font-weight:800;padding:3px 7px;border-radius:8px}.skbb.s .skav,.skav{background:#4a78c2}.skbb.g .skav{background:#2f9e66}.skbt{flex:1;min-width:0;border-radius:12px;padding:8px 12px;background:#eef3fb;font-size:17px;line-height:1.75}.skbb.g .skbt{background:#e9f6ef}.skbt p{margin:0 0 6px}.skbt p:last-child{margin:0}.skh{margin:18px 0 6px;font-size:18px;border-left:5px solid #c0392b;padding-left:8px}.sklab{margin:10px 0 4px;font-size:18px;font-weight:800;background:#fff3c4;padding:6px 10px;border-radius:10px}.sksep{margin:16px 0;text-align:center;font-weight:800;color:#2f9e66;border-top:2px dashed #2f9e66;border-bottom:2px dashed #2f9e66;padding:6px}.skcue{margin:4px 0 4px 44px;color:#8a5a00;font-weight:700;font-size:16px}
 .skdoc{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.skdoc:first-of-type{border-top:0}.skdoc img{width:54px;height:72px;object-fit:cover;border-radius:6px;background:#eee;border:1px solid var(--line)}
 .pgv{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;margin:0 -4px;padding:0 4px}.pgv .pgi{flex:0 0 100%;scroll-snap-align:center;overflow:auto;max-height:calc(100vh - 170px)}.pgv .pgi img{width:100%;display:block;border-radius:6px;background:#eee}
@@ -1906,7 +1915,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-193</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-195</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -6953,16 +6962,19 @@ function skScriptDraw() {
   skStLoad();
   var fy = SK.year - 2019, sp = '司会', out = '', buf = [], mem = skMembers(), at = Number(skSet('本日出席者数')) || 0, pr = Number(skSet('委任状出席者数')) || 0, seq = [], un = SK.sd.guests.filter(function (g) { return g.att === '未確認'; }).length, nu = 0;
   var insHtml = function (key) {
-    return SKS.ins.filter(function (x) { return x.after === key; }).map(function (x) { seq.push(x.id); return '<div class="skbb skarr" data-k="' + x.id + '"><div class="skav" style="background:#c0392b">到着</div><div class="skbt">' + x.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '<button type="button" class="sbtn" data-xdel="' + x.id + '" style="margin-top:6px;min-height:34px">消す</button></div></div>'; }).join('');
+    return SKS.ins.filter(function (x) { return x.after === key; }).map(function (x) { seq.push(x.id); return '<div class="skbb skarr" data-k="' + x.id + '"><div class="skav" style="background:#c0392b">到着</div><div class="skbt">' + x.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '<button type="button" class="sbtn" data-xdel="' + x.id + '" style="margin-top:6px;min-height:34px">消す</button></div></div>' + insHtml(x.id); }).join('');
   };
-  var unit = function (cls, inner) { var k = 'u' + (nu++); seq.push(k); return '<div class="skbb ' + cls + '" data-k="' + k + '">' + inner + '</div>' + insHtml(k); };
-  function flush() { if (!buf.length) return; out += unit(sp === '議長' ? 'g' : 's', '<div class="skav">' + sp + '</div><div class="skbt">' + buf.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>'); buf = []; }
+  /* 読んだ印の名前は、「見出し + 文」から作る(来賓が増えて台本が長くなっても、同じ文は同じ印のまま) */
+  var ctx = '', occ = {}, hs = function (s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  var unit = function (cls, inner, txt) { var b = hs(ctx + '|' + txt); occ[b] = (occ[b] || 0) + 1; var k = 'u' + b + '_' + occ[b]; nu++; seq.push(k); return '<div class="skbb ' + cls + '" data-k="' + k + '">' + inner + '</div>' + insHtml(k); };
+  out += insHtml('top');
+  function flush() { if (!buf.length) return; out += unit(sp === '議長' ? 'g' : 's', '<div class="skav">' + sp + '</div><div class="skbt">' + buf.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>', buf.join('|')); buf = []; }
   skBlocks().forEach(function (x) {
-    if (x.t === 'h') { flush(); out += '<h3 class="skh">' + esc(x.s) + '</h3>'; }
-    else if (x.t === 'b') { flush(); out += unit('lab', '<div class="sklab">' + esc(x.s) + '</div>'); }
+    if (x.t === 'h') { flush(); ctx = x.s; out += '<h3 class="skh">' + esc(x.s) + '</h3>'; }
+    else if (x.t === 'b') { flush(); ctx = ctx.split('/')[0] + '/' + x.s; out += unit('lab', '<div class="sklab">' + esc(x.s) + '</div>', x.s); }
     else if (x.t === 'sep') { flush(); sp = '議長'; out += '<div class="sksep">' + esc(x.s) + '</div>'; }
     else if (/^（司会）/.test(x.s)) { flush(); sp = '司会'; buf.push(x.s.replace(/^（司会）/, '')); }
-    else if (/^（.*）$/.test(x.s)) { flush(); out += unit('cue', '<div class="skcue">' + esc(x.s) + '</div>'); }
+    else if (/^（.*）$/.test(x.s)) { flush(); out += unit('cue', '<div class="skcue">' + esc(x.s) + '</div>', x.s); }
     else buf.push(x.s);
   });
   flush();
@@ -6978,6 +6990,7 @@ function skScriptDraw() {
   var paintSt = function () {
     var last = -1; seq.forEach(function (k, i) { if (SKS.read[k]) last = i; });
     var nx = ''; for (var i = last + 1; i < seq.length; i++) if (!SKS.read[seq[i]]) { nx = seq[i]; break; }
+    SK.seq = seq; SK.nx = nx;
     Array.prototype.forEach.call(document.querySelectorAll('#skp [data-k]'), function (el) { var k = el.dataset.k; el.classList.toggle('skrd', !!SKS.read[k]); el.classList.toggle('sknx', k === nx && !SKS.read[k]); });
     return nx;
   };
@@ -7001,7 +7014,7 @@ function skScriptDraw() {
   box.addEventListener('touchend', function (e) {
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, el = cur, k = sk; cur = null;
     if (Math.abs(dx) > 12 || Math.abs(dy) > 12) moved = true;
-    if (el && k && dx < -TH && Math.abs(dy) < 60) { reset(el); skSheet('pick', function (g) { SKS.ins.push({ id: 'i' + Date.now(), after: k, text: skArrive(g) }); skStSave(); skScriptDraw(); }); }
+    if (el && k && dx < -TH && Math.abs(dy) < 60) { reset(el); skSheet('pick', function (g) { skPutGuest(g, k); }); }
     else reset(el);
   }, { passive: true });
   box.addEventListener('touchcancel', function () { reset(cur); cur = null; }, { passive: true });
@@ -7021,6 +7034,36 @@ function skScriptDraw() {
     var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); toast('台本をコピーしました'); } catch (e) { toast('コピーできませんでした'); } ta.remove();
   };
+}
+/** 「いま読んでいる所(黄色)」の下に入れる。全部読んだあとは、いちばん下 */
+function skNextKey() { return SK.nx || (SK.seq && SK.seq.length ? SK.seq[SK.seq.length - 1] : 'top'); }
+function skInsertAfter(g, key) {
+  var id = 'i' + Date.now(); SKS.ins.push({ id: id, after: key, text: skArrive(g) }); skStSave(); skScriptDraw();
+  setTimeout(function () { var el = document.querySelector('#skp [data-k="' + id + '"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+}
+/** 来場にして(まだのとき)、台本に入れる */
+function skPutGuest(g, key) {
+  if (g.att === '来場') return skInsertAfter(g, key);
+  api('o_sokai_guest_att', { year: SK.year, id: g.id, att: '来場' }).then(function (r) { SK.sd = r; skInsertAfter(g, key); }).catch(function (e) { toast(e.message || '保存できませんでした'); });
+}
+/** 来賓カードを つかんで、台本の入れたい所へ持っていく */
+function skGrab(handle, g, sheet) {
+  handle.addEventListener('touchstart', function () {
+    var gh = document.createElement('div'); gh.className = 'skghost'; gh.textContent = g.name + ' ' + g.honor; document.body.appendChild(gh);
+    sheet.style.visibility = 'hidden'; var tgt = null, X = -999, Y = -999, tm = null;
+    var pick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#skp .skdrop'), function (x) { x.classList.remove('skdrop'); }); tgt = null;
+      var el = document.elementFromPoint(X, Y), un = el && el.closest ? el.closest('#skp [data-k]') : null; if (un) { un.classList.add('skdrop'); tgt = un.dataset.k; }
+    };
+    var mv = function (e) { e.preventDefault(); var t = e.touches[0]; X = t.clientX; Y = t.clientY; gh.style.left = X + 'px'; gh.style.top = Y + 'px'; pick(); };
+    tm = setInterval(function () { if (Y < 0) return; if (Y < 140) { window.scrollBy(0, -16); pick(); } else if (Y > window.innerHeight - 170) { window.scrollBy(0, 16); pick(); } }, 30);
+    var end = function () {
+      handle.removeEventListener('touchmove', mv); handle.removeEventListener('touchend', end); handle.removeEventListener('touchcancel', end); clearInterval(tm); gh.remove();
+      Array.prototype.forEach.call(document.querySelectorAll('#skp .skdrop'), function (x) { x.classList.remove('skdrop'); });
+      if (tgt) { sheet.remove(); skPutGuest(g, tgt); } else sheet.style.visibility = '';
+    };
+    handle.addEventListener('touchmove', mv, { passive: false }); handle.addEventListener('touchend', end); handle.addEventListener('touchcancel', end);
+  }, { passive: true });
 }
 /** 資料(式次第がすぐ出る)。下から出る画面。上のボタンで、ほかの資料にも切りかえられる */
 function skDocSheet() {
@@ -7055,12 +7098,17 @@ function skSheet(mode, onPick) {
       (gs.map(function (g) {
         var here = g.att === '来場';
         return '<div class="card" style="margin:0 0 8px;' + (here ? 'background:#e8f6ee;border:2px solid #1a7f4b' : '') + '"><div class="muted">' + esc(g.title) + (g.kind === '当日' ? '・当日' : '') + '　<b style="color:' + (here ? '#1a7f4b' : '#8a5a00') + '">' + (here ? '来場' : g.att) + '</b></div><div style="font-size:22px;font-weight:800;margin:2px 0 6px">' + esc(g.name) + ' <small style="font-size:15px">' + esc(g.honor) + '</small></div>' +
-          (mode === 'pick' ? '<button type="button" class="btn" data-pick="' + esc(g.id) + '" style="min-height:48px;font-size:18px">この方を入れる</button>' : (here ? '<button type="button" class="sbtn" data-att="' + esc(g.id) + '|未確認">取り消す</button>' : '<button type="button" class="btn" data-att="' + esc(g.id) + '|来場" style="min-height:48px;font-size:18px">出席</button>')) + '</div>';
+          (mode === 'pick' ? '<button type="button" class="btn" data-pick="' + esc(g.id) + '" style="min-height:48px;font-size:18px">この方を入れる</button>' :
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-mid="' + esc(g.id) + '" style="flex:1;min-height:48px;font-size:17px;background:#c0392b">' + (here ? '読んでいる所の下に入れる' : '途中出席(下に入れる)') + '</button>' +
+          (here ? '<button type="button" class="sbtn" data-att="' + esc(g.id) + '|未確認">取り消す</button>' : '<button type="button" class="sbtn" data-att="' + esc(g.id) + '|来場">出席のみ</button>') + '</div>' +
+          '<div class="skgrab" data-grab="' + esc(g.id) + '">つかんで 台本の入れたい所へ</div>') + '</div>';
       }).join('') || '<p class="muted">来賓が登録されていません。</p>') +
       (mode === 'pick' ? '<div class="card" style="margin:0"><b>名簿にない方</b><input id="skpn" class="inp" maxlength="40" placeholder="肩書とお名前 (例 区議会議員の山田太郎様)" style="width:100%;box-sizing:border-box;margin:6px 0"><button type="button" class="btn" id="skpg" style="min-height:48px;font-size:18px">この方を入れる</button></div>' : '') + '</div>';
     $('#skshx').onclick = function () { d.remove(); };
     Array.prototype.forEach.call(d.querySelectorAll('[data-pick]'), function (b) { b.onclick = function () { var g = SK.sd.guests.filter(function (x) { return x.id === b.dataset.pick; })[0]; d.remove(); if (g && onPick) onPick(g); }; });
     var pg = $('#skpg'); if (pg) pg.onclick = function () { var v = $('#skpn').value.trim(); if (!v) return toast('お名前を入れてください'); d.remove(); onPick({ title: '', name: v, honor: '' }); };
+    Array.prototype.forEach.call(d.querySelectorAll('[data-mid]'), function (b) { b.onclick = function () { var g = SK.sd.guests.filter(function (x) { return x.id === b.dataset.mid; })[0]; if (!g) return; d.remove(); skPutGuest(g, skNextKey()); }; });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-grab]'), function (b) { var g = SK.sd.guests.filter(function (x) { return x.id === b.dataset.grab; })[0]; if (g) skGrab(b, g, d); });
     Array.prototype.forEach.call(d.querySelectorAll('[data-att]'), function (b) { b.onclick = function () { var a = b.dataset.att.split('|'); b.disabled = true; api('o_sokai_guest_att', { year: SK.year, id: a[0], att: a[1] }).then(function (r) { SK.sd = r; draw(); }).catch(function (e) { toast(e.message || '保存できませんでした'); b.disabled = false; }); }; });
   };
   document.body.appendChild(d); draw();
@@ -10261,6 +10309,30 @@ function demoStart_() {
 function demoClearLocal_() { ['hmd_hpc', 'hmd_hst', 'hmd_hpr', 'hmd_chat_hide'].forEach(function (k) { try { var o = JSON.parse(localStorage.getItem(k) || '{}') || {}; Object.keys(o).forEach(function (i) { if (/^D/.test(i)) delete o[i]; }); localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* 無視 */ } }); }
 function demoEnd_() { DEMO_M_ = null; DEMO_HP_ = null; demoClearLocal_(); delMail_(); if (S.demoSave) { S.me = S.demoSave; S.demoSave = null; } S.demo = false; if (location.hash === '' || location.hash === '#home') route(); else go('home'); }
 function loadMe(fresh) { return api('me', fresh ? { fresh: 1 } : undefined).then(function (me) { if (S.demo && S.me) { S.demoSave = me; var dm = JSON.parse(JSON.stringify(me)); dm.role = S.me.role; dm.roles = S.me.roles; dm.menu = S.me.menu; dm.must = []; S.me = dm; return dm; } S.me = me; return me; }); }   // デモ画面のあいだは、一般会員の見え方を保つ
+/* ---------- 初回だけ出す 全画面の説明(2回目からは出さない) ---------- */
+function seg0_(full) { return full.split('/')[1]; }
+var INTRO_ = {
+  card: ['会員証', ['あなたの会員証です。', '町会の行事や、お店などで見せるときに使います。', '画面を開くだけで、すぐ見せられます。']],
+  event: ['イベント申込', ['祭礼のお菓子や演芸会など、町会のイベントを申し込む画面です。', '申込みたいイベントを選んで、案内にそって進んでください。', '申込んだ内容は、あとからも確認できます。']],
+  flyer: ['イベント情報', ['町会や町のイベントのチラシを見る画面です。', '気になるチラシを押すと、くわしく見られます。', '町会へのご意見も、ここから送れます。']],
+  opq: ['操作質問!', ['LINEの使い方がわからないときに、役員へ質問する画面です。', '「どこを押せばいいかわからない」だけでも大丈夫です。', '気軽に書いて送ってください。']],
+  ctc: ['役員へ連絡!', ['町会の役員へ、連絡や相談を送る画面です。', '用件を選んで、内容を書いて送ってください。', '返事は、受信BOXに届きます。']],
+  mail: ['受信BOX!', ['町会や役員からのお知らせ・返事が届く箱です。', '新しいものには印がつきます。', '押すと、内容をくわしく読めます。']],
+  board: ['つぶやき', ['ひとこと気軽に書ける、町会のみなさんの広場です。', '書いたものは、1日で消えます。名前は出ません。', '返信やスタンプで、気軽にやりとりしてください。']],
+  help: ['助け合い', ['ちょっと困ったとき、手伝える人が助け合う画面です。', '「お願いしたい」「手伝える」を選んで、始めてください。', 'ご近所のささえあいにお使いください。']],
+  suginami: ['杉並(防災)', ['杉並区の防災・気象の情報を見る画面です。', '警報や地震など、いざというときの情報が出ます。', '日ごろから、ときどき見ておくと安心です。']]
+};
+function introShow_(h) {
+  var d = INTRO_[h]; if (!d || document.getElementById('introov')) return;
+  var k = 'hmtIntro_' + (meSub() || 'x') + '_' + h; try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
+  var o = document.createElement('div'); o.id = 'introov'; o.className = 'introov';
+  o.innerHTML = '<div class="introin"><div class="introt">' + esc(d[0]) + '</div><div class="introb">' + d[1].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+    '<div class="introkey"><div class="introk1">操作がわからなくなったら<br>ホームにお戻りください</div><div class="introk2">何を押しても、問題は起こりません。<br>自由に押してみてください!</div></div>' +
+    '<p class="introm">どう操作していいかわからない場合は、町会ホームページ掲載の説明書も、合わせて確認してみましょう。</p>' +
+    '<button type="button" class="btn" id="introok" style="min-height:58px;font-size:20px;width:100%">わかりました</button></div>';
+  document.body.appendChild(o); document.body.style.overflow = 'hidden';
+  document.getElementById('introok').onclick = function () { o.remove(); document.body.style.overflow = ''; window.scrollTo(0, 0); };
+}
 function route() {
   NAVN++;
   var me = S.me; if (!me) return;
@@ -10273,6 +10345,7 @@ function route() {
   var officerOnly = /^(officer|o_sum|o_unpaid|o_circ|o_circlog|o_circlog2|o_chg|o_roster|o_scan|o_scanrun|o_search|o_recvlist|o_join|o_desk|o_wait|o_conf|o_cfm|o_dislist|o_sched|o_report|o_sokai|o_kanban|o_kuchi|o_docs|o_doc|o_mama|o_supporter|o_sw)$/.test(h);
   if ((officerOnly && !isOfficer()) || (/^o_/.test(h) && !isOfficer()) || (/^a_/.test(h) && !isAdmin() && !me.menu.some(function (m) { return m.key === h; })) || (/^(a_img|a_notify|a_keep|a_disaster|a_docs|a_line|a_cal|a_tally|a_mama|a_event|a_evapp|q_fee|q_paper|a_sched|a_ku|a_approve|a_store|a_fee|a_feescan|a_feepdf|a_flyer|a_contact|a_num|a_paper|a_analytics|a_demo|a_sw|a_year)$/.test(h) && !isAdmin() && !(isOfficer() && me.menu.some(function (m) { return m.key === h && m.section === 'officer'; })))) h = '';
   renderNav(h);
+  if (!seg0_(full)) { try { introShow_(h); } catch (e) { /* 説明が出なくても動く */ } }
   HUBG_ = HUBMAP_[h] && (!HUBS_[HUBMAP_[h]].admin || isAdmin()) ? HUBMAP_[h] : null; if (HUBG_) { try { localStorage.setItem('hmtHub_' + HUBG_, HUBALIAS_[h] || h); } catch (e) { /* なくても動く */ } }
   if (h && h !== 'home' && h !== 'o_chg' && h !== 'a_analytics') trk_('v', h);
   if (h && h !== 'home' && h !== 'o_chg') { if (S.lastH && S.lastH !== full && S.lastH.split('/')[0] !== h) { S.prevH = S.lastH; lsSet_('hmtPrev', S.prevH); } S.lastH = full; try { localStorage.setItem('hmtLast', full); } catch (e) { /* なくても動く */ } }   // 「前回画面」ボタン用(ホーム以外で、最後に開いていた画面)
