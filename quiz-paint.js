@@ -7,11 +7,11 @@
   var COLORS = ['#000000', '#6d4c41', '#e53935', '#fb8c00', '#fdd835', '#7cb342', '#00897b', '#1e88e5', '#3949ab', '#8e24aa', '#ec407a', '#ffffff'];
   var STAMPS = ['⭐', '❤️', '🌸', '🌻', '🍀', '🐶', '🐱', '🐰', '🐼', '🦋', '🐟', '🚗', '🚀', '☀️', '🌈', '☁️', '🎈', '🍎', '🍰', '🎵'];
   var TOOLS = [['pen', 'えんぴつ'], ['water', '水彩'], ['dot', 'ドット'], ['stamp', 'スタンプ'], ['eraser', 'けしごむ']];
-  var CSS = '#qz .ptw{position:relative;width:min(100%,420px,max(240px,calc(100vh - 230px)));margin:6px auto;aspect-ratio:1}#qz .ptc{display:block;width:100%;height:100%;border:3px solid #7a6a4a;border-radius:10px;background:#fff;touch-action:none;box-sizing:border-box}' +
-    '#qz #ptroot.ptl{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9990;background:#f6f1e4;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) 240px;column-gap:12px;align-content:start;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}#qz #ptroot.ptl>*{grid-column:2;min-width:0}#qz #ptroot.ptl>.ptw{grid-column:1;grid-row:1/span 14;position:sticky;top:0;align-self:start;margin:0;max-width:none;width:100%;aspect-ratio:auto}#qz #ptroot.ptl .ptc{border-radius:8px}' +
+  var CSS = '#qz .ptw{position:relative;width:min(100%,420px,max(240px,calc(100vh - 360px)));margin:6px auto;aspect-ratio:1}#qz .ptc{display:block;width:100%;height:100%;border:3px solid #7a6a4a;border-radius:10px;background:#fff;touch-action:none;box-sizing:border-box}' +
+    '#qz #ptroot.ptl{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9990;background:#f6f1e4;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:12px;align-content:start;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}#qz #ptroot.ptl>*{grid-column:2;min-width:0}#qz #ptroot.ptl>.ptw{grid-column:1;grid-row:1/span 14;position:sticky;top:0;align-self:start;margin:0;max-width:none;width:100%;aspect-ratio:auto}#qz #ptroot.ptl .ptc{border-radius:8px}' +
     '#qz .ptg{position:absolute;left:3px;top:3px;right:3px;bottom:3px;pointer-events:none;border-radius:7px}' +
     '#qz .ptbar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#qz .ptbar button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;text-align:center;border:2px solid #cfc7b4;border-radius:12px;background:#fff;font-weight:800;font-size:14px;color:#222}#qz .ptbar button.on{background:#ffe9a8;border-color:#e0a800}#qz .ptbar button.g{background:#2d9a5f;border-color:#2d9a5f;color:#fff}#qz .ptbar button.p{background:#6a4bd6;border-color:#6a4bd6;color:#fff}#qz .ptbar button.k{background:#fff0ef;border-color:#e57373}' +
-    '#qz .ptsvb{all:unset;box-sizing:border-box;position:absolute;right:10px;bottom:10px;z-index:3;cursor:pointer;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;border-radius:99px;background:#6a4bd6;color:#fff;font-weight:900;font-size:15px;box-shadow:0 3px 8px rgba(0,0,0,.3)}' +
+    '#qz .ptbar.row button{flex:1 1 0;min-width:0;padding:0 4px;white-space:nowrap;font-size:13px}#qz .ptset{display:flex;align-items:center;gap:8px;margin:6px 2px;font-weight:800;font-size:13px;color:#444;flex-wrap:wrap}#qz .ptset i{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #bbb;vertical-align:middle}#qz .ptset img{width:22px;height:22px;vertical-align:middle}#qz .ptset button{all:unset;cursor:pointer;margin-left:auto;min-height:30px;padding:0 10px;display:inline-flex;align-items:center;border-radius:9px;border:2px solid #cfc7b4;background:#fff;font-size:12px;font-weight:800}#qz .ptfoot{display:flex;gap:8px;margin:6px 0}#qz .ptfoot button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#6a4bd6;color:#fff;font-weight:900;font-size:15px}#qz .ptfoot button.g{background:#2d9a5f}' +
     '#qz .ptpop{display:flex;align-items:center;gap:10px;margin:4px 0;padding:8px 12px;border-radius:12px;background:#fff;border:2px solid #cfc7b4;font-weight:800}#qz .ptpop input[type=range]{flex:1;min-width:0}#qz .ptpop[hidden]{display:none}' +
     '#qz .ptsheet{position:fixed;left:0;right:0;bottom:0;max-height:48vh;overflow-y:auto;overscroll-behavior:contain;z-index:9992;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.3);padding:12px 14px calc(14px + env(safe-area-inset-bottom))}#qz .ptsheet[hidden]{display:none}#qz #ptroot.ptl .ptsheet{left:auto;top:0;width:min(340px,50vw);max-height:none;border-radius:0;padding-top:max(12px,env(safe-area-inset-top))}' +
     '#qz .ptsh{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-weight:900;font-size:1.1em}#qz .ptsh i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #bbb}#qz .ptsh button{all:unset;margin-left:auto;cursor:pointer;min-height:40px;padding:0 16px;display:inline-flex;align-items:center;border-radius:12px;background:#efeaff;border:2px solid #b9aee6;font-weight:800}' +
@@ -23,12 +23,14 @@
     '#qz .ptov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;color:#fff;text-align:center}#qz .ptov img{max-width:92%;max-height:68vh;background:#fff;border-radius:8px}';
   var DKEY = 'hmt_paint_draft_v1', dtm = 0, SIMG = {}, SLIST = [];   // SIMG: 管理システムで入れた スタンプの絵(id → Image)
   function $(s) { return document.querySelector(s); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /* 一時保存: 1画ごとに、この端末に自動で保存。次に開いたとき、つづきから かけます */
-  function draftSave() { clearTimeout(dtm); dtm = setTimeout(function () { try { localStorage.setItem(DKEY, JSON.stringify({ w: W, h: H, u: cv.toDataURL('image/png') })); } catch (e) { /* 保存できなくても描ける */ } }, 400); }
+  function isBlank() { try { var d = cx.getImageData(0, 0, W, H).data; for (var i = 0; i < d.length; i += 4) if (d[i] < 250 || d[i + 1] < 250 || d[i + 2] < 250) return false; } catch (e) { return false; } return true; }
+  function draftSave() { clearTimeout(dtm); dtm = setTimeout(function () { try { if (isBlank()) { localStorage.removeItem(DKEY); return; } localStorage.setItem(DKEY, JSON.stringify({ w: W, h: H, u: cv.toDataURL('image/png') })); } catch (e) { /* 保存できなくても描ける */ } }, 400); }
   function draftLoad(done) {
     var d = null; try { d = JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch (e) { d = null; }
     if (!d || !d.u) return done(false);
-    var im = new Image(); im.onload = function () { if (!cv || !cx) return; var k = Math.min(W / d.w, H / d.h), dw = d.w * k, dh = d.h * k; cx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); done(true); }; im.onerror = function () { done(false); }; im.src = d.u;
+    var im = new Image(); im.onload = function () { if (!cv || !cx) return; var k = Math.min(W / d.w, H / d.h), dw = d.w * k, dh = d.h * k; cx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); done(!isBlank()); }; im.onerror = function () { done(false); }; im.src = d.u;
   }
   function snap() { try { hist.push(cx.getImageData(0, 0, W, H)); if (hist.length > 12) hist.shift(); } catch (e) { /* 無視 */ } }
   function blank() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); }
@@ -70,8 +72,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('#pts b'), function (b) { b.className = b.dataset.s === stamp ? 'on' : ''; });
     Array.prototype.forEach.call(document.querySelectorAll('#ptd button'), function (b) { b.classList.toggle('on', Number(b.dataset.g) === grid); });
     var cu = $('#ptcur'); if (cu) cu.style.background = color;
+    var sx = $('#ptsetx'); if (sx) { var nm = (TOOLS.filter(function (t) { return t[0] === tool; })[0] || ['', ''])[1], dt = ''; if (tool === 'stamp') dt = SIMG[stamp] ? '<img alt="" src="' + SIMG[stamp].src + '">' : esc(stamp); else if (tool !== 'eraser') dt = '<i style="background:' + color + '"></i>'; sx.innerHTML = nm + ' ' + dt + ' ふとさ ' + size; }
     var l = $('#ptrl'); if (l) l.textContent = tool === 'stamp' ? 'スタンプの大きさ' : 'ふとさ'; gridDraw(); mixUi();
   }
+  function resetAll() { tool = 'pen'; color = '#e53935'; size = 8; grid = 32; stamp = '⭐'; drops = []; var z = $('#ptz'); if (z) z.value = size; var sh = $('#ptsheet'); if (sh) { sh.dataset.m = ''; sh.hidden = true; } var pp = $('#ptpop'); if (pp) pp.hidden = true; var a = $('#ptpal'), b = $('#ptmixb'); if (a) a.classList.remove('on'); if (b) b.classList.remove('on'); ui(); }
   function sheet(mode) {   // mode: 'pal'(パレット) / 'mix'(絵の具) / ''(とじる)
     var sh = $('#ptsheet'), cur = sh.dataset.m || ''; if (cur === mode) mode = '';
     sh.dataset.m = mode; sh.hidden = !mode; $('#ptpop').hidden = true;
@@ -88,12 +92,13 @@
     A = api; hist = []; tool = 'pen'; down = false; land = false; W = 600; H = 600; drops = [];
     if (!document.getElementById('qzpaintcss')) { var s = document.createElement('style'); s.id = 'qzpaintcss'; s.textContent = CSS; document.head.appendChild(s); }
     else document.getElementById('qzpaintcss').textContent = CSS;
-    A.draw('<div id="ptroot"><div class="ptbar" id="ptbar">' +
-      '<button type="button" id="ptback">← GAME</button><button type="button" class="g" id="ptland">横画面モード</button><button type="button" class="p" id="ptpal">パレット</button>' +
-      '<button type="button" data-t="water">水彩</button><button type="button" data-t="dot">ドット</button><button type="button" id="ptmixb">絵の具</button><button type="button" id="ptsz">太さ</button><button type="button" data-t="eraser">消しゴム</button>' +
-      '<button type="button" class="k" id="ptun">1つ戻る</button><button type="button" class="k" id="ptcl">全部消す</button></div>' +
+    A.draw('<div id="ptroot"><div class="ptbar row" id="ptbar"><button type="button" id="ptback">← GAME</button><button type="button" class="p" id="ptpal">パレット</button><button type="button" id="ptsz">太さ</button></div>' +
+      '<div class="ptbar row"><button type="button" data-t="water">水彩</button><button type="button" data-t="dot">ドット</button><button type="button" id="ptmixb">絵の具</button></div>' +
+      '<div class="ptbar row"><button type="button" data-t="eraser">消しゴム</button><button type="button" class="k" id="ptun">1つ戻る</button><button type="button" class="k" id="ptcl">全部消す</button></div>' +
       '<div class="ptpop" id="ptpop" hidden><span id="ptrl">ふとさ</span><input type="range" id="ptz" min="2" max="40" value="' + size + '"></div>' +
-      '<div class="ptw"><canvas id="ptc" class="ptc" width="' + W + '" height="' + H + '"></canvas><div id="ptg" class="ptg"></div><button type="button" class="ptsvb" id="ptsv">画像にする</button></div>' +
+      '<div class="ptw"><canvas id="ptc" class="ptc" width="' + W + '" height="' + H + '"></canvas><div id="ptg" class="ptg"></div></div>' +
+      '<div class="ptset" id="ptset"><span>あなたの設定:</span><span id="ptsetx"></span><button type="button" id="ptrst">全部解除</button></div>' +
+      '<div class="ptfoot"><button type="button" id="ptsv">画像にする</button><button type="button" class="g" id="ptland">横画面モード</button></div>' +
       '<div class="ptsheet" id="ptsheet" hidden><div class="ptsh"><b id="ptsht">パレット</b><i id="ptcur"></i><button type="button" id="ptshx">とじる</button></div>' +
       '<div id="ptsec_pal"><div class="ptt" id="ptt">' + TOOLS.filter(function (t) { return t[0] !== 'eraser'; }).map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="ptp" id="ptp">' + COLORS.map(function (c) { return '<i data-c="' + c + '" style="background:' + c + '" role="button" aria-label="色"></i>'; }).join('') + '</div>' +
@@ -102,7 +107,7 @@
       '<div id="ptsec_mix" style="display:none"><div class="ptmsw" id="ptmsw"></div><div class="ptmx">' + MIXC.map(function (m, i) { return '<button type="button" class="dr" data-d="' + i + '" style="background:' + m[1] + '" aria-label="' + m[0] + '"></button>'; }).join('') + '</div><div class="ptr"><span id="ptmn"></span></div><div class="ptmx"><button type="button" class="ptmb" id="ptmr">まぜなおす</button><button type="button" class="ptmb" id="ptmok" style="background:#2d9a5f;color:#fff;border-color:#2d9a5f">この色で かく</button></div></div></div></div>');
     cv = $('#ptc'); cx = cv.getContext('2d'); blank(); bindCanvas();
     $('#ptback').onclick = function () { A.hub(); };
-    Array.prototype.forEach.call(document.querySelectorAll('#ptroot [data-t]'), function (b) { b.onclick = function () { var t = b.dataset.t; tool = (tool === t && t !== 'pen' && (b.closest('#ptbar'))) ? 'pen' : t; if (tool === 'eraser' && color === '#ffffff') color = '#e53935'; $('#ptpop').hidden = true; ui(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('#ptroot [data-t]'), function (b) { b.onclick = function () { var t = b.dataset.t; tool = (tool === t && t !== 'pen' && (b.closest('.ptbar'))) ? 'pen' : t; if (tool === 'eraser' && color === '#ffffff') color = '#e53935'; $('#ptpop').hidden = true; ui(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('#ptp i'), function (i) { i.onclick = function () { color = i.dataset.c; drops = []; ui(); }; });
     bindStamps();
     Array.prototype.forEach.call(document.querySelectorAll('#ptd button'), function (b) { b.onclick = function () { grid = Number(b.dataset.g); ui(); }; });
@@ -111,7 +116,8 @@
     $('#ptpal').onclick = function () { sheet('pal'); }; $('#ptmixb').onclick = function () { sheet('mix'); }; $('#ptshx').onclick = function () { sheet(''); };
     $('#ptsz').onclick = function () { var pp = $('#ptpop'); pp.hidden = !pp.hidden; $('#ptsheet').hidden = true; $('#ptsheet').dataset.m = ''; $('#ptpal').classList.remove('on'); $('#ptmixb').classList.remove('on'); };
     cv.addEventListener('pointerdown', function () { $('#ptpop').hidden = true; });
-    $('#ptz').oninput = function () { size = Number(this.value); };
+    $('#ptz').oninput = function () { size = Number(this.value); ui(); };
+    $('#ptrst').onclick = function () { resetAll(); A.toast('設定を ぜんぶ もとに もどしました'); };
     $('#ptun').onclick = function () { var h = hist.pop(); if (h) { cx.putImageData(h, 0, 0); draftSave(); } else A.toast('これ以上 もどせません'); };
     $('#ptcl').onclick = function () { snap(); blank(); draftSave(); };
     $('#ptsv').onclick = saveView;
