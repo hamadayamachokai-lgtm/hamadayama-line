@@ -3,11 +3,12 @@
    えんぴつ / 水彩 / ドット(マス目) / スタンプ / けしごむ。もどす・ぜんぶけす・画像にして保存(長押し) */
 (function () {
   'use strict';
-  var A, W = 600, cv, cx, tool = 'pen', color = '#e53935', size = 8, grid = 32, stamp = '⭐', hist = [], down = false, last = null;
+  var A, W = 600, H = 600, land = false, cv, cx, tool = 'pen', color = '#e53935', size = 8, grid = 32, stamp = '⭐', hist = [], down = false, last = null;
   var COLORS = ['#000000', '#6d4c41', '#e53935', '#fb8c00', '#fdd835', '#7cb342', '#00897b', '#1e88e5', '#3949ab', '#8e24aa', '#ec407a', '#ffffff'];
   var STAMPS = ['⭐', '❤️', '🌸', '🌻', '🍀', '🐶', '🐱', '🐰', '🐼', '🦋', '🐟', '🚗', '🚀', '☀️', '🌈', '☁️', '🎈', '🍎', '🍰', '🎵'];
   var TOOLS = [['pen', 'えんぴつ'], ['water', '水彩'], ['dot', 'ドット'], ['stamp', 'スタンプ'], ['eraser', 'けしごむ']];
   var CSS = '#qz .ptw{position:relative;width:100%;max-width:420px;margin:6px auto;aspect-ratio:1}#qz .ptc{display:block;width:100%;height:100%;border:3px solid #7a6a4a;border-radius:10px;background:#fff;touch-action:none;box-sizing:border-box}' +
+    '#qz #ptroot.ptl{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9990;background:#f6f1e4;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) 240px;column-gap:12px;align-content:start;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}#qz #ptroot.ptl>*{grid-column:2;min-width:0}#qz #ptroot.ptl>.ptw{grid-column:1;grid-row:1/span 14;position:sticky;top:0;align-self:start;margin:0;max-width:none;width:100%;aspect-ratio:auto}#qz #ptroot.ptl .ptc{border-radius:8px}#qz .ptswb{background:#2d9a5f!important;color:#fff!important;border-color:#2d9a5f!important}' +
     '#qz .ptg{position:absolute;left:3px;top:3px;right:3px;bottom:3px;pointer-events:none;border-radius:7px}' +
     '#qz .ptt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#qz .ptt button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 30%;min-height:44px;text-align:center;border:2px solid #cfc7b4;border-radius:12px;background:#fff;font-weight:800;font-size:14px}#qz .ptt button.on{background:#ffe9a8;border-color:#e0a800}' +
     '#qz .ptp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#qz .ptp i{display:block;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #bbb;cursor:pointer}#qz .ptp i.on{box-shadow:0 0 0 4px #e0a800}' +
@@ -16,10 +17,10 @@
     '#qz .pta{display:flex;gap:8px;margin:8px 0}#qz .pta button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:46px;text-align:center;border-radius:12px;background:#efeaff;font-weight:800;border:2px solid #b9aee6}' +
     '#qz .ptov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;color:#fff;text-align:center}#qz .ptov img{max-width:92%;max-height:68vh;background:#fff;border-radius:8px}';
   function $(s) { return document.querySelector(s); }
-  function snap() { try { hist.push(cx.getImageData(0, 0, W, W)); if (hist.length > 12) hist.shift(); } catch (e) { /* 無視 */ } }
-  function blank() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, W); }
-  function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * W / r.height }; }
-  function dotAt(p, erase) { var c = W / grid, gx = Math.max(0, Math.min(grid - 1, Math.floor(p.x / c))), gy = Math.max(0, Math.min(grid - 1, Math.floor(p.y / c))); cx.fillStyle = erase ? '#fff' : color; cx.fillRect(gx * c, gy * c, Math.ceil(c), Math.ceil(c)); }
+  function snap() { try { hist.push(cx.getImageData(0, 0, W, H)); if (hist.length > 12) hist.shift(); } catch (e) { /* 無視 */ } }
+  function blank() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); }
+  function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  function dotAt(p, erase) { var c = W / grid, gx = Math.max(0, Math.min(grid - 1, Math.floor(p.x / c))), gy = Math.max(0, Math.min(Math.ceil(H / c) - 1, Math.floor(p.y / c))); cx.fillStyle = erase ? '#fff' : color; cx.fillRect(gx * c, gy * c, Math.ceil(c), Math.ceil(c)); }
   function hex2rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
   function wet(p) { var r = size * 1.8 + 6, c = hex2rgb(color), g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, 'rgba(' + c.join(',') + ',.16)'); g.addColorStop(.7, 'rgba(' + c.join(',') + ',.10)'); g.addColorStop(1, 'rgba(' + c.join(',') + ',0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 6.2832); cx.fill(); }
   function seg(a, b) {
@@ -35,7 +36,7 @@
     cv.onpointermove = function (e) { if (!down) return; e.preventDefault(); var p = pos(e); seg(last, p); last = p; };
     cv.onpointerup = cv.onpointercancel = function () { down = false; };
   }
-  function gridDraw() { var g = $('#ptg'); if (!g) return; if (tool !== 'dot') { g.style.backgroundImage = 'none'; return; } var pc = 100 / grid; g.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px)'; g.style.backgroundSize = pc + '% ' + pc + '%'; }
+  function gridDraw() { var g = $('#ptg'); if (!g) return; if (tool !== 'dot') { g.style.backgroundImage = 'none'; return; } var pc = 100 / grid; g.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px)'; g.style.backgroundSize = pc + '% ' + ((W / grid) / H * 100) + '%'; }
   function ui() {
     var tl = $('#ptt'); Array.prototype.forEach.call(tl.querySelectorAll('button'), function (b) { b.className = b.dataset.t === tool ? 'on' : ''; });
     $('#pts').style.display = tool === 'stamp' ? '' : 'none'; $('#ptr').style.display = tool === 'dot' || tool === 'stamp' && false ? 'none' : ''; $('#ptd').style.display = tool === 'dot' ? '' : 'none';
@@ -51,16 +52,16 @@
     ov.querySelector('button').onclick = function () { ov.remove(); }; $('#qz').appendChild(ov);
   }
   function start(api) {
-    A = api; hist = []; tool = 'pen'; down = false;
+    A = api; hist = []; tool = 'pen'; down = false; land = false; W = 600; H = 600;
     if (!document.getElementById('qzpaintcss')) { var s = document.createElement('style'); s.id = 'qzpaintcss'; s.textContent = CSS; document.head.appendChild(s); }
-    A.draw('<button class="qb sm" id="ptback" style="width:auto;display:inline-flex">← GAMEの メニュー</button><h2 class="hph">お絵描き</h2>' +
+    A.draw('<div id="ptroot"><button class="qb sm" id="ptback" style="width:auto;display:inline-flex">← GAMEの メニュー</button><h2 class="hph">お絵描き</h2><button type="button" class="qb sm ptswb" id="ptland" style="width:auto;display:inline-flex">横画面モード</button>' +
       '<div class="ptt" id="ptt">' + TOOLS.map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="ptw"><canvas id="ptc" class="ptc" width="' + W + '" height="' + W + '"></canvas><div id="ptg" class="ptg"></div></div>' +
+      '<div class="ptw"><canvas id="ptc" class="ptc" width="' + W + '" height="' + H + '"></canvas><div id="ptg" class="ptg"></div></div>' +
       '<div class="ptp" id="ptp">' + COLORS.map(function (c) { return '<i data-c="' + c + '" style="background:' + c + '" role="button" aria-label="色"></i>'; }).join('') + '</div>' +
       '<div class="pts" id="pts">' + STAMPS.map(function (c) { return '<b data-s="' + c + '" role="button">' + c + '</b>'; }).join('') + '</div>' +
       '<div class="ptr" id="ptd"><span>マスの数</span><button type="button" class="qb sm" data-g="16" style="width:auto">16×16</button><button type="button" class="qb sm" data-g="32" style="width:auto">32×32</button><button type="button" class="qb sm" data-g="48" style="width:auto">48×48</button></div>' +
       '<div class="ptr" id="ptr"><span id="ptrl">ふとさ</span><input type="range" id="ptz" min="2" max="40" value="' + size + '"></div>' +
-      '<div class="pta"><button type="button" id="ptun">もどす</button><button type="button" id="ptcl">ぜんぶ けす</button><button type="button" id="ptsv">画像にする</button></div>');
+      '<div class="pta"><button type="button" id="ptun">もどす</button><button type="button" id="ptcl">ぜんぶ けす</button><button type="button" id="ptsv">画像にする</button></div></div>');
     cv = $('#ptc'); cx = cv.getContext('2d'); blank(); bindCanvas();
     $('#ptback').onclick = function () { A.hub(); };
     Array.prototype.forEach.call(document.querySelectorAll('#ptt button'), function (b) { b.onclick = function () { tool = b.dataset.t; if (tool === 'eraser' && color === '#ffffff') color = '#e53935'; ui(); }; });
@@ -71,7 +72,30 @@
     $('#ptun').onclick = function () { var h = hist.pop(); if (h) cx.putImageData(h, 0, 0); else A.toast('これ以上 もどせません'); };
     $('#ptcl').onclick = function () { snap(); blank(); };
     $('#ptsv').onclick = saveView;
+    $('#ptland').onclick = function () { setLand(!land); };
+    if (!window.__ptOr) { window.__ptOr = 1; var rf = function () { if (land && window.HmtPaint && window.HmtPaint._live && window.HmtPaint._live()) setTimeout(function () { fitLand(); }, 250); }; window.addEventListener('resize', rf); window.addEventListener('orientationchange', rf); }
     ui();
   }
-  window.HmtPaint = { start: start };
+  /* 横画面モード: 画面いっぱいに、絵をかく面を 横長に ひろげる(スマホを 横に してから おしてください) */
+  function resizeTo(nw, nh) {
+    if (nw === W && nh === H) return;
+    var t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(cv, 0, 0);
+    var k = Math.min(nw / W, nh / H), dw = W * k, dh = H * k;
+    cv.width = nw; cv.height = nh; W = nw; H = nh; cx = cv.getContext('2d'); blank(); cx.drawImage(t, (nw - dw) / 2, (nh - dh) / 2, dw, dh); hist = [];
+  }
+  function fitLand() {
+    var root = $('#ptroot'), w = root.querySelector('.ptw'); if (!land || !w) return;
+    var ih = window.innerHeight - 20; w.style.height = ih + 'px';
+    var r = w.getBoundingClientRect(); if (r.width < 50) return;
+    var nw = Math.min(1400, Math.round(r.width * 2)), nh = Math.max(200, Math.round(nw * ih / r.width));
+    resizeTo(nw, nh); gridDraw();
+  }
+  function setLand(on) {
+    var root = $('#ptroot'), w = root.querySelector('.ptw'), b = $('#ptland'); land = !!on;
+    root.classList.toggle('ptl', land);
+    if (land) { b.textContent = 'ふつうの 画面に もどす'; setTimeout(fitLand, 60); }
+    else { w.style.height = ''; b.textContent = '横画面モード'; resizeTo(600, 600); gridDraw(); }
+    window.scrollTo(0, 0);
+  }
+  window.HmtPaint = { start: start, _live: function () { return !!document.getElementById('ptroot'); } };
 })();
