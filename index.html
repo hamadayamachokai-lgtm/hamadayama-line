@@ -9453,7 +9453,6 @@ function mamaEnterView() {
     $('#mmenter').onclick = function () { openExternal(d.url); };
   }).catch(function (e) { offErr('スナックママ', e, 'officer'); });
 }
-var MM_DEMOS = [['kanban', '捨て看板の発注'], ['pending', '承認待ちが溜まった'], ['circ', '回覧元の変更'], ['chat', '会員からのチャット'], ['pendold', '承認待ち2日以上(管理者宛)'], ['noticeAll', '役員全員宛の連絡'], ['noticeMe', '個人宛の連絡'], ['test', 'テスト']];
 var MM_NOTIF = ['承認', '問い合わせ', '祭礼', '演芸会'];
 var MMT = { tab: 'in', d: null, f: 'open', fw: null };
 function mmTabs_() { return '<div class="seg" style="display:flex;margin:0 0 10px">' + [['in', '入店管理'], ['push', 'ママへの通知']].map(function (t) { return '<button type="button" data-mmtab="' + t[0] + '" aria-pressed="' + (MMT.tab === t[0]) + '" style="flex:1;padding:12px 6px;font-size:15px">' + t[1] + '</button>'; }).join('') + '</div>'; }
