@@ -1922,7 +1922,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-214</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-215</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9962,6 +9962,14 @@ function mamaAdminView() {
 
 /* ---------- 管理者メニュー: 承認申請 / 書類の格納 / イベントチラシ(管理システムと同じ機能) ---------- */
 var AP = { d: null, sel: {} };
+function apAddrKey_(a, d) { var t = String(a || '').normalize('NFKC').replace(/[ー−－‐‑‒–—―ｰ]/g, '-').replace(/丁目|番地|番/g, '-').replace(/[号\s]/g, '').replace(/[^0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, ''), dn = String(d || '').normalize('NFKC').replace(/[^0-9]/g, ''); if (dn && t.indexOf(dn + '-') === 0 && t.split('-').length >= 3) t = t.slice(dn.length + 1); return t; }
+function apAddrAsk_(it, st) {
+  var c = (it.cands || []).filter(function (x) { return x.no === st.no; })[0];
+  if (!c || !String(it.address || '').trim() || !apAddrKey_(it.address, c.district) || apAddrKey_(it.address, c.district) === apAddrKey_(c.address, c.district)) return '';
+  return '<div class="ml apaddr" style="margin-top:10px"><div class="small" style="line-height:1.6">この住所「<b>' + esc(it.address) + '</b>」を、会員 <b>' + esc(c.name) + '</b> 様の住所に置き換えますか　<button type="button" class="sbtn apmv" style="min-height:28px;padding:0 10px;font-size:12px">現在の会員情報を見る</button></div>' +
+    (st.mv ? '<div class="small" style="margin:6px 0;padding:6px 8px;background:var(--bg2,#f4f6f9);border-radius:8px;line-height:1.6">会員番号 ' + esc(c.no) + '<br>お名前 ' + esc(c.name) + '<br>現在の住所 ' + esc((c.district || '') + ' ' + (c.address || '')) + '<br>班 ' + esc(c.group || '') + '</div>' : '') +
+    '<label style="display:block;margin-top:6px;cursor:pointer"><input type="checkbox" class="aprep"' + (st.rep ? ' checked' : '') + '> はい(置き換える)</label><div class="small" style="color:var(--mut,#888)">選ばなければ、今のままです</div></div>';
+}
 function apSel_(it) { return AP.sel[it.id] || (AP.sel[it.id] = { no: it.preNo || '', roles: String(it.role || '会員(一般)').split('+'), jobs: [] }); }
 var LU = { tab: 'req', d: null, q: '', edit: '', add: null, st: null };
 function apTabs_() { return '<div class="seg" style="display:flex;margin:0 0 10px">' + [['req', '申請'], ['mem', '会員の管理']].map(function (t) { return '<button type="button" data-aptab="' + t[0] + '" aria-pressed="' + (LU.tab === t[0]) + '" style="flex:1;padding:12px 6px;font-size:15px">' + t[1] + '</button>'; }).join('') + '</div>'; }
@@ -9992,7 +10000,7 @@ function apDraw() {
       '<div class="small" style="font-weight:700;margin:8px 0 4px">名簿の会員と紐づけ(町会費の状況を本人の画面に出します)</div>' +
       it.cands.map(function (c) { return '<label class="ml" style="display:block;cursor:pointer"><input type="radio" name="c' + i + '" class="apc" value="' + esc(c.no) + '"' + (st.no === c.no ? ' checked' : '') + '> <b>' + esc(c.name) + '</b>(' + esc(c.no) + ') <span class="small">' + esc(c.district) + ' ' + esc(c.group) + '班 ' + esc(c.address) + (c.status === '退会' ? ' ・退会' : '') + '</span></label>'; }).join('') +
       '<label class="ml" style="display:block;cursor:pointer"><input type="radio" name="c' + i + '" class="apc" value=""' + (st.no === '' ? ' checked' : '') + '> 紐づけない / 後で決める</label>' +
-      '<div class="small" style="font-weight:700;margin:10px 0 4px">ステータス(複数選べます。会員(一般)・会員(家族)は単独)</div><div class="chips">' + d.roles.map(function (r) { return '<button type="button" class="apr" data-r="' + esc(r) + '" aria-pressed="' + (st.roles.indexOf(r) >= 0) + '">' + esc(r) + '</button>'; }).join('') + '</div>' +
+      apAddrAsk_(it, st) + '<div class="small" style="font-weight:700;margin:10px 0 4px">ステータス(複数選べます。会員(一般)・会員(家族)は単独)</div><div class="chips">' + d.roles.map(function (r) { return '<button type="button" class="apr" data-r="' + esc(r) + '" aria-pressed="' + (st.roles.indexOf(r) >= 0) + '">' + esc(r) + '</button>'; }).join('') + '</div>' +
       (off ? '<div class="small" style="font-weight:700;margin:10px 0 4px">職務(役員は必須・兼部は複数)</div><div class="chips">' + d.jobs.map(function (j) { return '<button type="button" class="apj" data-j="' + esc(j) + '" aria-pressed="' + (st.jobs.indexOf(j) >= 0) + '">' + esc(j) + '</button>'; }).join('') + '</div>' : '') +
       '<div style="height:12px"></div><button class="btn apok" type="button">承認する</button><div style="height:8px"></div><button class="btn ghost aprj" type="button">否決する</button></div>';
   }).join('') : '<div class="card"><p class="muted" style="margin:0">承認待ちの申請は、ありません。</p></div>';
@@ -10000,7 +10008,9 @@ function apDraw() {
   apTabBind_(); apBindExtra_();
   Array.prototype.forEach.call(document.querySelectorAll('.card[data-i]'), function (box) {
     var it = d.items[+box.dataset.i], st = apSel_(it);
-    Array.prototype.forEach.call(box.querySelectorAll('.apc'), function (r) { r.onchange = function () { st.no = r.value; }; });
+    Array.prototype.forEach.call(box.querySelectorAll('.apc'), function (r) { r.onchange = function () { st.no = r.value; st.rep = false; st.mv = false; apDraw(); }; });
+    var amv = box.querySelector('.apmv'); if (amv) amv.onclick = function () { st.mv = !st.mv; apDraw(); };
+    var arp = box.querySelector('.aprep'); if (arp) arp.onchange = function () { st.rep = arp.checked; };
     Array.prototype.forEach.call(box.querySelectorAll('.apr'), function (b) { b.onclick = function () {
       var r = b.dataset.r, on = st.roles.indexOf(r) < 0;
       if (on) { if (r === '会員(一般)' || r === '会員(家族)') st.roles = [r]; else { st.roles = st.roles.filter(function (x) { return x !== '会員(一般)' && x !== '会員(家族)' && !(r === '管理者' && x === '役員') && !(r === '役員' && x === '管理者'); }); st.roles.push(r); } }
@@ -10010,7 +10020,7 @@ function apDraw() {
     box.querySelector('.apok').onclick = function (ev) {
       if (!st.roles.length) return toast('ステータスを選んでください');
       var b = ev.currentTarget; b.disabled = true;
-      api('a_approve_do', { id: it.id, act: 'approve', memberNo: st.no, role: d.roles.filter(function (r) { return st.roles.indexOf(r) >= 0; }).join('+'), job: st.jobs.join(',') }).then(function (r) { toast(r.message); approveView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
+      api('a_approve_do', { id: it.id, act: 'approve', memberNo: st.no, replaceAddress: (st.rep && box.querySelector('.aprep')) ? 1 : 0, role: d.roles.filter(function (r) { return st.roles.indexOf(r) >= 0; }).join('+'), job: st.jobs.join(',') }).then(function (r) { toast(r.message); approveView(); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
     box.querySelector('.aprj').onclick = function () { askText('否決の理由(申請者の画面に表示されます)', '例: 名簿に見つかりません').then(function (v) { if (!v || !v.trim()) return; api('a_approve_do', { id: it.id, act: 'reject', reason: v.trim() }).then(function (r) { toast(r.message); approveView(); }).catch(function (e) { toast(e.message); }); }); };
   });
