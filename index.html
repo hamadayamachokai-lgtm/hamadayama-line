@@ -321,7 +321,7 @@ button.mi{cursor:pointer;min-height:32px}
 .tg.imp{background:#fde4e1;color:#b3261e} .tg.warn{background:var(--warn-bg);color:var(--warn)} .tg.ok{background:var(--ok-bg);color:var(--ok)}
 .rxrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}
 .rxp{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px 0 9px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--sub);cursor:pointer}
-.stpi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.stpi img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
+.stpi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.stpi img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.stpov{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.stpsh{width:100%;max-height:70vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}.stpg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.stpg button{all:unset;cursor:pointer;width:64px;height:64px;border:2px solid #d9dee6;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.stpg button img{max-width:54px;max-height:54px}.stpx{margin:12px auto 0;display:block;min-height:44px;padding:4px 24px}.stpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.stpbar .sbtn{min-height:42px;padding:4px 14px;font-size:15px}.stpv{display:inline-flex;gap:6px;flex-wrap:wrap}.stpv .bpv .stpi{width:44px;height:44px;display:block}.bpv .stpi{width:48px;height:48px;display:block}.gstp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gstp .stpi{width:56px;height:56px}.bbstp .stpi{width:2.4em;height:2.4em}.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
 .rxadd{display:inline-flex;align-items:center;justify-content:center;width:36px;height:30px;padding:0;border-radius:999px;border:1.5px dashed #b9b2a3;background:transparent;color:var(--sub);cursor:pointer}
 .rxadd[aria-expanded=true]{border-style:solid;border-color:var(--navy);color:var(--navy);background:#eef3fb}
 .rxt{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:8px 0 0;padding:6px;border:1.5px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(31,58,95,.12)}
@@ -1922,7 +1922,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-210</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-211</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5517,16 +5517,42 @@ function drawMail(m) {
 }
 /* ===== 反応(いいね・了解 など) ===== */
 /** 反応のスタンプは、画像管理の「お絵描きスタンプ」の絵。絵(data URL)は、お絵描きと同じ paint_stamps から1回だけ取って覚える */
-var STP_ = { m: {}, loading: false, loaded: false };
+var STP_ = { m: {}, loaded: false, p: null };
 function stpFill_() { Array.prototype.forEach.call(document.querySelectorAll('[data-stp]:not([data-ok])'), function (el) { var d = STP_.m[el.dataset.stp]; if (d) { el.innerHTML = '<img alt="" src="' + d + '">'; el.setAttribute('data-ok', '1'); } }); }
 function stpLoad_() {
-  if (STP_.loaded || STP_.loading || S.demo) return; STP_.loading = true;
-  apiCore_('paint_stamps', {}).then(function (r) { ((r && r.stamps) || []).forEach(function (x) { STP_.m[x.id] = x.d; }); STP_.loaded = true; stpFill_(); }).catch(function () { /* 取れなければ、空のまま */ }).then(function () { STP_.loading = false; });
+  if (STP_.p) return STP_.p; if (S.demo) return Promise.resolve();
+  STP_.p = apiCore_('paint_stamps', {}).then(function (r) { ((r && r.stamps) || []).forEach(function (x) { STP_.m[x.id] = x.d; }); STP_.loaded = true; stpFill_(); }).catch(function () { STP_.p = null; });
+  return STP_.p;
+}
+function stpImg_(id) { if (STP_.m[id]) return '<span class="stpi" data-ok="1"><img alt="スタンプ" src="' + STP_.m[id] + '"></span>'; stpLoad_(); return '<span class="stpi" data-stp="' + esc(id) + '"></span>'; }
+/** 文章にスタンプをつける: 画面の下からスタンプの一覧を出し、選んだスタンプのIDを返す */
+function stpTray_(cb) {
+  stpLoad_().then(function () {
+    var ids = Object.keys(STP_.m); if (!ids.length) return toast('スタンプが まだ ありません');
+    var o = document.createElement('div'); o.className = 'stpov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'スタンプをえらぶ');
+    o.innerHTML = '<div class="stpsh"><div class="stpg">' + ids.map(function (id) { return '<button type="button" data-id="' + esc(id) + '" aria-label="スタンプ"><img alt="" src="' + STP_.m[id] + '"></button>'; }).join('') + '</div><button type="button" class="sbtn stpx">とじる</button></div>';
+    document.body.appendChild(o);
+    o.onclick = function (e) { if (e.target === o) o.remove(); };
+    o.querySelector('.stpx').onclick = function () { o.remove(); };
+    Array.prototype.forEach.call(o.querySelectorAll('.stpg button'), function (b) { b.onclick = function () { o.remove(); cb(b.dataset.id); }; });
+  });
+}
+/** 文字を書く欄(textarea)の下に、「スタンプをつける」を足す。ids() は送るときの印('st:ID')の一覧 */
+function stpForm_(ta) {
+  var sel = [], bar = document.createElement('div'); bar.className = 'stpbar'; bar.innerHTML = '<button type="button" class="sbtn" hidden>スタンプをつける</button><span class="stpv"></span>';
+  ta.insertAdjacentElement('afterend', bar);
+  var btn = bar.querySelector('button'), v = bar.querySelector('.stpv');
+  var draw = function () {
+    v.innerHTML = sel.map(function (id, i) { return '<span class="bpv"><span class="stpi">' + (STP_.m[id] ? '<img alt="" src="' + STP_.m[id] + '">' : '') + '</span><button type="button" data-rms="' + i + '" aria-label="はずす">×</button></span>'; }).join('');
+    Array.prototype.forEach.call(v.querySelectorAll('[data-rms]'), function (b) { b.onclick = function () { sel.splice(+b.dataset.rms, 1); draw(); }; });
+  };
+  stpLoad_().then(function () { if (Object.keys(STP_.m).length) btn.hidden = false; });
+  btn.onclick = function () { if (sel.length >= 5) return toast('スタンプは5つまでです'); stpTray_(function (id) { sel.push(id); draw(); }); };
+  return { n: function () { return sel.length; }, ids: function () { return sel.map(function (id) { return 'st:' + id; }); } };
 }
 function rxIco_(it) {
   if (!it.img) return esc(it.e);
-  if (STP_.m[it.img]) return '<span class="stpi" data-ok="1"><img alt="" src="' + STP_.m[it.img] + '"></span>';
-  stpLoad_(); return '<span class="stpi" data-stp="' + esc(it.img) + '"></span>';
+  return stpImg_(it.img);
 }
 function reactHtml(r, open) {
   var plus = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="12" r="8.5"/><path d="M8 14c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8M8.5 9.8h.01M13.5 9.8h.01M19 3v5M16.5 5.5h5"/></svg>';
@@ -5625,9 +5651,10 @@ function mailWriteSimple_() {
   if (pre) $('#mws').value = pre;
   $('#mchg').onclick = function () { MT.ready = false; mailNewViewKeep(); };
   $('#mwfull').onclick = function () { MT.prefill = { subject: $('#mws').value, body: '' }; MT.full = true; mailWriteView(); };
+  var sfm = stpForm_($('#mws'));
   $('#mwgo').onclick = function () {
-    var t = $('#mws').value.trim(), b = $('#mwgo'); if (!t) { toast('メッセージを書いてください'); return; }
-    var req = { body: t, photos: [], cat: MT.cat || '', important: !!MT.imp, needReply: !$('#ndchk').checked, targetType: MT.type, via: 'chat' };
+    var t = $('#mws').value.trim(), b = $('#mwgo'); if (!t && !sfm.n()) { toast('メッセージを書いてください'); return; }
+    var req = { body: t, photos: sfm.ids(), cat: MT.cat || '', important: !!MT.imp, needReply: !$('#ndchk').checked, targetType: MT.type, via: 'chat' };
     if (MT.type === '班' || MT.type === '回覧元' || MT.type === 'イベント') req.targetValue = MT.val;
     if (MT.type === '個人') req.targetIds = Object.keys(MT.picks);
     var send = function () {
@@ -7627,12 +7654,12 @@ function bdBind(items, par, kind, list, redraw, opt) {
 /** 本文の中の写真の印 [[写真:ID]] を、写真に直して表示する */
 function phUrl(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 800); }
 function bodyHtml(b) {
-  var ids = [], certs = [], txt = String(b == null ? '' : b).replace(/\n?\[\[賞状:([A-Za-z0-9_~-]+)\]\]/g, function (m, id) { certs.push(id); return ''; }).replace(/\n?\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; });
-  return (txt.trim() ? linkify(txt) : '') + certs.map(function (id) { return '<button type="button" class="sbtn" data-cert="' + esc(id) + '" style="margin:8px 0;min-height:48px;width:100%">賞状を見る</button>'; }).join('') + ids.map(function (id) {
+  var ids = [], certs = [], sts = [], txt = String(b == null ? '' : b).replace(/\n?\[\[賞状:([A-Za-z0-9_~-]+)\]\]/g, function (m, id) { certs.push(id); return ''; }).replace(/\n?\[\[スタンプ:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { sts.push(id); return ''; }).replace(/\n?\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; });
+  return (txt.trim() ? linkify(txt) : '') + (sts.length ? '<div class="gstp bbstp">' + sts.map(stpImg_).join('') + '</div>' : '') + certs.map(function (id) { return '<button type="button" class="sbtn" data-cert="' + esc(id) + '" style="margin:8px 0;min-height:48px;width:100%">賞状を見る</button>'; }).join('') + ids.map(function (id) {
     return '<a class="bphl" href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img class="bph" loading="lazy" alt="写真" src="' + phUrl(id) + '"></a>';
   }).join('');
 }
-function bodyText(b) { return String(b == null ? '' : b).replace(/\n?\[\[賞状:[A-Za-z0-9_~-]+\]\]/g, '').replace(/\n?\[\[写真:[A-Za-z0-9_-]+\]\]/g, '').trim() || (/\[\[写真:/.test(b) ? '(写真)' : ''); }
+function bodyText(b) { return String(b == null ? '' : b).replace(/\n?\[\[スタンプ:[A-Za-z0-9_-]+\]\]/g, '').replace(/\n?\[\[賞状:[A-Za-z0-9_~-]+\]\]/g, '').replace(/\n?\[\[写真:[A-Za-z0-9_-]+\]\]/g, '').trim() || (/\[\[写真:/.test(b) ? '(写真)' : /\[\[スタンプ:/.test(b) ? '(スタンプ)' : ''); }
 var ICONS = ['🙂', '😊', '😄', '😎', '🤓', '🥳', '😇', '🤠', '👵', '👴', '👩', '👨', '👧', '👦', '🧑', '🐶', '🐱', '🐰', '🐻', '🐼', '🦊', '🐸', '🐥', '🦉', '🐢', '🌸', '🌻', '🍀', '🌈', '⭐', '🌙', '☀️', '🍙', '🍵', '🍎', '🍊', '⚽', '🎵', '📚', '🚲'];
 function iconGrid(cur) { return '<div class="icg" id="icg" role="radiogroup" aria-label="アイコン">' + ICONS.map(function (i) { return '<button type="button" role="radio" data-i="' + esc(i) + '" aria-checked="' + (cur === i) + '" class="' + (cur === i ? 'on' : '') + '" aria-label="' + esc(i) + '">' + esc(i) + '</button>'; }).join('') + '</div>'; }
 function cropSquare(file, size) {
@@ -7673,7 +7700,7 @@ function iconView() {
   draw();
 }
 function av(i, cls, ph) { return '<span class="av' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (ph ? '<img alt="" loading="lazy" src="' + phUrl(ph, 128) + '">' : esc(i || '👥')) + '</span>'; }
-var BC = { photos: [], busy: 0 };
+var BC = { photos: [], stamps: [], busy: 0 };
 var BD_EVENTS = ['祭礼', '演芸会', 'コンサート', 'ヒーローショー', 'ピラティス'];
 var BD_CHOICES = {
   sex: ['男', '女', '性別なし'], age: ['赤ちゃん', '未就学児', '〜10代', '20代', '30代', '40代', '50代', '60代', '70代', '80代〜'],
@@ -7684,21 +7711,22 @@ function mailGroups() { return [{ o: MT, k: 'imp', list: ['重要'] }, { o: MT, 
 /** 画面の下に固定する入力欄。「＋」を押すと、写真と(あれば)カテゴリなどが出る */
 var EMOJIS = ['😀','😊','😂','🥰','😍','😭','😢','😅','🤔','😮','🙏','👍','👏','🙌','💪','❤️','💕','✨','🎉','🌸','🌞','☔','⛄','🍙','🍵','🍺','🎵','📷','🚲','🏠','⚠️','🆗','🙇','😴','🤗','😎','👋','🔥','💯','🌈']; 
 function bdComposer(ph, o) {
-  o = o || {}; var gs = o.groups || []; BC.photos = []; BC.busy = 0; BC.groups = gs;
+  o = o || {}; var gs = o.groups || []; BC.photos = []; BC.stamps = []; BC.busy = 0; BC.groups = gs;
   var any = gs.some(function (g) { return g.o[g.k]; });
   var chip = function (gi, v) { var g = gs[gi]; return '<button type="button" class="ch' + (g.o[g.k] === v ? ' on' : '') + '" data-g="' + gi + '" data-av="' + esc(v) + '" aria-pressed="' + (g.o[g.k] === v) + '">' + esc(v) + '</button>'; };
   var rows = gs.map(function (g, gi) { return '<div class="brw">' + g.list.map(function (v) { return chip(gi, v); }).join('') + '</div>'; }).join('');
   return '<div class="bcomp' + (o.inline ? ' inl' : '') + '" id="bcomp">' + (o.pre || '') + '<div class="bpvs" id="bpvs" hidden></div>' +
-    '<div class="battr" id="battr"' + (BD.open ? '' : ' hidden') + '><div class="brw"><button type="button" class="ch ph" id="bpick">📷 写真をつける</button><input type="file" id="bfile" accept="image/*" hidden></div>' + rows +
+    '<div class="battr" id="battr"' + (BD.open ? '' : ' hidden') + '><div class="brw"><button type="button" class="ch ph" id="bpick">📷 写真をつける</button><button type="button" class="ch ph" id="bstp" hidden>スタンプをつける</button><input type="file" id="bfile" accept="image/*" hidden></div>' + rows +
     (gs.length ? '<div class="small" style="margin:2px 2px 0">' + esc(o.note || '') + '</div>' : '') + '</div>' +
     '<div class="brw2"><button type="button" class="batt' + (any ? ' on' : '') + '" id="battbtn" aria-label="写真・カテゴリなどをつける" aria-expanded="' + !!BD.open + '">＋</button>' +
     '<textarea id="bin" rows="1" maxlength="' + (o.max || 2000) + '" placeholder="' + ph + '" aria-label="' + ph + '"></textarea><button type="button" id="bsend" class="bsend" aria-label="送る">' + svg('send') + '</button></div></div>';
 }
 function bdPhotosDraw() {
   var el = $('#bpvs'); if (!el) return;
-  el.hidden = !BC.photos.length && !BC.busy;
-  el.innerHTML = BC.photos.map(function (p, i) { return '<span class="bpv"><img alt="えらんだ写真" src="' + p.src + '"><button type="button" data-rmp="' + i + '" aria-label="写真をはずす">×</button></span>'; }).join('') + (BC.busy ? '<span class="bpv ld">送信中…</span>' : '');
+  el.hidden = !BC.photos.length && !BC.busy && !BC.stamps.length;
+  el.innerHTML = BC.stamps.map(function (id, i) { return '<span class="bpv"><span class="stpi">' + (STP_.m[id] ? '<img alt="スタンプ" src="' + STP_.m[id] + '">' : '') + '</span><button type="button" data-rms="' + i + '" aria-label="スタンプをはずす">×</button></span>'; }).join('') + BC.photos.map(function (p, i) { return '<span class="bpv"><img alt="えらんだ写真" src="' + p.src + '"><button type="button" data-rmp="' + i + '" aria-label="写真をはずす">×</button></span>'; }).join('') + (BC.busy ? '<span class="bpv ld">送信中…</span>' : '');
   Array.prototype.forEach.call(el.querySelectorAll('[data-rmp]'), function (b) { b.onclick = function () { BC.photos.splice(+b.dataset.rmp, 1); bdPhotosDraw(); }; });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-rms]'), function (b) { b.onclick = function () { BC.stamps.splice(+b.dataset.rms, 1); bdPhotosDraw(); }; });
 }
 /** つぶやき投稿中の待ちアニメ: 雲くん・雲子ちゃん・雲男くん・くもじい・雲佳ちゃん・雲美ちゃんの、文字なしの小さなお話(9つ)。
  *  最後は、必ず つぶやきの雲が できあがる。bdRain_(text, force) で開始。戻り値 end() で、できあがるまで見せてから消す / kill() で即消す */
@@ -7843,7 +7871,7 @@ function bdComposerBind(sendFn) {
   ta.oninput = grow;
   var ab = $('#battbtn');
   ab.onclick = function () { BD.open = !BD.open; $('#battr').hidden = !BD.open; ab.setAttribute('aria-expanded', String(BD.open)); ab.textContent = BD.open ? '×' : '＋'; };
-  function mark() { var a = gs.some(function (g) { return g.o[g.k]; }) || BC.photos.length; ab.classList.toggle('on', !!a); }
+  function mark() { var a = gs.some(function (g) { return g.o[g.k]; }) || BC.photos.length || BC.stamps.length; ab.classList.toggle('on', !!a); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-g]'), function (c) {
     c.onclick = function () {
       var g = gs[+c.dataset.g], v = c.dataset.av; g.o[g.k] = g.o[g.k] === v ? '' : v; if (g.save) g.save();
@@ -7853,7 +7881,10 @@ function bdComposerBind(sendFn) {
   });
   var pk = $('#bpick'), fi = $('#bfile');
   pk.onclick = function () { if (BC.photos.length + BC.busy >= 3) return toast('写真は3枚までです'); fi.click(); };
-  if (!gs.length) ab.onclick = function () { pk.onclick(); };   // タグなし: 「＋」を押すと、すぐ写真えらび
+  var sb = $('#bstp'); stpLoad_().then(function () { if (sb && Object.keys(STP_.m).length) sb.hidden = false; });
+  if (sb) sb.onclick = function () { if (BC.stamps.length >= 5) return toast('スタンプは5つまでです'); stpTray_(function (id) { BC.stamps.push(id); bdPhotosDraw(); mark(); }); };
+  var abOpen = ab.onclick;
+  if (!gs.length) ab.onclick = function () { if (STP_.loaded && Object.keys(STP_.m).length) abOpen(); else pk.onclick(); };   // タグなし: スタンプがなければ「＋」で、すぐ写真えらび
   fi.onchange = function () {
     var f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
     BC.busy++; bdPhotosDraw();
@@ -7862,8 +7893,8 @@ function bdComposerBind(sendFn) {
   };
   btn.onclick = function () {
     var t = ta.value; if (BC.busy) return toast('写真を送っています。少しお待ちください');
-    if (!t.trim() && !BC.photos.length) return;
-    btn.disabled = true; sendFn(t, BC.photos.map(function (p) { return p.id; })).then(function () { ta.value = ''; grow(); BC.photos = []; bdPhotosDraw(); mark(); btn.disabled = false; }).catch(function (e) { btn.disabled = false; toast(e.message); });
+    if (!t.trim() && !BC.photos.length && !BC.stamps.length) return;
+    btn.disabled = true; sendFn(t, BC.photos.map(function (p) { return p.id; }).concat(BC.stamps.map(function (id) { return 'st:' + id; }))).then(function () { ta.value = ''; grow(); BC.photos = []; BC.stamps = []; bdPhotosDraw(); mark(); btn.disabled = false; }).catch(function (e) { btn.disabled = false; toast(e.message); });
   };
 }
 /** 雲くんを雲子ちゃんが追いかける(ゲージなし) */
@@ -8075,12 +8106,13 @@ function blLongMenu_(el, p, d, redraw) {
   chips(tags);
 }
 function bdBalloon(p, i, d) {
-  var txt = bodyText(p.body), long = txt.length > 30 || /\[\[写真:/.test(p.body || ''), exp = blExp(p, d);
+  var txt = bodyText(p.body), long = txt.length > 30 || /\[\[(写真|スタンプ):/.test(p.body || ''), exp = blExp(p, d);
   var cc = '';   // 返信のくっつく雲は出さない
   return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '"' + (p.mine ? ' data-me="1"' : '') + (p.dist ? ' data-d="' + esc(bdNorm_(p.dist)) + '"' : '') + ' data-s="' + esc(bdNorm_(txt + ' ' + (p.cmts || []).map(function (c) { return c.body; }).join(' '))) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + '<div class="bo">' + av(p.icon, 'sm', p.ph) +
     '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + (p.comments > 0 ? '💬' + p.comments : '') + '</div>' + '</div><div class="bfoot">' + blStamps_(p, d) + '</div></div>';
 }
 /** 雲をタップ: くもったガラスに、手書きの文字で会話が浮かぶ。スタンプ・返信(写真つき)・削除・非表示・閉じる */
+function blStamps2_(body) { var ids = []; String(body || '').replace(/\[\[スタンプ:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; }); return ids; }
 function blPhotos_(body) { var ids = []; String(body || '').replace(/\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; }); return ids; }
 var KUMO_CAST = {
   kun: { n: '雲くん', c1: '#eef4fa', c2: '#9fb4cc', st: '#5f7fa6' },
@@ -8136,12 +8168,14 @@ function blGlass(p, d, redraw, cloudEl, opt) {
   stp();
   var openReply = function () {   // 返信: 吹き出し風の入力(写真つき)
     var w = g.querySelector('#grw'); if (w.innerHTML) { w.innerHTML = ''; return; }
-    var ph = [], busy = 0;
-    w.innerHTML = '<div class="rpb"><i class="rpt"></i><textarea id="rpin" maxlength="500" rows="3" placeholder="返信を書く(名前は出ません)"></textarea><div class="rpv" id="rpv"></div><div class="rpr"><button type="button" class="bsm" id="rppk">📷 写真</button><input type="file" id="rpfi" accept="image/*" hidden><span style="flex:1"></span><button type="button" class="bsm" id="rpx">やめる</button><button type="button" class="bsm go" id="rpgo">送る</button></div></div>';
-    var ta = w.querySelector('#rpin'), draw = function () { w.querySelector('#rpv').innerHTML = ph.map(function (x) { return '<img src="' + x.src + '" alt="写真">'; }).join('') + (busy ? '<span class="muted">送信中…</span>' : ''); };
+    var ph = [], st = [], busy = 0;
+    w.innerHTML = '<div class="rpb"><i class="rpt"></i><textarea id="rpin" maxlength="500" rows="3" placeholder="返信を書く(名前は出ません)"></textarea><div class="rpv" id="rpv"></div><div class="rpr"><button type="button" class="bsm" id="rppk">📷 写真</button><button type="button" class="bsm" id="rpsp" hidden>スタンプ</button><input type="file" id="rpfi" accept="image/*" hidden><span style="flex:1"></span><button type="button" class="bsm" id="rpx">やめる</button><button type="button" class="bsm go" id="rpgo">送る</button></div></div>';
+    var ta = w.querySelector('#rpin'), draw = function () { w.querySelector('#rpv').innerHTML = ph.map(function (x) { return '<img src="' + x.src + '" alt="写真">'; }).join('') + st.map(function (id) { return '<span class="stpi" style="width:40px;height:40px">' + (STP_.m[id] ? '<img alt="スタンプ" src="' + STP_.m[id] + '">' : '') + '</span>'; }).join('') + (busy ? '<span class="muted">送信中…</span>' : ''); };
     w.querySelector('.rpb').insertAdjacentHTML('afterbegin', '<div class="rcsit" aria-hidden="true">' + BLV_RCS() + '</div>');
     ta.focus(); w.scrollIntoView({ block: 'end' });
     w.querySelector('#rpx').onclick = function () { w.innerHTML = ''; };
+    stpLoad_().then(function () { var sp = w.querySelector('#rpsp'); if (sp && Object.keys(STP_.m).length) sp.hidden = false; });
+    w.querySelector('#rpsp').onclick = function () { if (st.length >= 5) { st.shift(); } stpTray_(function (id) { st.push(id); draw(); }); };
     w.querySelector('#rppk').onclick = function () { if (ph.length + busy >= 3) return toast('写真は3枚までです'); w.querySelector('#rpfi').click(); };
     w.querySelector('#rpfi').onchange = function () {
       var f = this.files && this.files[0]; this.value = ''; if (!f) return; busy++; draw();
@@ -8149,8 +8183,8 @@ function blGlass(p, d, redraw, cloudEl, opt) {
         .catch(function (e) { toast(e.message || '写真を送れませんでした'); }).then(function () { busy--; draw(); });
     };
     w.querySelector('#rpgo').onclick = function () {
-      var t = ta.value.trim(); if (busy) return toast('写真を送っています。少しお待ちください'); if (!t && !ph.length) return toast('返信を書くか、写真をつけてください');
-      var go = this, cr = replyChase_(); go.disabled = true; api('board_comment', { id: p.id, body: t, photos: ph.map(function (x) { return x.id; }) }).then(function () { w.innerHTML = ''; p.comments = (p.comments || 0) + 1; return load(true); }).then(function () { cr.stop(); toast('返信しました'); redraw(); }).catch(function (e) { cr.stop(); go.disabled = false; toast(e.message); });
+      var t = ta.value.trim(); if (busy) return toast('写真を送っています。少しお待ちください'); if (!t && !ph.length && !st.length) return toast('返信を書くか、写真・スタンプをつけてください');
+      var go = this, cr = replyChase_(); go.disabled = true; api('board_comment', { id: p.id, body: t, photos: ph.map(function (x) { return x.id; }).concat(st.map(function (id) { return 'st:' + id; })) }).then(function () { w.innerHTML = ''; p.comments = (p.comments || 0) + 1; return load(true); }).then(function () { cr.stop(); toast('返信しました'); redraw(); }).catch(function (e) { cr.stop(); go.disabled = false; toast(e.message); });
     };
   };
   g.querySelector('#grp').onclick = openReply;
@@ -8161,12 +8195,12 @@ function blGlass(p, d, redraw, cloudEl, opt) {
   var dl = g.querySelector('#gdl'); if (dl) dl.onclick = function () { cf('削除します。よろしいですか?', function () { api('board_action', { id: p.id, op: 'delete' }).then(function () { toast('削除しました'); gone(); }).catch(function (e) { toast(e.message); }); }); };
   var hb = g.querySelector('#ghd'); if (hb) hb.onclick = function () { api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); close(); redraw(); }).catch(function (e) { toast(e.message); }); };
   var load = function (quick) { return api('board_get', { id: p.id }).then(function (r) {
-    var lines = [{ me: p.mine, t: bodyText(p.body), ph: blPhotos_(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body), ph: blPhotos_(c.body) }; }));
+    var lines = [{ me: p.mine, t: bodyText(p.body), ph: blPhotos_(p.body), sp: blStamps2_(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body), ph: blPhotos_(c.body), sp: blStamps2_(c.body) }; }));
     var left = blLeft(blExp(p, d) - Date.now()), nm = 0;
     g.querySelector('.gtx').innerHTML = '<div class="ctm">⏳ この投稿は、' + esc(left.replace(/^あと/, 'あと ')) + '</div>' + lines.map(function (x, i) {
       var who = x.me ? 'kun' : kumoPick(), tx = x.t === '(写真)' ? '' : x.t, dl = quick ? '0' : (i * 0.9).toFixed(1);
       return '<div class="cm ' + (x.me ? 'r' : 'l') + ' k-' + who + '" style="animation-delay:' + dl + 's"><div class="cav">' + KUMO_AV(who) + '</div><div class="cb"><div class="cn">' + (x.me ? '<em>自分</em>' : '会員' + (++nm)) + '</div>' + (tx ? '<div class="cbb">' + esc(tx) + '</div>' : '') +
-        (x.ph.length ? '<div class="gph">' + x.ph.map(function (id) { return '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img loading="lazy" alt="写真" src="' + phUrl(id, 500) + '"></a>'; }).join('') + '</div>' : '') + '</div></div>';
+        (x.sp.length ? '<div class="gstp">' + x.sp.map(stpImg_).join('') + '</div>' : '') + (x.ph.length ? '<div class="gph">' + x.ph.map(function (id) { return '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img loading="lazy" alt="写真" src="' + phUrl(id, 500) + '"></a>'; }).join('') + '</div>' : '') + '</div></div>';
     }).join('') + '<div style="text-align:center;margin:26px 0 34px"><button type="button" class="bsm" id="gtp">TOPへ戻る</button></div>';
     var tp = g.querySelector('#gtp'); if (tp) tp.onclick = close;
   }).catch(function (e) { g.querySelector('.gtx').innerHTML = '<p class="gl" style="clip-path:none;animation:none">' + esc(e.message || '読めませんでした') + '</p>'; }); };
@@ -8792,10 +8826,11 @@ function opqView() {
   sub('操作質問!', '<div class="card"><p style="margin:0 0 8px;font-size:17px;line-height:1.7">わからない操作を、そのまま書いて、送ってください。</p>' +
     '<textarea id="opqt" class="inp" rows="7" maxlength="1000" placeholder="例)会員証が出てきません" aria-label="質問を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea>' +
     '<button type="button" class="btn" id="opqs" style="margin-top:10px;font-size:19px;min-height:54px">送信</button></div>', 'home');
+  var sfo = stpForm_($('#opqt'));
   $('#opqs').onclick = function () {
-    var t = $('#opqt').value.trim(), b = $('#opqs'); if (!t) { toast('質問を入力してください'); return; }
+    var t = $('#opqt').value.trim(), b = $('#opqs'); if (!t && !sfo.n()) { toast('質問を入力してください'); return; }
     b.disabled = true;
-    api('opq_send', { body: t }).then(function () {
+    api('opq_send', { body: t, photos: sfo.ids() }).then(function () {
       MEM.mail_list = null;
       sub('操作質問!', '<div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:21px;font-weight:800;line-height:1.8">送信しました。</div><div style="font-size:18px;line-height:1.8;margin-top:6px">返信は、チャットでお返しします。<br><b>3日以内</b>に、<br>チャットボタンに返信が来ます。</div><button type="button" class="btn" id="opqh" style="font-size:18px;min-height:52px;margin-top:16px">ホームにもどる</button></div>', 'home');
       $('#opqh').onclick = function () { go('home'); };
@@ -8807,10 +8842,11 @@ function ctcView() {
   sub('役員へ連絡!', '<div class="card"><p style="margin:0 0 8px;font-size:17px;line-height:1.7">役員に伝えたいことを、そのまま書いて、送ってください。</p>' +
     '<textarea id="ctct" class="inp" rows="7" maxlength="1000" placeholder="例)回覧板が届いていません" aria-label="連絡を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea>' +
     '<button type="button" class="btn" id="ctcs" style="margin-top:10px;font-size:19px;min-height:54px">送信</button></div>', 'home');
+  var sfc = stpForm_($('#ctct'));
   $('#ctcs').onclick = function () {
-    var t = $('#ctct').value.trim(), b = $('#ctcs'); if (!t) { toast('連絡を入力してください'); return; }
+    var t = $('#ctct').value.trim(), b = $('#ctcs'); if (!t && !sfc.n()) { toast('連絡を入力してください'); return; }
     b.disabled = true;
-    api('mail_send', { body: t, via: 'ctc' }).then(function () {
+    api('mail_send', { body: t, photos: sfc.ids(), via: 'ctc' }).then(function () {
       MEM.mail_list = null;
       sub('役員へ連絡!', '<div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:21px;font-weight:800;line-height:1.8">送信しました。</div><div style="font-size:18px;line-height:1.8;margin-top:6px">返事は、<b>受信BOX!</b>に届きます。</div><button type="button" class="btn" id="ctch" style="font-size:18px;min-height:52px;margin-top:16px">ホームにもどる</button></div>', 'home');
       $('#ctch').onclick = function () { go('home'); };
