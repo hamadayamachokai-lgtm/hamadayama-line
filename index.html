@@ -321,7 +321,7 @@ button.mi{cursor:pointer;min-height:32px}
 .tg.imp{background:#fde4e1;color:#b3261e} .tg.warn{background:var(--warn-bg);color:var(--warn)} .tg.ok{background:var(--ok-bg);color:var(--ok)}
 .rxrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}
 .rxp{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px 0 9px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--sub);cursor:pointer}
-.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
+.stpi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.stpi img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
 .rxadd{display:inline-flex;align-items:center;justify-content:center;width:36px;height:30px;padding:0;border-radius:999px;border:1.5px dashed #b9b2a3;background:transparent;color:var(--sub);cursor:pointer}
 .rxadd[aria-expanded=true]{border-style:solid;border-color:var(--navy);color:var(--navy);background:#eef3fb}
 .rxt{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:8px 0 0;padding:6px;border:1.5px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(31,58,95,.12)}
@@ -1922,7 +1922,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-209</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-210</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5516,13 +5516,25 @@ function drawMail(m) {
   var sp = $('#mstop'); if (sp) sp.onclick = function () { cf('この助け合いのマッチングを強制終了します。参加者全員に「AIが不適合と判断したため終了されました」と表示され、以後は書き込めなくなります。よろしいですか?', function () { sp.disabled = true; api('mail_stop', { id: m.id }).then(function () { toast('終了しました'); mailDetailView(m.id); }).catch(function (e) { sp.disabled = false; toast(e.message); }); }); };
 }
 /* ===== 反応(いいね・了解 など) ===== */
+/** 反応のスタンプは、画像管理の「お絵描きスタンプ」の絵。絵(data URL)は、お絵描きと同じ paint_stamps から1回だけ取って覚える */
+var STP_ = { m: {}, loading: false, loaded: false };
+function stpFill_() { Array.prototype.forEach.call(document.querySelectorAll('[data-stp]:not([data-ok])'), function (el) { var d = STP_.m[el.dataset.stp]; if (d) { el.innerHTML = '<img alt="" src="' + d + '">'; el.setAttribute('data-ok', '1'); } }); }
+function stpLoad_() {
+  if (STP_.loaded || STP_.loading || S.demo) return; STP_.loading = true;
+  apiCore_('paint_stamps', {}).then(function (r) { ((r && r.stamps) || []).forEach(function (x) { STP_.m[x.id] = x.d; }); STP_.loaded = true; stpFill_(); }).catch(function () { /* 取れなければ、空のまま */ }).then(function () { STP_.loading = false; });
+}
+function rxIco_(it) {
+  if (!it.img) return esc(it.e);
+  if (STP_.m[it.img]) return '<span class="stpi" data-ok="1"><img alt="" src="' + STP_.m[it.img] + '"></span>';
+  stpLoad_(); return '<span class="stpi" data-stp="' + esc(it.img) + '"></span>';
+}
 function reactHtml(r, open) {
   var plus = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="12" r="8.5"/><path d="M8 14c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8M8.5 9.8h.01M13.5 9.8h.01M19 3v5M16.5 5.5h5"/></svg>';
   var pills = r.items.filter(function (it) { return r.counts[it.k]; }).map(function (it) {
-    return '<button type="button" class="rxp' + (r.mine === it.k ? ' on' : '') + '" data-rx="' + it.k + '" aria-pressed="' + (r.mine === it.k) + '" aria-label="' + esc(it.t) + ' ' + r.counts[it.k] + '"><span class="e">' + it.e + '</span>' + r.counts[it.k] + '</button>';
+    return '<button type="button" class="rxp' + (r.mine === it.k ? ' on' : '') + '" data-rx="' + it.k + '" aria-pressed="' + (r.mine === it.k) + '" aria-label="' + esc(it.t || 'スタンプ') + ' ' + r.counts[it.k] + '"><span class="e">' + rxIco_(it) + '</span>' + r.counts[it.k] + '</button>';
   }).join('');
-  var tray = open ? '<div class="rxt" role="group" aria-label="反応をえらぶ">' + r.items.map(function (it) {
-    return '<button type="button"' + (r.mine === it.k ? ' class="on"' : '') + ' data-rx="' + it.k + '" aria-label="' + esc(it.t) + '"><span class="e">' + it.e + '</span><span class="t">' + esc(it.t) + '</span></button>';
+  var tray = open ? '<div class="rxt" role="group" aria-label="反応をえらぶ">' + r.items.filter(function (it) { return !it.leg; }).map(function (it) {
+    return '<button type="button"' + (r.mine === it.k ? ' class="on"' : '') + ' data-rx="' + it.k + '" aria-label="' + esc(it.t || 'スタンプ') + '"><span class="e">' + rxIco_(it) + '</span>' + (it.t ? '<span class="t">' + esc(it.t) + '</span>' : '') + '</button>';
   }).join('') + '</div>' : '';
   return '<div class="rxrow">' + pills + '<button type="button" class="rxadd" aria-expanded="' + !!open + '" aria-label="反応をつける">' + plus + '</button></div>' + tray;
 }
@@ -7987,7 +7999,7 @@ function bdSearch_(q, anim) {
 /** 雲に、押されたスタンプを出す(絵文字+数) */
 var STAMP_ICO_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="12" r="8.5"/><path d="M8 14c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8M8.5 9.8h.01M13.5 9.8h.01M19 3v5M16.5 5.5h5"/></svg>';
 function blStamps_(p, d) {
-  var c = (p.react && p.react.counts) || {}, h = (d.items || []).filter(function (x) { return c[x.k] > 0; }).map(function (x) { return '<span class="bst' + (p.react.mine === x.k ? ' me' : '') + '">' + esc(x.e) + (c[x.k] > 1 ? '<i>' + c[x.k] + '</i>' : '') + '</span>'; }).join('');
+  var c = (p.react && p.react.counts) || {}, h = (d.items || []).filter(function (x) { return c[x.k] > 0; }).map(function (x) { return '<span class="bst' + (p.react.mine === x.k ? ' me' : '') + '">' + rxIco_(x) + (c[x.k] > 1 ? '<i>' + c[x.k] + '</i>' : '') + '</span>'; }).join('');
   if (!p.react) return h ? '<div class="bsts" aria-label="押されたスタンプ">' + h + '</div>' : '';
   return '<div class="bsts" aria-label="スタンプ"><button type="button" class="bsb" data-sb aria-label="スタンプを押す">' + STAMP_ICO_ + '</button>' + h + '</div>';
 }
@@ -8011,8 +8023,8 @@ function blStampBtn_(el, p, d) {
   var b = el.querySelector('[data-sb]'); if (!b || !p.react) return;
   b.onclick = function (e) {
     e.stopPropagation();
-    blMenu_(el, (d.items || []).map(function (it) {
-      return { h: it.e + (p.react.mine === it.k ? '✓' : ''), cls: 'st', fn: function () {
+    blMenu_(el, (d.items || []).filter(function (it) { return !it.leg; }).map(function (it) {
+      return { h: rxIco_(it) + (p.react.mine === it.k ? '✓' : ''), cls: 'st', fn: function () {
         api('react', { kind: 'board', id: p.id, key: it.k }).then(function (x) {
           p.react.counts = x.counts; p.react.mine = x.mine;
           var o = el.querySelector('.bsts'); if (o) o.outerHTML = blStamps_(p, d);
@@ -8113,7 +8125,7 @@ function blGlass(p, d, redraw, cloudEl, opt) {
     var box = g.querySelector('#gsm'); if (!p.react || !d.items || !d.items.length) return;
     var draw = function () {
       var c = p.react.counts || {};
-      box.innerHTML = '<div class="gsi">' + d.items.map(function (it) { return '<button type="button" class="gsb' + (p.react.mine === it.k ? ' on' : '') + '" data-k="' + esc(it.k) + '" aria-pressed="' + (p.react.mine === it.k) + '" aria-label="スタンプ ' + esc(it.e) + '"><span>' + esc(it.e) + '</span>' + (c[it.k] > 0 ? '<i>' + c[it.k] + '</i>' : '') + '</button>'; }).join('') + '</div>';
+      box.innerHTML = '<div class="gsi">' + d.items.filter(function (it) { return !it.leg; }).map(function (it) { return '<button type="button" class="gsb' + (p.react.mine === it.k ? ' on' : '') + '" data-k="' + esc(it.k) + '" aria-pressed="' + (p.react.mine === it.k) + '" aria-label="スタンプ ' + esc(it.e || '') + '"><span>' + rxIco_(it) + '</span>' + (c[it.k] > 0 ? '<i>' + c[it.k] + '</i>' : '') + '</button>'; }).join('') + '</div>';
       Array.prototype.forEach.call(box.querySelectorAll('.gsb'), function (b) {
         b.onclick = function () { api('react', { kind: 'board', id: p.id, key: b.dataset.k }).then(function (x) { p.react.counts = x.counts; p.react.mine = x.mine; draw(); }).catch(function (er) { toast(er.message); }); };
       });
