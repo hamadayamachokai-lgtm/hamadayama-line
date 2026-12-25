@@ -321,7 +321,7 @@ button.mi{cursor:pointer;min-height:32px}
 .tg.imp{background:#fde4e1;color:#b3261e} .tg.warn{background:var(--warn-bg);color:var(--warn)} .tg.ok{background:var(--ok-bg);color:var(--ok)}
 .rxrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}
 .rxp{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px 0 9px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--sub);cursor:pointer}
-.stpi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.stpi img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.stpov{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.stpsh{width:100%;max-height:70vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}.stpg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.stpg button{all:unset;cursor:pointer;width:64px;height:64px;border:2px solid #d9dee6;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.stpg button img{max-width:54px;max-height:54px}.stpx{margin:12px auto 0;display:block;min-height:44px;padding:4px 24px}.stpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.stpbar .sbtn{min-height:42px;padding:4px 14px;font-size:15px}.stpv{display:inline-flex;gap:6px;flex-wrap:wrap}.stpv .bpv .stpi{width:44px;height:44px;display:block}.bpv .stpi{width:48px;height:48px;display:block}.gstp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gstp .stpi{width:56px;height:56px}.bbstp .stpi{width:2.4em;height:2.4em}.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
+.stpi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.stpi.big{width:1.9em;height:1.9em;vertical-align:-.5em}.stpi img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.stpov{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.stpsh{width:100%;max-height:70vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}.stpg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.stpg button{all:unset;cursor:pointer;width:64px;height:64px;border:2px solid #d9dee6;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.stpg button img{max-width:54px;max-height:54px}.stpx{margin:12px auto 0;display:block;min-height:44px;padding:4px 24px}.stpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.stpbar .sbtn{min-height:42px;padding:4px 14px;font-size:15px}.stpv{display:inline-flex;gap:6px;flex-wrap:wrap}.stpv .bpv .stpi{width:44px;height:44px;display:block}.bpv .stpi{width:48px;height:48px;display:block}.gstp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gstp .stpi{width:56px;height:56px}.bbstp .stpi{width:2.4em;height:2.4em}.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
 .rxadd{display:inline-flex;align-items:center;justify-content:center;width:36px;height:30px;padding:0;border-radius:999px;border:1.5px dashed #b9b2a3;background:transparent;color:var(--sub);cursor:pointer}
 .rxadd[aria-expanded=true]{border-style:solid;border-color:var(--navy);color:var(--navy);background:#eef3fb}
 .rxt{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:8px 0 0;padding:6px;border:1.5px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(31,58,95,.12)}
@@ -1922,7 +1922,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-212</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-213</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5524,7 +5524,9 @@ function stpLoad_() {
   STP_.p = apiCore_('paint_stamps', {}).then(function (r) { ((r && r.stamps) || []).forEach(function (x) { STP_.m[x.id] = x.d; }); STP_.loaded = true; stpFill_(); }).catch(function () { STP_.p = null; });
   return STP_.p;
 }
-function stpImg_(id) { if (STP_.m[id]) return '<span class="stpi" data-ok="1"><img alt="スタンプ" src="' + STP_.m[id] + '"></span>'; stpLoad_(); return '<span class="stpi" data-stp="' + esc(id) + '"></span>'; }
+function stpImg_(id, big) { var c = 'stpi' + (big === 1 ? ' big' : ''); if (STP_.m[id]) return '<span class="' + c + '" data-ok="1"><img alt="スタンプ" src="' + STP_.m[id] + '"></span>'; stpLoad_(); return '<span class="' + c + '" data-stp="' + esc(id) + '"></span>'; }
+/** 本文(文字+スタンプ)を、スタンプを文字の直後に置いたまま、画面用の文にする(写真・賞状の印は外す) */
+function blInline_(b) { var t = String(b == null ? '' : b).replace(/\n?\[\[賞状:[A-Za-z0-9_~-]+\]\]/g, '').replace(/\n?\[\[写真:[A-Za-z0-9_-]+\]\]/g, ''); return t.split(/\n?\[\[スタンプ:([A-Za-z0-9_-]+)\]\]/).map(function (x, i) { return i % 2 ? stpImg_(x, 1) : esc(x); }).join('').replace(/^\s+|\s+$/g, ''); }
 /** 文章にスタンプをつける: 画面の下からスタンプの一覧を出し、選んだスタンプのIDを返す */
 function stpTray_(cb) {
   stpLoad_().then(function () {
@@ -7654,8 +7656,9 @@ function bdBind(items, par, kind, list, redraw, opt) {
 /** 本文の中の写真の印 [[写真:ID]] を、写真に直して表示する */
 function phUrl(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 800); }
 function bodyHtml(b) {
-  var ids = [], certs = [], sts = [], txt = String(b == null ? '' : b).replace(/\n?\[\[賞状:([A-Za-z0-9_~-]+)\]\]/g, function (m, id) { certs.push(id); return ''; }).replace(/\n?\[\[スタンプ:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { sts.push(id); return ''; }).replace(/\n?\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; });
-  return (txt.trim() ? linkify(txt) : '') + (sts.length ? '<div class="gstp bbstp">' + sts.map(stpImg_).join('') + '</div>' : '') + certs.map(function (id) { return '<button type="button" class="sbtn" data-cert="' + esc(id) + '" style="margin:8px 0;min-height:48px;width:100%">賞状を見る</button>'; }).join('') + ids.map(function (id) {
+  var ids = [], certs = [], sts = [], txt = String(b == null ? '' : b).replace(/\n?\[\[賞状:([A-Za-z0-9_~-]+)\]\]/g, function (m, id) { certs.push(id); return ''; }).replace(/\n?\[\[写真:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; });
+  var parts = txt.split(/\n?\[\[スタンプ:([A-Za-z0-9_-]+)\]\]/), inl = parts.length > 1 ? parts.map(function (x, i) { return i % 2 ? stpImg_(x, 1) : linkify(x); }).join('') : (txt.trim() ? linkify(txt) : '');
+  return inl + certs.map(function (id) { return '<button type="button" class="sbtn" data-cert="' + esc(id) + '" style="margin:8px 0;min-height:48px;width:100%">賞状を見る</button>'; }).join('') + ids.map(function (id) {
     return '<a class="bphl" href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img class="bph" loading="lazy" alt="写真" src="' + phUrl(id) + '"></a>';
   }).join('');
 }
@@ -8111,7 +8114,7 @@ function bdBalloon(p, i, d) {
   var cc = '';
   var rk = p.comments > 0 ? '<div class="rpk" aria-label="返信' + p.comments + '件"><span class="rpkc">' + KUMO_AV('kun') + '</span><span class="rpkt">返信' + p.comments + '件</span></div>' : '';
   return '<div class="bln' + (cc ? ' hc' : '') + '" data-id="' + esc(p.id) + '"' + (p.mine ? ' data-me="1"' : '') + (p.dist ? ' data-d="' + esc(bdNorm_(p.dist)) + '"' : '') + ' data-s="' + esc(bdNorm_(txt + ' ' + (p.cmts || []).map(function (c) { return c.body; }).join(' '))) + '" data-exp="' + exp + '" style="--d:-' + ((i * 1.1) % 5).toFixed(1) + 's">' + cc + CLOUD + rk + '<div class="bo">' +
-    '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + (sp.length ? '<span class="bxs">' + sp.slice(0, 3).map(stpImg_).join('') + '</span>' : '') + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + '</div>' + '</div><div class="bfoot">' + blStamps_(p, d) + '</div></div>';
+    '<div class="bx">' + esc(txt.length > 70 ? txt.slice(0, 70) : txt) + sp.slice(0, 3).map(function (id) { return stpImg_(id, 1); }).join('') + '</div><div class="bm">' + (long ? '…つづきは タップ ' : '') + '</div>' + '</div><div class="bfoot">' + blStamps_(p, d) + '</div></div>';
 }
 /** 雲をタップ: くもったガラスに、手書きの文字で会話が浮かぶ。スタンプ・返信(写真つき)・削除・非表示・閉じる */
 function blStamps2_(body) { var ids = []; String(body || '').replace(/\[\[スタンプ:([A-Za-z0-9_-]+)\]\]/g, function (m, id) { ids.push(id); return ''; }); return ids; }
@@ -8197,12 +8200,12 @@ function blGlass(p, d, redraw, cloudEl, opt) {
   var dl = g.querySelector('#gdl'); if (dl) dl.onclick = function () { cf('削除します。よろしいですか?', function () { api('board_action', { id: p.id, op: 'delete' }).then(function () { toast('削除しました'); gone(); }).catch(function (e) { toast(e.message); }); }); };
   var hb = g.querySelector('#ghd'); if (hb) hb.onclick = function () { api('board_action', { id: p.id, op: hid ? 'show' : 'hide' }).then(function () { toast('完了しました'); close(); redraw(); }).catch(function (e) { toast(e.message); }); };
   var load = function (quick) { return api('board_get', { id: p.id }).then(function (r) {
-    var lines = [{ me: p.mine, t: bodyText(p.body), ph: blPhotos_(p.body), sp: blStamps2_(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body), ph: blPhotos_(c.body), sp: blStamps2_(c.body) }; }));
+    var lines = [{ me: p.mine, t: bodyText(p.body), ph: blPhotos_(p.body), th: blInline_(p.body) }].concat((r.comments || []).map(function (c) { return { me: c.mine, t: bodyText(c.body), ph: blPhotos_(c.body), th: blInline_(c.body) }; }));
     var left = blLeft(blExp(p, d) - Date.now()), nm = 0;
     g.querySelector('.gtx').innerHTML = '<div class="ctm">⏳ この投稿は、' + esc(left.replace(/^あと/, 'あと ')) + '</div>' + lines.map(function (x, i) {
-      var who = x.me ? 'kun' : kumoPick(), tx = x.t === '(写真)' ? '' : x.t, dl = quick ? '0' : (i * 0.9).toFixed(1);
-      return '<div class="cm ' + (x.me ? 'r' : 'l') + ' k-' + who + '" style="animation-delay:' + dl + 's"><div class="cav">' + KUMO_AV(who) + '</div><div class="cb"><div class="cn">' + (x.me ? '<em>自分</em>' : '会員' + (++nm)) + '</div>' + (tx ? '<div class="cbb">' + esc(tx) + '</div>' : '') +
-        (x.sp.length ? '<div class="gstp">' + x.sp.map(stpImg_).join('') + '</div>' : '') + (x.ph.length ? '<div class="gph">' + x.ph.map(function (id) { return '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img loading="lazy" alt="写真" src="' + phUrl(id, 500) + '"></a>'; }).join('') + '</div>' : '') + '</div></div>';
+      var who = x.me ? 'kun' : kumoPick(), tx = x.th, dl = quick ? '0' : (i * 0.9).toFixed(1);
+      return '<div class="cm ' + (x.me ? 'r' : 'l') + ' k-' + who + '" style="animation-delay:' + dl + 's"><div class="cav">' + KUMO_AV(who) + '</div><div class="cb"><div class="cn">' + (x.me ? '<em>自分</em>' : '会員' + (++nm)) + '</div>' + (tx ? '<div class="cbb">' + tx + '</div>' : '') +
+        (x.ph.length ? '<div class="gph">' + x.ph.map(function (id) { return '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener"><img loading="lazy" alt="写真" src="' + phUrl(id, 500) + '"></a>'; }).join('') + '</div>' : '') + '</div></div>';
     }).join('') + '<div style="text-align:center;margin:26px 0 34px"><button type="button" class="bsm" id="gtp">TOPへ戻る</button></div>';
     var tp = g.querySelector('#gtp'); if (tp) tp.onclick = close;
   }).catch(function (e) { g.querySelector('.gtx').innerHTML = '<p class="gl" style="clip-path:none;animation:none">' + esc(e.message || '読めませんでした') + '</p>'; }); };
