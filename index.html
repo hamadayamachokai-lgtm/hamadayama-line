@@ -321,7 +321,7 @@ button.mi{cursor:pointer;min-height:32px}
 .tg.imp{background:#fde4e1;color:#b3261e} .tg.warn{background:var(--warn-bg);color:var(--warn)} .tg.ok{background:var(--ok-bg);color:var(--ok)}
 .rxrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}
 .rxp{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px 0 9px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--sub);cursor:pointer}
-.stpi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.stpi.big{width:1.9em;height:1.9em;vertical-align:-.5em}.stpi img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.stpov{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.stpsh{width:100%;max-height:70vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}.stpg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.stpg button{all:unset;cursor:pointer;width:64px;height:64px;border:2px solid #d9dee6;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.stpg button img{max-width:54px;max-height:54px}.stpx{margin:12px auto 0;display:block;min-height:44px;padding:4px 24px}.stpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.stpbar .sbtn{min-height:42px;padding:4px 14px;font-size:15px}.stpv{display:inline-flex;gap:6px;flex-wrap:wrap}.stpv .bpv .stpi{width:44px;height:44px;display:block}.bpv .stpi{width:48px;height:48px;display:block}.gstp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gstp .stpi{width:56px;height:56px}.bbstp .stpi{width:2.4em;height:2.4em}.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
+.stpi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.stpi.big{width:auto;height:1.7em;vertical-align:-.4em;margin-left:.12em}.stpi.big img{width:auto;height:100%;max-width:3.4em}.stpi img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.stpov{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.stpsh{width:100%;max-height:70vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}.stpg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.stpg button{all:unset;cursor:pointer;width:64px;height:64px;border:2px solid #d9dee6;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.stpg button img{max-width:54px;max-height:54px}.stpx{margin:12px auto 0;display:block;min-height:44px;padding:4px 24px}.stpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.stpbar .sbtn{min-height:42px;padding:4px 14px;font-size:15px}.stpv{display:inline-flex;gap:6px;flex-wrap:wrap}.stpv .bpv .stpi{width:44px;height:44px;display:block}.bpv .stpi{width:48px;height:48px;display:block}.gstp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gstp .stpi{width:56px;height:56px}.bbstp .stpi{width:2.4em;height:2.4em}.rxp .e{font-size:16px;line-height:1}.rxp.on{border-color:var(--navy);background:#eef3fb;color:var(--navy)}.rxp:active,.rxt button:active{transform:scale(.94)}
 .rxadd{display:inline-flex;align-items:center;justify-content:center;width:36px;height:30px;padding:0;border-radius:999px;border:1.5px dashed #b9b2a3;background:transparent;color:var(--sub);cursor:pointer}
 .rxadd[aria-expanded=true]{border-style:solid;border-color:var(--navy);color:var(--navy);background:#eef3fb}
 .rxt{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:8px 0 0;padding:6px;border:1.5px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(31,58,95,.12)}
@@ -1922,7 +1922,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-213</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-214</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5521,8 +5521,26 @@ var STP_ = { m: {}, loaded: false, p: null };
 function stpFill_() { Array.prototype.forEach.call(document.querySelectorAll('[data-stp]:not([data-ok])'), function (el) { var d = STP_.m[el.dataset.stp]; if (d) { el.innerHTML = '<img alt="" src="' + d + '">'; el.setAttribute('data-ok', '1'); } }); }
 function stpLoad_() {
   if (STP_.p) return STP_.p; if (S.demo) return Promise.resolve();
-  STP_.p = apiCore_('paint_stamps', {}).then(function (r) { ((r && r.stamps) || []).forEach(function (x) { STP_.m[x.id] = x.d; }); STP_.loaded = true; stpFill_(); }).catch(function () { STP_.p = null; });
+  STP_.p = apiCore_('paint_stamps', {}).then(function (r) { return Promise.all(((r && r.stamps) || []).map(function (x) { return stpTrim_(x.d).then(function (d) { STP_.m[x.id] = d; }); })); }).then(function () { STP_.loaded = true; stpFill_(); }).catch(function () { STP_.p = null; });
   return STP_.p;
+}
+/** スタンプ画像の、まわりの透明なふちを切りおとす(文字のすぐ後ろに、ぴったり並べるため)。失敗したら、そのまま使う */
+function stpTrim_(d) {
+  return new Promise(function (ok) {
+    try {
+      var im = new Image(); im.onerror = function () { ok(d); };
+      im.onload = function () {
+        try {
+          var w = im.width, h = im.height, c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+          var a = x.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1, i, j;
+          for (j = 0; j < h; j++) for (i = 0; i < w; i++) if (a[(j * w + i) * 4 + 3] > 12) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+          if (x1 < 0 || (x0 <= 1 && y0 <= 1 && x1 >= w - 2 && y1 >= h - 2)) return ok(d);
+          var cw = x1 - x0 + 1, ch = y1 - y0 + 1, o = document.createElement('canvas'); o.width = cw; o.height = ch; o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch); ok(o.toDataURL('image/png'));
+        } catch (e) { ok(d); }
+      };
+      im.src = d;
+    } catch (e) { ok(d); }
+  });
 }
 function stpImg_(id, big) { var c = 'stpi' + (big === 1 ? ' big' : ''); if (STP_.m[id]) return '<span class="' + c + '" data-ok="1"><img alt="スタンプ" src="' + STP_.m[id] + '"></span>'; stpLoad_(); return '<span class="' + c + '" data-stp="' + esc(id) + '"></span>'; }
 /** 本文(文字+スタンプ)を、スタンプを文字の直後に置いたまま、画面用の文にする(写真・賞状の印は外す) */
