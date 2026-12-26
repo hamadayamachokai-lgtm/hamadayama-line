@@ -1595,6 +1595,7 @@ var SMS_BODY_ = "【浜田山町会 ピラティス体験教室 申込】\n①�
 function smsHref_() { return 'sms:' + SMS_TO_ + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(SMS_BODY_); }
 function kcGlow(m) {
   if (!m) return ''; var k = m.key;
+  if ((k === 'mail' || k === 'o_chat') && /^(mail|hpbox)(\/|$)/.test((location.hash || '').replace('#', ''))) return '';   // チャットを開いているあいだは、光らせない
   if (k === 'help' && badgeOf('hbox') > 0) return ' glow';   // 助け合いのメッセージに新着がある=光る
   if (k === 'help' && (S.demo || (S.me && S.me.drill))) return '';   // 訓練モード中は、助け合いのボタンを光らせない
   if (k === 'a_notify') return (badgeOf('a_notify') > 0 || (S.me.badges && +S.me.badges.a_notify_open > 0)) ? ' glow gb' : '';   // 対応できていないものがある=青く光る(赤い数字=まだ読んでいない件数)
@@ -1969,7 +1970,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-230</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-231</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5285,6 +5286,7 @@ var GSUB_ = { gbaba: 'baba', gsev: 'sev', gpk: 'pk', gmem: 'mem', gkar: 'kar', g
 var CNAME_ = { baba: 'ババ抜き', sev: '7並べ', pk: 'ポーカー', mem: '神経衰弱', kar: 'カルタ', sol: 'ソリティア' };
 function mailDetailView(id) {
   sub('チャット', '<div class="skel" style="height:300px"></div>', 'mail');
+  try { var it0 = null; ['mail_list', 'hp_mail_list'].forEach(function (kk) { var d0 = MEM[kk]; if (!it0 && d0 && d0.mails) it0 = d0.mails.filter(function (x) { return x.id === id; })[0] || null; }); if (it0 && it0.unread) { it0.unread = false; it0.un = 0; setBadge(Math.max(0, badgeOf('mail') - 1)); } } catch (e) { /* 無視 */ }   // 開いた瞬間に、既読の数にする(サーバーの返事を待たない)
   api('mail_get', { id: id }).then(function (m) { setBadge(m.badge); drawMail(m); if (m.kind === '助け合い') { try { refreshBadges(); } catch (e) { /* 無視 */ } } }).catch(function (e) { offErr('チャット', e, 'mail'); });
 }
 function mailCat(subject) { var m = /^【([^】]{1,12})】/.exec(subject || ''); return m ? m[1] : ''; }
