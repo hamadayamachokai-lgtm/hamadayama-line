@@ -1466,11 +1466,28 @@ function noneView() {
   $('#rlw').onclick = function () { var b = $('#rlw'); b.disabled = true; loadMe().then(function () { if (S.me.state === 'approved') route(); else { noneView(); toast('まだ確認中です'); } }).catch(function (e) { b.disabled = false; toast(e.message); }); };
   $('#rgw').onclick = function () { formView(null, false); };
 }
+/** 否決された方が開いたとき: 大きな画面で、理由の例と、もう一度・問い合わせ・やめるを出す */
+function rejView_() {
+  var me = S.me, big = 'font-size:21px;line-height:1.75', li = function (t) { return '<li style="margin:0 0 8px">' + t + '</li>'; };
+  setView('<div class="hero"><div class="brand">HAMADAYAMA</div><h1>浜田山町会</h1><div class="sub">LINE会員</div></div><div class="pad sheet"><div class="card" style="text-align:center"><div class="bigicon bad">' + svg('x') + '</div>' +
+    '<h2 style="justify-content:center;font-size:28px;margin:6px 0 10px">申し訳ございません</h2><p style="margin:0 0 4px;font-weight:700;font-size:23px;line-height:1.6">本会員様の確認が取れませんでした</p></div>' +
+    '<div class="card"><p style="margin:0 0 8px;font-weight:700;' + big + '">次のようなことが考えられます</p><ul style="margin:0;padding-left:1.3em;' + big + '">' +
+    li('(管理組合で加入の場合)マンション住まいなのに、マンション名が書かれていない') + li('お名前・住所の入力まちがい') + li('町会費が未納') + '</ul>' +
+    (me.reason ? '<p class="small" style="margin:10px 0 0;font-size:16px;white-space:pre-wrap">役員より: ' + esc(me.reason) + '</p>' : '') + '</div>' +
+    '<div class="card"><p style="margin:0 0 12px;font-weight:700;' + big + '">もう1度お試しになるか、下のフォームからお問い合わせください。</p>' +
+    '<button class="btn" id="rjform" style="width:100%;font-size:21px;padding:16px">問い合わせフォームを開く</button><p class="small" style="margin:8px 0 0;word-break:break-all">フォーム: ' + esc(REJ_FORM_) + '</p></div>' +
+    '<div class="btns"><button class="btn" id="ed" style="font-size:21px;padding:16px">もう一度登録を試す</button><button class="btn ghost" id="rjquit" style="font-size:21px;padding:16px">やめる</button></div></div>');
+  var rjf = $('#rjform'), ed = $('#ed'), qt = $('#rjquit');
+  if (rjf) rjf.onclick = function () { openExternal(REJ_FORM_); };
+  if (ed) ed.onclick = function () { formView(S.me.profile, true); };
+  if (qt) qt.onclick = function () { try { liff.closeWindow(); } catch (e) { /* 閉じられないときは、そのまま */ } };
+}
 function statusView() {
   var me = S.me;
   if (me.state === 'pending') welMark_();
   if (me.state === 'none') return noneView();
   if (me.state === 'approved') return route();
+  if (me.state === 'rejected') return rejView_();
   var cfg = {
     pending: { icon: 'hourglass', cls: '', t: '申請を受け付けました', d: '役員が町会費の納入状況を確認しています。承認されると、メニューが使えるようになります。' },
     rejected: { icon: 'x', cls: 'bad', t: '申し訳ございません。', d: '会員状況の確認が取れませんでした。' },
@@ -1480,10 +1497,9 @@ function statusView() {
   if (me.state === 'removed' && me.selfClosed) cfg = { icon: 'stop', cls: 'warn', t: 'LINE会員登録を解除しました', d: 'LINE会員の削除であり、町会退会ではありません。再登録も可能です。もう一度使うときは、登録しなおしてください(役員の承認が必要です)。' };
   if (me.state === 'suspended' && me.selfPaused) cfg = { icon: 'stop', cls: 'warn', t: '会員証を一時停止しています', d: '設定で、あなたが止めました。もう一度使うときは、下の「再開する」を押してください。' };
   var html = '<div class="card"><div class="center" style="padding:12px 0 4px"><div class="bigicon ' + cfg.cls + '">' + svg(cfg.icon) + '</div><h2 style="justify-content:center;margin-bottom:6px">' + cfg.t + '</h2><p class="muted" style="margin:0">' + cfg.d + '</p></div></div>';
-  if (me.reason && !me.selfClosed && !me.selfPaused) html += '<div class="card"><h2>' + (me.state === 'rejected' ? '否決の理由' : me.state === 'removed' ? '削除の理由' : '停止の理由') + '</h2><p style="margin:0;white-space:pre-wrap">' + esc(me.reason) + '</p></div>';
+  if (me.reason && !me.selfClosed && !me.selfPaused && me.state !== 'rejected') html += '<div class="card"><h2>' + (me.state === 'rejected' ? '否決の理由' : me.state === 'removed' ? '削除の理由' : '停止の理由') + '</h2><p style="margin:0;white-space:pre-wrap">' + esc(me.reason) + '</p></div>';
   if (me.state !== 'suspended' && me.state !== 'removed') html += '<div class="card"><h2>申請した内容</h2>' + profileHtml(me.profile) + '</div>';
   if (me.state === 'pending') html += '<div class="notice-box">承認の連絡は届きません。数日後に、この画面を開き直してご確認ください。</div><div class="btns"><button class="btn" id="rl">承認されたか確認する</button><button class="btn ghost" id="ed">申請内容を修正する</button></div>';
-  if (me.state === 'rejected') html += '<div class="card" style="border:2px solid #e9b6b6"><p style="margin:0 0 10px;font-size:18px;line-height:1.7;font-weight:700">「絶対に会員になっているはず」などの場合は、フォームから問い合わせをお願いします。</p><button class="btn" id="rjform">問い合わせフォームを開く</button><p class="small" style="margin:8px 0 0;word-break:break-all">フォームリンク: ' + esc(REJ_FORM_) + '</p></div><div class="notice-box">※マンション住まいの方などは、住所にマンション名の記載がないと、判定に影響します。</div><div class="btns"><button class="btn" id="ed">もう一度登録する</button></div>';
   if (me.state === 'suspended' && me.selfPaused) html += '<div class="btns"><button class="btn" id="rsm">再開する</button><button class="btn ghost" id="psset">⚙ 設定</button></div>' + (me.menu && me.menu.length ? '<div class="card" style="text-align:center;opacity:.4;filter:grayscale(1);pointer-events:none" aria-hidden="true"><div style="font-size:54px;line-height:1">▦</div><div class="small">会員証のQR(停止中)</div></div><div class="grid" style="opacity:.45;filter:grayscale(1);pointer-events:none" aria-hidden="true">' + me.menu.filter(function (m) { return !m.blank && LABEL[m.key]; }).map(function (m) { return '<button type="button" class="tile soon" tabindex="-1" disabled>' + svg(m.key) + '<span>' + esc(LABEL[m.key]) + '</span></button>'; }).join('') + '</div>' : '');
   else if (me.state === 'removed' && me.selfClosed) html += '<div class="btns"><button class="btn" id="rg">もう一度登録する</button></div>';
   else if (me.state === 'suspended' || me.state === 'removed') html += '<div class="btns"><button class="btn ghost" id="rl">もう一度確認する</button></div>';
@@ -1946,7 +1962,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-218</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-219</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9994,9 +10010,9 @@ function apAddrKey_(a, d) { var t = String(a || '').normalize('NFKC').replace(/[
 function apAddrAsk_(it, st) {
   var c = (it.cands || []).filter(function (x) { return x.no === st.no; })[0];
   if (!c || !String(it.address || '').trim() || !apAddrKey_(it.address, c.district) || apAddrKey_(it.address, c.district) === apAddrKey_(c.address, c.district)) return '';
-  return '<div class="ml apaddr" style="margin-top:10px"><div class="small" style="line-height:1.6">この住所「<b>' + esc(it.address) + '</b>」を、会員 <b>' + esc(c.name) + '</b> 様の住所に置き換えますか　<button type="button" class="sbtn apmv" style="min-height:28px;padding:0 10px;font-size:12px">現在の会員情報を見る</button></div>' +
+  return '<div class="ml apaddr" style="margin-top:10px"><div class="small" style="line-height:1.6">会員 <b>' + esc(c.name) + '</b> 様の、現在の本会員登録住所は「<b>' + esc((c.address || '(なし)')) + '</b>」です。申請の住所「<b>' + esc(it.address) + '</b>」に差し替えますか?　<button type="button" class="sbtn apmv" style="min-height:28px;padding:0 10px;font-size:12px">現在の会員情報を見る</button></div>' +
     (st.mv ? '<div class="small" style="margin:6px 0;padding:6px 8px;background:var(--bg2,#f4f6f9);border-radius:8px;line-height:1.6">会員番号 ' + esc(c.no) + '<br>お名前 ' + esc(c.name) + '<br>現在の住所 ' + esc((c.district || '') + ' ' + (c.address || '')) + '<br>班 ' + esc(c.group || '') + '</div>' : '') +
-    '<label style="display:block;margin-top:6px;cursor:pointer"><input type="checkbox" class="aprep"' + (st.rep ? ' checked' : '') + '> はい(置き換える)</label><div class="small" style="color:var(--mut,#888)">選ばなければ、今のままです</div></div>';
+    '<label style="display:block;margin-top:6px;cursor:pointer"><input type="checkbox" class="aprep"' + (st.rep ? ' checked' : '') + '> はい(差し替える)</label><div class="small" style="color:var(--mut,#888)">選ばなければ、今のままです</div></div>';
 }
 function apSel_(it) { return AP.sel[it.id] || (AP.sel[it.id] = { no: it.preNo || '', roles: String(it.role || '会員(一般)').split('+'), jobs: [] }); }
 var LU = { tab: 'req', d: null, q: '', edit: '', add: null, st: null };
