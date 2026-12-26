@@ -1051,7 +1051,7 @@ var TAGS_ = {
   help: '災害 水害 地震 助けて 助ける どうしたらいい お手伝い マッチング',
   suginami: '杉並区 気象庁 防災 注意 警報 情報',
   weather: '浜田山 天気 気象 ウェザーニュース',
-  tips: 'トランプ ゲーム 暇つぶし 隙間時間 歴史 学び おえかき',
+  tips: 'トランプ ゲーム 暇つぶし 隙間時間 歴史 学び おえかき 歴史推理 推理 謎解き',
   blog: 'ホームページ 町会 浜田山町会ホームページ 事業部 防災部 防犯部 活動 浜田山町会',
   board: 'つぶやき 雲 ひとこと 一言 1日で消える 消える 渦 悩み 匿名 匿名掲示板 気軽に ツイート コメント',
   headchg: '変更 回覧 申請 回覧元 代表者変更',
@@ -1946,7 +1946,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-216</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-218</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3676,9 +3676,9 @@ function lineHubView() {
 /* ---------- 区提出予定表(管理者): 日付をまとめて選んで登録・LINE表示カレンダーと共有・並びは日付順・非表示・メール/PDF ---------- */
 /* ---- 似た予定(重複かも)の確認。サーバーが「似ている」と返したら、出すか・除くか・やめるかを聞く ---- */
 function dupAsk_(dups, multi) {
-  var note = dups.slice(0, 4).map(function (d) { return '・' + d.label + '\n  ← すでにある: ' + d.like[0]; }).join('\n') + (dups.length > 4 ? '\n…ほか' + (dups.length - 4) + '件' : '');
-  var opts = multi ? ['似ているものを除いて進める', 'そのまま全部進める', 'やめる'] : ['そのまま進める', 'やめる'];
-  return askChoice('すでに登録のあるこの予定と似ています(重複かもしれません)。進めますか?', opts, note).then(function (c) { return c === opts[0] && multi ? 'skip' : c === opts[multi ? 1 : 0] ? 'all' : null; });
+  var note = dups.slice(0, 4).map(function (d) { return '重複された予定は、「' + d.like[0] + '」と一部一致してます。\n  (登録しようとした予定: ' + d.label + ')'; }).join('\n') + (dups.length > 4 ? '\n…ほか' + (dups.length - 4) + '件' : '');
+  var opts = multi ? ['似ているものを除いて反映する', 'そのまま全部反映する', 'やめる'] : ['反映する', 'やめる'];
+  return askChoice('反映してよろしいですか?', opts, note).then(function (c) { return c === opts[0] && multi ? 'skip' : c === opts[multi ? 1 : 0] ? 'all' : null; });
 }
 function dupRun_(fn, multi) { return fn('').then(function (r) { return r && r.dups ? dupAsk_(r.dups, multi).then(function (m) { return m ? fn(m) : null; }) : r; }); }
 function simKey(v) { return String(v == null ? '' : v).normalize('NFKC').replace(/[\s　・,、。\-()\[\]【】「」]/g, '').toLowerCase(); }
