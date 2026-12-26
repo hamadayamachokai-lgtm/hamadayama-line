@@ -1970,7 +1970,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-231</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-232</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9579,12 +9579,13 @@ function drawHelp() {
     h = demo + hpTabs('home', act) + body;
   } else if (sc === 'recruit') {
     var f = HP.rf, st = f.step || 1, NEEDS = d.needs || ['力仕事全般', '荷物運び', 'その他'], AGES = ['〜10代', '20代', '30代', '40代', '50代', '60代', '70代', '80代〜'], SCL = d.scales || ['1人', '2〜3人', '4〜10人', '11人以上'];
-    var SI = ['👤', '👥', '👨‍👩‍👧', '🏘️'], EXS = ['重い家具を動かすのを手伝って', '免許ある方、収集所にゴミ(家具・掃除したゴミ)を運びたい', '住宅の掃除', '免許ある方、移動を手伝って欲しい', '充電器借りたい', '乳幼児用おむつ欲しい(サイズ・対象年齢も書いてください)', '高齢者用おむつ欲しい', '粉ミルクとお湯が欲しい', '生理用品が欲しい']
+    var SI = ['👤', '👥', '👨‍👩‍👧', '🏘️'], EXS = ['重い家具を動かすのを手伝って', '免許ある方、収集所にゴミ(家具・掃除したゴミ)を運びたい', '住宅の掃除', '免許ある方、移動を手伝って欲しい', '充電器借りたい', '乳幼児用おむつ欲しい', '高齢者用おむつ欲しい', '粉ミルクとお湯が欲しい', '生理用品が欲しい', '離乳食(レトルト)が欲しい', '水・生活用水をとりに行く手伝いをお願い(高齢・怪我・幼子がいるため)']
     var bar = '<div class="rcbar">' + [1, 2, 3].map(function (n) { return '<span class="rcb' + (n <= st ? ' on' : '') + '"></span>'; }).join('') + '</div>';
     var ttl = st === 1 ? '何人、必要ですか?' : st === 2 ? 'お願いしたいことは?' : '内容を確認して、募集します';
     var body1 = '<div class="rct">' + SCL.map(function (o, i) { return '<button type="button" data-rws="' + esc(o) + '" class="' + (o === f.scale ? 'on' : '') + '" aria-pressed="' + (o === f.scale) + '"><span>' + (SI[i] || '👥') + '</span><b>' + esc(o) + '</b></button>'; }).join('') + '</div>';
-    var body2 = '<textarea class="rcta" id="rw-need" rows="6" maxlength="300" placeholder="例: 家の中の重い家具を動かしたいです">' + esc(f.need) + '</textarea>' +
-      '<div class="rcxl">タップして入れる</div><div class="rcx">' + EXS.map(function (t, i) { return '<button type="button" data-rwx="' + i + '">＋ ' + esc(t) + '</button>'; }).join('') + '</div>' +
+    var body2 = '<textarea class="rcta" id="rw-need" rows="6" maxlength="300" placeholder="ここに自由に書いてください(例:高齢者です。歩けないので代わりに生活用水を取りに行ってほしい)">' + esc(f.need) + '</textarea>' +
+      '<p class="small" style="margin:6px 2px 0;line-height:1.7">下の「タップして入れる」ボタンからも入れられます。<br>終わったら「次へ」を押してください。</p><div class="rcxl">タップして入れる</div><div class="rcx">' + EXS.map(function (t, i) { return '<button type="button" data-rwx="' + i + '">＋ ' + esc(t) + '</button>'; }).join('') + '</div>' +
+      (f.qz ? hpQzPanel_(f.qz) : '') +
       (f.chg ? '<div class="rcchg"><b>' + (f.chg === 'ask' ? '充電器は、スマホ用ですか?' : f.chg === 'sp' ? 'スマホの差し込み口は?' : '何用の充電器ですか?') + '</b>' +
         (f.chg === 'ask' ? '<div class="rcx2"><button type="button" data-chg="sp">スマホ</button><button type="button" data-chg="ot">それ以外</button></div>' :
          f.chg === 'sp' ? '<div class="rcx2">' + ['USB Type-C', 'USB Type-A', 'Lightning', 'Micro USB'].map(function (k) { return '<button type="button" data-chgt="' + k + '">' + k + '</button>'; }).join('') + '</div>' :
@@ -9648,7 +9649,11 @@ function drawHelp() {
     if ((v = g('#rw-name')) !== null) f.name = v.trim(); if ((v = g('#rw-scale')) !== null) f.scale = v; if ((v = g('#rw-need')) !== null) f.need = v; if ((v = g('#rw-age')) !== null) f.age = v;
     if ((v = g('#rw-sex')) !== null) f.sex = v; if ((v = g('#rw-place')) !== null) f.place = v.trim(); if ((v = g('#rw-note')) !== null) f.note = v; };
   q('[data-rws]', function (b) { b.onclick = function () { HP.rf.scale = b.dataset.rws; HP.rf.step = 2; window.scrollTo(0, 0); drawHelp(); }; });
-  q('[data-rwx]', function (b) { b.onclick = function () { rwRead(); var f = HP.rf, t = EXS_RW_[+b.dataset.rwx]; if (/^充電器/.test(t)) { f.chg = 'ask'; drawHelp(); return; } f.chg = null; rwAdd_(t); drawHelp(); }; });
+  q('[data-rwx]', function (b) { b.onclick = function () { rwRead(); var f = HP.rf, t = EXS_RW_[+b.dataset.rwx]; if (/^充電器/.test(t)) { f.chg = 'ask'; f.qz = null; drawHelp(); return; } f.chg = null; if (/^乳幼児用おむつ/.test(t)) { f.qz = { k: 'baby', step: 1, age: '' }; drawHelp(); return; } if (/^高齢者用おむつ/.test(t)) { f.qz = { k: 'eld', step: 1 }; drawHelp(); return; } f.qz = null; rwAdd_(t); drawHelp(); }; });
+  q('[data-qz]', function (b) { b.onclick = function () { rwRead(); var f = HP.rf, v = b.dataset.qz, z = f.qz; if (!z) return; if (v === 'x') { f.qz = null; drawHelp(); return; }
+    if (z.k === 'baby' && z.step === 1) { z.age = v; z.step = 2; drawHelp(); return; }
+    var sz = /サイズ|^BIGより/.test(v) ? v : v + 'サイズ'; f.qz = null;
+    rwAdd_(z.k === 'baby' ? '乳幼児用おむつ欲しい(' + z.age + '・' + sz + ')' : '高齢者用おむつ欲しい(' + sz + ')'); drawHelp(); }; });
   q('[data-chg]', function (b) { b.onclick = function () { rwRead(); HP.rf.chg = b.dataset.chg === 'x' ? null : b.dataset.chg; drawHelp(); }; });
   q('[data-chgt]', function (b) { b.onclick = function () { rwRead(); HP.rf.chg = null; rwAdd_('充電器借りたい(スマホ用・' + b.dataset.chgt + ')'); drawHelp(); }; });
   q('[data-chgok]', function (b) { b.onclick = function () { var i = $('#chg-ot'), v = i ? i.value.trim() : ''; if (!v) return toast('何用の充電器か、書いてください'); rwRead(); HP.rf.chg = null; rwAdd_('充電器借りたい(' + v + ')'); drawHelp(); }; });
@@ -9790,8 +9795,15 @@ function hpChooseBind() {
     api('help_choose', req).then(function (r) { HP.ch = null; MEM.help_list = null; nt((trnOn_() ? '【訓練】' : '') + 'お願いしました。ここから先の連絡は、「助け合い連絡BOX」でします。', function () { helpReload(); go(r && r.chatId ? 'mail/' + r.chatId : 'hpbox'); }); }).catch(function (e) { ok.disabled = false; toast(e.message); if (e.code === 'not_found' || e.code === 'full') { HP.ch = null; helpReload(); } });
   };
 }
+var QZ_AGES_ = ['0歳', '1歳', '2歳', '3歳', 'それ以上'], QZ_BABY_ = ['3S', 'S', 'M', 'L', 'BIG', 'BIGより大きい / スーパービッグ'], QZ_ELD_ = ['SS〜S', 'M〜L', 'L〜LL'];
+function hpQzPanel_(q) {
+  var bt = function (v, a) { return '<button type="button" data-qz="' + esc(v) + '"' + (a || '') + '>' + esc(v) + '</button>'; };
+  var ttl = q.k === 'baby' ? (q.step === 1 ? '何歳の子ですか?' : 'おむつのサイズは?') : '高齢者おむつのサイズは?';
+  var opts = q.k === 'baby' ? (q.step === 1 ? QZ_AGES_ : QZ_BABY_) : QZ_ELD_;
+  return '<div class="rcchg"><b>' + ttl + '</b><div class="rcx2">' + opts.map(function (v) { return bt(v); }).join('') + '</div><button type="button" class="rcclose" data-qz="x">やめる</button></div>';
+}
 function rwAdd_(t) { var f = HP.rf; f.need = (f.need && f.need.trim() ? f.need.replace(/\s+$/, '') + '\n' : '') + t; }
-var EXS_RW_ = ['重い家具を動かすのを手伝って', '免許ある方、収集所にゴミ(家具・掃除したゴミ)を運びたい', '住宅の掃除', '免許ある方、移動を手伝って欲しい', '充電器借りたい', '乳幼児用おむつ欲しい(サイズ・対象年齢も書いてください)', '高齢者用おむつ欲しい', '粉ミルクとお湯が欲しい', '生理用品が欲しい'];
+var EXS_RW_ = ['重い家具を動かすのを手伝って', '免許ある方、収集所にゴミ(家具・掃除したゴミ)を運びたい', '住宅の掃除', '免許ある方、移動を手伝って欲しい', '充電器借りたい', '乳幼児用おむつ欲しい', '高齢者用おむつ欲しい', '粉ミルクとお湯が欲しい', '生理用品が欲しい', '離乳食(レトルト)が欲しい', '水・生活用水をとりに行く手伝いをお願い(高齢・怪我・幼子がいるため)'];
 function hpSuggest(f) {
   return '';   // 「自分にできること」の登録はなくなったので、候補者の提案は出さない
   var ppl = HP.pick ? HP.pick.items : null;
