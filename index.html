@@ -1571,7 +1571,7 @@ function heroNotes(me) {
   if (!off) { var evm = (me.menu || []).filter(function (m) { return m.key === 'event'; })[0]; if (evm && evm.gl && evm.gl.sig) n.push({ nt: 'evapp', sg: 'ea' + evm.gl.sig, k: 'event', t: 'イベント申込がはじまりました。<br>「イベント申込」から申し込めます。', l: 'イベント申込' }); }
   var so = off ? b.sched_soon : null;
   if (so) n.push({ nt: 'sched', sg: 'sc' + so.days + '|' + so.title, k: 'o_sched', red: so.days <= 1 ? 1 : 0, yel: so.days === 2 ? 1 : 0, t: '役員予定が' + (so.days <= 1 ? '明日' : 'あさって') + 'にあります。<br>' + esc(so.title || ''), l: '役員予定表' });
-  if (S.demo) n = n.filter(function (x) { return !(/^(hpbox|help|hmchat)$/.test(x.k) || x.nt === 'hmatch'); });   // デモ画面の助け合いの連絡は、通知しない
+  n = n.filter(function (x) { return !(/^(hpbox|help|hmchat)$/.test(x.k) || x.nt === 'hmatch'); });   // 助け合いの連絡は、ホームの通知・チャット・受信BOXには出さない(「助け合い」ボタンの新着だけ)
   if (me.drill) n.forEach(function (x) { if (/^(hpbox|help)$/.test(x.k) || x.nt === 'hmatch') x.t = '<span class="drl">訓練中</span><br>' + x.t; });   // 助け合いの訓練から来た通知には、「訓練中」
   var ntOff = tpGet_('ntoff', {}), ntDone = tpGet_('nd', {});   // 設定で切った種類・開いた(または×で消した)通知(この端末だけ。内容が変わると、また出ます)
   n.forEach(function (x) { if (x.nt) x.sg = x.sg || (x.k + '|' + x.t); });
@@ -1628,7 +1628,7 @@ function smsHref_() { return 'sms:' + SMS_TO_ + (/iPhone|iPad|iPod/i.test(naviga
 function kcGlow(m) {
   if (!m) return ''; var k = m.key;
   if ((k === 'mail' || k === 'o_chat') && /^(mail|hpbox)(\/|$)/.test((location.hash || '').replace('#', ''))) return '';   // チャットを開いているあいだは、光らせない
-  if (k === 'help' && badgeOf('hbox') > 0) return ' glow';   // 助け合いのメッセージに新着がある=光る
+  if (k === 'help') { var hb = badgeOf('hbox'); if (hb <= 0) glSeen('help_hb', ''); else if (glSeen('help_hb') !== 'n' + hb) return ' glow'; }   // 助け合いに新着がある=光る。「助け合い」を開くと止まる(新しい新着がまた来たら光る)
   if (k === 'help' && (S.demo || (S.me && S.me.drill))) return '';   // 訓練モード中は、助け合いのボタンを光らせない
   if (k === 'a_notify') return (badgeOf('a_notify') > 0 || (S.me.badges && +S.me.badges.a_notify_open > 0)) ? ' glow gb' : '';   // 対応できていないものがある=青く光る(赤い数字=まだ読んでいない件数)
   if (isAdmin()) return '';   // 管理者は、ほかのボタンは光らせない
@@ -2136,7 +2136,8 @@ function openTile(k, noRe) {
   if (!noRe) { var to = (tpGet_('style', {})[k] || {}).to; if (to && to !== k) return openTile(to, 1); }   // 「設定」で決めた、行き先(ショートカット)
   try { var uc = lsGet_('hmtUse', {}); uc[k] = (uc[k] || 0) + 1; lsSet_('hmtUse', uc); } catch (e) { /* 数えられなくても動く */ } trkAdd_(k);
   if (!m || !m.ready) return toast(m && m.note ? '「' + LABEL[k] + '」は、' + m.note + 'です(災害モードがONのときに使えます)' : '「' + LABEL[k] + '」は準備中です。もうしばらくお待ちください');
-  if (k === 'mail' || k === 'o_chat' || k === 'event' || k === 'help') glMark_(k === 'o_chat' ? 'mail' : k);
+  glMark_(k === 'o_chat' ? 'mail' : k);   // 通知で光るボタンは、開いたら光るのをやめる
+  if (k === 'help') glSeen('help_hb', 'n' + badgeOf('hbox'));
   try { var bn = badgeOf(k); if (bn > 0) tbSeen_(k, bn); } catch (e) { /* 無視 */ }
   if (k === 'event') EV.intro = true;
   if (k === 'blog') { openExternal(CFG.BLOG_URL); return; }
@@ -2185,7 +2186,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-264</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-265</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9724,7 +9725,7 @@ function hpMsgFill_(d) {
   var isIn = function (m) { return !m.mine || (!isOfficer() && m.prevMine === false); }, un = ms.filter(function (m) { return isIn(m) && m.unread; }).length;
   var tkn = 0; try { tkn = ((HP.d && HP.d.items) || []).filter(function (x) { return (hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; })) || (x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補'); }).length; } catch (e) { tkn = 0; }
   var pn = 0; try { pn = ((HP.d && HP.d.items) || []).filter(function (x) { return hpIsOwn(x) && (x.status === '公開' || x.status === '成立'); }).length; } catch (e) { pn = 0; }
-  box.innerHTML = '<div class="chm cg"><div class="mxtabs"><button type="button" class="mxtb tk" data-htop="my">タスク' + (tkn ? '<i>' + tkn + '</i>' : '') + '</button><button type="button" class="mxtb" data-hpd="in">📩届いた</button><button type="button" class="mxtb" data-hpd="out">📮送った</button><button type="button" class="mxtb" data-hposted="1">自分募集' + (pn ? '<i>' + pn + '</i>' : '') + '</button></div><div class="rcw gy"><div class="rch"><small>' + trnSp_() + '助け合い連絡</small><b>新着(まだ読んでいない) ' + un + '件</b></div></div></div>';
+  box.innerHTML = '<div class="chm cg"><div class="mxtabs"><button type="button" class="mxtb tk" data-htop="my">タスク' + (tkn ? '<i>' + tkn + '</i>' : '') + '</button><button type="button" class="mxtb" data-hpd="in">📩届いた</button><button type="button" class="mxtb" data-hpd="out">📮送った</button><button type="button" class="mxtb" data-hposted="1">自分募集' + (pn ? '<i>' + pn + '</i>' : '') + '</button></div><div class="rcw gy"><button type="button" class="rch rchb" data-hpd="in"><small>' + trnSp_() + '助け合い連絡</small><b>新着(まだ読んでいない) ' + un + '件</b></button></div></div>';
   Array.prototype.forEach.call(box.querySelectorAll('[data-htop]'), function (b) { b.onclick = function () { HP.scr = 'my'; HP.ask = null; HP.det = null; window.scrollTo(0, 0); drawHelp(); }; });
   Array.prototype.forEach.call(box.querySelectorAll('[data-hposted]'), function (b) { b.onclick = function () { HP.ed = null; HP.scr = 'posted'; window.scrollTo(0, 0); drawHelp(); }; });
   Array.prototype.forEach.call(box.querySelectorAll('[data-hpd]'), function (b) { b.onclick = function () { HPM.dir = b.dataset.hpd; go('hpbox'); }; });
