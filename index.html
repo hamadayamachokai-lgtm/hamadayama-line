@@ -2006,7 +2006,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-242</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-243</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -4961,10 +4961,14 @@ function mailView() {
       var pins = pinsGet();
       var hid = []; cbarCnt(d);
       var F = MB.filter; if (!MCATS_.some(function (c) { return c[0] === F; })) F = 'all';
-      function pass(m) { return mailPass_(m, F) && mailDirOk_(m) && catOk_(m); }
+      function qOk_(m) {   /* 検索窓: 人物または内容の部分一致 */
+        var q = CATS_ ? String(MB.q || '').normalize('NFKC').trim().toLowerCase() : ''; if (!q) return true;
+        return q.split(/\s+/).every(function (w) { return [m.peerName, m.sender, m.to, m.subject, mailSubj(m.subject), m.prev, m.sq].join(' ').normalize('NFKC').toLowerCase().indexOf(w) >= 0; });
+      }
+      function pass(m) { return mailPass_(m, F) && mailDirOk_(m) && catOk_(m) && qOk_(m); }
       /* 1対1のやりとりは、相手ごとに1つのアイコンにまとめる(いちばん新しいものが代表。以前の分は、開くと上にさかのぼって見られる) */
       function grp(a) {
-        if (staff) return a;   /* 役員のチャットは、送信(案件)ごとのカード。人ごとにはまとめない */
+        if (staff && MB.cat !== 'person') return a;   /* 役員のチャットは、送信(案件)ごとのカード。「人物別」のタブだけ、人ごとにまとめる */
         var seen = {}, out = [];
         a.forEach(function (m) {
           if (!m.peerKey || m.watch) { out.push(m); return; }
@@ -5036,13 +5040,19 @@ function mailView() {
         var sjm = mailSubj(m.subject) || '';
         return mxCard_({ id: m.id, unread: m.unread, ico: hpc ? '助' : /管理者/.test(nmm) ? '管' : '会', name: nmm, rel: '', time: mxTime_(m.date), tag: drillTag_(m), subjT: hpc && m.hpNo ? '案件NO.' + m.hpNo : sjm || Array.from(String(m.prev || '')).slice(0, 18).join('') || '(写真)', prev: (sjm || hpc) ? String(m.prev || '').replace(/^【状況】/, '').replace(/\s+/g, ' ').slice(0, 60) : '', extra: ex, imp: impGet_().indexOf(m.id) >= 0 });
       }
+      var qsum = '';
+      if (CATS_ && String(MB.q || '').trim()) {   /* 検索のけっか: 該当した連絡と、その問い合わせ者 */
+        var hit = d.mails.filter(function (m) { return !m.watch && pass(m); }), nmz = [], seenN = {};
+        hit.forEach(function (m) { var n = m.kind === '助け合い' ? '' : (m.mine ? m.to : (m.peerName || m.sender)) || ''; if (n && !seenN[n]) { seenN[n] = 1; nmz.push(n); } });
+        qsum = '<div class="card" style="background:#eef4ff;border:2px solid #b9cdf0;margin:0 0 10px"><div style="font-weight:800;font-size:17px">「' + esc(String(MB.q).trim()) + '」の連絡: ' + hit.length + '件</div>' + (nmz.length ? '<div style="margin-top:4px;font-size:16px;line-height:1.7">問い合わせ者(' + nmz.length + '人): ' + nmz.slice(0, 12).map(function (n) { return esc(n); }).join('・') + (nmz.length > 12 ? ' ほか' : '') + '</div>' : '') + '</div>';
+      }
       var any = false, out = secs.map(function (sc) {
         if ((sc.hide0 || F !== 'all') && !sc.rows.length) return '';
         any = any || sc.rows.length > 0;
         return '<div class="mls' + (!staff && sc.t === '受信BOX' && sc.rows.length ? ' mlsb' : '') + '" id="ms-' + esc(sc.t) + '">' + esc(BX ? (sc.t === '受信BOX' ? '届いたメッセージ' : '送ったメッセージ') : sc.t === '受信BOX' ? '届いたメール(受信箱)' : sc.t === '送信BOX' ? '送ったメール(送信箱)' : sc.t) + (sc.rows.length ? ' <span>' + sc.rows.length + '</span>' : '') + (!staff && sc.t === '受信BOX' && sc.rows.length ? '<span class="mbulk"><button type="button" id="mallrd">全て既読にする</button><button type="button" id="mallrm">全件削除</button></span>' : '') + '</div>' + (sc.rows.length ? '<div>' + sc.rows.map(staff ? cardHtml : memCardHtml).join('') + '</div>' : '<div class="card"><p class="muted" style="margin:0">' + (staff && F !== 'all' ? 'この条件のチャットはありません。' : sc.em) + '</p></div>');
       }).join('');
       if (!out) out = '<div class="card"><p class="muted" style="margin:0">この分類のチャットはありません。</p></div>';
-      $('#mlist').innerHTML = out;
+      $('#mlist').innerHTML = qsum + out;
       var bRd = $('#mallrd'), bRm = $('#mallrm');
       if (bRd) bRd.onclick = function () {
         var todo = d.mails.filter(function (m) { return m.unread && !m.watch; });
@@ -5193,8 +5203,9 @@ function mailView() {
       if (CATS_) {
         var inOk = function (m) { return !m.watch && mailDirOk_(m); }, vis = d.mails.filter(function (m) { return inOk(m) && !locHid_(m); }), nh = d.mails.filter(function (m) { return inOk(m) && locHid_(m); }).length;
         var cn = { all: vis.length, unread: vis.filter(function (m) { return m.unread; }).length, unreplied: vis.filter(unrep_).length, hidden: nh };
-        if (['all', 'unread', 'unreplied', 'route', 'hidden'].indexOf(MB.cat) < 0) MB.cat = 'all';
-        top += '<div class="mxcat">' + [['all', '全体'], ['unread', '未読'], ['unreplied', '未返信'], ['route', '流入経路別'], ['hidden', '非表示']].map(function (c) { return '<button type="button" data-cat="' + c[0] + '" class="' + (MB.cat === c[0] ? 'on' : '') + '">' + c[1] + (cn[c[0]] !== undefined && c[0] !== 'all' ? '<i>' + cn[c[0]] + '</i>' : '') + '</button>'; }).join('') + '</div>';
+        if (['all', 'person', 'unread', 'unreplied', 'route', 'hidden'].indexOf(MB.cat) < 0) MB.cat = 'all';
+        top += '<div class="mxcat">' + [['all', '全体'], ['person', '人物別'], ['unread', '未読'], ['unreplied', '未返信'], ['route', '流入経路別'], ['hidden', '非表示']].map(function (c) { return '<button type="button" data-cat="' + c[0] + '" class="' + (MB.cat === c[0] ? 'on' : '') + '">' + c[1] + (cn[c[0]] !== undefined && c[0] !== 'all' ? '<i>' + cn[c[0]] + '</i>' : '') + '</button>'; }).join('') + '</div>';
+        top += '<div class="mxsq"><input type="search" id="msq" class="inp" placeholder="人物・内容で検索(例: 祭礼)" value="' + esc(MB.q || '') + '" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;margin:8px 0 0"></div>';
         if (MB.cat === 'route') {
           var rcn = {}; vis.forEach(function (m) { var k = mailRoute_(m); rcn[k] = (rcn[k] || 0) + 1; });
           top += '<div class="mxsel"><label for="mroute">どこから来た問い合わせ?</label><select id="mroute"><option value="">すべての経路 (' + vis.length + ')</option>' + MROUTES_.map(function (k) { return '<option value="' + esc(k) + '"' + (MB.route === k ? ' selected' : '') + '>' + esc(k) + ' (' + (rcn[k] || 0) + ')</option>'; }).join('') + '</select></div>';
@@ -5203,6 +5214,7 @@ function mailView() {
       var main = '<div id="mlist"></div><p class="small" style="margin:8px 4px">掲載は' + d.days + '日間です。過ぎたチャットは自動で消えます。LINEへの通知は届かないので、このアプリを開いたときに赤い印でお知らせします。</p>';
       if (BX) { main = '<div id="mlist"></div><div class="hxtip">助け合いの連絡は、ここに届きます。新しいメッセージが届くと、赤く光ってお知らせします。掲載期間は' + d.days + '日間です。</div>'; }
       sub(TT, '<div class="chm ' + (BX ? 'cy' : MB.dir === 'out' ? 'co' : 'ci') + '">' + top + '<div class="cmain" id="cmain">' + main + '</div></div>', BX ? 'help' : undefined); document.body.classList.toggle('hxs', !!BX);
+      var msq = $('#msq'); if (msq) msq.oninput = function () { MB.q = msq.value; draw(); };
       var rsel = $('#mroute'); if (rsel) rsel.onchange = function () { MB.route = rsel.value; render(d); };
       var hxb = $('#hxbk'); if (hxb) hxb.onclick = function () { HP.scr = 'top'; go('help'); };
       Array.prototype.forEach.call(document.querySelectorAll('.chm [data-dir], .chm [data-cat], #mnew'), function (b) { b.onclick = function () {
