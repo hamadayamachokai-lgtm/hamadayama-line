@@ -2024,7 +2024,7 @@ function homeView() {
   tpMenu_();
   tpOrdered_(me.menu, true).forEach(function (m) { if (m.blank) { if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); return; } if (m.key === 'mystery' || (m.key === 'help' && !m.ready)) return; /* 歴史推理は GAME の中にあります */ if (tpHide.indexOf(m.key) >= 0 && m.key !== 'a_admin') return; if (isOfficer() && m.section === 'common' && (m.key === 'headchg' || m.key === 'opq' || m.key === 'ctc')) return; /* 役員のみんなのメニューには出さない */ if (!sections[m.section]) { sections[m.section] = []; order.push(m.section); } sections[m.section].push(m); });
   order.sort(function (a, b) { return ['common', 'officer', 'admin'].indexOf(a) - ['common', 'officer', 'admin'].indexOf(b); });
-  var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(' + (S.demoRole === 'officer' ? '役員' : '一般会員') + 'の見え方)</span><span style="display:flex;gap:6px"><button type="button" id="demosw" class="sbtn" style="min-height:36px;padding:4px 10px">' + (S.demoRole === 'officer' ? '一般にする' : '役員にする') + '</button><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></span></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (function () {
+  var html = (S.demo ? '<div id="demobar" style="position:sticky;top:0;z-index:50;background:#fff3cd;border-bottom:2px solid #e0a800;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px"><span>デモ画面(' + (S.demoRole === 'officer' ? '役員' : '一般会員') + 'の見え方)</span><span style="display:flex;gap:6px"><button type="button" id="demosw" class="sbtn" style="min-height:36px;padding:4px 10px">' + (S.demoRole === 'officer' ? '一般にする' : '役員にする') + '</button><button type="button" id="demopk" class="sbtn" style="min-height:36px;padding:4px 10px">人を選ぶ</button><button type="button" id="demoend" class="sbtn" style="min-height:36px;padding:4px 12px">管理者にもどる</button></span></div>' : '') + '<div class="hero"><div class="brand">HAMADAYAMA</div><h1><button class="hav" id="hav" aria-label="アイコンを変える">' + av(me.icon, '', me.photo) + '</button>こんにちは、' + esc(me.profile.lineName) + 'さん</h1><div class="sub"><span class="chip role">' + esc(me.role) + '</span></div>' + heroNotes(me) + '</div><div class="pad sheet flat">' + (function () {
       var one = function (k) { if (k === 'back') return '<button type="button" class="qk qkb" data-k="back">' + DK_BACK_ + '<span>前回画面</span></button>'; var q = me.menu.filter(function (m) { return m.key === k; })[0]; var xt = XT_[k]; if (xt) return (xt.admin && !me.menu.some(function (m) { return m.key === 'a_admin'; })) ? '' : '<button type="button" class="qk" data-k="' + k + '"' + tpStyle_(k) + '>' + svg(xt.ic) + '<span>' + esc(xt.lb) + '</span></button>'; return q && LABEL[k] ? '<button type="button" class="qk' + (QK_COL_[k] || '') + ((k === 'o_chat' || k === 'a_notify') ? kcGlow(q) : '') + '" data-k="' + k + '"' + tpStyle_(k) + '>' + (tbOf(k) ? '<b class="bdg' + bdgCls(k) + '">' + tbOf(k) + '</b>' : '') + svg(k) + '<span>' + esc(LABEL[k]) + '</span></button>' : ''; };
       var all3 = ['o_chat', 'o_mama', 'o_join'], mk = S.demo ? [] : mustKeys_(), mu = mk, fr = tpQuick.filter(function (k) { return mu.indexOf(k) < 0; });   // 1行目=必須の3つ(横1列・小さめ) / 2行目=そのほか(自由ブックマーク)
       return (mu.length ? '<div class="qkrow qkmust' + (isAdmin() ? ' qktag' : '') + '" aria-label="必須ボタン">' + mu.map(one).join('') + '</div>' : '') + '<div class="bkr"><button type="button" id="bkt" class="bkt" aria-expanded="' + !bkOff + '">★ ブックマーク' + (bkOff ? '▸' : '▾') + '</button><button type="button" id="calt" class="bkt" aria-expanded="' + WKC.open + '">📅 カレンダー' + (WKC.open ? '▾' : '▸') + '</button><button type="button" id="tsetbtn" class="bkt" aria-label="ボタンの設定">⚙設定</button></div>' + (bkOff ? '' : '<div class="qkrow" aria-label="自由ブックマーク">' + fr.map(one).join('') + (fr.length < 4 ? '<button type="button" class="qk" id="bkp" aria-label="ブックマークするボタンを選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>えらぶ</span></button>' : '') + '</div>' + (S.bkPick ? bkPicker_(me, mu) : ''));
@@ -2048,6 +2048,7 @@ function homeView() {
   var tsb = $('#tsetbtn'); if (tsb) tsb.onclick = function () { go('tset'); };
   $('#hav').onclick = function () { go('icon'); };
   var de = $('#demoend'); if (de) de.onclick = demoEnd_;
+  var dpk = $('#demopk'); if (dpk) dpk.onclick = function () { vaPick_(); };
   var dsw = $('#demosw'); if (dsw) dsw.onclick = function () { demoStart_(S.demoRole === 'officer' ? 'general' : 'officer'); };
   memoDraw_();
   memoShow_(!!S.memoOpen);   // 役員のメモ帳: 浮かぶアイコンの📝を押すと開き、✕で閉じる
@@ -2169,7 +2170,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-255</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-256</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -10694,6 +10695,40 @@ function demoApi_(action, x) {
   if (action === 'mail_delete') { DEMO_M_ = L.filter(function (y) { return y.id !== x.id; }); return ok({}); }
   return null;
 }
+/* 管理者専用: デモ画面の「人を選ぶ」。選んだ人の画面を、見るだけで確認する(通行証は30分) */
+var VP_ = { q: '', role: '', job: '', t: 0 };
+function vaPick_() {
+  var h = '<div class="card"><p style="margin:0 0 8px;font-size:16px;line-height:1.6">見たい方を選んでください。見るだけで、送信や変更はできません。見た記録が残ります。</p><input type="search" id="vpq" class="inp" placeholder="会員名・会員番号で探す" value="' + esc(VP_.q) + '" style="width:100%;margin:0 0 8px"><div style="display:flex;gap:8px"><select id="vpr" class="inp" style="flex:1"></select><select id="vpj" class="inp" style="flex:1"></select></div></div><div id="vpl"></div>';
+  sub('人を選んで見る', h, 'home');
+  var draw = function () {
+    api('a_viewas_list', { q: VP_.q, role: VP_.role, job: VP_.job }).then(function (d) {
+      var r = $('#vpr'), j = $('#vpj'); if (r && !r.options.length) { r.innerHTML = '<option value="">ステータス(すべて)</option>' + d.roles.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); r.value = VP_.role; j.innerHTML = '<option value="">役職(すべて)</option>' + d.jobs.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); j.value = VP_.job; }
+      $('#vpl').innerHTML = '<div class="small" style="margin:6px 4px">' + d.total + '人' + (d.total > d.list.length ? '(上から' + d.list.length + '人)' : '') + '</div>' + d.list.map(function (x) { return '<button type="button" class="card" data-vp="' + esc(x.id) + '" data-vn="' + esc(x.name) + '" style="all:unset;display:block;box-sizing:border-box;width:100%;background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 8px;box-shadow:0 1px 4px rgba(0,0,0,.12)"><b style="font-size:18px">' + esc(x.name) + '</b><div class="small">' + esc([x.no ? '会員番号 ' + x.no : '', x.role, x.job].filter(Boolean).join(' ・ ')) + '</div></button>'; }).join('');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-vp]'), function (b) { b.onclick = function () { b.disabled = true; api('a_viewas_tok', { uid: b.dataset.vp }).then(function (t) { vaEnter_(t); }).catch(function (e) { b.disabled = false; toast(e.message); }); }; });
+    }).catch(function (e) { toast(e.message); });
+  };
+  $('#vpq').oninput = function () { VP_.q = this.value; clearTimeout(VP_.t); VP_.t = setTimeout(draw, 350); };
+  $('#vpr').onchange = function () { VP_.role = this.value; draw(); };
+  $('#vpj').onchange = function () { VP_.job = this.value; draw(); };
+  draw();
+}
+function vaBar_(txt, exit) {
+  var b = document.getElementById('vabar'); if (b) b.remove();
+  b = document.createElement('div'); b.id = 'vabar'; b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:100002;background:#b91c1c;color:#fff;font-size:13px;font-weight:800;padding:3px 8px;display:flex;gap:8px;align-items:center;justify-content:space-between';
+  b.innerHTML = '<span>' + esc(txt) + '</span>' + (exit ? '<button type="button" id="vaex" style="all:unset;cursor:pointer;background:#fff;color:#b91c1c;border-radius:99px;padding:2px 10px;font-weight:900">管理者にもどる</button>' : '');
+  document.body.appendChild(b); document.body.style.paddingTop = '28px';
+  if (exit) document.getElementById('vaex').onclick = exit;
+}
+function vaEnter_(t) {
+  DEMO_M_ = null; DEMO_HP_ = null; S.demo = false; S.demoSave = null; MEM = {};
+  window.__viewTok = t.token;
+  vaBar_(t.name + ' さんの画面(見るだけ・送信や変更はできません)', vaExit_);
+  loadMe(true).then(function () { location.hash === '' || location.hash === '#home' ? route() : go('home'); }).catch(function (e) { toast(e.message); });
+}
+function vaExit_() {
+  window.__viewTok = null; MEM = {}; var b = document.getElementById('vabar'); if (b) b.remove(); document.body.style.paddingTop = '';
+  loadMe(true).then(function () { location.hash === '' || location.hash === '#home' ? route() : go('home'); }).catch(function (e) { toast(e.message); });
+}
 /* 管理者専用「デモ画面」: 一般会員に見える画面で、ホームを開く(見え方の確認用。上の帯の「管理者にもどる」で戻る) */
 function demoStart_(role) {
   S.demoRole = role === 'officer' ? 'officer' : 'general';
@@ -10840,7 +10875,7 @@ var ME_KEY = 'hmt_me_';
 function meSub() { try { var t = window.liff && !window.__previewApi && liff.getDecodedIDToken(); return t && t.sub || ''; } catch (e) { return ''; } }
 function saveMe(me) {
   try {
-    var sub = meSub(); if (!sub || !me || me.state !== 'approved') return;
+    var sub = meSub(); if (!sub || window.__viewTok || !me || me.state !== 'approved') return;
     var c = JSON.parse(JSON.stringify(me)); c.profile = { lineName: me.profile && me.profile.lineName };   // 住所などは保存しない
     localStorage.setItem(ME_KEY + sub, JSON.stringify(c));
   } catch (e) { /* 保存できなくても動く */ }
