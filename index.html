@@ -2195,7 +2195,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-270</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-271</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5641,6 +5641,7 @@ function hpAddr_(m) {
 }
 /* 一般会員の「チャット」画面: 操作質問!と同じ、大きな入力欄 + カードで見せる */
 function memThreadDraw_(m) {
+  var bkTo = (m.kind === '助け合い' || /^【助け合い】/.test(String(m.subject || ''))) ? 'hpbox' : 'mail';   // 助け合いから開いたものは、「戻る」も助け合いの中へ
   var one = m.canReply === false || m.need === '不要' || String(m.subject || '').indexOf('【イベントのお知らせ】') === 0, msgs = [];
   msgs.push({ mine: !!m.mine, name: m.mine ? 'あなた' : '役員', body: m.body, at: m.date });
   (m.replies || []).forEach(function (r) { if (!r.sys) msgs.push({ mine: !!r.mine, name: r.mine ? 'あなた' : '役員', body: r.body, at: r.at }); });
@@ -5648,7 +5649,7 @@ function memThreadDraw_(m) {
   var h = '';
   if (one) {
     var dnR = /完了のご報告/.test(String(m.subject || '')) && bkTo === 'hpbox';
-    h += '<div class="card" style="margin:0 0 10px;position:relative' + (dnR ? ';border:3px solid #1a7f4b;background:#f3faf5' : '') + '">' + (dnR ? '<span style="position:absolute;right:14px;top:12px;width:74px;height:74px;border:3px double #c0392b;border-radius:50%;color:#c0392b;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);opacity:.9;font-family:\'Hiragino Mincho ProN\',\'Yu Mincho\',serif">完了</span>' : '') + '<div style="font-weight:800;font-size:' + (dnR ? 22 : 18) + 'px">' + (dnR ? '完了のご報告' : '役員よりお知らせです') + '</div><div style="font-size:18px;line-height:1.8;margin-top:8px;white-space:pre-wrap;word-break:break-word">' + bodyHtml(dnR ? String(m.body || '').replace(/^完了のご報告\s*\n?/, '') : m.body) + '</div><div class="small" style="margin-top:8px">' + esc(fmtMd(m.date)) + '</div></div><p class="small" style="margin:0 4px 10px">返信不要のメールです(送信のみのため、返信はできません)</p>';
+    h += '<div class="card" style="margin:0 0 10px;position:relative' + (dnR ? ';border:3px solid #1a7f4b;background:#f3faf5' : '') + '">' + (dnR ? '<span style="position:absolute;right:14px;top:12px;width:74px;height:74px;border:3px double #c0392b;border-radius:50%;color:#c0392b;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);opacity:.9;font-family:\'Hiragino Mincho ProN\',\'Yu Mincho\',serif">完了</span>' : '') + '<div style="font-weight:800;font-size:' + (dnR ? 22 : 18) + 'px">' + (dnR ? '完了のご報告' : bkTo === 'hpbox' ? '助け合いからのお知らせ' : '役員よりお知らせです') + '</div><div style="font-size:18px;line-height:1.8;margin-top:8px;white-space:pre-wrap;word-break:break-word">' + bodyHtml(dnR ? String(m.body || '').replace(/^完了のご報告\s*\n?/, '') : m.body) + '</div><div class="small" style="margin-top:8px">' + esc(fmtMd(m.date)) + '</div></div><p class="small" style="margin:0 4px 10px">返信不要のメールです(送信のみのため、返信はできません)</p>';
   } else {
     var lo = null, lm = null; msgs.forEach(function (x) { if (x.mine) lm = x; else lo = x; });
     h += '<div class="card" style="margin:0 0 10px;background:#eef5ff"><div style="font-weight:800;font-size:19px;margin-bottom:6px">' + (last.mine ? 'あなたの送信内容(返信をお待ちください)' : '役員より返信です') + '</div>' +
