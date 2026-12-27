@@ -2004,7 +2004,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-238</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-239</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -6585,28 +6585,22 @@ function reportDraw() {
   $('#rsadd').onclick = function () {
     var box = $('#rsform'); if (box.innerHTML) { box.innerHTML = ''; return; }
     grab();
-    var opts = choices.map(function (c, k) { return { v: String(k), t: c.label.replace(/\s*\n\s*/g, ' ') }; }).concat([{ v: 'free', t: 'その他(自分で書く)' }]);
-    var form = function (sel, ps) {
-      var lab = sel === 'free' ? 'その他(自分で書く)' : choices[+sel].label.replace(/\s*\n\s*/g, ' ');
-      box.innerHTML = '<div class="card" style="padding:12px"><div style="font-weight:800;font-size:17px;line-height:1.5;margin:0 0 4px">' + esc(lab) + '</div>' + (ps ? '<div class="muted" style="margin:0 0 6px">' + (ps === 'joint' ? '防災部・防災会の報告' : esc(ps) + 'の報告') + '</div>' : '') +
-        '<textarea id="rstx" class="inp" rows="4" maxlength="1500" placeholder="' + esc(ph) + '" style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6;margin-top:6px"></textarea>' +
-        '<div style="display:flex;gap:8px;margin:10px 0 0"><button type="button" class="btn" id="rsok" style="flex:1;min-height:52px">追加する</button><button type="button" class="sbtn" id="rsno" style="flex:1;min-height:52px">やめる</button></div></div>';
+    var form = function (ps) {   // ps: '' / '防災部' / '防災会' / 'joint'(防災部・防災会)
+      box.innerHTML = '<div class="card" style="padding:12px">' + (ps ? '<div style="font-weight:800;font-size:17px;margin:0 0 6px">' + (ps === 'joint' ? '防災部・防災会' : esc(ps)) + 'の報告</div>' : '') +
+        '<textarea id="rstx" class="inp" rows="4" maxlength="1500" placeholder="' + esc(ph) + '" style="width:100%;box-sizing:border-box;font-size:17px;line-height:1.6"></textarea>' +
+        '<div style="display:flex;gap:8px;margin:10px 0 0"><button type="button" class="btn" id="rsok" style="flex:1;min-height:52px">送信</button><button type="button" class="sbtn" id="rsno" style="flex:1;min-height:52px">やめる</button></div></div>';
+      var ta = $('#rstx'); if (ta) ta.focus();
       $('#rsno').onclick = function () { box.innerHTML = ''; };
       $('#rsok').onclick = function () {
         var tx = $('#rstx').value.trim(), b = this, pside = ps === 'joint' ? '' : (ps || '');
-        if (sel === 'free' && !tx) { toast('内容を書いてください'); return; }
+        if (!tx) { toast('内容を書いてください'); return; }
         b.disabled = true;
-        save().then(function () {
-          if (sel === 'free') return api('o_report_save', { year: d.year, kind: RP.kind, dept: sd, person: '追加', type: rep ? 'text' : '', content: tx, note: '', date: '', count: '', people: '', pside: pside });
-          var c = choices[+sel]; return rep ? api('o_report_fill', { year: d.year, id: c.id, checked: '1', note: tx, pside: pside }) : api('o_report_save', { year: d.year, kind: '計画', dept: sd, person: '追加', type: '', content: c.label, note: tx, date: '', count: '', people: '', pside: pside });
-        }).then(function (r) { refresh(r, '追加しました'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+        save().then(function () { return api('o_report_save', { year: d.year, kind: RP.kind, dept: sd, person: '追加', type: rep ? 'text' : '', content: tx, note: '', date: '', count: '', people: '', pside: pside }); })
+          .then(function (r) { refresh(r, '追加しました'); }).catch(function (e) { b.disabled = false; toast(e.message); });
       };
     };
-    rpAsk_('事業内容は?', opts, function (sel) {
-      var pool = sd === '防災部' ? (d.pool || []) : [];
-      if (!pool.length) return form(sel, '');
-      rpAsk_('どちらの報告ですか?', pool.map(function (x) { return { v: x, t: x + 'の報告' }; }).concat([{ v: 'joint', t: '防災部・防災会の報告' }]), function (ps) { form(sel, ps); });
-    });
+    if (sd === '防災部' && (d.pool || []).length) rpAsk_('内容は、下記部のどれですか?', [{ v: 'joint', t: '防災部・防災会' }, { v: '防災部', t: '防災部' }, { v: '防災会', t: '防災会' }], form);
+    else form('');
   };
   $('#rssend').onclick = function () {
     grab(); var miss = entries.filter(function (i) { return !isFree(i) && !(RP.draft[i.id] && RP.draft[i.id].did); }).length;
