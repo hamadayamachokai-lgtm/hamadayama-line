@@ -2171,7 +2171,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-259</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-260</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -10853,14 +10853,7 @@ window.addEventListener('hashchange', route);
 function boot() {
   var p;
   try { var kp = JSON.parse(sessionStorage.getItem('hmt_keep') || 'null'); if (kp) { sessionStorage.removeItem('hmt_keep'); if (kp.t) window.__keepTab = kp.t; if (kp.h && !location.hash) { try { history.replaceState(null, '', location.pathname + location.search + kp.h); } catch (e2) { location.hash = kp.h; } } } } catch (e) { /* そのまま起動 */ }
-  if (/[?&]view=1/.test(location.search)) {   // 管理システムの2分割画面から開かれたとき(見るだけ)。通行証は、管理システムから届く
-    if (!CFG.API_URL) return fatal(new Error('設定(config.js)が未完了です。'));
-    p = new Promise(function (ok, ng) {
-      var to = setTimeout(function () { ng(new Error('管理システムの「人の画面」から開いてください。')); }, 15000);
-      window.addEventListener('message', function (ev) { var d = ev.data; if (d && d.type === 'hmt-viewas' && d.tok) { clearTimeout(to); window.__viewTok = String(d.tok); var b = document.createElement('div'); b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:100002;background:#b91c1c;color:#fff;font-size:13px;font-weight:800;text-align:center;padding:3px 6px'; b.textContent = '見るだけの画面です(送信や変更はできません)'; document.body.appendChild(b); document.body.style.paddingTop = '24px'; ok(); } });
-      try { parent.postMessage({ type: 'hmt-viewas-ready' }, '*'); } catch (e) { /* 無視 */ }
-    });
-  } else if (CFG.ALLOW_PREVIEW && /[?&]preview=/.test(location.search)) {
+  if (CFG.ALLOW_PREVIEW && /[?&]preview=/.test(location.search)) {
     var s = document.createElement('script'); s.src = 'preview.js';
     p = new Promise(function (ok, ng) { s.onload = ok; s.onerror = function () { ng(new Error('preview.js がありません')); }; document.head.appendChild(s); });
   } else {
