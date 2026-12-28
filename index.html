@@ -219,7 +219,7 @@ html.drawing,html.drawing body{overscroll-behavior:none;-webkit-user-select:none
 .bnav button.soon svg,.bnav button.soon span{opacity:.5}
 .bnav button span{white-space:nowrap}
 .bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#d92d20;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700;border:2px solid #fffdf8;line-height:14px}
-.tile .bdg{top:8px;left:8px}
+.tile .bdg{top:8px;left:8px}.tile[data-k=help] .bdg,.tile[data-k=hpbox] .bdg{left:auto;right:8px}
 .chpick{display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:17px;color:inherit}.chpick[aria-pressed=true]{border-color:#1e3a5f;background:#eef3fb}.chpick:disabled{opacity:.55}
 .bdg.g{background:#2e9e5b}.bdg.y{background:#e8a317;color:#3a2a00}.bdg.r{background:#d92d20}
 .sch{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
@@ -2208,7 +2208,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-280</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-281</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5436,7 +5436,7 @@ function mailView() {
     }
     function render(dd) {
       d = dd; if (MB.dir !== 'in' && MB.dir !== 'out') MB.dir = 'in';   // はじめは「受信BOX」
-      var unN = d.mails.filter(function (m) { return m.unread && !m.watch && !locHid_(m) && (BX || !m.mine); }).length;   // 「未読」ボタンの数と、そろえる(非表示にしたものは数えない)
+      var unN = d.mails.filter(function (m) { return m.unread && !m.watch && !locHid_(m) && (BX || mailInOk_(m)); }).length;   // 「未読」ボタンの数と、そろえる(非表示にしたものは数えない)
       try { if (S.me && S.me.badges && +S.me.badges[BX ? 'hbox' : 'mail'] !== unN) { S.me.badges[BX ? 'hbox' : 'mail'] = unN; } } catch (e) { /* 数をそろえられなくても表示する */ }   // 一覧に出ている未読の数と、ボタンの数字をそろえる(開いても未読がないのに光る、をなくす)
       var top = '<div class="rcw ' + (BX ? 'yl' : MB.dir === 'out' ? 'grn' : 'rd') + '"><div class="rch"><small>' + (BX ? 'マッチング連絡BOX' : 'チャット') + '</small><b>新着(まだ読んでいない) ' + unN + '件</b>' + (BX ? '' : '<button type="button" class="rcwr" id="mnew">新しいメールを書く</button>') + '</div></div>' +
         '<div class="mxtabs"><button type="button" class="mxtb' + (MB.dir === 'in' ? ' on' : '') + '" data-dir="in" aria-pressed="' + (MB.dir === 'in') + '">届いたメール</button><button type="button" class="mxtb' + (MB.dir === 'out' ? ' on' : '') + '" data-dir="out" aria-pressed="' + (MB.dir === 'out') + '">送ったメール</button></div>';
@@ -9421,8 +9421,11 @@ function boardDetailView(id) {
 
 /* ---------- 助け合い(災害時)。Threadsのような、1本のながれ ---------- */
 /** この端末で「削除・非表示」にした連絡の未読は、新着の数に入れない(一覧の数とそろえる) */
-function badgeLocFix_(b) { try { var d = MEM.mail_list; if (!b || !d || !d.mails) return b; var n = d.mails.filter(function (m) { return m.unread && !m.watch && !m.mine && locHid_(m); }).length; var raw = b.mailRaw != null ? +b.mailRaw : (+b.mail || 0); if (n || b.mailRaw != null) { b.mailRaw = raw; b.mail = Math.max(0, raw - n); } } catch (e) { /* 数えられなくてもよい */ } return b; }
-function refreshBadges() { return api('badges').then(function (b) { if (!S.me) return; b = badgeLocFix_(b); S.me.badges = b; saveMe(S.me); renderNav((location.hash || '').replace('#', '').split('/')[0]); ntcRefresh_(); }).catch(function () {}); }
+/** 「受信BOX」に出ている未読の数(ホームの数と、一覧の数を、いつも同じにする) */
+function mailInOk_(m) { return !m.mine || (!isOfficer() && m.prevMine === false); }
+var MLFIX_ = 0;
+function badgeLocFix_(b) { try { var d = MEM.mail_list; if (!b || !d || !d.mails) return b; if (b.mailRaw == null) b.mailRaw = +b.mail || 0; b.mail = d.mails.filter(function (m) { return m.unread && !m.watch && mailInOk_(m) && !locHid_(m); }).length; } catch (e) { /* 数えられなくてもよい */ } return b; }
+function refreshBadges() { return api('badges').then(function (b) { if (!S.me) return; var rawN = +b.mail || 0; b = badgeLocFix_(b); if (MEM.mail_list && rawN !== b.mail && Date.now() - MLFIX_ > 60000) { MLFIX_ = Date.now(); apiCore_('mail_list').then(function (d) { MEM.mail_list = d; if (S.me && S.me.badges) { badgeLocFix_(S.me.badges); renderNav(curHash()); } }).catch(function () {}); } S.me.badges = b; saveMe(S.me); renderNav((location.hash || '').replace('#', '').split('/')[0]); ntcRefresh_(); }).catch(function () {}); }
 /* ---------- サポーター募集(役員のお手伝いを、会員から募る。壁にピン留め) ---------- */
 var SUP = { d: null, adm: false, det: null, form: null, bc: null, ap: null };
 function supHash() { return (location.hash || '').replace('#', '').split('/')[0]; }
