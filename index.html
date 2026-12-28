@@ -940,6 +940,8 @@ body.hxs #hnav .pl,body.hxs #hnav .pe{display:none}
 .hrw .hck{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid #c5cedd;box-sizing:border-box}.hrw.now .hck{border-color:#d9363e;background:#fff0f0}.hrw.ok .hck{background:#34a574;border-color:#34a574}
 .hrw .hrt{flex:1;min-width:0;font-size:17px;font-weight:800;line-height:1.5;color:#1c2b3f}.hrw.wt .hrt{color:#6b7280;font-weight:700}
 .hrw .hrb{all:unset;box-sizing:border-box;cursor:pointer;flex:none;background:#fdeceb;color:#b71c1c;border:2px solid #f3b4b0;font-weight:800;font-size:15px;border-radius:99px;padding:7px 14px}
+.rcw.sm .rch{padding:10px 18px}.rcw.sm .rch b{font-size:22px!important}.rcw.sm .rch small{font-size:12px}.rcw.sm .rcsub{margin-top:2px;font-size:13px}.rcw.sm .rch:after{display:none}
+.hrk{background:#d9363e;color:#fff;font-weight:900;font-size:13px;border-radius:99px;padding:3px 11px}.hrk.u{background:#b71c1c}
 .hgg{position:relative;margin:14px 16px 6px;padding-top:26px}.hgg .tr{position:relative;height:8px;border-radius:99px;background:#e3e8f0}.hgg .fl{position:absolute;left:0;top:0;height:8px;border-radius:99px;background:linear-gradient(90deg,#34a574,#2f6fd6)}
 .hgg .dt{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid #c5cedd;box-sizing:border-box}.hgg .dt.on{border-color:#2f6fd6;background:#2f6fd6}.hgg .dt.now{width:26px;height:26px;margin-left:-13px;top:-9px;background:#d9363e;border-color:#fff;box-shadow:0 0 0 4px rgba(217,54,62,.28);animation:hgp 1.4s ease-in-out infinite}
 @keyframes hgp{0%,100%{box-shadow:0 0 0 3px rgba(217,54,62,.35)}50%{box-shadow:0 0 0 9px rgba(217,54,62,0)}}
@@ -2223,7 +2225,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-284</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-285</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9626,8 +9628,35 @@ function hpGauge_(n) {
   var pc = function (i) { return (i * 100 / 4) + '%'; };
   return '<div class="hgg" role="img" aria-label="いまの進み具合: ' + HP_STG_[n - 1] + '"><span class="im" style="left:' + pc(n - 1) + (n === 1 ? ';transform:translateX(-14px)' : n === 5 ? ';transform:translateX(calc(-100% + 14px))' : '') + '">イマココ</span><div class="tr"><div class="fl" style="width:' + pc(n - 1) + '"></div>' + HP_STG_.map(function (t, i) { return '<i class="dt' + (i < n - 1 ? ' on' : i === n - 1 ? ' now' : '') + '" style="left:' + pc(i) + '"></i>'; }).join('') + '</div><div class="lb">' + HP_STG_.map(function (t, i) { return '<span' + (i === n - 1 ? ' class="on"' : '') + '>' + t + '</span>'; }).join('') + '</div></div>';
 }
+var HP_MAX_ = 5;
+/** 「行けます」は同時に5件まで。いっぱいなら案内を出して false */
+function hpLimitOk_() {
+  if (S.demo) return true;
+  var n = ((HP.d && HP.d.items) || []).filter(function (x) { return x.raised && !x.mine && x.myStatus !== '完了' && (x.status === '公開' || x.status === '成立'); }).length;
+  if (n < HP_MAX_) return true;
+  var el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = '<div class="box"><h3>まず、タスクを完了にしてください</h3><p style="font-size:18px;line-height:1.7;margin:8px 0 14px">「行けます」は、同時に' + HP_MAX_ + '件までです。<br>いま受けているタスクを、先に完了にしてください。</p><button type="button" class="btn" id="lm-go">進行状況の確認を開く</button><button type="button" class="btn ghost" id="lm-x" style="margin-top:8px">とじる</button></div>';
+  document.body.appendChild(el);
+  var cl = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+  el.querySelector('#lm-x').onclick = cl; el.onclick = function (e) { if (e.target === el) cl(); };
+  el.querySelector('#lm-go').onclick = function () { cl(); HP.scr = 'my'; HP.ask = null; HP.det = null; window.scrollTo(0, 0); drawHelp(); };
+  return false;
+}
+/** やることがあるか / 急ぎ順→募集日の古い順 */
+function hpIsAct_(x, own) { var rs = x.raisers || []; return own ? rs.length > 0 : x.myStatus !== '候補'; }
+function hpPrioCmp_(a, b) { return (b.x.urgent ? 1 : 0) - (a.x.urgent ? 1 : 0) || String(a.x.date || '').localeCompare(String(b.x.date || '')); }
+/** 青いカード: 「まず、この案件をやってください」 */
+function hpFirstDlg_(c) {
+  var el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  var um = /(\d+)-(\d+)-(\d+)/.exec(String(c.x.date || ''));
+  el.innerHTML = '<div class="box"><h3>まず、この案件をやってください</h3><div style="background:#fff0f0;border:2px solid #d9363e;border-radius:14px;padding:12px 14px;margin:8px 0 14px">' + (c.x.urgent ? '<span class="hrk u">急募</span> ' : '<span class="hrk">優先1</span> ') + '<b style="font-size:20px;line-height:1.5">' + esc(String(c.x.title || c.x.body || '').slice(0, 30)) + '</b>' + (um ? '<div class="small" style="margin-top:4px">募集日 ' + Number(um[2]) + '月' + Number(um[3]) + '日</div>' : '') + '</div><p class="small" style="margin:0 0 12px">急ぎの案件が先、そのあとは募集日の古い順です。</p><button type="button" class="btn" id="fd-go">この案件を見る</button><button type="button" class="btn ghost" id="fd-x" style="margin-top:8px">とじる</button></div>';
+  document.body.appendChild(el);
+  var cl = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+  el.querySelector('#fd-x').onclick = cl; el.onclick = function (e) { if (e.target === el) cl(); };
+  el.querySelector('#fd-go').onclick = function () { cl(); var t = document.getElementById('tk1'); if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); t.style.transition = 'box-shadow .3s'; t.style.boxShadow = '0 0 0 4px #d9363e'; setTimeout(function () { t.style.boxShadow = ''; }, 1800); };
+}
 /** 進行状況の確認: 1件ぶんのカード(いま自分がすること・いつまで・どこへ、を行ごとに出す) */
-function hpCaseCard_(x, own, first) {
+function hpCaseCard_(x, own, rank) {
   var ttl = esc(String(x.title || x.body || '').slice(0, 30)), rs = x.raisers || [], cn = rs.filter(function (r) { return r.st === '候補'; }).length, an = rs.length - cn, id = esc(x.id), um = /(\d+)-(\d+)-(\d+)/.exec(String(x.listUntil || '')), until = um ? Number(um[2]) + '月' + Number(um[3]) + '日まで' : '';
   var row = function (st, t, lb, attr) { return '<div class="hrw ' + st + '"><span class="hck"></span><span class="hrt">' + t + '</span>' + (lb ? '<button type="button" class="hrb" ' + attr + '>' + lb + ' ›</button>' : '') + '</div>'; };
   var rows = '', act = false, cnt;
@@ -9641,7 +9670,7 @@ function hpCaseCard_(x, own, first) {
     if (x.myStatus === '候補') rows += row('wt', '募集した方の返事を、お待ちください', '', '');
     else { act = true; rows += row('now', '募集者の指定先に向かってください', '場所の情報', 'data-hp="mail|' + id + '"') + (x.myStatus !== '対応中' ? row('now', '着いたら、対応中にしてください', '対応中', 'data-hp="tprog|' + id + '"') : row('ok', '対応中にしました', '', '')) + row('now', '完了したら、チェックしてください', '完了', 'data-hp="tdone|' + id + '"'); }
   }
-  return '<div' + (first && act ? ' id="tk1"' : '') + ' class="hcs' + (act ? ' act' : '') + '"><div class="hct"><b>' + ttl + '</b><span class="hcn">' + cnt + '</span>' + (until ? '<span class="hdl">期限 ' + until + '</span>' : '') + (x.chatId ? '<button type="button" class="hcc" data-hp="mail|' + id + '">連絡を取り合う ›</button>' : '') + '</div>' + hpGauge_(hpStage_(x, own)) + (rows ? '<div class="hyt">やること</div>' + rows : '') + '</div>';
+  return '<div' + (rank === 1 ? ' id="tk1"' : '') + ' class="hcs' + (act ? ' act' : '') + '"><div class="hct">' + (rank ? '<span class="' + (x.urgent ? 'hrk u' : 'hrk') + '">' + (x.urgent ? '急募 ' : '') + '優先' + rank + '</span>' : '') + '<b>' + ttl + '</b><span class="hcn">' + cnt + '</span>' + (until ? '<span class="hdl">期限 ' + until + '</span>' : '') + (x.chatId ? '<button type="button" class="hcc" data-hp="mail|' + id + '">連絡を取り合う ›</button>' : '') + '</div>' + hpGauge_(hpStage_(x, own)) + (rows ? '<div class="hyt">やること</div>' + rows : '') + '</div>';
 }
 function hpRf0() { return { step: 1, name: '', scale: '1人', need: '', age: '', sex: '', place: '', lat: null, lng: null, note: '' }; }
 function helpView() {
@@ -9831,7 +9860,7 @@ function drawHelp() {
         else todo.push({ g: hpGauge_(hpStage_(x, false)), t: 'お手伝いに行ってください', c: '「' + ttlOf(x) + '」を、引き受けています。<b>終わったら「完了」を押してください。</b>', b: (x.chatId ? bigB('data-hp="mail|' + esc(x.id) + '"', 'マッチング連絡を開く', 'background:#2f6fd0;color:#fff;') : '') + (x.myStatus !== '対応中' ? bigB('data-hp="tprog|' + esc(x.id) + '"', '対応中にする', 'background:#e3efff;color:#1f4fb0;border:2px solid #a9c8f5;') : '') + bigB('data-hp="tdone|' + esc(x.id) + '"', '完了にする', 'background:#fdeceb;color:#b71c1c;border:2px solid #f3b4b0;') });
       }
     });
-    var todoH = '<div class="rcw bl' + (todo.length ? ' tkg' : '') + '" style="border-radius:24px' + (todo.length ? ';cursor:pointer' : '') + '"' + (todo.length ? ' data-tkjump="1" role="button" tabindex="0"' : '') + '><div class="rch"><small>いま、あなたがすること</small><b style="font-size:28px">やること ' + todo.length + '件</b>' + (todo.length ? '' : '<div class="rcsub">いま、あなたがやることは ありません</div>') + '</div></div>';
+    var todoH = '<div class="rcw sm bl' + (todo.length ? ' tkg' : '') + '" style="border-radius:20px' + (todo.length ? ';cursor:pointer' : '') + '"' + (todo.length ? ' data-tkjump="1" role="button" tabindex="0"' : '') + '><div class="rch"><small>いま、あなたがすること</small><b>やること ' + todo.length + '件</b>' + (todo.length ? '<div class="rcsub">押すと、まずやる案件が出ます</div>' : '<div class="rcsub">いま、あなたがやることは ありません</div>') + '</div></div>';
     var stO = function (x) { var nc = (x.raisers || []).filter(function (r) { return r.st === '候補'; }).length, ac = (x.raisers || []).filter(function (r) { return r.st !== '候補'; }).length; return x.status === '完了' ? '完了' : x.status === 'キャンセル' ? 'キャンセル' : ac ? 'マッチング済み' : nc ? '手を挙げた方 ' + nc + '人(お願いする方を選んでください)' : '募集中'; };
     var stT = function (x) { return x.myStatus === '候補' ? 'お返事待ち' : x.myStatus === '対応中' ? '対応中' : x.myStatus === '完了' ? '完了' : '引き受け中'; };
     var mc = function (x, st, own) {
@@ -9863,8 +9892,11 @@ function drawHelp() {
       var hO = myO.filter(function (x) { return x.status === '完了' || x.status === 'キャンセル'; }).map(function (x) { var c = nc(x, true, true); return x.status === 'キャンセル' ? c.replace('✔ 完了(おわりました)', 'とりやめ') : c; }).join(''), hT = myT.filter(function (x) { return x.myStatus === '完了'; }).map(function (x) { return nc(x, false, true); }).join('');
       h = demo + hpTabs('hist', act) + '<div class="rcw gy"><div class="rch"><small>終わったもの</small><b style="font-size:28px">終了履歴</b></div></div>' + secH('あなたが出した募集') + (hO || '<div class="card"><p class="muted" style="margin:0">まだありません</p></div>') + secH('あなたが行った案件') + (hT || '<div class="card"><p class="muted" style="margin:0">まだありません</p></div>');
     } else
-    var actO = myO.filter(function (x) { return x.status === '公開' || x.status === '成立'; }), actT = myT.filter(function (x) { return x.myStatus !== '完了'; }), fst = true;
-    var cardsH = actT.map(function (x) { var c = hpCaseCard_(x, false, fst); if (/id="tk1"/.test(c)) fst = false; return c; }).concat(actO.map(function (x) { var c = hpCaseCard_(x, true, fst); if (/id="tk1"/.test(c)) fst = false; return c; })).join('');
+    var actO = myO.filter(function (x) { return x.status === '公開' || x.status === '成立'; }), actT = myT.filter(function (x) { return x.myStatus !== '完了'; });
+    var allC = actT.map(function (x) { return { x: x, own: false, a: hpIsAct_(x, false) }; }).concat(actO.map(function (x) { return { x: x, own: true, a: hpIsAct_(x, true) }; }));
+    var aC = allC.filter(function (c) { return c.a; }).sort(hpPrioCmp_), wC = allC.filter(function (c) { return !c.a; }).sort(hpPrioCmp_);
+    HP.first = aC[0] || null;
+    var cardsH = aC.map(function (c, i) { return hpCaseCard_(c.x, c.own, i + 1); }).concat(wC.map(function (c) { return hpCaseCard_(c.x, c.own, 0); })).join('');
     h = demo + hpTabs('my', act) + todoH + '<div class="rcw rd" style="margin-top:18px"><div class="rch"><small>あなたの案件</small><b style="font-size:28px">進行状況の確認 ' + (actO.length + actT.length) + '件</b></div></div>' + (cardsH || '<div class="card"><p class="muted" style="margin:0">いま進行中の案件は、ありません</p></div>');
   } else if (sc === 'start') {
     h = demo + alertH + hpTabs('start', act) +
@@ -9930,7 +9962,7 @@ function drawHelp() {
   var edNo = $('#ped-no'); if (edNo) edNo.onclick = function () { HP.ed = null; drawHelp(); };
   var edOk = $('#ped-ok'); if (edOk) edOk.onclick = function () { var t = ($('#ped-text').value || '').trim(); if (!t) return toast('内容を入れてください'); edOk.disabled = true; api('help_edit', { id: HP.ed.id, body: t }).then(function () { HP.ed = null; toast('直しました'); helpReload(); }).catch(function (e) { edOk.disabled = false; toast(e.message); }); };
   q('[data-hback]', function (b) { b.onclick = function () { go2(HPBACK[HP.scr] || 'home'); }; });
-  q('[data-tkjump]', function (b) { b.onclick = function () { var c = document.getElementById('tk1'); if (!c) return; c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.style.transition = 'box-shadow .3s'; c.style.boxShadow = '0 0 0 4px #d9363e'; setTimeout(function () { c.style.boxShadow = '0 1px 4px rgba(0,0,0,.1)'; }, 1600); }; });
+  q('[data-tkjump]', function (b) { b.onclick = function () { if (HP.first) hpFirstDlg_(HP.first); }; });
   q('[data-htop]', function (b) { b.onclick = function () { var t = b.dataset.htop; if (t === 'need') { HP.rf = hpRf0(); go2('recruit'); } else if (t === 'go') { HP.mode = 'go'; go2('home'); } else if (t === 'avail') go2('avail'); else if (t === 'info') go2('info'); else if (t === 'posted') { HP.ed = null; go2('posted'); } else go2(t === 'hist' ? 'hist' : 'my'); }; });
   q('[data-hmail]', function (b) { b.onclick = function () { go('mail/' + b.dataset.hmail); }; });
   q('[data-htab]', function (b) { b.onclick = function () { var t = b.dataset.htab; if (t === 'chat') { go('hpbox'); } else go2(t === 'home' ? 'start' : t); }; });
@@ -9995,11 +10027,11 @@ function drawHelp() {
   q('[data-hno]', function (b) { b.onclick = function () { cf('お断りします。よろしいですか?', function () { api('help_decline', { id: b.dataset.hno }).then(function () { toast('お断りしました'); helpReload(); }).catch(function (e) { toast(e.message); }); }); }; });
   q('[data-hgo2]', function (b) { b.onclick = function (e) {
     e.stopPropagation(); var id = b.dataset.hgo2;
-    if (b.dataset.gk === '2') { HP.ap = { id: id, step: 1, name: '', nm: '', sex: '', age: '' }; HP.det = null; drawHelp(); return; }
+    if (b.dataset.gk === '2') { if (!hpLimitOk_()) return; HP.ap = { id: id, step: 1, name: '', nm: '', sex: '', age: '' }; HP.det = null; drawHelp(); return; }
     if (b.dataset.busy) return; b.dataset.busy = '1'; b.style.opacity = '.6';
     api('help_raise', { id: id }).then(function (r) { hpMatched(r); }).catch(function (er) { b.dataset.busy = ''; b.style.opacity = ''; toast(er.message); helpReload(); });
   }; });
-  q('[data-hyes2]', function (b) { b.onclick = function () { HP.ap = { id: b.dataset.hyes2, step: 1, name: '', nm: '', sex: '', age: '' }; HP.det = null; drawHelp(); }; });
+  q('[data-hyes2]', function (b) { b.onclick = function () { if (!hpLimitOk_()) return; HP.ap = { id: b.dataset.hyes2, step: 1, name: '', nm: '', sex: '', age: '' }; HP.det = null; drawHelp(); }; });
   q('[data-hcho]', function (b) { b.onclick = function () {
     var p = b.dataset.hcho.split('|'), x = HP.d.items.filter(function (i) { return i.id === p[0]; })[0], r = x && (x.raisers || []).filter(function (z) { return z.id === p[1]; })[0]; if (!r) return;
     var dx = b.closest('.dlgx'); if (dx && dx.parentNode) dx.parentNode.removeChild(dx);   // 大きな確認画面は、自動で閉じる
@@ -10149,7 +10181,8 @@ function bindHelpButtons() {
       var x = b.dataset.hp.split('|'), id = x[1], op = x[0];
       var run = function (action, extra, ok) { b.disabled = true; return api(action, Object.assign({ id: id }, extra)).then(function (r) { if (ok) toast(ok); after(); return r; }).catch(function (e) { b.disabled = false; toast(e.message); if (e.code === 'full' || e.code === 'not_found') after(); }); };
       var itx = HP.d && HP.d.items.filter(function (i) { return i.id === id; })[0];
-      if (op === 'raise' && itx && itx.kind === 'お願い' && !itx.directed) { HP.ap = { id: id, step: 1, name: '', nm: '', sex: '', age: '' }; drawHelp(); }
+      if (op === 'raise' && !hpLimitOk_()) { /* 5件いっぱい: 案内を出した */ }
+      else if (op === 'raise' && itx && itx.kind === 'お願い' && !itx.directed) { HP.ap = { id: id, step: 1, name: '', nm: '', sex: '', age: '' }; drawHelp(); }
       else if (op === 'raise') { b.disabled = true; api('help_raise', { id: id }).then(function (r) { hpMatched(r); }).catch(function (e) { b.disabled = false; nt(e.message, after); }); }
       else if (op === 'tprog') { b.disabled = true; api('help_task', { id: id, status: '対応中' }).then(function () { toast('対応中にしました'); after(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }
       else if (op === 'tdone') { cf('完了にします。この依頼は「あなたへのタスク」から消えます。よろしいですか?', function () { HP.det = null; b.disabled = true; api('help_task', { id: id, status: '完了' }).then(function () { toast('完了しました。ありがとうございました'); after(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); }
