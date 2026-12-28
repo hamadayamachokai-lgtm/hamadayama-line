@@ -2233,7 +2233,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-290</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-291</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5275,7 +5275,7 @@ function mailView() {
         var no = m.hpNo ? 'No.' + ('0000' + m.hpNo).slice(-4) + ' ' : '', sj = mailSubj(m.subject) || '', ttl = sj.replace(/^No\.\d+\s*/, '').replace(/^【助け合い】\s*/, ''), pv = String(m.prev || '').replace(/^【状況】/, '').replace(/\s+/g, ' ').trim();
         var bt = function (a, t) { return '<button type="button" class="hxb2" ' + a + '="' + esc(m.id) + '">' + t + '</button>'; };
         var imp = (m.grp || [m]).some(function (y) { return impGet_().indexOf(y.id) >= 0; });
-        var ex = staff ? bt('data-fw', '転送') + '<button type="button" class="hxb2" data-mo="' + esc(m.id) + '">そのほかの操作</button>' : (m.mine && m.canDelete ? bt('data-un', '送信取消') : '');
+        var ex = '';   // マッチング連絡BOXには、転送・そのほかの操作は出さない
         return mxCard_({ id: m.id, cid: m.id, recv: !m.mine, unread: m.unread, bg: imp ? 'background:#fde8e8;' : '', ico: demo ? '訓' : '助', name: esc(nm), time: mxTime_(m.date), tag: drillTag_(m), subjT: (no + ttl).trim() || '助け合いの連絡', prev: pv.slice(0, 60), extra: ex, imp: impGet_().indexOf(m.id) >= 0 });
       }
       function cardHtml(m) {
@@ -9702,6 +9702,30 @@ function hpFirstDlg_(c) {
   el.querySelector('#fd-x').onclick = cl; el.onclick = function (e) { if (e.target === el) cl(); };
   el.querySelector('#fd-go').onclick = function () { cl(); var t = document.getElementById('tk1'); if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); t.style.transition = 'box-shadow .3s'; t.style.boxShadow = '0 0 0 4px #d9363e'; setTimeout(function () { t.style.boxShadow = ''; }, 1800); };
 }
+/** 「場所の情報」: 募集者から届いた場所(チャットの中の連絡)をカードで出す */
+function hpPlaceCard_(x) {
+  if (!x || !x.chatId) return toast('場所の連絡は、まだ届いていません');
+  var go2 = function () { var d = document.getElementById('hppl'); if (d) d.remove(); go('mail/' + x.chatId); };
+  var draw = function (m) {
+    var nm = '', pl = '', url = '', lat = '';
+    (m.replies || []).forEach(function (r) {
+      var b = String(r.body || ''), q = /^【呼び名】(.+)$/.exec(b); if (q && r.side === 'req') nm = q[1].trim();
+      var z = /■ (?:私の住所\(伺っていただく場所\)|対象の場所):\n([\s\S]*?)(?:\n■|\n詳しいことは|$)/.exec(b);
+      if (z) { var ls = z[1].split('\n'); ls.forEach(function (l) { var u = /^現在地:\s*(\S+)/.exec(l); if (u) url = u[1]; else if (l.trim()) pl = pl ? pl + ' ' + l.trim() : l.trim(); }); }
+    });
+    var dest = url ? (/q=([-\d.]+,[-\d.]+)/.exec(url) || [])[1] : '';
+    var dir = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest || pl), see = dest || pl ? (url || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pl)) : '';
+    var el = document.createElement('div'); el.id = 'hppl'; el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="box"><h3>場所の情報</h3>' + (pl || url ? '<div style="background:#f3faf5;border:2px solid #1a7f4b;border-radius:14px;padding:12px 14px;margin:8px 0 12px"><div style="font-size:20px;font-weight:800;line-height:1.5">' + esc((nm || x.by || '募集者') + ' 様') + '</div><div class="small" style="margin-top:8px">向かう住所</div><div style="font-size:19px;line-height:1.6;font-weight:700;word-break:break-all">' + esc(pl || '(地図の位置)') + '</div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="pl-dir" style="flex:1;min-height:52px;font-size:17px">ここから向かう(MAP)</button><button type="button" class="btn" id="pl-map" style="flex:1;min-height:52px;font-size:17px;background:#e8edf2;color:#33414f">地図を見る</button></div></div>' : '<p style="font-size:18px;line-height:1.7;margin:10px 0">場所の連絡は、まだ届いていません。連絡をとって、場所を聞いてください。</p>') + '<p class="small" style="margin:0 0 12px;color:#b45309;font-weight:700">※住宅火災や落下物にはくれぐれもお気をつけください</p><button type="button" class="btn" id="pl-chat" style="min-height:56px;font-size:20px">連絡をとる ›</button><button type="button" id="pl-x" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:10px;padding:14px 10px;border-radius:14px;font-size:18px;font-weight:800;background:#e8edf2;color:#33414f">閉じる</button></div>';
+    var old = document.getElementById('hppl'); if (old) old.remove(); document.body.appendChild(el);
+    var cl = function () { el.remove(); }; el.querySelector('#pl-x').onclick = cl; el.onclick = function (e) { if (e.target === el) cl(); };
+    el.querySelector('#pl-chat').onclick = go2;
+    var d1 = el.querySelector('#pl-dir'); if (d1) d1.onclick = function () { openExternal(dir); };
+    var d2 = el.querySelector('#pl-map'); if (d2) d2.onclick = function () { openExternal(see); };
+  };
+  if (MAILD[x.chatId]) draw(MAILD[x.chatId]);
+  api('mail_get', { id: x.chatId }).then(function (m) { MAILD[x.chatId] = m; draw(m); }).catch(function (e) { if (!MAILD[x.chatId]) toast(e.message); });
+}
 /** 進行状況の確認: 1件ぶんのカード(いま自分がすること・いつまで・どこへ、を行ごとに出す) */
 function hpCaseCard_(x, own, rank) {
   var ttl = esc(String(x.title || x.body || '').slice(0, 30)), rs = x.raisers || [], cn = rs.filter(function (r) { return r.st === '候補'; }).length, an = rs.length - cn, id = esc(x.id), um = /(\d+)-(\d+)-(\d+)/.exec(String(x.listUntil || '')), until = um ? Number(um[2]) + '月' + Number(um[3]) + '日まで' : '';
@@ -9715,7 +9739,7 @@ function hpCaseCard_(x, own, rank) {
   } else {
     cnt = 'あなたが対応';
     if (x.myStatus === '候補') rows += row('wt', '募集した方の返事を、お待ちください', '', '');
-    else { act = true; rows += row('now', '募集者の指定先に向かってください', '場所の情報', 'data-hp="mail|' + id + '"') + (x.myStatus !== '対応中' ? row('now', '着いたら、対応中にしてください', '対応中', 'data-hp="tprog|' + id + '"') : row('ok', '対応中にしました', '', '')) + row('now', '完了したら、チェックしてください', '完了', 'data-hp="tdone|' + id + '"'); }
+    else { act = true; rows += row('ok', '募集者の指定先に向かってください', '場所の情報', 'data-hp="place|' + id + '"') + (x.myStatus !== '対応中' ? row('now', '着いたら、到着を押してください', '到着', 'data-hp="tprog|' + id + '"') : row('ok', '到着しました', '', '')) + row('now', '完了したら、チェックしてください', '完了', 'data-hp="tdone|' + id + '"'); }
   }
   return '<div' + (rank === 1 ? ' id="tk1"' : '') + ' class="hcs' + (act ? ' act' : '') + '"><div class="hct">' + (rank ? '<span class="' + (x.urgent ? 'hrk u' : 'hrk') + '">' + (x.urgent ? '急募 ' : '') + '優先' + rank + '</span>' : '') + '<b>' + ttl + '</b><span class="hcn">' + cnt + '</span>' + (until ? '<span class="hdl">期限 ' + until + '</span>' : '') + (x.chatId ? '<button type="button" class="hcc" data-hp="mail|' + id + '">連絡を取り合う ›</button>' : '') + '</div>' + hpGauge_(hpStage_(x, own)) + (rows ? '<div class="hyt">やること</div>' + rows : '') + '</div>';
 }
@@ -9825,7 +9849,7 @@ function hpDetail(items) {
   } else if (x.raised && x.myStatus === '候補') {
     acts = '<div class="hpm" style="margin-top:12px"><b style="font-size:15px">手を挙げました。お返事をお待ちください</b><p class="small" style="margin:4px 0 0">募集した方が決めると、チャットが届きます(「助け合い」のチャット)。別の方に決まった場合も、チャットでお知らせします。</p></div><div class="inrow" style="margin-top:8px"><button type="button" class="sbtn dg" data-hp="unraise|' + esc(x.id) + '" style="min-height:44px;flex:1">手を挙げるのをやめる</button></div>';
   } else if (x.raised) {
-    acts = '<div style="margin-top:12px"><b style="font-size:13px">ステータス: ' + esc(x.myStatus === '対応中' ? '対応中' : '引き受け中') + '</b></div><div class="inrow" style="margin-top:8px;flex-wrap:wrap">' + (x.myStatus !== '対応中' ? b('tprog', '対応中にする') : '') + b('tdone', '完了にする(消えます)', 'fill') + '</div>' +
+    acts = '<div style="margin-top:12px"><b style="font-size:13px">ステータス: ' + esc(x.myStatus === '対応中' ? '対応中' : '引き受け中') + '</b></div><div class="inrow" style="margin-top:8px;flex-wrap:wrap">' + (x.myStatus !== '対応中' ? b('tprog', '到着しました') : '') + b('tdone', '完了にする(消えます)', 'fill') + '</div>' +
       '<div class="inrow" style="margin-top:8px;flex-wrap:wrap">' + (x.chatId ? b('mail', 'マッチング連絡を開く') : '') + b('unraise', 'やっぱり対応できません', 'dg') + '</div>' +
       '<p class="small" style="margin:10px 0 0">「完了にする」を押すまで、この依頼は「あなたへのタスク」に残ります。' + (open ? '' : '(募集者が募集を終えています)') + ' 「やっぱり対応できません」を押すと、この助け合いから外れます(チャットからも抜けます)。</p>';
   } else {
@@ -10231,11 +10255,12 @@ function bindHelpButtons() {
       if (op === 'raise' && !hpLimitOk_()) { /* 5件いっぱい: 案内を出した */ }
       else if (op === 'raise' && itx && itx.kind === 'お願い' && !itx.directed) { HP.ap = { id: id, step: 1, name: '', nm: '', sex: '', age: '' }; drawHelp(); }
       else if (op === 'raise') { b.disabled = true; api('help_raise', { id: id }).then(function (r) { hpMatched(r); }).catch(function (e) { b.disabled = false; nt(e.message, after); }); }
-      else if (op === 'tprog') { b.disabled = true; api('help_task', { id: id, status: '対応中' }).then(function () { toast('対応中にしました'); after(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }
+      else if (op === 'place') { hpPlaceCard_(itx); }
+      else if (op === 'tprog') { b.disabled = true; api('help_task', { id: id, status: '対応中' }).then(function () { return itx && itx.chatId ? api('mail_reply', { id: itx.chatId, body: '【状況】到着しました', photos: [] }).catch(function () { /* 状況だけ変えた */ }) : 0; }).then(function () { toast('到着にしました'); after(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }
       else if (op === 'tdone') { cf('完了にします。この依頼は「あなたへのタスク」から消えます。よろしいですか?', function () { HP.det = null; b.disabled = true; api('help_task', { id: id, status: '完了' }).then(function () { toast('完了しました。ありがとうございました'); after(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); }
       else if (op === 'unraise') { cf('やめます。マッチング連絡からも外れます。よろしいですか?', function () { HP.det = null; run('help_unraise', {}, 'やめました'); }); }
       else if (op === 'release') { cf(x[3] + 'さんとの助け合いを、やめます。マッチング連絡からも外れます。よろしいですか?', function () { run('help_release', { helperId: x[2] }, 'やめました'); }); }
-      else if (op === 'mail') { var it0 = HP.d && HP.d.items.filter(function (i) { return i.id === id; })[0]; go('hpbox'); }   // マッチング後のやり取りは、「マッチング連絡BOX」で
+      else if (op === 'mail') { go(itx && itx.chatId ? 'mail/' + itx.chatId : 'hpbox'); }   // マッチング後のやり取りは、「マッチング連絡BOX」で
       else if (op === 'done') { cf('完了にします。よろしいですか?', function () { run('help_status', { op: 'done' }, '完了しました。ありがとうございました'); }); }
       else if (op === 'urgent') run('help_status', { op: 'urgent' }, '');
       else if (op === 'close') { cf('募集を終了します。よろしいですか?', function () { run('help_status', { op: 'close' }, '募集を終了しました'); }); }
