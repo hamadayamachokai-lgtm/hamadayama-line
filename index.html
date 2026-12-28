@@ -2233,7 +2233,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-293</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-294</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5228,6 +5228,16 @@ function mailView() {
       function pass(m) { return mailPass_(m, F) && mailDirOk_(m) && catOk_(m) && qOk_(m); }
       /* 1対1のやりとりは、相手ごとに1つのアイコンにまとめる(いちばん新しいものが代表。以前の分は、開くと上にさかのぼって見られる) */
       function grp(a) {
+        if (BX) {   /* マッチング連絡BOX: 案件ごとに1枚(同じ案件の連絡・お知らせは、まとめる)。終わった案件は、グレー */
+          var cs = {}, co = [];
+          a.forEach(function (m) { var q = /No\.(\d+)/.exec(String(m.subject || '')), k = q ? 'n' + q[1] : (m.hpNo ? 'n' + m.hpNo : 'i' + m.id); if (!cs[k]) { cs[k] = []; co.push(k); } cs[k].push(m); });
+          return co.map(function (k) {
+            var g = cs[k], rep = g.filter(function (x) { return x.kind === '助け合い' && !/完了のご報告|行けますよ/.test(String(x.subject || '')); })[0] || g[0];
+            var o = Object.assign({}, rep, { grp: g, unread: g.some(function (x) { return x.unread; }), un: g.reduce(function (n, x) { return n + (x.un || 0); }, 0) });
+            o.hpClosed = g.some(function (x) { return x.hpEnd || x.status === 'クローズ' || /完了のご報告/.test(String(x.subject || '')); });
+            return o;
+          });
+        }
         if (staff && MB.cat !== 'person') return a;   /* 役員のチャットは、送信(案件)ごとのカード。「人物別」のタブだけ、人ごとにまとめる */
         var seen = {}, out = [];
         a.forEach(function (m) {
@@ -5276,8 +5286,8 @@ function mailView() {
         var bt = function (a, t) { return '<button type="button" class="hxb2" ' + a + '="' + esc(m.id) + '">' + t + '</button>'; };
         var imp = (m.grp || [m]).some(function (y) { return impGet_().indexOf(y.id) >= 0; });
         var ex = '';   // マッチング連絡BOXには、転送・そのほかの操作は出さない
-        var hno = (/No\.(\d+)/.exec(String(m.subject || '')) || [])[1], hside = m.mine ? 'req' : 'hlp', hct = /■ 内容:\s*(.+)/.exec(String(m.body || '').replace(/^\s+/, '')) || [], hdr = '<div style="font-weight:900;font-size:18px;line-height:1.5;color:#1c2b3f">' + (m.unread ? '<span class="mxnw">新着</span> ' : '') + drillTag_(m) + (hno ? 'NO.' + ('000' + hno).slice(-3) + '案件' : '案件') + '：連絡チャット' + (m.members > 2 ? '<span class="hgrp">グループ ' + m.members + '名</span>' : '') + '</div><div class="hsd ' + hside + '">あなたは案件' + (hside === 'req' ? '募集した側' : 'お手伝いする側') + '</div>' + ((hct[1] || ttl) ? '<div style="font-size:16px;line-height:1.6;margin:6px 0 4px;word-break:break-word">内容：' + esc(String(hct[1] || ttl).trim()) + '</div>' : '') + (pv ? '<div class="mxpv">' + esc(pv.slice(0, 40)) + '</div>' : '');
-        return mxCard_({ id: m.id, cid: m.id, recv: !m.mine, unread: m.unread, bg: imp ? 'background:#fde8e8;' : '', hcl: hdr, extra: ex, imp: impGet_().indexOf(m.id) >= 0 });
+        var hno = (/No\.(\d+)/.exec(String(m.subject || '')) || [])[1], hside = m.mine ? 'req' : 'hlp', hct = /■ 内容:\s*(.+)/.exec(String(m.body || '').replace(/^\s+/, '')) || [], hdr = '<div style="font-weight:900;font-size:18px;line-height:1.5;color:#1c2b3f">' + (m.unread ? '<span class="mxnw">新着</span> ' : '') + (m.hpClosed ? '<span class="hgrp">クローズ</span> ' : '') + drillTag_(m) + (hno ? 'NO.' + ('000' + hno).slice(-3) + '案件' : '案件') + '：連絡チャット' + (m.members > 2 ? '<span class="hgrp">グループ ' + m.members + '名</span>' : '') + '</div><div class="hsd ' + hside + '">あなたは案件' + (hside === 'req' ? '募集した側' : 'お手伝いする側') + '</div>' + ((hct[1] || ttl) ? '<div style="font-size:16px;line-height:1.6;margin:6px 0 4px;word-break:break-word">内容：' + esc(String(hct[1] || ttl).trim()) + '</div>' : '') + (pv ? '<div class="mxpv">' + esc(pv.slice(0, 40)) + '</div>' : '');
+        return mxCard_({ id: m.id, cid: m.id, recv: !m.mine, unread: m.unread, bg: m.hpClosed ? 'opacity:.55;filter:grayscale(1);' : imp ? 'background:#fde8e8;' : '', hcl: hdr, extra: ex, imp: impGet_().indexOf(m.id) >= 0 });
       }
       function cardHtml(m) {
         if (BX) return hxCard(m);
