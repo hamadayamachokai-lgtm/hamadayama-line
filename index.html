@@ -1195,7 +1195,7 @@ function prefetchLists() {
   if (PREF || !S.me || S.me.state !== 'approved') return; PREF = 1;
   setTimeout(function () {
     var ks = ['mail_list', 'board_list'], hp = (S.me.menu || []).filter(function (m) { return m.key === 'help'; })[0]; if (hp && hp.ready) { ks.push('help_list'); ks.push('hp_mail_list'); }
-    ks.forEach(function (k, i) { setTimeout(function () { apiCore_(k).then(function (d) { MEM[k] = d; }).catch(function () {}); }, i * 400); });
+    ks.forEach(function (k, i) { setTimeout(function () { apiCore_(k).then(function (d) { MEM[k] = d; if (k === 'mail_list' && S.me && S.me.badges) { var b0 = +S.me.badges.mail || 0; badgeLocFix_(S.me.badges); if ((+S.me.badges.mail || 0) !== b0) { try { renderNav(curHash()); var h0 = curHash(); if ((h0 === '' || h0 === 'home') && window.scrollY < 40) homeView(); } catch (e) { /* 無視 */ } } } }).catch(function () {}); }, i * 400); });
   }, 1200);
 }
 function mkErr(code, msg) { var e = new Error(msg); e.code = code; return e; }
@@ -2194,7 +2194,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-278</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-279</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9406,7 +9406,9 @@ function boardDetailView(id) {
 }
 
 /* ---------- 助け合い(災害時)。Threadsのような、1本のながれ ---------- */
-function refreshBadges() { return api('badges').then(function (b) { if (!S.me) return; S.me.badges = b; saveMe(S.me); renderNav((location.hash || '').replace('#', '').split('/')[0]); ntcRefresh_(); }).catch(function () {}); }
+/** この端末で「削除・非表示」にした連絡の未読は、新着の数に入れない(一覧の数とそろえる) */
+function badgeLocFix_(b) { try { var d = MEM.mail_list; if (!b || !d || !d.mails) return b; var n = d.mails.filter(function (m) { return m.unread && !m.watch && !m.mine && locHid_(m); }).length; var raw = b.mailRaw != null ? +b.mailRaw : (+b.mail || 0); if (n || b.mailRaw != null) { b.mailRaw = raw; b.mail = Math.max(0, raw - n); } } catch (e) { /* 数えられなくてもよい */ } return b; }
+function refreshBadges() { return api('badges').then(function (b) { if (!S.me) return; b = badgeLocFix_(b); S.me.badges = b; saveMe(S.me); renderNav((location.hash || '').replace('#', '').split('/')[0]); ntcRefresh_(); }).catch(function () {}); }
 /* ---------- サポーター募集(役員のお手伝いを、会員から募る。壁にピン留め) ---------- */
 var SUP = { d: null, adm: false, det: null, form: null, bc: null, ap: null };
 function supHash() { return (location.hash || '').replace('#', '').split('/')[0]; }
@@ -10922,7 +10924,7 @@ function startMe() {
     return bp;
   }).then(function (b) {
     if (!b || !S.me || S.me.state !== 'approved') return;
-    var before = JSON.stringify(S.me.badges || {}); S.me.badges = b; saveMe(S.me); ntcRefresh_();
+    var before = JSON.stringify(S.me.badges || {}); b = badgeLocFix_(b); S.me.badges = b; saveMe(S.me); ntcRefresh_();
     if (JSON.stringify(b) === before) return;
     var h = curHash();
     if ((h === '' || h === 'home') && window.scrollY < 40) homeView();
