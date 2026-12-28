@@ -2246,7 +2246,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-304</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-306</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5216,7 +5216,7 @@ function delMail_() { delete MEM.mail_list; delete MEM.hp_mail_list; MAILD = {};
 var MAILD = {};   // 開いたことのある連絡の中身(次に開くとき、すぐ出して、あとで最新に差し替える)
 function trnOn_() { return !!((S.me && S.me.drill) || S.demo); }
 function trnSp_() { return trnOn_() ? '<span style="display:inline-block;margin-right:6px;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:700;background:#ece6fa;color:#5b46a3;vertical-align:middle">訓練</span>' : ''; }
-function drillTag_(m) { return m.drill ? '<span class="drlp">訓練中</span> ' : ''; }
+function drillTag_(m) { return (m.drill || (m.kind === '助け合い' && trnOn_())) ? '<span class="drlp">訓練</span> ' : ''; }
 function mailView() {
   var BX = MB.box === 'help'; MB.box = ''; MB.from = BX ? 'hpbox' : 'mail'; var TT = BX ? 'マッチング連絡BOX' : 'チャット', LA = BX ? 'hp_mail_list' : 'mail_list';
   if (!MEM[LA]) sub(TT, '<div class="skel" style="height:260px"></div>', BX ? 'help' : undefined);
@@ -9796,7 +9796,7 @@ function hpCaseCard_(x, own, rank) {
     if (x.myStatus === '候補') rows += row('wt', '募集した方の返事を、お待ちください', '', '');
     else { act = true; rows += row('ok', '募集者の指定先に向かってください', '場所の情報', 'data-hp="place|' + id + '"') + (x.myStatus !== '対応中' ? row('now', '着いたら、到着を押してください', '到着', 'data-hp="tprog|' + id + '"') : row('ok', '到着しました', '', '')) + row('now', '完了したら、チェックしてください', '完了', 'data-hp="tdone|' + id + '"'); }
   }
-  return '<div' + (rank === 1 ? ' id="tk1"' : '') + ' class="hcs' + (act ? ' act' : '') + '"><div class="hct">' + (rank ? '<span class="' + (x.urgent ? 'hrk u' : 'hrk') + '">' + (x.urgent ? '急募 ' : '') + '優先' + rank + '</span>' : '') + '<b>' + ttl + '</b><span class="hcn">' + cnt + '</span>' + (until ? '<span class="hdl">期限 ' + until + '</span>' : '') + (x.chatId ? '<button type="button" class="hcc" data-hp="mail|' + id + '">連絡を取り合う ›</button>' : '') + '</div>' + hpGauge_(hpStage_(x, own)) + (rows ? '<div class="hyt">やること</div>' + rows : '') + '</div>';
+  return '<div' + (rank === 1 ? ' id="tk1"' : '') + ' class="hcs' + (act ? ' act' : '') + '"><div class="hct">' + trnSp_() + (rank ? '<span class="' + (x.urgent ? 'hrk u' : 'hrk') + '">' + (x.urgent ? '急募 ' : '') + '優先' + rank + '</span>' : '') + '<b>' + ttl + '</b><span class="hcn">' + cnt + '</span>' + (until ? '<span class="hdl">期限 ' + until + '</span>' : '') + (x.chatId ? '<button type="button" class="hcc" data-hp="mail|' + id + '">連絡を取り合う ›</button>' : '') + '</div>' + hpGauge_(hpStage_(x, own)) + (rows ? '<div class="hyt">やること</div>' + rows : '') + '</div>';
 }
 function hpRf0() { return { step: 1, name: '', scale: '1人', need: '', age: '', sex: '', place: '', lat: null, lng: null, note: '' }; }
 function helpView() {
@@ -9950,12 +9950,12 @@ function drawHelp() {
   var ended = items.filter(function (x) { return hpIsOwn(x) && !(x.raisers && x.raisers.filter(function (r) { return r.st !== '候補'; }).length) && ['成立', 'キャンセル', '完了'].indexOf(x.status) >= 0 && x.status !== 'キャンセル' && x.status !== '完了' && !hpOld(x); });
   var act = matched.length;
   var back = HPBACK[sc] ? '<div style="margin:0 0 14px"><button type="button" class="hbk" data-hback><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button></div>' : '';
-  var demo = S.me && S.me.drill ? '<div class="banner advisory" style="margin-bottom:12px"><div><b>防災訓練中(デモモード)</b><div>マッチングまで試せます。そのあとのマッチング連絡は、機械の自動応答です。</div></div></div>' : '';
+  var demo = S.me && S.me.drill ? '<div class="banner advisory" style="margin-bottom:12px"><div><b>防災訓練中(デモモード)</b><div>全てのボタンが誰にも閲覧も送信もされない練習モードです<br>何を触っても問題ないです（全て機械応答です）</div></div></div>' : '';
   var alertH = toMe.map(function (x) { return '<div class="card hpal"><b style="font-size:17px">お願いが届いています</b><p style="margin:6px 0 2px;font-size:15px"><b>' + esc(x.by) + '</b> から</p><div class="thb" style="margin:0 0 10px">' + bodyHtml(x.body) + '</div><div class="inrow"><button type="button" class="btn" data-hyes="' + esc(x.id) + '" style="flex:1">できます</button><button type="button" class="btn ghost" data-hno="' + esc(x.id) + '" style="flex:1">できません</button></div></div>'; }).join('');
   alertH = hpCandAlerts(items) + alertH;
   if (sc === 'top') {
     var candN = items.filter(function (x) { return hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; }); }).length, tkN = items.filter(function (x) { return x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補'; }).length;
-    var cardB = function (cls, attr, sm, t, extra) { return '<div class="rcw ' + cls + '"><button type="button" class="rch rchb" ' + attr + '><small>' + sm + '</small><b>' + t + '</b>' + (extra || '') + '</button></div>'; };
+    var cardB = function (cls, attr, sm, t, extra) { return '<div class="rcw ' + cls + '"><button type="button" class="rch rchb" ' + attr + '><small>' + trnSp_() + sm + '</small><b>' + t + '</b>' + (extra || '') + '</button></div>'; };
     var todoN = 0; items.forEach(function (x) { if (hpIsOwn(x) && (x.status === '公開' || x.status === '成立')) { var rs0 = x.raisers || []; if (rs0.some(function (r) { return r.st === '候補'; })) todoN++; if (rs0.some(function (r) { return r.st !== '候補'; })) todoN++; } else if (x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補') todoN++; });
     h = demo + hpFront_(items) + '<div id="hpm"></div>' + (todoN ? cardB('bl tkg', 'data-htop="my"', '進行中案件', 'やること ' + todoN + '件', '<div class="rcsub">押すと、進み具合が見られます</div>') : '') + cardB('', 'data-htop="need"', '手伝い・助けて欲しいことがある人', '助けてください(募集)') +
       cardB('grn', 'data-htop="go"', '案件からお手伝いを探す', '現在の募集を見る(' + cases.length + '件)', cases.some(function (x) { return x.urgent; }) ? '<div class="rcsub">急ぎの募集があります</div>' : '') + cardB('yl', 'data-htop="info"', '杉並(防災)へ投稿しましょう', '情報投稿');
@@ -9993,7 +9993,7 @@ function drawHelp() {
       var tg = [], n = parseInt(String(x.scale || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }), 10);
       if (x.urgent) tg.push('急募'); if (n >= 4) tg.push('大人数'); (x.tags || []).forEach(function (t) { if (tg.indexOf(t) < 0) tg.push(t); });
       var tgH = own && tg.length ? '<div class="tgs" style="margin:0 0 8px">' + tg.slice(0, 5).map(function (t) { return '<span class="at">＃' + esc(t) + '</span>'; }).join('') + '</div>' : '';
-      var ttl = esc(String(x.title || x.body || '').slice(0, 40));
+      var ttl = trnSp_() + esc(String(x.title || x.body || '').slice(0, 40));
       var head = own ? '<button type="button" data-hcase="' + esc(x.id) + '" style="all:unset;display:block;width:100%;cursor:pointer;font-weight:800;font-size:18px;line-height:1.5">' + ttl + ' <span style="color:#999">›</span></button>' : '<div style="font-weight:800;font-size:18px;line-height:1.5">' + ttl + '</div>';
       var row1 = own ? '' : '<div class="inrow" style="gap:8px;flex-wrap:wrap"><button type="button" class="sbtn" data-hcase="' + esc(x.id) + '" style="min-height:50px;flex:1 1 40%;font-size:16px">くわしく見る</button>' + (x.chatId ? '<button type="button" class="sbtn fill" data-hmail="' + esc(x.chatId) + '" style="min-height:50px;flex:1 1 40%;font-size:16px">マッチング連絡を開く</button>' : '') + '</div>';
       var row2 = own ? '<div class="inrow" style="gap:8px;flex-wrap:wrap;margin-top:4px">' + (x.status === '公開' || ((x.status === '成立' || x.status === 'キャンセル') && x.left > 0) ? '<button type="button" class="sbtn" data-hp="repost|' + esc(x.id) + '" style="min-height:50px;flex:1 1 40%;font-size:16px">掲載延長</button>' : '') + '<button type="button" class="sbtn dg" data-hp="remove|' + esc(x.id) + '" style="min-height:50px;flex:1 1 40%;font-size:16px">削除</button></div>' + (x.chatId ? '<div class="inrow" style="margin-top:8px"><button type="button" class="sbtn fill" data-hmail="' + esc(x.chatId) + '" style="min-height:50px;flex:1;font-size:16px">マッチング連絡を開く</button></div>' : '') + (x.listUntil ? '<div class="small" style="margin-top:6px">掲載: ' + esc(String(x.listUntil).slice(5, 10).replace('-', '/')) + ' まで</div>' : '') : '';
@@ -10001,7 +10001,7 @@ function drawHelp() {
     };
     var carH = function (arr) { return arr.length ? '<div class="tkcar" id="tkcar">' + arr.map(function (x) { return '<div class="tks">' + mc(x, stT(x)) + '</div>'; }).join('') + '</div>' + (arr.length > 1 ? '<div class="tkd">' + arr.map(function (x, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div><p class="small" style="text-align:center;margin:0 0 6px">横にスライドすると、ほかのタスクが見られます</p>' : '') : '<div class="card"><p class="muted" style="margin:0">まだ、ありません。</p></div>'; };
     var nc = function (x, own, done) {   /* 完了した案件 / 募集中の案件 のカード(上に色の帯・タイトル・ボタン) */
-      var ttl = esc(String(x.title || x.body || '').slice(0, 40)), hd = done ? (own ? 'あなたが頼んだ案件' : 'あなたが行った案件(お手伝い)') : '', um = /(\d+)-(\d+)-(\d+)/.exec(String(x.listUntil || '')), until = um ? Number(um[2]) + '月' + Number(um[3]) + '日' : '';
+      var ttl = trnSp_() + esc(String(x.title || x.body || '').slice(0, 40)), hd = done ? (own ? 'あなたが頼んだ案件' : 'あなたが行った案件(お手伝い)') : '', um = /(\d+)-(\d+)-(\d+)/.exec(String(x.listUntil || '')), until = um ? Number(um[2]) + '月' + Number(um[3]) + '日' : '';
       var tag = done ? '<span style="display:inline-block;background:#e3f4e8;color:#1f7a3f;font-weight:800;font-size:15px;border-radius:99px;padding:3px 12px">✔ 完了(おわりました)</span>' : '<span style="display:inline-block;background:#fdeceb;color:#c62828;font-weight:800;font-size:15px;border-radius:99px;padding:3px 12px">' + esc(stO(x) === '募集中' ? '募集中(お手伝い募集中)' : stO(x)) + '</span>';
       var bt = function (attr, t, st) { return '<button type="button" ' + attr + ' style="all:unset;box-sizing:border-box;flex:1 1 42%;text-align:center;cursor:pointer;padding:11px 6px;border-radius:12px;font-size:14px;font-weight:800;' + st + '">' + t + '</button>'; };
       var btns = done ? bt('data-hcase="' + esc(x.id) + '"', '🔍 くわしく見る', 'background:#fff;color:#1c2b3f;border:2px solid #1c2b3f;') + (x.chatId ? bt('data-hmail="' + esc(x.chatId) + '"', '💬 連絡(メール)を開く', 'background:#1f3a5f;color:#fff;') : '')
