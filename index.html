@@ -271,6 +271,9 @@ body.ingame.hasnav #app{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .rc .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .hbk{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 22px 0 14px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef2f8);border:1.5px solid #c9d3e3;color:#1f3358;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 3px 10px rgba(31,51,88,.14),inset 0 1px 0 #fff}#ap-back,#sg-back,#dback,#hxbk,#mtl,#mwback,#mygame,#mbk,#rsback,#wzback,#kbback2,#gtp,#ppbk,#pw-bk,#rw-prev,#cfback,#opqh,#ctch,#evhome,#trn-home{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;border-radius:999px!important;background:linear-gradient(180deg,#fff,#eef2f8)!important;border:1.5px solid #c9d3e3!important;color:#1f3358!important;font-weight:800;box-shadow:0 3px 10px rgba(31,51,88,.14),inset 0 1px 0 #fff!important;cursor:pointer}
 #ap-back::before,#sg-back::before,#dback::before,#hxbk::before,#mtl::before,#mwback::before,#mygame::before,#mbk::before,#rsback::before,#wzback::before,#kbback2::before,#gtp::before,#ppbk::before,#pw-bk::before,#rw-prev::before,#cfback::before,#opqh::before,#ctch::before,#evhome::before,#trn-home::before{content:"";flex:none;width:26px;height:26px;border-radius:50%;background:#1f3358 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 6l-6 6 6 6'/%3E%3C/svg%3E") center/18px no-repeat}
+.dk2g{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:12px}.dk2g>div{overflow:auto}
+@media(max-width:899px){.dk2g{display:block;overflow:auto}.dk2g>div{overflow:visible;margin-bottom:12px}}
+@media(max-width:600px){.inrow:has(#dcode){flex-wrap:wrap}.inrow:has(#dcode) #dcode{flex:1 1 100%;min-width:0;width:100%;box-sizing:border-box}.inrow:has(#dcode) .sbtn{flex:1 1 auto}}
 .hbk:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(31,51,88,.18)}.hbk svg{background:#1f3358;color:#fff;border-radius:50%;padding:4px;box-sizing:content-box;width:18px;height:18px}
 .sbtn{all:unset;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--navy);color:var(--navy);font-weight:700;font-size:14.5px;cursor:pointer;box-sizing:border-box}
 .sbtn.fill{background:var(--navy);color:#fff}
@@ -2236,7 +2239,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-299</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-300</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3880,7 +3883,7 @@ function hwWatch_(onOpen) {
       Array.prototype.forEach.call(el2.querySelectorAll('[data-one]'), function (b) { b.onclick = function () { var c = cs[+b.dataset.one]; b.disabled = true; api('o_hw_send', { text: ($('#hwt').value || '').trim(), only: c.memberNo, event: qrCat_() === 'engeikai' ? '演芸会' : '祭礼', by: 'o' }).then(function () { toast(c.name + ' 様だけを、会員様に出しました'); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; }); }; });
     }).catch(function () { /* 次回 */ });
   }
-  function side() { document.body.classList.toggle('hw2', lsGet_('hmtHw2') === '1' && !!$('#hwbox')); }
+  function side() { document.body.classList.toggle('hw2', lsGet_('hmtHw2') === '1' && !!$('#hwbox') && window.innerWidth >= 900); }
   function draw() {
     if (!$('#hwbox')) { document.body.classList.remove('hw2'); return clearInterval(tm); }
     var two = lsGet_('hmtHw2') === '1', has = cur && (cur.img || cur.text);
@@ -5066,7 +5069,7 @@ function deskView() {
     sub('受付待ち(' + MODE_LABEL[DK.mode] + ')', INTAKE + '<div id="hwbox"></div><div id="dnext"></div><div class="inrow" style="justify-content:center;margin-top:10px"><button class="sbtn fill" id="dto1">受付画面(大きく)</button><button class="sbtn" id="dto2">2画面で見る</button></div>', 'o_scan');
   } else {
     sub('受付', '<div id="dfull" style="position:fixed;inset:0;z-index:9000;background:#fff;display:flex;flex-direction:column;padding:10px;box-sizing:border-box"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="sbtn" id="dback">受付待ち</button><b id="dtitle" style="flex:1;text-align:center;font-size:18px"></b><button class="sbtn" id="dtwo"></button></div>' +
-      (two ? '<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:12px"><div style="overflow:auto"><div id="dnext"></div></div><div style="overflow:auto"><div id="dnow"></div></div></div>'
+      (two ? '<div class="dk2g"><div><div id="dnext"></div></div><div><div id="dnow"></div></div></div>'
         : '<div style="flex:1;min-height:0;overflow:auto"><div id="dnow"></div><div id="dmini"></div></div>') + '</div>', 'o_scan');
   }
   document.body.classList.add('deskmode');
