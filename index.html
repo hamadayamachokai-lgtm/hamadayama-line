@@ -2225,7 +2225,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-285</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-286</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9804,7 +9804,7 @@ function hpMsgFill_(d) {
   var isIn = function (m) { return !m.mine || (!isOfficer() && m.prevMine === false); }, un = ms.filter(function (m) { return isIn(m) && m.unread; }).length;
   var tkn = 0; try { tkn = ((HP.d && HP.d.items) || []).filter(function (x) { return (hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; })) || (x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補'); }).length; } catch (e) { tkn = 0; }
   var pn = 0; try { pn = ((HP.d && HP.d.items) || []).filter(function (x) { return hpIsOwn(x) && (x.status === '公開' || x.status === '成立'); }).length; } catch (e) { pn = 0; }
-  box.innerHTML = '<div class="chm cg"><div class="mxtabs hp4"><button type="button" class="mxtb" data-hpd="in">連絡BOX</button><button type="button" class="mxtb" data-hposted="1">MY案件</button><button type="button" class="mxtb" data-htop="my">進行中案件</button><button type="button" class="mxtb" data-htop="hist">終了履歴</button></div><div class="rcw gy"><button type="button" class="rch rchb" data-hpd="in"><small>' + trnSp_() + 'マッチング連絡BOX</small><b>新着(まだ読んでいない) ' + un + '件</b></button></div></div>';
+  box.innerHTML = '<div class="chm cg"><div class="mxtabs hp4"><button type="button" class="mxtb" data-hpd="in">連絡BOX</button><button type="button" class="mxtb" data-hposted="1">MY案件</button><button type="button" class="mxtb" data-htop="my">進行中案件</button><button type="button" class="mxtb" data-htop="hist">終了履歴</button></div><div class="rcw gy"><button type="button" class="rch rchb" data-hpd="in"><small>' + trnSp_() + 'マッチング連絡BOX</small><b>' + (un ? '新着があります' : '新着はありません') + '</b></button></div></div>';
   Array.prototype.forEach.call(box.querySelectorAll('[data-htop]'), function (b) { b.onclick = function () { HP.scr = b.dataset.htop === 'hist' ? 'hist' : 'my'; HP.ask = null; HP.det = null; window.scrollTo(0, 0); drawHelp(); }; });
   Array.prototype.forEach.call(box.querySelectorAll('[data-hposted]'), function (b) { b.onclick = function () { HP.ed = null; HP.scr = 'posted'; window.scrollTo(0, 0); drawHelp(); }; });
   Array.prototype.forEach.call(box.querySelectorAll('[data-hpd]'), function (b) { b.onclick = function () { HPM.dir = b.dataset.hpd; go('hpbox'); }; });
@@ -10729,7 +10729,7 @@ function demoHelpView_(scr) {
     var open = others.filter(function (p) { return p.status === '公開' && !p.raised && !p.chat; }).length + mineP.filter(function (p) { return p.status === '公開'; }).length;
     h = '<div class="card" style="margin:0 0 14px;background:#f3ecff;border:2px solid #b794f4"><div style="font-weight:800;font-size:18px;color:#7c3aed">訓練モード(練習)</div><div style="font-size:15px;line-height:1.6;margin-top:2px">登場する方は、すべて架空です。誰にも送られません。</div></div>' +
       hp3Btn_('data-dtop="new"', 'red', '助けてください(募集)', '助けが必要なとき', true) + '<div class="gbh">行けます(現在募集案件 ' + open + '件)</div>' +
-      hp3Btn_('data-dtop="go"', 'grn', '現在の募集を見る', '', false) + hp3Btn_('data-dtop="info"', 'sky', '情報投稿', '', false) + '<div style="height:6px"></div>' + hp3Btn_('data-dtop="my"', 'yel', '自分のタスク', '', false, wait > 0 ? '未完了あり' : 0);
+      hp3Btn_('data-dtop="go"', 'grn', '現在の募集を見る', '', false) + hp3Btn_('data-dtop="info"', 'sky', '情報投稿', '', false) + '<div style="height:6px"></div>' + hp3Btn_('data-dtop="my"', 'yel', '進行中案件', '', false);
   } else if (scr === 'go') {
     h = back + '<h2 class="hph">募集内容</h2><div class="small" style="margin:0 4px 8px">「この案件いけます」を押すと、助ける側の練習ができます。</div>' + mineP.filter(function (p) { return p.status === '公開' || p.status === '成立'; }).map(function (p) {
       return cd('<div style="font-weight:800;font-size:18px">' + esc(p.title) + ' <span class="tg ok" style="margin:0">' + (p.status === '成立' ? '募集締め切り' : p.chat ? '追加者募集中' : 'あなたの募集') + '</span></div><div style="font-size:16px;line-height:1.6;margin-top:4px">' + esc(p.note) + '</div>');
