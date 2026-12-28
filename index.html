@@ -2233,7 +2233,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-295</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-296</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5474,7 +5474,7 @@ function mailView() {
       d = dd; if (MB.dir !== 'in' && MB.dir !== 'out') MB.dir = 'in';   // はじめは「受信BOX」
       var unN = d.mails.filter(function (m) { return m.unread && !m.watch && !locHid_(m) && (BX || mailInOk_(m)); }).length;   // 「未読」ボタンの数と、そろえる(非表示にしたものは数えない)
       try { if (S.me && S.me.badges && +S.me.badges[BX ? 'hbox' : 'mail'] !== unN) { S.me.badges[BX ? 'hbox' : 'mail'] = unN; } } catch (e) { /* 数をそろえられなくても表示する */ }   // 一覧に出ている未読の数と、ボタンの数字をそろえる(開いても未読がないのに光る、をなくす)
-      var top = '<div class="rcw ' + (BX ? 'yl' : MB.dir === 'out' ? 'grn' : 'rd') + '"><div class="rch"><small>' + (BX ? 'マッチング連絡BOX' : 'チャット') + '</small><b>新着(まだ読んでいない) ' + unN + '件</b>' + (BX ? '' : '<button type="button" class="rcwr" id="mnew">新しいメールを書く</button>') + '</div></div>' +
+      var top = '<div class="rcw ' + (BX ? 'yl' : MB.dir === 'out' ? 'grn' : 'rd') + '"><div class="rch"' + (!BX && unN ? ' id="mnewrd" style="cursor:pointer" role="button"' : '') + '><small>' + (BX ? 'マッチング連絡BOX' : 'チャット') + '</small><b>新着(まだ読んでいない) ' + unN + '件</b>' + (BX ? '' : '<button type="button" class="rcwr" id="mnew">新しいメールを書く</button>') + '</div></div>' +
         '<div class="mxtabs"><button type="button" class="mxtb' + (MB.dir === 'in' ? ' on' : '') + '" data-dir="in" aria-pressed="' + (MB.dir === 'in') + '">届いたメール</button><button type="button" class="mxtb' + (MB.dir === 'out' ? ' on' : '') + '" data-dir="out" aria-pressed="' + (MB.dir === 'out') + '">送ったメール</button></div>';
       if (BX) {
         top = '<button type="button" class="hxbk" id="hxbk">← 助け合いにもどる</button><div class="rcw yl"><div class="rch"><small>マッチング連絡BOX' + (trnOn_() ? '(訓練中)' : '') + '</small><b>新着(まだ読んでいない) ' + unN + '件</b></div></div>' +
@@ -5497,6 +5497,10 @@ function mailView() {
       var msq = $('#msq'); if (msq) msq.oninput = function () { MB.q = msq.value; draw(); };
       var rsel = $('#mroute'); if (rsel) rsel.onchange = function () { MB.route = rsel.value; render(d); };
       var hxb = $('#hxbk'); if (hxb) hxb.onclick = function () { HP.scr = 'top'; go('help'); };
+      var nrd = document.getElementById('mnewrd'); if (nrd) nrd.onclick = function (e) {   // 新着のカード: 押すと、まだ読んでいない連絡を、新しい順に1通ずつ読める
+        if (e.target.closest && e.target.closest('#mnew')) return;
+        mxNewReader_(d.mails.filter(function (m) { return m.unread && !m.watch && !locHid_(m) && mailInOk_(m); }).sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }).map(function (m) { return m.id; }));
+      };
       Array.prototype.forEach.call(document.querySelectorAll('.chm [data-dir], .chm [data-cat], #mnew'), function (b) { b.onclick = function () {
         if (b.dataset.cat) { MB.cat = b.dataset.cat; render(d); return; }
         if (b.dataset.dir) { MB.dir = b.dataset.dir; render(d); return; }
@@ -5520,6 +5524,27 @@ function mxTime_(s) {
   if (df === 0) return '今日 ' + (hh < 12 ? '午前 ' : '午後 ') + (hh % 12 === 0 && hh !== 0 ? 12 : hh % 12) + '時' + m[5] + '分';
   if (df === 1) return '昨日 ' + (+m[2]) + '月' + (+m[3]) + '日';
   return (+m[2]) + '月' + (+m[3]) + '日(' + '日月火水木金土'.charAt(d.getDay()) + ')';
+}
+/** 新着(まだ読んでいない)を、新しい順に、1通ずつ読む画面。「次へ」で進む。見たものは、読んだことになる */
+function mxNewReader_(ids) {
+  if (!ids || !ids.length) return;
+  var i = 0, el = document.createElement('div'); el.className = 'mdl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  document.body.appendChild(el);
+  var fin = function () { if (el.parentNode) el.parentNode.removeChild(el); try { delMail_(); mailView(); } catch (e) { /* 一覧は、あとで更新される */ } };
+  var draw = function () {
+    el.innerHTML = '<div class="box"><div class="small" style="font-weight:800">新着 ' + (i + 1) + ' / ' + ids.length + '</div><div class="skel" style="height:140px;margin-top:8px"></div></div>';
+    el.onclick = function (e) { if (e.target === el) fin(); };
+    api('mail_get', { id: ids[i] }).then(function (m) {
+      try { setBadge(m.badge); } catch (e) { /* 数字は、あとで合う */ }
+      var rp = (m.replies || []).filter(function (r) { return !r.sys && !r.mine; }), last = rp.length ? rp[rp.length - 1] : null, body = String((last && last.body) || m.body || '').replace(/^【状況】/, '').trim(), more = i + 1 < ids.length;
+      el.innerHTML = '<div class="box"><div class="small" style="font-weight:800">新着 ' + (i + 1) + ' / ' + ids.length + '</div><h3 style="margin:6px 0 2px">' + esc((last && last.name) || m.sender || '連絡') + (m.mine ? '' : 'さんから') + '</h3><div class="small">' + esc(mxTime_(String((last && last.at) || m.date || ''))) + '</div>' +
+        '<div style="font-weight:800;font-size:17px;line-height:1.5;margin:10px 0 4px">' + esc(mailSubj(m.subject)) + '</div><div style="font-size:17px;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:38vh;overflow:auto;background:#f6f7f9;border-radius:12px;padding:10px 12px">' + esc(body.slice(0, 800)) + '</div>' +
+        '<button type="button" class="btn" id="nr-next" style="margin-top:12px;min-height:56px;font-size:20px">' + (more ? '次の新着へ ›' : 'おわり') + '</button><button type="button" id="nr-open" style="all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:10px;padding:14px 10px;border-radius:14px;font-size:18px;font-weight:800;background:#e8edf2;color:#33414f">この連絡を開く(返信する)</button></div>';
+      el.querySelector('#nr-next').onclick = function () { if (more) { i++; draw(); } else fin(); };
+      el.querySelector('#nr-open').onclick = function () { var id = ids[i]; if (el.parentNode) el.parentNode.removeChild(el); delMail_(); go('mail/' + id); };
+    }).catch(function (e) { toast(e.message || '読み込めませんでした'); fin(); });
+  };
+  draw();
 }
 /** 受信BOX!・役員のチャット・助け合いメッセージの、カード(新着の印・名前・時間・件名・大きな「読む(開く)」ボタン) */
 function mxCard_(o) {
