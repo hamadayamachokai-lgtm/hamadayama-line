@@ -1024,7 +1024,6 @@ var IC = {
   a_ku: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.5 2.5 4.5-5"/>',
   a_sched: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
   o_unpaid: '<circle cx="12" cy="12" r="9"/><path d="M8.5 7l3.5 5 3.5-5M12 12v5M9 13h6M9 15.5h6"/>',
-  hmchat: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',
   hpbox: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M12 14.2s-3-1.9-3-4a1.7 1.7 0 013-1 1.7 1.7 0 013 1c0 2.1-3 4-3 4z"/>',
   o_circlog: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
   o_circ: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M17 14c2.5 0 4.5 2 4.5 4.5"/>',
@@ -1067,7 +1066,7 @@ var LABEL = {
   tv: 'テレビ番組表',
   card: '会員証', mail: '受信BOX!', ctc: '役員へ連絡!', o_chat: 'チャット', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並(防災)', weather: '天気',
   tips: 'GAME', mystery: '歴史推理', blog: '町会ブログ', board: 'つぶやき', headchg: '回覧元変更', opq: '操作質問!', supporter: 'サポーター募集', o_supporter: 'サポーター募集',
-  hmchat: 'マッチング連絡', hpbox: 'マッチング連絡BOX', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定表登録', a_ku: '区提出予定表', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
+  hpbox: 'マッチング連絡BOX', o_circlog: '田辺に依頼', o_mama: 'スナックママ', o_sched: '役員の予定', o_report: '事業報告・計画', o_sokai: '総会', o_kanban: '捨て看板依頼', o_kuchi: '各種口コミ', a_sched: '予定表登録', a_ku: '区提出予定表', o_summary: '集計結果', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員名簿', o_join: '町会加入', o_checkin: 'QR', o_desk: 'QR受付画面',
   o_sw: 'SMS', a_year: '年度切替', a_join: '町会加入', a_sw: 'ボタン管理', a_analytics: 'LINEの分析', a_admin: '管理システム', a_disaster: '災害モード', a_demo: 'デモ画面', a_image: '画像アップ', a_keep: '格納', a_notify: '通知', a_line: '申請・管理', a_cal: 'カレンダー管理', a_tally: '集計', a_mama: 'ママ管理', a_approve: '承認申請', a_store: '書類の格納', a_fee: '町会費', a_flyer: 'イベントチラシ', a_num: '数値管理', a_paper: '演芸会紙申込登録', a_event: 'イベント登録'
 };
 /* ---- ボタンのハッシュタグ(検索ワード)。管理システム「LINE管理」→「ハッシュタグ」で変えられます。サーバーの値があれば、そちらを使います ---- */
@@ -1088,7 +1087,7 @@ var TAGS_ = {
   board: 'つぶやき 雲 ひとこと 一言 1日で消える 消える 渦 悩み 匿名 匿名掲示板 気軽に ツイート コメント',
   headchg: '変更 回覧 申請 回覧元 代表者変更',
   o_supporter: 'お手伝い 募集', o_sched: 'カレンダー 予定', o_report: '提出物', o_sokai: '総会 soukai そうかい', o_kanban: 'すてかん 捨て看板', o_kuchi: '口コミ くちこみ 感想 ご意見 イベント アンケート',
-  o_summary: '祭礼 演芸会 会員数 納入 町会費 人数 数値 集計', o_unpaid: '未納 みのう 町会費', o_circ: '回覧元 回覧元変更 変更申請 回覧元交代申請 交代', o_circlog: '田辺に依頼 届け出 届出 困った 代わりに 回覧元変更 ステータス変更 納入 入会 退会 休会 変更済み 一覧 回覧元交代申請', hmchat: 'マッチング 助け合い 連絡 完了 辞退',
+  o_summary: '祭礼 演芸会 会員数 納入 町会費 人数 数値 集計', o_unpaid: '未納 みのう 町会費', o_circ: '回覧元 回覧元変更 変更申請 回覧元交代申請 交代', o_circlog: '田辺に依頼 届け出 届出 困った 代わりに 回覧元変更 ステータス変更 納入 入会 退会 休会 変更済み 一覧 回覧元交代申請',
   o_sw: 'スイッチ ON OFF オン オフ SMS 申込 ピラティス', a_sw: 'スイッチ ON OFF オン オフ SMS 申込 ピラティス 事業報告 計画 表示',
   o_roster: 'データ 検索 会員 名簿 会員検索', a_join: '町会加入 入会 加入 新規 会員登録 入りたい', o_join: '町会加入 入会 加入 新規 会員登録 入りたい', a_fee: '町会費 納入 未納 回収 スキャン 未納PDF 納入チェック', o_checkin: 'イベント QR 読み込み データ 祭礼 演芸会 申込 申し込み', o_desk: 'QR 受付 イベント 祭礼 演芸会',
   o_mama: '別のLINE スナック まま ママ 入店',
@@ -1206,8 +1205,8 @@ function setView(html) { try { camStop(); } catch (e) {} document.body.classList
 /* ---------- 上のバー右側: 3つの場所(前回・よく使うボタン・好きなボタン)とホーム ---------- */
 function lsGet_(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet_(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* なくても動く */ } }
-var NAV_SHORT = { o_circlog: '田辺に依頼', hmchat: 'マッチ連絡', hpbox: 'マッチング連絡', card: '会員証', mail: '受信BOX', ctc: '役員連絡', o_chat: 'チャット', opq: '操作質問', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
-var NAV_COMMON = ['card', 'mail', 'opq', 'event', 'flyer', 'help', 'hpbox', 'hmchat', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
+var NAV_SHORT = { o_circlog: '田辺に依頼', hpbox: 'マッチング連絡', card: '会員証', mail: '受信BOX', ctc: '役員連絡', o_chat: 'チャット', opq: '操作質問', event: 'イベント申込', flyer: 'イベント情報', help: '助け合い', suginami: '杉並', weather: '天気', tips: 'ゲーム', blog: 'ブログ', board: 'つぶやき', headchg: '回覧元変更', supporter: 'サポーター', o_supporter: 'サポーター', o_sched: '予定', o_report: '報告・計画', o_sokai: '総会', o_kanban: '捨て看', o_summary: '集計', o_unpaid: '未納者', o_circ: '回覧元', o_roster: '会員', o_join: '加入', o_checkin: 'QR', o_mama: 'ママ' };
+var NAV_COMMON = ['card', 'mail', 'opq', 'event', 'flyer', 'help', 'hpbox', 'suginami', 'weather', 'tips', 'blog', 'board', 'headchg'];
 var NAV_OFFICER = ['o_supporter', 'o_sched', 'o_report', 'o_sokai', 'o_kanban', 'o_kuchi', 'o_summary', 'o_unpaid', 'o_circ', 'o_circlog', 'o_roster', 'o_join', 'o_checkin', 'o_mama', 'o_sw'];
 function navShort_(k) { return NAV_SHORT[k] || LABEL[k] || k; }
 function navHas_(k) { return ((S.me && S.me.menu) || []).some(function (m) { return m.key === k && m.ready; }); }
@@ -1575,7 +1574,7 @@ function heroNotes(me) {
   if (!off) { var evm = (me.menu || []).filter(function (m) { return m.key === 'event'; })[0]; if (evm && evm.gl && evm.gl.sig) n.push({ nt: 'evapp', sg: 'ea' + evm.gl.sig, k: 'event', t: 'イベント申込がはじまりました。<br>「イベント申込」から申し込めます。', l: 'イベント申込' }); }
   var so = off ? b.sched_soon : null;
   if (so) n.push({ nt: 'sched', sg: 'sc' + so.days + '|' + so.title, k: 'o_sched', red: so.days <= 1 ? 1 : 0, yel: so.days === 2 ? 1 : 0, t: '役員予定が' + (so.days <= 1 ? '明日' : 'あさって') + 'にあります。<br>' + esc(so.title || ''), l: '役員予定表' });
-  n = n.filter(function (x) { return !(/^(hpbox|help|hmchat)$/.test(x.k) || x.nt === 'hmatch'); });   // 助け合いの連絡は、ホームの通知・チャット・受信BOXには出さない(「助け合い」ボタンの新着だけ)
+  n = n.filter(function (x) { return !(/^(hpbox|help)$/.test(x.k) || x.nt === 'hmatch'); });   // 助け合いの連絡は、ホームの通知・チャット・受信BOXには出さない(「助け合い」ボタンの新着だけ)
   if (me.drill) n.forEach(function (x) { if (/^(hpbox|help)$/.test(x.k) || x.nt === 'hmatch') x.t = '<span class="drlp">訓練中</span><br>' + x.t; });   // 助け合いの訓練から来た通知には、「訓練中」
   var ntOff = tpGet_('ntoff', {}), ntDone = tpGet_('nd', {});   // 設定で切った種類・開いた(または×で消した)通知(この端末だけ。内容が変わると、また出ます)
   n.forEach(function (x) { if (x.nt) x.sg = x.sg || (x.k + '|' + x.t); });
@@ -1692,7 +1691,7 @@ function dockSetHtml_() {
 try { uiApply_(); } catch (e) { /* 設定が反映できなくても使える */ }
 /* ボタンの利用(押した回数・非表示・★・ショートカット)を、管理システムの「分析」用に送る。個人が分かる形では保存されません */
 var trkBusy_ = false;
-function trkAdd_(k) { try { if (S.me && S.me.drill && /^(help|hpbox|hmchat|supporter|o_supporter)/.test(String(k))) return;   /* 防災訓練(デモ)中の助け合いは、数に入れない */
+function trkAdd_(k) { try { if (S.me && S.me.drill && /^(help|hpbox|supporter|o_supporter)/.test(String(k))) return;   /* 防災訓練(デモ)中の助け合いは、数に入れない */
     var b = lsGet_('hmd_trk', {}); b[k] = (b[k] || 0) + 1; lsSet_('hmd_trk', b); } catch (e) { /* 数えられなくても動く */ } }
 function trkFlush_() {
   try {
@@ -1723,10 +1722,10 @@ var XT_ = { x_profile: { lb: '会員証の編集', ic: 'card' }, x_stop: { lb: '
 function tpStyle_(k) { var st = tpGet_('style', {})[k]; if (!st || (!st.bg && !st.bd)) return ''; return ' style="' + (st.bg ? 'background:' + st.bg + ';' : '') + (st.bd ? 'border:2px solid ' + st.bd + ';' : '') + '"'; }
 function tpMenu_() { var me = S.me; try { var of_ = isOfficer(); LABEL.mail = of_ ? 'チャット' : '受信BOX!'; NAV_SHORT.mail = of_ ? 'チャット' : '受信BOX'; NAVLABEL.mail = of_ ? 'チャット' : '受信BOX'; } catch (e) { /* 無視 */ } return me.menu.filter(function (m) { return m.key !== 'mystery' && m.key !== 'tv' && LABEL[m.key] && !(m.key === 'help' && !m.ready); }); }   // 助け合いは、停止中(災害モードOFF)のときは、ボタンを出さない   // テレビ番組表のボタンは、やめました
 /* ボタンの初期の並び(この端末で並べ替えていないとき)。設定の「ぜんぶ もとにもどす」でも、この並びに戻ります */
-var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event', 'flyer', 'headchg', 'opq', 'ctc', 'mail', 'o_chat', 'help', 'hpbox', 'hmchat', 'supporter',   // 初期の並び(一般会員: 会員証/杉並/天気 → GAME/つぶやき/ブログ → イベント申込/イベント情報/回覧元変更 → 操作質問!/役員連絡!/受信BOX! → 助け合い。役員は「回覧元変更」「操作質問!」「役員連絡!」が出ず、「チャット」がイベント情報の次)
+var DEF_ORD_O_ = ['card', 'suginami', 'weather', 'tips', 'board', 'blog', 'event', 'flyer', 'headchg', 'opq', 'ctc', 'mail', 'o_chat', 'help', 'hpbox', 'supporter',   // 初期の並び(一般会員: 会員証/杉並/天気 → GAME/つぶやき/ブログ → イベント申込/イベント情報/回覧元変更 → 操作質問!/役員連絡!/受信BOX! → 助け合い。役員は「回覧元変更」「操作質問!」「役員連絡!」が出ず、「チャット」がイベント情報の次)
   'o_sched', 'o_kuchi', 'o_summary', 'o_circ', 'o_circlog', 'o_roster', 'o_unpaid', 'o_report', 'o_sokai', 'o_checkin', 'o_kanban', 'o_join', 'o_mama', 'o_supporter', 'o_sw',
   'a_notify', 'a_disaster', 'a_demo', 'a_sched', 'a_line', 'a_admin', 'a_keep', 'a_store', 'a_fee', 'a_image', 'a_flyer', 'a_tally', 'a_paper', 'a_analytics', 'a_join', 'a_sw'];
-var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'o_chat', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'hmchat', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'hmchat', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
+var DEF_ORD_ = ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'o_chat', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'supporter'].concat(DEF_ORD_O_.filter(function (k) { return ['card', 'event', 'flyer', 'opq', 'ctc', 'mail', 'blog', 'suginami', 'weather', 'board', 'tips', 'headchg', 'help', 'hpbox', 'supporter'].indexOf(k) < 0; }));   // 一般会員の初期の並び(1行目 会員証/イベント申込/イベント情報, 2行目 操作質問!/役員へ連絡!/受信BOX!, 3行目 町会ブログ/杉並/天気, 4行目 つぶやき/GAME/回覧元変更, 5行目 助け合いなど)
 function tpOrdered_(list, wb) { list = list.filter(function (m) { return !HIDE_MERGED_[m.key] && !(m.key === 'o_kanban' && isAdmin()); });   // 管理者の捨て看板は「申請・管理」に入れたので、ホームには出さない
   var ord = S.demo ? [] : tpGet_('order', []), mine = false;
   var asig = ((S.me && S.me.dock && S.me.dock.ord) || []).join(','); if (ord.length && asig && tpGet_('ordsig', '') !== asig) ord = [];
@@ -2154,7 +2153,7 @@ function openTile(k, noRe) {
   if (k === 'headchg') return headchgEntry();
   if (k === 'a_admin') return openLink(k);
   if (k === 'a_demo') return demoStart_();
-  go({ ctc: 'ctc', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hmchat: 'hmchat', hpbox: 'hpbox', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', a_ku: 'a_ku', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_notify: 'a_notify', a_keep: 'a_keep', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', o_sw: 'o_sw', a_join: 'o_join', a_sw: 'a_sw', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
+  go({ ctc: 'ctc', o_chat: 'mail', flyer: 'flyer', supporter: 'supporter', o_supporter: 'o_supporter', card: 'card', suginami: 'suginami', weather: 'weather', o_summary: 'o_sum', o_unpaid: 'o_unpaid', o_circ: 'o_circ', o_circlog: 'o_circlog', hpbox: 'hpbox', o_roster: 'o_roster', o_join: 'o_join', o_checkin: 'o_scan', o_mama: 'o_mama', o_desk: 'o_desk', o_sched: 'o_sched', o_report: 'o_report', o_sokai: 'o_sokai', o_kanban: 'o_kanban', o_kuchi: 'o_kuchi', a_sched: 'a_sched', a_ku: 'a_ku', mail: 'mail', opq: 'opq', mystery: 'mystery', a_image: 'a_img', a_notify: 'a_notify', a_keep: 'a_keep', a_approve: 'a_approve', a_line: 'a_line', a_cal: 'a_cal', a_tally: 'a_tally', a_store: 'a_store', a_fee: 'a_fee', a_flyer: 'a_flyer', a_num: 'a_num', a_paper: 'a_paper', a_analytics: 'a_analytics', o_sw: 'o_sw', a_join: 'o_join', a_sw: 'a_sw', a_disaster: 'a_disaster', a_mama: 'a_mama', a_event: 'a_event', event: 'event', tips: 'tips', board: 'board', help: 'help' }[k]);
 }
 var TPG_ = '';
 var TPO_ = '';
@@ -2195,7 +2194,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-272</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-274</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2357,7 +2356,7 @@ function profAsk_() {
   document.getElementById('pqb').onclick = function () {
     var s1 = document.querySelector('input[name=pqs]:checked'), a1 = document.querySelector('input[name=pqa]:checked'), b = this;
     if (!s1 || !a1) { toast('性別と年代を選んでください'); return; }
-    b.disabled = true; api('hm_profile', { sex: s1.value, age: a1.value }).then(function () { p.sex = s1.value; p.age = a1.value; p.ageAt = new Date().toISOString().slice(0, 10); HM.d = null; m.remove(); toast('ありがとうございます'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    b.disabled = true; api('hm_profile', { sex: s1.value, age: a1.value }).then(function () { p.sex = s1.value; p.age = a1.value; p.ageAt = new Date().toISOString().slice(0, 10); m.remove(); toast('ありがとうございます'); }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
 }
 /** 会員証の編集 →「性別・年代」の画面(会員証を見せる画面には出さない) */
@@ -2372,7 +2371,7 @@ function cardSexAge_(edit) {
   document.getElementById('csas').onclick = function () {
     var a = document.querySelector('input[name=csx]:checked'), b = document.querySelector('input[name=csg]:checked'); if (!a || !b) return toast('性別と年代を選んでください');
     var bt = this; bt.disabled = true;
-    api('hm_profile', { sex: a.value, age: b.value }).then(function (r) { pf.sex = r.sex; pf.age = r.age; pf.ageAt = new Date().toISOString().slice(0, 10); HM.d = null; toast('保存しました'); cardSexAge_(false); }).catch(function (e) { bt.disabled = false; toast(e.message); });
+    api('hm_profile', { sex: a.value, age: b.value }).then(function (r) { pf.sex = r.sex; pf.age = r.age; pf.ageAt = new Date().toISOString().slice(0, 10); toast('保存しました'); cardSexAge_(false); }).catch(function (e) { bt.disabled = false; toast(e.message); });
   };
 }
 var ICO_EDIT_ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
@@ -2409,7 +2408,7 @@ function profileView() {
     var cur = me.iconSet ? me.icon : '';
     api('profile_save', { form: form }).then(function (m2) {
       var wish = m2 && m2.wishSent; var iconP = FI.v !== cur ? api('icon_set', { icon: FI.v }).then(function (ri) { m2.icon = ri.icon; m2.iconSet = ri.iconSet; }) : Promise.resolve();
-      return iconP.then(function () { S.me = m2; try { HM.d = null; } catch (e) { } toast(wish ? '保存しました。本会員氏名・住所は、役員が確認して反映します' : '保存しました'); go('card'); });
+      return iconP.then(function () { S.me = m2; toast(wish ? '保存しました。本会員氏名・住所は、役員が確認して反映します' : '保存しました'); go('card'); });
     }).catch(function (e) { b.disabled = false; toast(e.message); });
   };
 }
@@ -5722,7 +5721,7 @@ function drawMail(m) {
   if (m.mine && m.canDelete && !(m.canStatus && !m.watch && m.status)) h += '<p style="margin:6px 6px 0;text-align:right"><button type="button" class="rdel" id="mrootdel">チャットを削除</button></p>';
   if (hpc && !m.mine) {   // 助けに行ける方からの「行けますよ」: お願いします / 他の方に決まりました / キャンセル
     var hdn = hpcGet_()[m.id];
-    h += '<div class="card hpc" style="margin:10px 0">' + (hdn ? '<b>お返事ずみ: ' + esc(hdn) + '</b>' + (hdn === 'お願いしました' ? '<button type="button" class="btn" id="hpc-open" style="margin-top:8px;min-height:50px">マッチング連絡を開く(文章を送れます)</button>' : '') : '<b>どうしますか?</b><button type="button" class="btn" id="hpc-ok" style="margin-top:8px;min-height:50px">お願いします</button><button type="button" class="btn ghost" id="hpc-pass" style="margin-top:8px;min-height:50px">すでに他の方に決まりました!ありがとうございます!</button><button type="button" class="btn ghost" id="hpc-cancel" style="margin-top:8px;min-height:50px">この案件はキャンセルします(案件を削除)</button>') + '</div>';
+    h += '<div class="card hpc" style="margin:10px 0">' + (hdn ? '<b>お返事ずみ: ' + esc(hdn) + '</b>' + (hdn === 'お願いしました' ? '<button type="button" class="btn" id="hpc-open" style="margin-top:8px;min-height:50px">マッチング連絡BOXを開く</button>' : '') : '<b>どうしますか?</b><button type="button" class="btn" id="hpc-ok" style="margin-top:8px;min-height:50px">お願いします</button><button type="button" class="btn ghost" id="hpc-pass" style="margin-top:8px;min-height:50px">すでに他の方に決まりました!ありがとうございます!</button><button type="button" class="btn ghost" id="hpc-cancel" style="margin-top:8px;min-height:50px">この案件はキャンセルします(案件を削除)</button>') + '</div>';
   }
   if (hc && !m.watch && !m.canDetail && !m.stopped && m.helpId && m.replies.some(function (r) { return /^【場所などの連絡】/.test(String(r.body || '')); }) && !hWent) hn += '<div class="card" id="hgo" style="margin:10px 0;background:#fff8e6"><div style="font-weight:800;font-size:17px;line-height:1.6">詳細が届きました。<br>いけますか?</div><button type="button" class="btn" id="hgo-yes" style="min-height:48px">はい、向かいます</button><button type="button" class="btn ghost" id="hgo-no" style="min-height:48px;margin-top:8px">いいえ、できません</button></div>';
   if (hc && !m.stopped && m.helpId && !m.watch && hWent) hn += '<div class="card" style="margin:10px 0;background:#f1faf3"><button type="button" class="btn" id="hd-done" style="min-height:56px;font-size:18px">お手伝い完了</button></div>';
@@ -5738,8 +5737,8 @@ function drawMail(m) {
     if (!isOfficer() || hc) setTimeout(function () { try { window.scrollTo(0, document.documentElement.scrollHeight); } catch (e) { /* 無視 */ } }, 60);
   }
   if (hpc && !m.mine && !hpcGet_()[m.id]) {
-    var hpcRun = function (label, cfm, call) { cf(cfm, function () { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var e = $(q); if (e) e.disabled = true; }); call().then(function (r) { hpcSet_(m.id, label); MEM.help_list = null; delMail_(); if (label === 'お願いしました') { toast('マッチングしました。チャットで連絡を取り合えます'); if (r && r.chatId) { mailDetailView(r.chatId); return; } } else toast(label); mailDetailView(m.id); }).catch(function (e) { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var x = $(q); if (x) x.disabled = false; }); toast(e.message); }); }); };
-    var hok = $('#hpc-ok'); if (hok) hok.onclick = function () { hpPlaceAsk_('').then(function (pl) { if (!pl) return; hpcRun('お願いしました', 'お願いします、でよろしいですか?(この方とマッチングします)', function () { return api('help_choose', { id: hpc[1], helperId: hpc[2], simple: true, myName: pl.name, place: pl.place, lat: pl.lat, lng: pl.lng }); }); }); };
+    var hpcRun = function (label, cfm, call) { cf(cfm, function () { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var e = $(q); if (e) e.disabled = true; }); call().then(function (r) { hpcSet_(m.id, label); MEM.help_list = null; delMail_(); if (label === 'お願いしました') { toast('お願いしました。ここから先の連絡は、「マッチング連絡BOX」でします'); go('hpbox'); return; } else toast(label); mailDetailView(m.id); }).catch(function (e) { ['#hpc-ok', '#hpc-pass', '#hpc-cancel'].forEach(function (q) { var x = $(q); if (x) x.disabled = false; }); toast(e.message); }); }); };
+    var hok = $('#hpc-ok'); if (hok) hok.onclick = function () { hpPlaceAsk_('').then(function (pl) { if (!pl) return; hpcRun('お願いしました', 'お願いします、でよろしいですか?(この方とマッチングします)', function () { return api('help_choose', { id: hpc[1], helperId: hpc[2], myName: pl.name, place: pl.place, note: pl.note || '', lat: pl.lat, lng: pl.lng }); }); }); };
     var hps = $('#hpc-pass'); if (hps) hps.onclick = function () { hpcRun('「他の方に決まりました」と お知らせしました', '「すでに他の方に決まりました」とお知らせします。よろしいですか?', function () { return api('help_pass', { id: hpc[1], helperId: hpc[2] }); }); };
     var hcn = $('#hpc-cancel'); if (hcn) hcn.onclick = function () { hpcRun('案件を削除しました', 'この案件をキャンセルして、削除します。よろしいですか?', function () { return api('help_status', { id: hpc[1], op: 'remove' }); }); };
   }
@@ -5751,7 +5750,7 @@ function drawMail(m) {
         .catch(function (e) { Array.prototype.forEach.call(document.querySelectorAll('.hrs'), function (x) { x.disabled = false; }); if (/すでに評価/.test(e.message)) { hprSet_(m.id, n); mailDetailView(m.id); } else toast(e.message); });
     }, '送る');
   }; });
-  var hpo = $('#hpc-open'); if (hpo && hpc) hpo.onclick = function () { hpo.disabled = true; hpo.textContent = 'マッチング連絡を開いています…'; api('help_list').then(function (d) { var it = (d.items || []).filter(function (i) { return i.id === hpc[1]; })[0]; if (!it || !it.chatId) throw new Error('チャットが見つかりません。受信BOX!の「マッチング」を開いてください'); mailDetailView(it.chatId); }).catch(function (e) { hpo.disabled = false; hpo.textContent = 'マッチングのチャットを開く'; toast(e.message); }); }; if (hpo && hpc && !S.demo) setTimeout(function () { if (document.body.contains(hpo)) hpo.click(); }, 0);
+  var hpo = $('#hpc-open'); if (hpo && hpc) hpo.onclick = function () { go('hpbox'); };
   var hsb = $('#hst-send'); if (hsb) {
     var hsel = function () { var r = $('#hstsel'); return r ? Number(r.value) : -1; };
     var hex = function () {   // 選んだ項目の説明(住所・入力場所・クローズの注意)
@@ -8817,7 +8816,7 @@ var TRK_ = {};
 function trk_(kind, key) {
   try {
     if (window.__previewApi || window.__viewTok || !S.me || S.me.state !== 'approved' || !key) return;
-    if (S.me.drill && /^(hp_|help|hpbox|hmchat)/.test(String(key))) return;   // 防災訓練(デモ)中の助け合いは、記録しない
+    if (S.me.drill && /^(hp_|help|hpbox)/.test(String(key))) return;   // 防災訓練(デモ)中の助け合いは、記録しない
     var id = kind + ':' + key, now = Date.now(); if (TRK_[id] && now - TRK_[id] < 30000) return; TRK_[id] = now;   // 同じものは30秒に1回だけ
     api('track', { t: kind, k: key }).catch(function () { /* 記録できなくても、使うのには関係ない */ });
   } catch (e) { /* 無視 */ }
@@ -9591,92 +9590,15 @@ function helpView() {
 }
 
 /* ============ 助け合い(シンプル版) ============ */
-var HM = { d: null, scr: 'home', kind: '', sel: [], mid: '', tm: 0, helpers: null };
-function hmStop_() { if (HM.tm) { clearInterval(HM.tm); HM.tm = 0; } }
-function hmDraw_(load) {
-  var done = function (d) {
-    HM.d = d; var h = '';
-    var prof = d.sex && d.age ? '' : '<div class="card" style="margin:0 0 10px"><b>先に、会員証で 性別・年代を登録してください。</b><div class="small" style="margin:4px 0 8px">登録すると、「助けて」「助け行く」が使えます。</div><button type="button" class="btn" id="hmcard">会員証をひらく</button></div>';   // 性別・年代は、はじめの1回だけ聞く。保存ずみなら、出さない
-    var needBtn = function (id, tx, c) { return '<button type="button" class="btn" id="' + id + '" style="min-height:76px;font-size:24px;margin-top:10px;background:' + c + ';border-color:' + c + '">' + tx + '</button>'; };
-    if (HM.scr === 'home') {
-      h = prof + (prof ? '' : needBtn('hmn', '助けて', '#dc2626') + needBtn('hmg', '助け行く', '#16a34a')) +
-        (d.matches.some(function (m) { return m.state === '連絡中'; }) ? '<button type="button" class="btn ghost" id="hmgo" style="min-height:60px;font-size:19px;margin-top:10px">💬 マッチング連絡へ</button>' : '') +
-        (d.mine.length ? '<div class="mls">あなたの「助けて」</div>' + d.mine.map(function (x) { return '<div class="card" style="margin:0 0 6px;padding:10px 12px"><div>' + esc(x.text) + '</div><div class="small">' + esc(x.at) + ' に投稿(最長1週間 / マッチすると自動で消えます)</div><button type="button" class="sbtn hmsee" style="min-height:42px;margin-top:6px">「これできます!」の人を見る(' + (x.raisers || 0) + '人)</button> <button type="button" class="sbtn hmwd" data-id="' + esc(x.id) + '" style="min-height:42px;margin-top:6px">取り下げる</button></div>'; }).join('') : '');
-    } else if (HM.scr === 'need') {
-      h = '<div class="card"><p class="sq" style="margin:0 0 6px">助けてほしい内容を、書いてください。</p><textarea id="hmt" class="inp" rows="6" maxlength="300" placeholder="例)重い荷物を、2階へ運んでほしい" style="width:100%;box-sizing:border-box;font-size:18px"></textarea><p class="small" style="margin:6px 0 0">あなたの性別・年代(会員証の登録)が、自動で表示されます。</p><button type="button" class="btn" id="hms" style="margin-top:10px;min-height:54px;font-size:19px">送信</button></div>';
-    } else if (HM.scr === 'go') {
-      var N = HM.needs;
-      h = '<p class="sq" style="margin:0 0 8px">できそうな「助けて」に、<b>「これできます!」</b>を押してください。</p>' + (N === null ? '<div class="skel" style="height:140px"></div>' : N.length ? N.map(function (x, i) { return '<div class="card" style="margin:0 0 8px"><div style="font-size:18px;font-weight:800">' + esc(x.sex) + ' ・ ' + esc(x.age) + '</div><div style="margin:4px 0;font-size:17px;white-space:pre-wrap">' + esc(x.text) + '</div><div class="small">' + esc(x.at) + ' に投稿</div>' + (x.raised ? '<div style="margin-top:6px;font-weight:800;color:#16a34a">✅ 手を挙げました(選ばれるとお知らせします)</div>' : '<button type="button" class="btn hmrs" data-i="' + i + '" style="min-height:54px;font-size:19px;margin-top:6px;background:#16a34a;border-color:#16a34a">これできます!</button>') + '</div>'; }).join('') : '<div class="card"><p class="muted" style="margin:0">いま、「助けて」は ありません。</p></div>');
-    } else if (HM.scr === 'pick') {
-      var L = HM.helpers;
-      h = '<p class="sq" style="margin:0 0 8px">「これできます!」を押した方です。お願いする方を選んでください。</p>' + (L === null ? '<div class="skel" style="height:140px"></div>' : L.list.length ? L.list.map(function (x, i) { return '<div class="card" style="margin:0 0 8px"><div style="font-size:18px;font-weight:800">' + esc(x.sex) + ' ・ ' + esc(x.age) + '</div><div class="small">' + esc(x.at) + ' に手を挙げました</div><button type="button" class="btn hmch" data-i="' + i + '" style="min-height:52px;font-size:18px;margin-top:6px">この人にする</button></div>'; }).join('') : '<div class="card"><p class="muted" style="margin:0">まだ、手を挙げた方は いません。しばらくしてから、もう一度ご確認ください。</p><button type="button" class="btn ghost" id="hmrl" style="margin-top:8px">読み込みなおす</button></div>');
-    }
-    sub('助け合い', h, HM.scr === 'home' ? 'home' : 'help');
-    var q = function (id) { return document.getElementById(id); };
-    if (q('hmn')) q('hmn').onclick = function () { HM.scr = 'need'; hmDraw_(); };
-    if (q('hmg')) q('hmg').onclick = function () { HM.scr = 'go'; HM.needs = null; hmDraw_(); api('hm_needs').then(function (r) { HM.needs = r.list; if (HM.scr === 'go') hmDraw_(); }).catch(function (e) { toast(e.message); }); };
-    if (q('hmgo')) q('hmgo').onclick = function () { go('hmchat'); };
-    if (q('hmcard')) q('hmcard').onclick = function () { go('card'); };
-    if (q('hmrl')) q('hmrl').onclick = function () { hmPick_(); };
-    Array.prototype.forEach.call(document.querySelectorAll('.hmsee'), function (b) { b.onclick = function () { hmPick_(); }; });
-    Array.prototype.forEach.call(document.querySelectorAll('.hmwd'), function (b) { b.onclick = function () { cf('この「助けて」を取り下げます。よろしいですか?', function () { api('hm_withdraw', { id: b.dataset.id }).then(function () { hmDraw_(true); }).catch(function (e) { toast(e.message); }); }); }; });
-    if (q('hms')) q('hms').onclick = function () {
-      var b = this, t = q('hmt').value.trim(); if (!t) return toast('内容を書いてください');
-      b.disabled = true; api('hm_post', { text: t }).then(function () { toast('送信しました'); hmPick_(); }).catch(function (e) { b.disabled = false; toast(e.message); });
-    };
-    Array.prototype.forEach.call(document.querySelectorAll('.hmrs'), function (b) { b.onclick = function () { var x = HM.needs[+b.dataset.i]; b.disabled = true; api('hm_raise', { id: x.id }).then(function () { x.raised = true; toast('手を挙げました'); hmDraw_(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }; });
-    Array.prototype.forEach.call(document.querySelectorAll('.hmch'), function (b) { b.onclick = function () { var x = HM.helpers.list[+b.dataset.i]; cf(x.sex + ' ・ ' + x.age + ' の方にお願いします。よろしいですか?\n(あなたの「助けて」は、自動で消えます)', function () { b.disabled = true; api('hm_choose', { id: x.id }).then(function (r) { HM.mid = r.id; toast('つながりました'); go('hmchat'); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); }; });
-  };
-  if (load || !HM.d) { sub('助け合い', '<div class="skel" style="height:240px"></div>', 'home'); api('hm_home').then(done).catch(function (e) { offErr('助け合い', e, 'home'); }); } else done(HM.d);
-}
-function hmPick_() {
-  HM.scr = 'pick'; HM.helpers = null; hmDraw_(); hmStop_();
-  var load = function () { api('hm_helpers').then(function (r) { HM.helpers = r; if (HM.scr === 'pick') hmDraw_(); }).catch(function (e) { toast(e.message); }); };
-  load(); HM.tm = setInterval(function () { if (HM.scr !== 'pick' || !document.getElementById('hmrl') && !document.querySelector('.hmch')) { hmStop_(); return; } api('hm_helpers').then(function (r) { if (HM.scr === 'pick' && (!HM.helpers || r.list.length !== HM.helpers.list.length)) { HM.helpers = r; hmDraw_(); } }).catch(function () {}); }, 8000);
-}
-/** マッチング連絡: 連絡中のマッチを開く(複数あれば選ぶ)→ 連絡・完了・辞退 */
-function hmChatView() {
-  hmStop_(); sub('マッチング連絡', '<div class="skel" style="height:240px"></div>', 'home');
-  api('hm_home').then(function (d) {
-    var act = d.matches.filter(function (m) { return m.state === '連絡中'; });
-    if (HM.mid && d.matches.some(function (m) { return m.id === HM.mid; })) return hmChatOpen_(HM.mid);
-    if (act.length === 1) return hmChatOpen_(act[0].id);
-    sub('マッチング連絡', (d.matches.length ? d.matches.map(function (m) { return '<button type="button" class="btn ghost hmmo" data-id="' + esc(m.id) + '" style="text-align:left;min-height:64px;margin:0 0 8px"><b>' + esc(m.partner) + '</b> さん <span class="tg ' + (m.state === '連絡中' ? 'ok' : '') + '">' + esc(m.state) + '</span><br><span class="small">' + esc(m.text) + '</span></button>'; }).join('') : '<div class="card"><p class="muted" style="margin:0">マッチングは、まだありません。</p></div>'), 'home');
-    Array.prototype.forEach.call(document.querySelectorAll('.hmmo'), function (b) { b.onclick = function () { HM.mid = b.dataset.id; hmChatOpen_(b.dataset.id); }; });
-  }).catch(function (e) { offErr('マッチング連絡', e, 'home'); });
-}
-function hmChatOpen_(id) {
-  HM.mid = id; var last = '';
-  var draw = function (r, keep) {
-    var m = r.match, live = m.state === '連絡中', box = document.getElementById('hmbox');
-    var msgs = r.msgs.map(function (x) { return x.sys ? '<div class="small" style="text-align:center;margin:8px 0;color:#7a5200;white-space:pre-wrap">' + esc(x.body) + '</div>' : '<div style="display:flex;justify-content:' + (x.mine ? 'flex-end' : 'flex-start') + ';margin:6px 0"><div style="max-width:82%;padding:8px 12px;border-radius:14px;background:' + (x.mine ? '#d1fae5' : '#fff') + ';border:1px solid #e5e7eb;font-size:17px;white-space:pre-wrap;word-break:break-all">' + esc(x.body) + '<div class="small" style="text-align:' + (x.mine ? 'right' : 'left') + '">' + esc(x.name) + ' ' + esc(x.at) + '</div></div></div>'; }).join('');
-    var head = '<div class="card" style="margin:0 0 8px;padding:10px 12px"><div class="small">お相手</div><div style="font-size:19px;font-weight:800">' + esc(m.partner) + ' さん <span style="font-size:15px">(' + esc(r.partnerSex) + ' ・ ' + esc(r.partnerAge) + ')</span></div><div class="small" style="margin-top:4px">' + (m.mineIsNeed ? 'お願いした内容' : '内容') + ': ' + esc(m.text) + '</div><div style="margin-top:4px"><span class="tg ' + (live ? 'ok' : '') + '">' + esc(m.state) + '</span>' + (m.by && !live ? ' <span class="small">(' + esc(m.by) + ' さん)</span>' : '') + '</div></div>';
-    var foot = live ? '<div style="display:flex;gap:6px;margin-top:8px"><input class="inp" id="hmin" maxlength="500" placeholder="ここに入力" style="flex:1;min-height:50px;font-size:17px"><button type="button" class="btn" id="hmsd" style="width:90px;margin:0;min-height:50px">送信</button></div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="hmdn" style="flex:1;min-height:52px;margin:0;background:#16a34a;border-color:#16a34a">完了</button><button type="button" class="btn ghost" id="hmdc" style="flex:1;min-height:52px;margin:0">辞退</button></div><p class="small" style="margin:8px 0 0">電話番号の交換は、トラブルを防ぐため、しないでください。</p>' : '';
-    if (keep && box) { box.innerHTML = msgs; box.scrollTop = box.scrollHeight; return; }
-    sub('マッチング連絡', head + '<div id="hmbox" style="max-height:46vh;overflow:auto;padding:4px 2px">' + (msgs || '<p class="muted">まだ メッセージは ありません。</p>') + '</div>' + foot, 'home');
-    var bx = document.getElementById('hmbox'); if (bx) bx.scrollTop = bx.scrollHeight;
-    var send = function () { var i = document.getElementById('hmin'), t = i.value.trim(); if (!t) return; i.value = ''; api('hm_msg', { id: id, body: t }).then(function (x) { last = JSON.stringify(x.msgs.length); draw(x, true); }).catch(function (e) { toast(e.message); }); };
-    if (document.getElementById('hmsd')) document.getElementById('hmsd').onclick = send;
-    if (document.getElementById('hmdn')) document.getElementById('hmdn').onclick = function () { cf('このお手伝いを「完了」にします。よろしいですか?', function () { api('hm_end', { id: id, op: 'done' }).then(function () { toast('完了にしました'); HM.mid = ''; HM.d = null; go('help'); }).catch(function (e) { toast(e.message); }); }); };
-    if (document.getElementById('hmdc')) document.getElementById('hmdc').onclick = function () { cf('辞退します。よろしいですか?', function () { api('hm_end', { id: id, op: 'decline' }).then(function () { toast('辞退しました'); HM.mid = ''; HM.d = null; go('help'); }).catch(function (e) { toast(e.message); }); }); };
-  };
-  api('hm_match', { id: id }).then(function (r) {
-    last = String(r.msgs.length); draw(r, false);
-    hmStop_(); HM.tm = setInterval(function () {
-      if (!document.getElementById('hmbox')) { hmStop_(); return; }
-      api('hm_match', { id: id }).then(function (x) { if (String(x.msgs.length) !== last || x.match.state !== r.match.state) { var ty = document.getElementById('hmin'); if (x.match.state !== r.match.state) { draw(x, false); } else if (!ty || !ty.value) { last = String(x.msgs.length); draw(x, true); } else { last = String(x.msgs.length); draw(x, true); } } }).catch(function () {});
-    }, 6000);
-  }).catch(function (e) { offErr('マッチング連絡', e, 'home'); });
-}
 function helpReload() {
   var y = window.scrollY;
   return Promise.all([api('help_list'), api('help_avail_get'), api('help_avail_list').catch(function () { return null; })]).then(function (r) { MEM.help_list = r[0]; HP.d = r[0]; HP.av = r[1]; if (r[2]) HP.pick = r[2]; drawHelp(); window.scrollTo(0, y); refreshBadges(); }).catch(function (e) { toast(e.message); });
 }
 var HPTXT = { raise: '連絡は、「マッチング連絡BOX」からできます(つながってから5日間)。' };
-/** つながった(手を挙げた)ときの案内。「OK」で、そのチャットを開く */
+/** つながった(手を挙げた)ときの案内。「OK」で、マッチング連絡BOXを開く */
 function hpMatched(r) {
   var id = r && r.chatId, until = r && r.until ? String(r.until).slice(5).replace('-', '/') + 'まで(5日間)' : '5日間';
-  nt((trnOn_() ? '【訓練】' : '') + 'つながりました。連絡は、「マッチング連絡BOX」から、' + until + 'できます。', function () { helpReload(); go(id ? 'mail/' + id : 'hpbox'); });
+  nt((trnOn_() ? '【訓練】' : '') + 'つながりました。連絡は、「マッチング連絡BOX」から、' + until + 'できます。', function () { helpReload(); go('hpbox'); });
 }
 function hpChips(attr, list, on, multi) { return '<div class="hpchs">' + list.map(function (v) { var o = multi ? on.indexOf(v) >= 0 : on === v; return '<button type="button" class="hpch' + (o ? ' on' : '') + '" ' + attr + '="' + esc(v) + '" aria-pressed="' + o + '">' + esc(v) + '</button>'; }).join('') + '</div>'; }
 /* 助け合いの最初の画面の、大きなボタン(c: red / yellow / green。glow=光る) */
@@ -10163,8 +10085,8 @@ function bindHelpButtons() {
       else if (op === 'raise') { b.disabled = true; api('help_raise', { id: id }).then(function (r) { hpMatched(r); }).catch(function (e) { b.disabled = false; nt(e.message, after); }); }
       else if (op === 'tprog') { b.disabled = true; api('help_task', { id: id, status: '対応中' }).then(function () { toast('対応中にしました'); after(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }
       else if (op === 'tdone') { cf('完了にします。この依頼は「あなたへのタスク」から消えます。よろしいですか?', function () { HP.det = null; b.disabled = true; api('help_task', { id: id, status: '完了' }).then(function () { toast('完了しました。ありがとうございました'); after(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }); }
-      else if (op === 'unraise') { cf('やめます。チャットからも抜けます。よろしいですか?', function () { HP.det = null; run('help_unraise', {}, 'やめました'); }); }
-      else if (op === 'release') { cf(x[3] + 'さんとの助け合いを、やめます。チャットからも外れます。よろしいですか?', function () { run('help_release', { helperId: x[2] }, 'やめました'); }); }
+      else if (op === 'unraise') { cf('やめます。マッチング連絡からも外れます。よろしいですか?', function () { HP.det = null; run('help_unraise', {}, 'やめました'); }); }
+      else if (op === 'release') { cf(x[3] + 'さんとの助け合いを、やめます。マッチング連絡からも外れます。よろしいですか?', function () { run('help_release', { helperId: x[2] }, 'やめました'); }); }
       else if (op === 'mail') { var it0 = HP.d && HP.d.items.filter(function (i) { return i.id === id; })[0]; go('hpbox'); }   // マッチング後のやり取りは、「マッチング連絡BOX」で
       else if (op === 'done') { cf('完了にします。よろしいですか?', function () { run('help_status', { op: 'done' }, '完了しました。ありがとうございました'); }); }
       else if (op === 'urgent') run('help_status', { op: 'urgent' }, '');
@@ -10824,7 +10746,7 @@ function vaExit_() {
 function demoStart_(role) {
   S.demoRole = role === 'officer' ? 'officer' : 'general';
   api('demo_menu', { role: S.demoRole }).then(function (d) {
-    DEMO_M_ = null; delMail_(); S.demoSave = (S.demo && S.demoSave) ? S.demoSave : S.me; var m = JSON.parse(JSON.stringify(S.me)); m.role = d.role; m.roles = [d.role]; m.menu = d.menu.filter(function (x) { return x.key !== 'hmchat' && x.key !== 'hpbox'; }); if (!m.menu.some(function (x) { return x.key === 'help'; })) m.menu.splice(Math.min(6, m.menu.length), 0, { key: 'help', section: 'common', ready: true });  m.drill = true; demoClearLocal_();   /* 助け合いは、本番と同じ(災害モードOFFなら、ボタンも出さない) */ DEMO_HP_ = null; /* マッチング連絡は、マッチ中の方だけ */ m.must = []; S.me = m; S.demo = true;
+    DEMO_M_ = null; delMail_(); S.demoSave = (S.demo && S.demoSave) ? S.demoSave : S.me; var m = JSON.parse(JSON.stringify(S.me)); m.role = d.role; m.roles = [d.role]; m.menu = d.menu.filter(function (x) { return x.key !== 'hpbox'; }); if (!m.menu.some(function (x) { return x.key === 'help'; })) m.menu.splice(Math.min(6, m.menu.length), 0, { key: 'help', section: 'common', ready: true });  m.drill = true; demoClearLocal_();   /* 助け合いは、本番と同じ(災害モードOFFなら、ボタンも出さない) */ DEMO_HP_ = null; /* マッチング連絡は、マッチ中の方だけ */ m.must = []; S.me = m; S.demo = true;
     try { toast('デモ画面です(' + (S.demoRole === 'officer' ? '役員' : '一般会員') + 'の見え方)'); } catch (e) { /* 無視 */ }
     if (location.hash === '' || location.hash === '#home') route(); else go('home');
   }).catch(function (e) { toast(e.message); });
@@ -10887,7 +10809,7 @@ function route() {
   if (h === 'o_sokai' && seg) return sokaiDocView(decodeURIComponent(seg));
   if (h === 'o_docs' && seg) return docsView(decodeURIComponent(seg));
   if (h === 'manual') { manualOpen(); history.replaceState(null, '', '#home'); return route(); }
-  ({ a_year: yearView, o_dislist: disListView, o_cfm: cfMemberView, eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hmchat: hmChatView, hpbox: hpboxView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_wait: deskView, o_conf: confView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_contact: contactView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
+  ({ a_year: yearView, o_dislist: disListView, o_cfm: cfMemberView, eewtest: eewTestView, o_sw: swView, a_sw: swView, a_notify: notifyView, a_keep: keepHubView, hpbox: hpboxView, o_circlog: todokeView, o_circlog2: circLogView, tset: tsetView, a_fee: feeHubView, a_line: lineHubView, a_cal: calHubView, a_tally: tallyHubView, a_feescan: feeScanView, a_feepdf: feePdfView, a_num: numView, a_paper: paperView, a_analytics: analyticsView, postbox: postboxView, o_kuchi: kuchiView, flyer: flyerView, supporter: supView, o_supporter: supView, o_report: reportView, o_sokai: sokaiView, o_kanban: function () { KBV.step = 'list'; KBV.list = null; kanbanView(); }, o_sched: schedView, a_sched: schedAdminView, a_ku: kuView, o_desk: deskView, o_wait: deskView, o_conf: confView, o_scanrun: scanView, o_search: searchView, o_recvlist: recvListView, o_join: joinView, card: cardView, dash: flyerView, suginami: suginamiView, weather: weatherView, mail: mailView, opq: opqView, ctc: ctcView, sexage: sexAgeView, mailnew: mailNewView, icon: iconView, event: eventView, tips: tipsView, board: boardView, boardnew: boardNewView, help: helpView, helpnew: helpNewView, mystery: mysteryView, a_img: imgAdminView, a_disaster: disasterView, a_docs: docsAdminView, a_approve: approveView, a_store: storeView, a_flyer: flyerAdminView, a_contact: contactView, a_mama: mamaAdminView, o_mama: mamaEnterView, a_event: eventAdminView, a_evapp: evAppsView, q_fee: feeScanView, q_paper: paperView, officer: officerView, headchg: headchgView, o_sum: sumView, o_unpaid: unpaidView, o_circ: circView, o_chg: chgView, o_roster: rosterView, o_scan: qrHubView }[h] || homeView)();
 }
 window.addEventListener('hashchange', route);
 
