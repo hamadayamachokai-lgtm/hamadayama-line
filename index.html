@@ -929,6 +929,17 @@ body.hxs #hnav .pl,body.hxs #hnav .pe{display:none}
 .hdc.n2 .sbtn{border-radius:16px;border:2px solid #dbe3f0;background:#fff;color:#1e3a5f;font-weight:800}
 .apmr2 .hpchs{display:flex;gap:8px;margin-bottom:10px}
 .mxtabs.hp4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mxtabs.hp4 .mxtb{padding:10px 2px;font-size:14px;white-space:nowrap;text-align:center;justify-content:center}
+.hcs{background:#fff;border-radius:18px;padding:14px 14px 10px;margin:0 0 14px;box-shadow:0 4px 14px rgba(20,40,80,.12);border:2px solid #e3e8f0}
+.hcs.act{border-color:#d9363e}
+.hcs .hct{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hcs .hct b{font-size:19px;line-height:1.4;flex:1 1 100%}
+.hcs .hcn{background:#eaf1fc;color:#1e3a5f;font-weight:800;font-size:14px;border-radius:99px;padding:3px 12px}
+.hcs .hdl{background:#fff4e5;color:#8a4b00;font-weight:800;font-size:14px;border-radius:99px;padding:3px 12px}
+.hcs .hcc{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;background:linear-gradient(135deg,#3d73bd,#1e3a5f);color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:8px 16px}
+.hcs .hyt{font-weight:900;font-size:16px;color:#d9363e;margin:6px 0 2px}
+.hrw{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #edf0f5}
+.hrw .hck{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid #c5cedd;box-sizing:border-box}.hrw.now .hck{border-color:#d9363e;background:#fff0f0}.hrw.ok .hck{background:#34a574;border-color:#34a574}
+.hrw .hrt{flex:1;min-width:0;font-size:17px;font-weight:800;line-height:1.5;color:#1c2b3f}.hrw.wt .hrt{color:#6b7280;font-weight:700}
+.hrw .hrb{all:unset;box-sizing:border-box;cursor:pointer;flex:none;background:#fdeceb;color:#b71c1c;border:2px solid #f3b4b0;font-weight:800;font-size:15px;border-radius:99px;padding:7px 14px}
 .hgg{position:relative;margin:14px 16px 6px;padding-top:26px}.hgg .tr{position:relative;height:8px;border-radius:99px;background:#e3e8f0}.hgg .fl{position:absolute;left:0;top:0;height:8px;border-radius:99px;background:linear-gradient(90deg,#34a574,#2f6fd6)}
 .hgg .dt{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid #c5cedd;box-sizing:border-box}.hgg .dt.on{border-color:#2f6fd6;background:#2f6fd6}.hgg .dt.now{width:26px;height:26px;margin-left:-13px;top:-9px;background:#d9363e;border-color:#fff;box-shadow:0 0 0 4px rgba(217,54,62,.28);animation:hgp 1.4s ease-in-out infinite}
 @keyframes hgp{0%,100%{box-shadow:0 0 0 3px rgba(217,54,62,.35)}50%{box-shadow:0 0 0 9px rgba(217,54,62,0)}}
@@ -2212,7 +2223,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-283</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-284</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9615,6 +9626,23 @@ function hpGauge_(n) {
   var pc = function (i) { return (i * 100 / 4) + '%'; };
   return '<div class="hgg" role="img" aria-label="いまの進み具合: ' + HP_STG_[n - 1] + '"><span class="im" style="left:' + pc(n - 1) + (n === 1 ? ';transform:translateX(-14px)' : n === 5 ? ';transform:translateX(calc(-100% + 14px))' : '') + '">イマココ</span><div class="tr"><div class="fl" style="width:' + pc(n - 1) + '"></div>' + HP_STG_.map(function (t, i) { return '<i class="dt' + (i < n - 1 ? ' on' : i === n - 1 ? ' now' : '') + '" style="left:' + pc(i) + '"></i>'; }).join('') + '</div><div class="lb">' + HP_STG_.map(function (t, i) { return '<span' + (i === n - 1 ? ' class="on"' : '') + '>' + t + '</span>'; }).join('') + '</div></div>';
 }
+/** 進行状況の確認: 1件ぶんのカード(いま自分がすること・いつまで・どこへ、を行ごとに出す) */
+function hpCaseCard_(x, own, first) {
+  var ttl = esc(String(x.title || x.body || '').slice(0, 30)), rs = x.raisers || [], cn = rs.filter(function (r) { return r.st === '候補'; }).length, an = rs.length - cn, id = esc(x.id), um = /(\d+)-(\d+)-(\d+)/.exec(String(x.listUntil || '')), until = um ? Number(um[2]) + '月' + Number(um[3]) + '日まで' : '';
+  var row = function (st, t, lb, attr) { return '<div class="hrw ' + st + '"><span class="hck"></span><span class="hrt">' + t + '</span>' + (lb ? '<button type="button" class="hrb" ' + attr + '>' + lb + ' ›</button>' : '') + '</div>'; };
+  var rows = '', act = false, cnt;
+  if (own) {
+    cnt = an ? '対応者' + an + '名' : cn ? '手あげ' + cn + '名' : '募集中';
+    if (!rs.length) rows += row('wt', 'お手伝いの手が挙がるのを、お待ちください', '', '');
+    if (cn) { act = true; rows += row('now', 'お願いする方を選んでください', '選ぶ', 'data-hcase="' + id + '"'); }
+    if (an) { act = true; rows += row('now', '連絡を取り合って、場所などをお伝えください', '連絡', 'data-hp="mail|' + id + '"') + row('now', 'お手伝いが終わったら、完了を押してください', '完了', 'data-hp="done|' + id + '"'); }
+  } else {
+    cnt = 'あなたが対応';
+    if (x.myStatus === '候補') rows += row('wt', '募集した方の返事を、お待ちください', '', '');
+    else { act = true; rows += row('now', '募集者の指定先に向かってください', '場所の情報', 'data-hp="mail|' + id + '"') + (x.myStatus !== '対応中' ? row('now', '着いたら、対応中にしてください', '対応中', 'data-hp="tprog|' + id + '"') : row('ok', '対応中にしました', '', '')) + row('now', '完了したら、チェックしてください', '完了', 'data-hp="tdone|' + id + '"'); }
+  }
+  return '<div' + (first && act ? ' id="tk1"' : '') + ' class="hcs' + (act ? ' act' : '') + '"><div class="hct"><b>' + ttl + '</b><span class="hcn">' + cnt + '</span>' + (until ? '<span class="hdl">期限 ' + until + '</span>' : '') + (x.chatId ? '<button type="button" class="hcc" data-hp="mail|' + id + '">連絡を取り合う ›</button>' : '') + '</div>' + hpGauge_(hpStage_(x, own)) + (rows ? '<div class="hyt">やること</div>' + rows : '') + '</div>';
+}
 function hpRf0() { return { step: 1, name: '', scale: '1人', need: '', age: '', sex: '', place: '', lat: null, lng: null, note: '' }; }
 function helpView() {
   window.HP_LIVE = true;
@@ -9803,9 +9831,7 @@ function drawHelp() {
         else todo.push({ g: hpGauge_(hpStage_(x, false)), t: 'お手伝いに行ってください', c: '「' + ttlOf(x) + '」を、引き受けています。<b>終わったら「完了」を押してください。</b>', b: (x.chatId ? bigB('data-hp="mail|' + esc(x.id) + '"', 'マッチング連絡を開く', 'background:#2f6fd0;color:#fff;') : '') + (x.myStatus !== '対応中' ? bigB('data-hp="tprog|' + esc(x.id) + '"', '対応中にする', 'background:#e3efff;color:#1f4fb0;border:2px solid #a9c8f5;') : '') + bigB('data-hp="tdone|' + esc(x.id) + '"', '完了にする', 'background:#fdeceb;color:#b71c1c;border:2px solid #f3b4b0;') });
       }
     });
-    var todoH = '<div class="rcw bl' + (todo.length ? ' tkg' : '') + '" style="border-radius:24px' + (todo.length ? ';cursor:pointer' : '') + '"' + (todo.length ? ' data-tkjump="1" role="button" tabindex="0"' : '') + '><div class="rch"><small>進行中案件</small><b style="font-size:28px">やること ' + todo.length + '件</b>' + (todo.length ? '' : '<div class="rcsub">いま、あなたがやることは ありません</div>') + '</div></div><div style="margin:0 0 14px">' +
-      (todo.length ? todo.map(function (o, i) { return '<div' + (i === 0 ? ' id="tk1"' : '') + ' class="tkcd" style="background:#fff;border-radius:12px;padding:12px;margin:0 0 10px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><div style="display:flex;align-items:center;gap:10px"><span style="flex:none;background:#2f6fd6;color:#fff;font-weight:900;font-size:17px;padding:4px 12px;border-radius:99px">タスク' + (i + 1) + '</span><b style="font-size:21px">' + o.t + '</b></div><p style="margin:8px 0 4px;font-size:18px;line-height:1.7">' + o.c + '</p>' + (o.g || '') + '<div style="height:8px"></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + o.b + '</div></div>'; }).join('') : '') +
-      (waitL.length ? '<div style="font-size:15px;color:#6b5a30;margin-top:8px"><b>待つだけのもの</b>' + waitL.map(function (t) { return '<div style="margin:3px 0">・' + t + '</div>'; }).join('') + '</div>' : '') + '</div>';
+    var todoH = '<div class="rcw bl' + (todo.length ? ' tkg' : '') + '" style="border-radius:24px' + (todo.length ? ';cursor:pointer' : '') + '"' + (todo.length ? ' data-tkjump="1" role="button" tabindex="0"' : '') + '><div class="rch"><small>いま、あなたがすること</small><b style="font-size:28px">やること ' + todo.length + '件</b>' + (todo.length ? '' : '<div class="rcsub">いま、あなたがやることは ありません</div>') + '</div></div>';
     var stO = function (x) { var nc = (x.raisers || []).filter(function (r) { return r.st === '候補'; }).length, ac = (x.raisers || []).filter(function (r) { return r.st !== '候補'; }).length; return x.status === '完了' ? '完了' : x.status === 'キャンセル' ? 'キャンセル' : ac ? 'マッチング済み' : nc ? '手を挙げた方 ' + nc + '人(お願いする方を選んでください)' : '募集中'; };
     var stT = function (x) { return x.myStatus === '候補' ? 'お返事待ち' : x.myStatus === '対応中' ? '対応中' : x.myStatus === '完了' ? '完了' : '引き受け中'; };
     var mc = function (x, st, own) {
@@ -9837,9 +9863,9 @@ function drawHelp() {
       var hO = myO.filter(function (x) { return x.status === '完了' || x.status === 'キャンセル'; }).map(function (x) { var c = nc(x, true, true); return x.status === 'キャンセル' ? c.replace('✔ 完了(おわりました)', 'とりやめ') : c; }).join(''), hT = myT.filter(function (x) { return x.myStatus === '完了'; }).map(function (x) { return nc(x, false, true); }).join('');
       h = demo + hpTabs('hist', act) + '<div class="rcw gy"><div class="rch"><small>終わったもの</small><b style="font-size:28px">終了履歴</b></div></div>' + secH('あなたが出した募集') + (hO || '<div class="card"><p class="muted" style="margin:0">まだありません</p></div>') + secH('あなたが行った案件') + (hT || '<div class="card"><p class="muted" style="margin:0">まだありません</p></div>');
     } else
-    h = demo + hpTabs('my', act) + todoH +
-      (takeA.length ? secH('引き受けた案件(あなたが行くこと)') + carH(takeA) : '') +
-      '<div class="rcw rd" style="margin-top:18px"><div class="rch"><small>あなたが頼んでいること</small><b style="font-size:28px">進行中の募集 ' + myO.filter(function (x) { return x.status === '公開' || x.status === '成立'; }).length + '件</b></div></div>' + openL;
+    var actO = myO.filter(function (x) { return x.status === '公開' || x.status === '成立'; }), actT = myT.filter(function (x) { return x.myStatus !== '完了'; }), fst = true;
+    var cardsH = actT.map(function (x) { var c = hpCaseCard_(x, false, fst); if (/id="tk1"/.test(c)) fst = false; return c; }).concat(actO.map(function (x) { var c = hpCaseCard_(x, true, fst); if (/id="tk1"/.test(c)) fst = false; return c; })).join('');
+    h = demo + hpTabs('my', act) + todoH + '<div class="rcw rd" style="margin-top:18px"><div class="rch"><small>あなたの案件</small><b style="font-size:28px">進行状況の確認 ' + (actO.length + actT.length) + '件</b></div></div>' + (cardsH || '<div class="card"><p class="muted" style="margin:0">いま進行中の案件は、ありません</p></div>');
   } else if (sc === 'start') {
     h = demo + alertH + hpTabs('start', act) +
       '<h2 class="hph" style="margin-top:18px">募集中案件</h2><p class="muted" style="margin:0 0 8px;font-size:15px">行ける人は、気になる案件を タップしてね!</p>' + hpBoard(ownOpen.concat(waiting, cases)) + hpHidNote();
