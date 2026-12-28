@@ -2194,7 +2194,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-276</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-278</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -9739,8 +9739,9 @@ function drawHelp() {
   if (sc === 'top') {
     var candN = items.filter(function (x) { return hpIsOwn(x) && x.status === '公開' && (x.raisers || []).some(function (r) { return r.st === '候補'; }); }).length, tkN = items.filter(function (x) { return x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補'; }).length;
     var cardB = function (cls, attr, sm, t, extra) { return '<div class="rcw ' + cls + '"><button type="button" class="rch rchb" ' + attr + '><small>' + sm + '</small><b>' + t + '</b>' + (extra || '') + '</button></div>'; };
-    h = demo + hpFront_(items) + '<div id="hpm"></div>' + cardB('', 'data-htop="need"', '助けて欲しい', '助けてください(募集)') +
-      cardB('bl', 'data-htop="go"', '行けます(見るだけ)', '現在の募集を見る(' + cases.length + '件)', cases.some(function (x) { return x.urgent; }) ? '<div class="rcsub">急ぎの募集があります</div>' : '') + cardB('yl', 'data-htop="info"', 'わかったことを知らせる', '情報投稿');
+    var todoN = 0; items.forEach(function (x) { if (hpIsOwn(x) && (x.status === '公開' || x.status === '成立')) { var rs0 = x.raisers || []; if (rs0.some(function (r) { return r.st === '候補'; })) todoN++; if (rs0.some(function (r) { return r.st !== '候補'; })) todoN++; } else if (x.raised && !x.mine && x.myStatus !== '完了' && x.myStatus !== '候補') todoN++; });
+    h = demo + hpFront_(items) + '<div id="hpm"></div>' + (todoN ? cardB('bl tkg', 'data-htop="my"', '自分のタスク', 'やること ' + todoN + '件', '<div class="rcsub">押すと、対応するタスクが出ます</div>') : '') + cardB('', 'data-htop="need"', '助けて欲しい', '助けてください(募集)') +
+      cardB('grn', 'data-htop="go"', '行けます(見るだけ)', '現在の募集を見る(' + cases.length + '件)', cases.some(function (x) { return x.urgent; }) ? '<div class="rcsub">急ぎの募集があります</div>' : '') + cardB('yl', 'data-htop="info"', 'わかったことを知らせる', '情報投稿');
   } else if (sc === 'posted') {
     var pl = items.filter(function (x) { return hpIsOwn(x) && (x.status === '公開' || x.status === '成立'); });
     var pc = function (x) {
@@ -10631,7 +10632,7 @@ function demoHelpView_(scr) {
     var open = others.filter(function (p) { return p.status === '公開' && !p.raised && !p.chat; }).length + mineP.filter(function (p) { return p.status === '公開'; }).length;
     h = '<div class="card" style="margin:0 0 14px;background:#f3ecff;border:2px solid #b794f4"><div style="font-weight:800;font-size:18px;color:#7c3aed">訓練モード(練習)</div><div style="font-size:15px;line-height:1.6;margin-top:2px">登場する方は、すべて架空です。誰にも送られません。</div></div>' +
       hp3Btn_('data-dtop="new"', 'red', '助けてください(募集)', '助けが必要なとき', true) + '<div class="gbh">行けます(現在募集案件 ' + open + '件)</div>' +
-      hp3Btn_('data-dtop="go"', 'yel', '現在の募集を見る', '', false) + hp3Btn_('data-dtop="info"', 'sky', '情報投稿', '', false) + '<div style="height:6px"></div>' + hp3Btn_('data-dtop="my"', 'grn', '自分のタスク', '', false, wait > 0 ? '未完了あり' : 0);
+      hp3Btn_('data-dtop="go"', 'grn', '現在の募集を見る', '', false) + hp3Btn_('data-dtop="info"', 'sky', '情報投稿', '', false) + '<div style="height:6px"></div>' + hp3Btn_('data-dtop="my"', 'yel', '自分のタスク', '', false, wait > 0 ? '未完了あり' : 0);
   } else if (scr === 'go') {
     h = back + '<h2 class="hph">募集内容</h2><div class="small" style="margin:0 4px 8px">「この案件いけます」を押すと、助ける側の練習ができます。</div>' + mineP.filter(function (p) { return p.status === '公開' || p.status === '成立'; }).map(function (p) {
       return cd('<div style="font-weight:800;font-size:18px">' + esc(p.title) + ' <span class="tg ok" style="margin:0">' + (p.status === '成立' ? '募集締め切り' : p.chat ? '追加者募集中' : 'あなたの募集') + '</span></div><div style="font-size:16px;line-height:1.6;margin-top:4px">' + esc(p.note) + '</div>');
