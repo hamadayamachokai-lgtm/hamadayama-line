@@ -269,7 +269,9 @@ body.ingame.hasnav #app{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .card.cc.cyl{border:3px solid #facc15!important;animation:cylg 1.4s ease-in-out infinite}@keyframes cylg{0%,100%{box-shadow:0 0 4px 1px rgba(250,204,21,.5)}50%{box-shadow:0 0 0 4px rgba(250,204,21,.45),0 0 20px 6px rgba(250,204,21,.8)}}
 .sbtn.chg{background:#fde8e8;border-color:#f0a3a3;color:#7f1d1d;font-weight:800}.cc .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.cc .acts .sbtn{font-size:14px;min-height:40px;padding:6px 12px}.card.mrow.cc{margin:0 0 12px;padding:14px;border-top:0}
 .rc .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.hbk{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 22px 0 14px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef2f8);border:1.5px solid #c9d3e3;color:#1f3358;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 3px 10px rgba(31,51,88,.14),inset 0 1px 0 #fff}.hbk:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(31,51,88,.18)}.hbk svg{background:#1f3358;color:#fff;border-radius:50%;padding:4px;box-sizing:content-box;width:18px;height:18px}
+.hbk{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 22px 0 14px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef2f8);border:1.5px solid #c9d3e3;color:#1f3358;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 3px 10px rgba(31,51,88,.14),inset 0 1px 0 #fff}#ap-back,#sg-back,#dback,#hxbk,#mtl,#mwback,#mygame,#mbk,#rsback,#wzback,#kbback2,#gtp,#ppbk,#pw-bk,#rw-prev,#cfback,#opqh,#ctch,#evhome,#trn-home{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;border-radius:999px!important;background:linear-gradient(180deg,#fff,#eef2f8)!important;border:1.5px solid #c9d3e3!important;color:#1f3358!important;font-weight:800;box-shadow:0 3px 10px rgba(31,51,88,.14),inset 0 1px 0 #fff!important;cursor:pointer}
+#ap-back::before,#sg-back::before,#dback::before,#hxbk::before,#mtl::before,#mwback::before,#mygame::before,#mbk::before,#rsback::before,#wzback::before,#kbback2::before,#gtp::before,#ppbk::before,#pw-bk::before,#rw-prev::before,#cfback::before,#opqh::before,#ctch::before,#evhome::before,#trn-home::before{content:"";flex:none;width:26px;height:26px;border-radius:50%;background:#1f3358 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 6l-6 6 6 6'/%3E%3C/svg%3E") center/18px no-repeat}
+.hbk:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(31,51,88,.18)}.hbk svg{background:#1f3358;color:#fff;border-radius:50%;padding:4px;box-sizing:content-box;width:18px;height:18px}
 .sbtn{all:unset;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--navy);color:var(--navy);font-weight:700;font-size:14.5px;cursor:pointer;box-sizing:border-box}
 .sbtn.fill{background:var(--navy);color:#fff}
 .sbtn.blue{background:#1b5fc4;border-color:#1b5fc4;color:#fff}
@@ -2234,7 +2236,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-298</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-299</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2605,7 +2607,7 @@ function infoBind_(list, after) {
 function suginamiView() { SG.scr = 'top'; SG.shown = 7; sgDraw_(); sgLoad_(); }
 function sgDraw_() {
   var go3 = function (to) { SG.scr = to; window.scrollTo(0, 0); sgDraw_(); };
-  var back = '<button type="button" class="sbtn" id="sg-back" style="margin:0 0 10px;min-height:44px">‹ もどる</button>';
+  var back = '<button type="button" class="sbtn" id="sg-back" style="margin:0 0 10px;min-height:44px">もどる</button>';
   var sc = SG.scr, h = '', bigA = 'display:block;text-align:center;text-decoration:none;min-height:56px;line-height:56px;font-size:19px';
   if (sc === 'cam') {
     var CI = '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>', ti = function (cls, href, ic, t1, t2, g) { return '<a class="cmt ' + cls + '" href="' + href + '" target="_blank" rel="noopener" data-gd="' + g + '"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic + '</svg><b>' + esc(t1) + '</b>' + (t2 ? '<small>' + esc(t2) + '</small>' : '') + '</a>'; };
@@ -5063,7 +5065,7 @@ function deskView() {
   if (wait) {
     sub('受付待ち(' + MODE_LABEL[DK.mode] + ')', INTAKE + '<div id="hwbox"></div><div id="dnext"></div><div class="inrow" style="justify-content:center;margin-top:10px"><button class="sbtn fill" id="dto1">受付画面(大きく)</button><button class="sbtn" id="dto2">2画面で見る</button></div>', 'o_scan');
   } else {
-    sub('受付', '<div id="dfull" style="position:fixed;inset:0;z-index:9000;background:#fff;display:flex;flex-direction:column;padding:10px;box-sizing:border-box"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="sbtn" id="dback">← 受付待ち</button><b id="dtitle" style="flex:1;text-align:center;font-size:18px"></b><button class="sbtn" id="dtwo"></button></div>' +
+    sub('受付', '<div id="dfull" style="position:fixed;inset:0;z-index:9000;background:#fff;display:flex;flex-direction:column;padding:10px;box-sizing:border-box"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="sbtn" id="dback">受付待ち</button><b id="dtitle" style="flex:1;text-align:center;font-size:18px"></b><button class="sbtn" id="dtwo"></button></div>' +
       (two ? '<div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:12px"><div style="overflow:auto"><div id="dnext"></div></div><div style="overflow:auto"><div id="dnow"></div></div></div>'
         : '<div style="flex:1;min-height:0;overflow:auto"><div id="dnow"></div><div id="dmini"></div></div>') + '</div>', 'o_scan');
   }
@@ -5478,7 +5480,7 @@ function mailView() {
       var top = '<div class="rcw ' + (BX ? 'yl' : MB.dir === 'out' ? 'grn' : 'rd') + '"><div class="rch"' + (!BX ? ' id="mnewrd" style="cursor:pointer" role="button"' : '') + '><small>' + (BX ? 'マッチング連絡BOX' : 'チャット') + '</small><b>新着(まだ読んでいない) ' + unN + '件</b>' + (BX ? '' : '<button type="button" class="rcwr" id="mnew">新しいメールを書く</button>') + '</div></div>' +
         '<div class="mxtabs"><button type="button" class="mxtb' + (MB.dir === 'in' ? ' on' : '') + '" data-dir="in" aria-pressed="' + (MB.dir === 'in') + '">届いたメール</button><button type="button" class="mxtb' + (MB.dir === 'out' ? ' on' : '') + '" data-dir="out" aria-pressed="' + (MB.dir === 'out') + '">送ったメール</button></div>';
       if (BX) {
-        top = '<button type="button" class="hxbk" id="hxbk">← 助け合いにもどる</button><div class="rcw yl"><div class="rch"><small>マッチング連絡BOX' + (trnOn_() ? '(訓練中)' : '') + '</small><b>新着(まだ読んでいない) ' + unN + '件</b></div></div>' +
+        top = '<button type="button" class="hxbk" id="hxbk">助け合いにもどる</button><div class="rcw yl"><div class="rch"><small>マッチング連絡BOX' + (trnOn_() ? '(訓練中)' : '') + '</small><b>新着(まだ読んでいない) ' + unN + '件</b></div></div>' +
           '<div class="mxbt"><button type="button" data-dir="in" class="' + (MB.dir === 'in' ? 'on' : '') + '" aria-pressed="' + (MB.dir === 'in') + '">📩届いた</button><button type="button" data-dir="out" class="' + (MB.dir === 'out' ? 'on' : '') + '" aria-pressed="' + (MB.dir === 'out') + '">📮送った</button></div>';
       }
       if (CATS_) {
@@ -6310,7 +6312,7 @@ function mymMapSvg(streak, nick, newIdx) {
 }
 /** 歴史推理の画面: いちばん上に「GAMEタイトルへ戻る」ボタン */
 function mySubT_(title, html, back) {
-  sub(title, '<button type="button" class="sbtn" id="mygame" style="min-height:44px;padding:4px 18px;margin:0 0 10px">← GAMEタイトルへ戻る</button>' + html, back);
+  sub(title, '<button type="button" class="sbtn" id="mygame" style="min-height:44px;padding:4px 18px;margin:0 0 10px">GAMEタイトルへ戻る</button>' + html, back);
   var b = $('#mygame'); if (b) b.onclick = function () { go('tips'); };
 }
 function mySub_(html, back) { mySubT_('歴史推理', html, back); }
@@ -6374,7 +6376,7 @@ function mysRound() {
 }
 function mysVote() {
   var st = MY.story;
-  mySubT_('投票', '<div class="card"><h2>犯人はだれ?</h2><p class="muted" style="margin:0 0 10px">第' + MY.round + 'ラウンドで投票します(投票するとすぐ結果が出ます)。</p>' + '<div class="mycast">' + st.cast.map(function (p) { return '<button class="pc" data-p="' + esc(p) + '"><img src="' + esc(myImg(st, p)) + '" alt=""><span>' + esc(p) + '</span></button>'; }).join('') + '</div></div><button class="btn ghost" id="mbk">← 証言にもどる</button>', 'mystery');
+  mySubT_('投票', '<div class="card"><h2>犯人はだれ?</h2><p class="muted" style="margin:0 0 10px">第' + MY.round + 'ラウンドで投票します(投票するとすぐ結果が出ます)。</p>' + '<div class="mycast">' + st.cast.map(function (p) { return '<button class="pc" data-p="' + esc(p) + '"><img src="' + esc(myImg(st, p)) + '" alt=""><span>' + esc(p) + '</span></button>'; }).join('') + '</div></div><button class="btn ghost" id="mbk">証言にもどる</button>', 'mystery');
   $('#mbk').onclick = mysRound;
   Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (b) {
     b.onclick = function () {
@@ -6891,7 +6893,7 @@ function reportDraw() {
       '<button type="button" class="btn" id="rssave" style="margin:0 0 10px;font-size:19px;min-height:58px">一時保存して後で続ける</button>' +
       '<button type="button" class="btn rpsend" id="rssend">' + (rep ? '事業報告を送信して次へ' : '事業計画を送信して終わる') + '</button>' +
       '<p class="muted" style="margin:8px 4px 0;font-size:14px;line-height:1.6">' + (rep ? '送信すると、つぎに「事業計画書(案)」が自動で入ります。' : '送信すると、管理システムに届きます。') + '</p>' +
-      (rep ? '' : '<button type="button" class="sbtn" id="rsback" style="width:100%;margin-top:8px;min-height:46px">← 事業報告にもどる</button>') : '');
+      (rep ? '' : '<button type="button" class="sbtn" id="rsback" style="width:100%;margin-top:8px;min-height:46px">事業報告にもどる</button>') : '');
   sub('事業報告・計画', h, 'officer');
   var refresh = function (r, msg) { RP.data = r; RP.draft = {}; reportDraw(); if (msg) toast(msg); };
   var fail = function (e) { toast(e.message); reportDraw(); };
@@ -10044,7 +10046,7 @@ function drawHelp() {
     var body3 = '<div class="rcsum"><div><small>必要な人数</small><b>' + esc(f.scale) + '</b></div><div><small>お願いしたいこと</small><b>' + esc(f.need).replace(/\n/g, '<br>') + '</b></div></div>' + hpSuggest(f);
     h = back + '<div class="rcw"><div class="rch"><small>助けて欲しい!(募集する)</small><b>' + ttl + '</b>' + bar + '</div><div class="rcc">' +
       (st === 1 ? body1 : st === 2 ? body2 : body3) +
-      '<div class="rcact">' + (st > 1 ? '<button type="button" class="rcbk" id="rw-prev">← もどる</button>' : '') + (st === 1 ? '' : st === 2 ? '<button type="button" class="rcgo" id="rw-next">次へ →</button>' : '<button type="button" class="rcgo" id="rw-post">📣 みんなに 募集を開始する</button>') + '</div></div></div>';
+      '<div class="rcact">' + (st > 1 ? '<button type="button" class="rcbk" id="rw-prev">もどる</button>' : '') + (st === 1 ? '' : st === 2 ? '<button type="button" class="rcgo" id="rw-next">次へ →</button>' : '<button type="button" class="rcgo" id="rw-post">📣 みんなに 募集を開始する</button>') + '</div></div></div>';
   } else if (sc === 'info') {
     h = back + '<h2 class="hph">情報投稿</h2><div class="card"><p class="small" style="margin:0 0 8px;font-size:15px">分かったことを書いて、送ってください。</p><textarea class="inp" id="hi-text" rows="6" maxlength="500" placeholder="例: ○○公園の水道が使えます" style="width:100%;box-sizing:border-box;font-size:17px">' + esc(HP.infoText || '') + '</textarea><button type="button" class="hmg" id="hi-send" style="margin:10px 0 0">送信する</button></div>' +
       (HP.infoMine && HP.infoMine.length ? '<div class="hpl" style="margin-top:16px">あなたの投稿</div>' + (S.me && S.me.drill ? '<p class="small" style="margin:0 0 8px;color:#7c3aed">訓練投稿のため、他の方には非表示になっています。</p>' : '') + infoList_(HP.infoMine) : '');
