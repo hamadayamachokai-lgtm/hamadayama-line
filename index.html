@@ -2233,7 +2233,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-292</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-293</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -5339,7 +5339,7 @@ function mailView() {
           ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(function (ev) { b.addEventListener(ev, function (e) { if (ev === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return; clr(); }); });
           b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         }
-        b.onclick = function () { if (long) { long = false; return; } go('mail/' + b.dataset.open); };
+        b.onclick = function () { if (long) { long = false; return; } window.HPACT = b.dataset.hla || ''; go('mail/' + b.dataset.open); };
       });
       Array.prototype.forEach.call(document.querySelectorAll('#mlist .mxc'), function (c) {   // カードのどこを押しても開く(ボタン・リンクは、それぞれの動き)
         c.addEventListener('click', function (e) {
@@ -5518,7 +5518,7 @@ function mxCard_(o) {
     (o.hcl ? '<div class="mxtx" data-open="' + id + '">' + o.hcl + '</div>' : 
     '<div class="mxhd"><span class="mxnm"><span class="mxic">' + (o.ico || '会') + '</span><span class="mxnt">' + (o.unread ? '<i class="mxdot"></i>' : '') + o.name + (o.rel ? ' <small>(' + esc(o.rel) + ')</small>' : '') + '</span></span><span class="mxtm">' + esc(o.time || '') + '</span></div>' +
     '<div class="mxtx" data-open="' + id + '"><div class="mxsj">' + (o.tag || '') + (o.unread ? '<span class="mxnw">新着</span>' : '') + (sj ? pre[0] + esc(sj) + pre[1] : o.subj || '') + '</div>' + (o.prev ? '<div class="mxpv">' + esc(o.prev) + '</div>' : '') + (o.tags ? '<div>' + o.tags + '</div>' : '') + '</div>') +
-    '<div class="mxact"><button type="button" class="mxa pri" data-open="' + id + '">読む</button><button type="button" class="mxa' + (o.imp ? ' on' : '') + '" data-ximp="' + id + '">' + (o.imp ? '重要✔' : '重要') + '</button><button type="button" class="mxa" data-xdel="' + id + '">削除</button>' + (o.hid ? '<button type="button" class="mxa" data-xun="' + id + '">もどす</button>' : '<button type="button" class="mxa" data-xhd="' + id + '">非表示</button>') + (o.extra ? '<button type="button" class="mxa" data-hxm="1" aria-label="転送・そのほか">…</button>' : '') + '</div>' +
+    (o.hcl ? '<div class="hbr">' + [['mem', 'メンバーを見る'], ['rep', '返信'], ['part', '案件情報を見る'], ['st', '現在の状況変更']].map(function (z) { return '<button type="button" class="sbtn' + (z[0] === 'st' ? ' hbs' : '') + '" data-open="' + id + '" data-hla="' + z[0] + '">' + z[1] + '</button>'; }).join('') + '</div>' : '<div class="mxact"><button type="button" class="mxa pri" data-open="' + id + '">読む</button><button type="button" class="mxa' + (o.imp ? ' on' : '') + '" data-ximp="' + id + '">' + (o.imp ? '重要✔' : '重要') + '</button><button type="button" class="mxa" data-xdel="' + id + '">削除</button>' + (o.hid ? '<button type="button" class="mxa" data-xun="' + id + '">もどす</button>' : '<button type="button" class="mxa" data-xhd="' + id + '">非表示</button>') + (o.extra ? '<button type="button" class="mxa" data-hxm="1" aria-label="転送・そのほか">…</button>' : '') + '</div>') +
     (o.extra ? '<div class="mxmore" hidden>' + o.extra + '</div>' : '') + '</div>';
 }
 function mailIcon_(nm, id) {
@@ -5871,6 +5871,7 @@ function drawMail(m) {
   var hbm = $('#hb-mem'); if (hbm) hbm.onclick = function () { hpMemDlg_(m); };
   var hbr = $('#hb-rep'); if (hbr) hbr.onclick = function () { var bx = $('#bin') || $('#mtr'); try { window.scrollTo(0, document.documentElement.scrollHeight); } catch (e) { /* 無視 */ } if (bx) { try { bx.focus(); } catch (e) { /* 無視 */ } } else toast('いまは、返信できません'); };
   var hbs = $('#hb-st'); if (hbs) hbs.onclick = function () { hpStDlg_(m); };
+  if (window.HPACT && hc) { var ha = window.HPACT, eb = $({ mem: '#hb-mem', rep: '#hb-rep', part: '#hpart', st: '#hb-st' }[ha] || '#none'); if (eb) { window.HPACT = ''; setTimeout(function () { eb.click(); }, 250); } }   // 一覧のボタンから来たときは、そのボタンを押した状態で開く
   Array.prototype.forEach.call(document.querySelectorAll('[data-redit]'), function (b) { b.onclick = function () {
     var r = m.replies.filter(function (y) { return y.id === b.dataset.redit; })[0]; if (!r) return;
     var w = document.createElement('div'); w.className = 'dlgx'; w.style.zIndex = 9000;
