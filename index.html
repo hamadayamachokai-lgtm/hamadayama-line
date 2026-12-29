@@ -2247,7 +2247,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-315</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-316</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3259,8 +3259,37 @@ function yakuCss_() {
     '.ykgt i{width:5px;height:19px;border-radius:3px;background:linear-gradient(#5a7fb3,#16233f)}.ykgt em{margin-left:auto;font-style:normal;font-size:12px;color:#7a8aa5;font-weight:700}' +
     '.ykr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid #eef1f6}.ykav{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#5a7fb3,#16233f)}.ykav.v{background:#e6ebf3;color:#a3afc4}' +
     '.ykro{flex:1;min-width:0;color:#5b6b86;font-size:13px;font-weight:700;line-height:1.35}.ykn{font-size:18px;font-weight:800;color:#16233f;letter-spacing:.08em;text-align:right}.ykn.v{color:#b3bdcf;font-weight:600;letter-spacing:0;font-size:13px}' +
-    '.ykt{margin:12px 4px 0;color:#6b7a96;font-size:12.5px}.ykup{margin-top:16px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 14px rgba(30,50,90,.09)}.ykup h3{margin:0 0 6px;font-size:16px;color:#16233f}';
+    '.yke{border:1px solid #cfd8e8;background:#f4f7fc;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700;color:#16233f;cursor:pointer;min-height:38px;white-space:nowrap}.yki{box-sizing:border-box;border:1px solid #d5ddec;border-radius:8px;padding:8px;font-size:15px;font-family:inherit;background:#fff;color:#16233f}.ykt{margin:12px 4px 0;color:#6b7a96;font-size:12.5px}.ykup{margin-top:16px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 14px rgba(30,50,90,.09)}.ykup h3{margin:0 0 6px;font-size:16px;color:#16233f}';
   document.head.appendChild(st);
+}
+
+function ykEdHtml_(D) {
+  var b = function (a, g, r, t, x) { return '<button type="button" class="yke" data-a="' + a + '" data-g="' + g + '"' + (r != null ? ' data-r="' + r + '"' : '') + (x ? ' style="' + x + '"' : '') + '>' + t + '</button>'; };
+  return D.groups.map(function (g, gi) {
+    return '<div class="ykg"><div class="ykgt" style="gap:6px"><i></i><input class="yki" data-f="gn" data-g="' + gi + '" value="' + esc(g.name) + '" placeholder="まとまりの名前" style="flex:1;font-weight:800">' + b('gu', gi, null, '▲') + b('gd', gi, null, '▼') + b('gx', gi, null, '削除', 'color:#c0392b') + '</div>' +
+      g.rows.map(function (r, ri) {
+        return '<div class="ykr" style="gap:6px;padding:8px 10px">' + b('ru', gi, ri, '▲') + b('rd', gi, ri, '▼') + '<input class="yki" data-f="role" data-g="' + gi + '" data-r="' + ri + '" value="' + esc(r.role) + '" placeholder="役職" style="flex:1;min-width:0"><input class="yki" data-f="name" data-g="' + gi + '" data-r="' + ri + '" value="' + esc(r.name) + '" placeholder="氏名" style="flex:1;min-width:0">' + b('rx', gi, ri, '×', 'color:#c0392b') + '</div>';
+      }).join('') + '<div style="padding:8px 10px;border-top:1px solid #eef1f6">' + b('ra', gi, null, '＋ 役職をふやす', 'width:100%') + '</div></div>';
+  }).join('') + '<div style="margin-top:12px">' + b('ga', 0, null, '＋ まとまりをふやす', 'width:100%') + '</div>';
+}
+function ykEdBind_(box, D) {
+  function redraw() { box.innerHTML = ykEdHtml_(D); }
+  function mv(arr, i, j) { var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  box.oninput = function (e) { var t = e.target, f = t.dataset && t.dataset.f; if (!f) return; var g = D.groups[+t.dataset.g]; if (f === 'gn') g.name = t.value; else g.rows[+t.dataset.r][f] = t.value; };
+  box.onclick = function (e) {
+    var t = e.target.closest && e.target.closest('[data-a]'); if (!t) return;
+    var a = t.dataset.a, gi = +t.dataset.g, ri = t.dataset.r == null ? -1 : +t.dataset.r, G = D.groups, g = G[gi];
+    if (a === 'ga') G.push({ name: '新しいまとまり', rows: [{ role: '', name: '' }] });
+    else if (a === 'ra') g.rows.push({ role: '', name: '' });
+    else if (a === 'rx') g.rows.splice(ri, 1);
+    else if (a === 'gx') { if (g.rows.some(function (r) { return r.role || r.name; }) && !confirm('「' + g.name + '」を、まとめて消しますか?')) return; G.splice(gi, 1); }
+    else if (a === 'gu') { if (gi > 0) mv(G, gi, gi - 1); }
+    else if (a === 'gd') { if (gi < G.length - 1) mv(G, gi, gi + 1); }
+    else if (a === 'ru') { if (ri > 0) mv(g.rows, ri, ri - 1); else if (gi > 0) G[gi - 1].rows.push(g.rows.splice(ri, 1)[0]); }
+    else if (a === 'rd') { if (ri < g.rows.length - 1) mv(g.rows, ri, ri + 1); else if (gi < G.length - 1) G[gi + 1].rows.unshift(g.rows.splice(ri, 1)[0]); }
+    redraw();
+  };
+  redraw();
 }
 function yakuBody_(d, q) {
   var n = {}, c = 0; d.groups.forEach(function (g) { g.rows.forEach(function (r) { if (r.name && !n[r.name]) { n[r.name] = 1; c++; } }); });
@@ -3281,10 +3310,20 @@ function yakuView() {
     var Q = '';
     function draw() {
       var b = yakuBody_(r.data, Q);
+      var ed = r.admin ? '<button type="button" class="yke" id="yked" style="width:100%;margin-top:12px;min-height:46px">名簿を手で直す(追加・削除・入れかえ)</button>' : '';
       var up = r.admin ? '<div class="ykup"><h3>PDFを入れかえる</h3><p class="small" style="margin:0 0 8px">名簿のPDF(3MBまで)を選ぶと、読み取って、役員全員の名簿にすぐ反映します。</p><input type="file" id="ykf" accept="application/pdf" style="width:100%;margin-bottom:8px"><button type="button" class="sbtn" id="ykgo" style="width:100%;min-height:48px;font-weight:800">読み取って反映する</button></div>' : '';
-      sub('役員名簿', b.head + '<input type="search" class="ykq" id="ykq" placeholder="名前・役職でさがす" value="' + esc(Q) + '"><div id="ykl">' + b.list + '</div><p class="ykt">' + (r.data.term ? esc(r.data.term) + '<br>' : '') + (r.seed ? '2026年6月25日版の名簿です。' : '最終更新: ' + esc(String(r.updated).slice(0, 16))) + '</p>' + up, 'officer');
+      sub('役員名簿', b.head + ed + '<input type="search" class="ykq" id="ykq" placeholder="名前・役職でさがす" value="' + esc(Q) + '"><div id="ykl">' + b.list + '</div><p class="ykt">' + (r.data.term ? esc(r.data.term) + '<br>' : '') + (r.seed ? '2026年6月25日版の名簿です。' : '最終更新: ' + esc(String(r.updated).slice(0, 16))) + '</p>' + up, 'officer');
       var qi = document.getElementById('ykq');
       qi.oninput = function () { Q = qi.value; document.getElementById('ykl').innerHTML = yakuBody_(r.data, Q).list; };
+      var eb = document.getElementById('yked');
+      if (eb) eb.onclick = function () {
+        var D = JSON.parse(JSON.stringify(r.data)), box = document.getElementById('ykl'); D.groups.forEach(function (g) { if (!g.rows.length) g.rows.push({ role: '', name: '' }); });
+        eb.style.display = 'none'; qi.style.display = 'none';
+        box.insertAdjacentHTML('beforebegin', '<div id="ykbar" style="display:flex;gap:8px;margin:12px 0 0"><button type="button" class="sbtn" id="yks" style="flex:2;min-height:48px;font-weight:800">保存する</button><button type="button" class="yke" id="ykc" style="flex:1;min-height:48px">やめる</button></div>');
+        ykEdBind_(box, D); box.scrollIntoView({ block: 'start' });
+        document.getElementById('ykc').onclick = function () { draw(); };
+        document.getElementById('yks').onclick = function () { var sv = this; sv.disabled = true; api('a_yaku_edit', { data: D }).then(function (x) { r.data = x.data; r.updated = x.updated; r.seed = false; draw(); toast('名簿を保存しました'); }).catch(function (e) { sv.disabled = false; toast(e.message || '保存できませんでした', true); }); };
+      };
       var go = document.getElementById('ykgo');
       if (go) go.onclick = function () {
         var f = document.getElementById('ykf').files[0]; if (!f) return toast('PDFを選んでください', true);
