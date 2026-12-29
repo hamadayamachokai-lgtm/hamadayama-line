@@ -2246,7 +2246,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-308</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-309</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2904,20 +2904,15 @@ function wkGm_(ds) {
 }
 /* ごみの絵(年内の最後と、年始の最初の日だけ)。mo=もえるごみ / bk=びん・かん・プラ / sg=資源(古紙・ペット) / fn=不燃ごみ */
 var WKGI_ = { '2026-12-26': ['sg', 'fn'], '2026-12-28': ['mo'], '2026-12-30': ['bk'], '2027-01-04': ['mo'], '2027-01-06': ['bk'], '2027-01-09': ['sg', 'fn'] };
-function wkGmSvg_(k, z) {
-  var a = 'fill="#fff" stroke="#222" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"', b = {
-    mo: '<path ' + a + ' d="M5 19c0-6 4-9 9-9s9 3 9 9c0 3-3 5-9 5s-9-2-9-5z"/><path ' + a + ' d="M10 10c-3-1-4-4-3-6 2 0 4 2 5 4M18 10c3-1 4-4 3-6-2 0-4 2-5 4"/><path d="M10 17h8M11 20h6" stroke="#222" stroke-width="2" stroke-linecap="round"/>',
-    bk: '<path ' + a + ' d="M6 26V14c0-3 2-3 2-6V3h4v5c0 3 2 3 2 6v12z"/><rect ' + a + ' x="16" y="10" width="10" height="16" rx="2"/><path d="M16 15h10" stroke="#222" stroke-width="2"/>',
-    sg: '<rect ' + a + ' x="4" y="10" width="20" height="14" rx="1"/><path ' + a + ' d="M14 10V6M14 6c-4-3-6 0-4 1M14 6c4-3 6 0 4 1M4 17h20"/><path d="M9 21h10" stroke="#222" stroke-width="2" stroke-linecap="round"/>',
-    fn: '<path ' + a + ' d="M5 19c0-6 4-9 9-9s9 3 9 9c0 3-3 5-9 5s-9-2-9-5z"/><path ' + a + ' d="M10 10c-3-1-4-4-3-6 2 0 4 2 5 4M18 10c3-1 4-4 3-6-2 0-4 2-5 4"/><path d="M15 12l-3 6h4l-2 5" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-  };
-  return '<svg viewBox="0 0 28 28" width="' + z + '" height="' + z + '" aria-hidden="true" style="vertical-align:middle">' + b[k] + '</svg>';
+function wkGmSvg_(k, z) {   // 全部ゴミ箱の絵。ふくろの種類は、色と、中の1文字でわかる
+  var c = { mo: ['#ffe1dc', '燃'], bk: ['#dcecff', '缶'], sg: ['#dff3e3', '資'], fn: ['#e9e9ee', '不'] }[k], a = 'stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  return '<svg viewBox="0 0 28 28" width="' + z + '" height="' + z + '" aria-hidden="true" style="vertical-align:middle"><path ' + a + ' fill="#fff" d="M11 6V4.5c0-1 .6-1.5 1.5-1.5h3c.9 0 1.5.5 1.5 1.5V6"/><path ' + a + ' fill="#fff" d="M3.5 8.5c0-1.4 1-2.5 2.5-2.5h16c1.5 0 2.5 1.1 2.5 2.5z"/><path ' + a + ' fill="' + c[0] + '" d="M5.5 10h17l-1.6 14.2c-.1 1-.9 1.8-1.9 1.8H9c-1 0-1.8-.8-1.9-1.8z"/><text x="14" y="21.2" text-anchor="middle" font-size="12" font-weight="800" fill="#222" font-family="sans-serif">' + c[1] + '</text></svg>';
 }
 function wkGmIc_(ds, z) { var l = WKGI_[ds]; return l ? l.map(function (k) { return wkGmSvg_(k, z); }).join('') : ''; }
 function wkCell_(ds, o) {
   var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 || wkDay_(ds).hol ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
   var q = (x.q || []).length, ev = (x.ev || []).length, of = wkOfList_(ds).length + (x.on || []).length;
-  var gmx = wkGm_(ds), dots = (gmx && (gmx.it.length || gmx.rest) ? '<span class="cwc gm"></span>' : '') + (of ? '<span class="cwc of"></span>' : '') + (ev ? '<span class="cwc"></span>' : '') + (q && mo ? '<span class="cwc q"></span>' : '');
+  var dots = (of ? '<span class="cwc of"></span>' : '') + (ev ? '<span class="cwc"></span>' : '') + (q && mo ? '<span class="cwc q"></span>' : '');
   return '<div class="' + cls + '" data-d="' + ds + '">' + (mo ? '' : '<small>' + DOW[dt.getDay()] + '</small>') + '<span class="n">' + dt.getDate() + '</span>' + (!mo && q ? '<span class="cwq' + (x.q[x.q.length - 1].h ? ' hot' : '') + '">' + esc(x.q[x.q.length - 1].t.split(' ')[0]) + '</span>' : '') + (!mo && w && w.icon ? wi(w.icon, 'cwi') : '') + (!mo && WKGI_[ds] ? '<span style="display:block;line-height:1;margin-top:1px">' + wkGmIc_(ds, WKGI_[ds].length > 1 ? 15 : 20) + '</span>' : '') + '<span class="cwcs">' + dots + '</span></div>';
 }
 function wkOfList_(ds) { return (isOfficer() && WKC.o && WKC.o[ds]) || []; }
