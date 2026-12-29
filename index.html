@@ -420,7 +420,7 @@ button.mi{cursor:pointer;min-height:32px}
 .rpsend{background:#d92d20!important;font-size:20px!important;min-height:62px!important;animation:rpglow 1.5s ease-in-out infinite}@keyframes rpglow{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,0),0 0 8px 1px rgba(217,45,32,.5)}50%{box-shadow:0 0 0 6px rgba(217,45,32,.22),0 0 22px 5px rgba(217,45,32,.75)}}
 .rsvr{display:flex;justify-content:flex-end;margin:4px 0 0}.rsvt{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;font-weight:800;color:var(--navy);background:#fff;border:1.5px solid var(--navy);border-radius:99px;padding:5px 12px}.rsvt:active{background:#e8eef7}.rsvt.ok{color:#0a7a3a;border-color:#0a7a3a}
 .sec.gsec{flex-wrap:wrap;row-gap:6px}.sec.gsec .ntcb{margin-left:0;padding:5px 7px;font-size:12.5px;letter-spacing:0;gap:3px}.sec.gsec{gap:5px}.sec.gsec .secfold{letter-spacing:.02em}.sec.gsec .ntcb svg{width:12px;height:12px}.ntcb.faqb{background:#e8f0fb;border-color:#9db8e0;color:#12325f}
-.fqt{display:flex;gap:8px;margin:0 0 10px}.fqt button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:13px 6px;border-radius:12px;border:2px solid var(--navy);color:var(--navy);font-weight:800;font-size:17px;cursor:pointer;background:#fff}.fqt button.on{background:var(--navy);color:#fff}
+.fqt button{font-size:14px!important;padding:12px 2px!important;white-space:nowrap}.bbw{padding:4px 0 12px}.bbq{display:flex;align-items:flex-start;gap:8px;margin:14px 0 8px}.bbq .bbm{max-width:80%;background:#fde8e6;color:#7a1d16;border-radius:18px 18px 18px 4px;padding:12px 16px;font-size:18px;font-weight:800;line-height:1.6}.bba{display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;margin:0 0 6px}.bbi{flex:0 0 46px;width:46px;height:46px}.bba .bbm{max-width:80%;background:#eceff3;color:#222;border-radius:18px 18px 4px 18px;padding:12px 16px;font-size:18px;line-height:1.7}.bbgo{all:unset;box-sizing:border-box;display:inline-block;max-width:100%;margin-top:8px;cursor:pointer;background:#e5e7eb;color:#374151;border:1.5px solid #b8bec8;font-weight:800;font-size:14px;line-height:1;border-radius:999px;padding:9px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fqt{display:flex;gap:8px;margin:0 0 10px}.fqt button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:13px 6px;border-radius:12px;border:2px solid var(--navy);color:var(--navy);font-weight:800;font-size:17px;cursor:pointer;background:#fff}.fqt button.on{background:var(--navy);color:#fff}
 .fqsr{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1.5px solid var(--line);margin:0 0 12px;background:#fff}.fqgh{font-size:15px;font-weight:900;color:var(--navy);margin:16px 4px 6px}
 .fqd{background:#fff;border:1.5px solid #d5dce5;border-radius:14px;margin:0 0 8px;overflow:hidden}.fqd[open]{border-color:var(--navy)}.fqd summary{list-style:none;cursor:pointer;padding:14px 44px 14px 14px;font-size:19px;font-weight:800;line-height:1.45;position:relative}.fqd summary::-webkit-details-marker{display:none}.fqd summary::after{content:'+';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--navy);font-weight:700}.fqd[open] summary::after{content:'\2212'}
 .fqb{padding:0 14px 14px}.fqa{font-size:18px;line-height:1.75;margin:0 0 10px}.fqw{font-size:14px;font-weight:800;color:#6b7686;margin:0 0 4px}.fqh{font-size:15px;font-weight:900;color:#fff;background:var(--navy);display:inline-block;border-radius:99px;padding:3px 12px;margin:0 0 8px}
@@ -1899,7 +1899,22 @@ var FAQ_QA_ = [
   { g: 'つぶやき・ゲーム・そのほか', q: '町会をやめたい、会費のことを聞きたい', a: 'このLINEでは、手続きができません。役員に、お知らせください。', s: ['ホームの「役員へ連絡!」を押します。', '内容を書いて、送ります。'], n: '「設定」にある「LINE会員登録を解除します」は、LINEの登録をやめるだけです。町会をやめることではありません。', go: ['ctc'] },
 ];
 /*FAQDATA_END*/
-var FAQT_ = 'qa', FAQQ_ = '';
+var FAQT_ = 'bb', FAQQ_ = '';
+var FAQ_BB_ = [
+  ['誰でも登録できますか?', '町会費をお支払いしている本会員様がいて、そのご家族やお孫様などなら可能です。', ''],
+  ['小学生とか中学生は利用できますか?', 'ぜひ! カレンダーのゴミでは、ゴミに関連するクイズが。GAMEではパズルなどもご用意してます。小学生でもできるレベルです。また、家族やお友達と一緒にできるゲームもありますよ。', 'tips'],
+  ['操作方法がわからないところがある', '「操作質問!」というボタンから質問をしてください。手順をお返事します!', 'opq'],
+  ['なんか画面が動かない、バグ(エラー)が起きた', '一度LINEを閉じて、もう1度開いてみてください。なんでも電源を抜けば直るのと同じ原理です(笑)', ''],
+  ['動きが遅い', 'そこは大目に見てください。無料範囲の運営上、しかたないのです。ごめんなさい。', '']
+];
+var FAQ_BBL_ = false;   // 管理システムで決めた内容を読んだか
+function bbIco_(c, ch) { return '<svg class="bbi" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path d="M24 5C13.5 5 6 12.3 6 21.5S13.5 38 24 38c1.6 0 3.1-.2 4.6-.5L34 43v-7.6c4.6-3 8-7.6 8-13.9C42 12.3 34.5 5 24 5z" fill="#fff" stroke="' + c + '" stroke-width="3.200" stroke-linejoin="round"/><text x="24" y="29" text-anchor="middle" font-size="20" font-weight="900" font-family="Helvetica,Arial,sans-serif" fill="' + c + '">' + ch + '</text></svg>'; }
+function faqBubbles_() {
+  return FAQ_BB_.map(function (x) {
+    var k = x[2], nav = k && !/^(a_|o_)/.test(k) && faqHas_(k);
+    return '<div class="bbq">' + bbIco_('#d9362b', 'Q') + '<div class="bbm">' + esc(x[0]) + '</div></div><div class="bba"><div class="bbm">' + esc(x[1]) + (nav ? '<button type="button" class="bbgo" data-fg="' + esc(k) + '">ここから開けます ＞ ' + esc(faqNm_(k)) + '</button>' : '') + '</div>' + bbIco_('#6b7280', 'A') + '</div>';
+  }).join('');
+}
 function faqNm_(k) { return k === 'tset' ? '設定' : k === 'ntc' ? 'あなたへ通知' : k === 'cal' ? 'カレンダー' : (LABEL[k] || k); }
 var FAQ_NAV_ = ['home', 'tset', 'ntc', 'cal'], FAQ_IMGQ_ = null;
 function faqHas_(k) { return FAQ_NAV_.indexOf(k) >= 0 || (S.me.menu || []).some(function (m) { return m.key === k; }); }
@@ -1933,10 +1948,17 @@ function faqBody_(x, isBtn) {
   return h;
 }
 function faqView() {
-  var h = '<div class="fqt"><button type="button" data-ft="qa" class="' + (FAQT_ === 'qa' ? 'on' : '') + '">こまったとき</button><button type="button" data-ft="bt" class="' + (FAQT_ === 'bt' ? 'on' : '') + '">ボタンの説明</button></div>' +
+  var h = '<div class="fqt"><button type="button" data-ft="bb" class="' + (FAQT_ === 'bb' ? 'on' : '') + '">よくある質問</button><button type="button" data-ft="qa" class="' + (FAQT_ === 'qa' ? 'on' : '') + '">こまったとき</button><button type="button" data-ft="bt" class="' + (FAQT_ === 'bt' ? 'on' : '') + '">ボタンの説明</button></div>' +
     '<input type="search" id="fqq" class="fqsr" maxlength="40" autocomplete="off" placeholder="ことばで さがす(例: 会員証)" value="' + esc(FAQQ_) + '"><div id="fql"></div>';
   sub('よくある質問', h, 'home');
   var draw = function () {
+    $('#fqq').style.display = FAQT_ === 'bb' ? 'none' : '';
+    if (FAQT_ === 'bb') {
+      $('#fql').innerHTML = '<div class="bbw">' + faqBubbles_() + '</div>';
+      Array.prototype.forEach.call(document.querySelectorAll('.bbgo'), function (b) { b.onclick = function () { var k = b.dataset.fg; if (k === 'cal') { WKC.open = true; lsSet_('hmtCalOpen', true); go('home'); } else if (FAQ_NAV_.indexOf(k) >= 0) go(k); else openTile(k); }; });
+      if (!FAQ_BBL_) { FAQ_BBL_ = true; api('faq_bb').then(function (r) { if (r && r.items && r.items.length) { FAQ_BB_ = r.items.map(function (x) { return [x.q, x.a, x.k || '']; }); if (FAQT_ === 'bb' && $('#fql')) draw(); } }).catch(function () { FAQ_BBL_ = false; }); }
+      return;
+    }
     var q = faqNorm_(FAQQ_).split(/\s+/).filter(Boolean), bt = FAQT_ === 'bt', out = '', last = '', n = 0;
     var src = bt ? FAQ_BTN_.filter(function (x) { return faqHas_(x.gk || x.k); }) : FAQ_QA_;
     src.forEach(function (x) {
@@ -2248,7 +2270,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-325</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-332</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -6301,17 +6323,27 @@ function stpTray_(cb) {
   });
 }
 /** 文字を書く欄(textarea)の下に、「スタンプをつける」を足す。ids() は送るときの印('st:ID')の一覧 */
-function stpForm_(ta) {
-  var sel = [], bar = document.createElement('div'); bar.className = 'stpbar'; bar.innerHTML = '<button type="button" class="sbtn" hidden>スタンプをつける</button><span class="stpv"></span>';
+function stpForm_(ta, withPhoto) {
+  var sel = [], ph = [], busy = 0, bar = document.createElement('div'); bar.className = 'stpbar'; bar.innerHTML = (withPhoto ? '<button type="button" class="sbtn pbtn">写真をつける</button><input type="file" accept="image/*" hidden>' : '') + '<button type="button" class="sbtn stbtn" hidden>スタンプをつける</button><span class="stpv"></span>';
   ta.insertAdjacentElement('afterend', bar);
-  var btn = bar.querySelector('button'), v = bar.querySelector('.stpv');
+  var btn = bar.querySelector('.stbtn'), v = bar.querySelector('.stpv');
   var draw = function () {
-    v.innerHTML = sel.map(function (id, i) { return '<span class="bpv"><span class="stpi">' + (STP_.m[id] ? '<img alt="" src="' + STP_.m[id] + '">' : '') + '</span><button type="button" data-rms="' + i + '" aria-label="はずす">×</button></span>'; }).join('');
+    v.innerHTML = ph.map(function (x, i) { return '<span class="bpv"><img alt="写真" src="' + x.src + '"><button type="button" data-rmp="' + i + '" aria-label="はずす">×</button></span>'; }).join('') + (busy ? '<span class="muted" style="font-size:15px">写真を送っています…</span>' : '') + sel.map(function (id, i) { return '<span class="bpv"><span class="stpi">' + (STP_.m[id] ? '<img alt="" src="' + STP_.m[id] + '">' : '') + '</span><button type="button" data-rms="' + i + '" aria-label="はずす">×</button></span>'; }).join('');
     Array.prototype.forEach.call(v.querySelectorAll('[data-rms]'), function (b) { b.onclick = function () { sel.splice(+b.dataset.rms, 1); draw(); }; });
+    Array.prototype.forEach.call(v.querySelectorAll('[data-rmp]'), function (b) { b.onclick = function () { ph.splice(+b.dataset.rmp, 1); draw(); }; });
   };
+  if (withPhoto) {
+    var fi = bar.querySelector('input[type=file]');
+    bar.querySelector('.pbtn').onclick = function () { if (ph.length + busy >= 3) return toast('写真は3枚までです'); fi.click(); };
+    fi.onchange = function () {
+      var f = this.files && this.files[0]; this.value = ''; if (!f) return; busy++; draw();
+      shrinkImage(f, 1000).then(function (data) { return api('photo_up', { data: data }).then(function (r) { ph.push({ id: r.id, src: data }); }); })
+        .catch(function (e) { toast(e.message || '写真を送れませんでした'); }).then(function () { busy--; draw(); });
+    };
+  }
   stpLoad_().then(function () { if (Object.keys(STP_.m).length) btn.hidden = false; });
   btn.onclick = function () { if (sel.length >= 5) return toast('スタンプは5つまでです'); stpTray_(function (id) { sel.push(id); draw(); }); };
-  return { n: function () { return sel.length; }, ids: function () { return sel.map(function (id) { return 'st:' + id; }); } };
+  return { n: function () { return sel.length + ph.length; }, busy: function () { return busy > 0; }, ids: function () { return ph.map(function (x) { return x.id; }).concat(sel.map(function (id) { return 'st:' + id; })); } };
 }
 function rxIco_(it) {
   if (!it.img) return esc(it.e);
@@ -9612,9 +9644,9 @@ function opqView() {
   sub('操作質問!', '<div class="card"><p style="margin:0 0 8px;font-size:17px;line-height:1.7">わからない操作を、そのまま書いて、送ってください。</p>' +
     '<textarea id="opqt" class="inp" rows="7" maxlength="1000" placeholder="例)会員証が出てきません" aria-label="質問を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea>' +
     '<button type="button" class="btn" id="opqs" style="margin-top:10px;font-size:19px;min-height:54px">送信</button></div>', 'home');
-  var sfo = stpForm_($('#opqt'));
+  var sfo = stpForm_($('#opqt'), true);
   $('#opqs').onclick = function () {
-    var t = $('#opqt').value.trim(), b = $('#opqs'); if (!t && !sfo.n()) { toast('質問を入力してください'); return; }
+    var t = $('#opqt').value.trim(), b = $('#opqs'); if (sfo.busy()) { toast('写真を送っています。少しお待ちください'); return; } if (!t && !sfo.n()) { toast('質問を入力してください'); return; }
     b.disabled = true;
     api('opq_send', { body: t, photos: sfo.ids() }).then(function () {
       MEM.mail_list = null;
@@ -9628,9 +9660,9 @@ function ctcView() {
   sub('役員へ連絡!', '<div class="card"><p style="margin:0 0 8px;font-size:17px;line-height:1.7">役員に伝えたいことを、そのまま書いて、送ってください。</p>' +
     '<textarea id="ctct" class="inp" rows="7" maxlength="1000" placeholder="例)回覧板が届いていません" aria-label="連絡を入力" style="width:100%;box-sizing:border-box;font-size:18px;line-height:1.6"></textarea>' +
     '<button type="button" class="btn" id="ctcs" style="margin-top:10px;font-size:19px;min-height:54px">送信</button></div>', 'home');
-  var sfc = stpForm_($('#ctct'));
+  var sfc = stpForm_($('#ctct'), true);
   $('#ctcs').onclick = function () {
-    var t = $('#ctct').value.trim(), b = $('#ctcs'); if (!t && !sfc.n()) { toast('連絡を入力してください'); return; }
+    var t = $('#ctct').value.trim(), b = $('#ctcs'); if (sfc.busy()) { toast('写真を送っています。少しお待ちください'); return; } if (!t && !sfc.n()) { toast('連絡を入力してください'); return; }
     b.disabled = true;
     api('mail_send', { body: t, photos: sfc.ids(), via: 'ctc' }).then(function () {
       MEM.mail_list = null;
