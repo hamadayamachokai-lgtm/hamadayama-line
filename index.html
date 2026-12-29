@@ -1340,7 +1340,7 @@ function navBind_() {
 /* ---------- まとめボタン(町会費・QR・集計・LINE管理): 上の「選択」で中の画面を切りかえる ---------- */
 var HUBS_ = {
   a_fee: { admin: 1, tabs: [['a_feescan', 'スキャン読み込み'], ['o_unpaid', '未納一覧'], ['a_feepdf', '未納PDF']] },
-  o_scan: { tabs: [['o_desk', '受付'], ['o_wait', '受付待ち'], ['o_conf', '役員確認'], ['o_scanrun', 'スキャン'], ['o_search', '検索'], ['o_recvlist', '読込済み一覧'], ['o_dislist', '読込結果'], ['q_fee', '町会費', 1], ['q_paper', '演芸会申込書', 1]] },   // 3つめの 1 は、管理者だけ。町会費・演芸会申込書のボタンは、そのまま残す(QRからも開ける)
+  o_scan: { tabs: [['o_desk', 'お客様用受付'], ['o_wait', '検索受付'], ['o_conf', '役員確認'], ['o_scanrun', 'スキャン'], ['o_search', '検索'], ['o_recvlist', '読込済み一覧'], ['o_dislist', '読込結果'], ['q_fee', '町会費', 1], ['q_paper', '演芸会申込書', 1]] },   // 3つめの 1 は、管理者だけ。町会費・演芸会申込書のボタンは、そのまま残す(QRからも開ける)
   a_tally: { admin: 1, tabs: [['o_sum', '集計結果'], ['a_num', '数値管理'], ['o_kuchi', '各種口コミ'], ['a_analytics', 'LINEの分析']] },
   a_keep: { admin: 1, tabs: [['a_img', '画像格納'], ['a_store', '書類格納']] }
 };
@@ -2247,7 +2247,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-321</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-322</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3913,8 +3913,8 @@ function chgView() {
 
 var SC = { mode: 'matsuri' };
 var MODE_LABEL = { matsuri: '祭礼', engeikai: '演芸会', disaster: '災害' };
-var MODE_HINT0_ = { matsuri: '会員証・フォームのQRを読むと、お菓子の申込を確認して「受付待ち」に入れます(大きな画面の「QR受付画面」で、順番に受け取りを進めます)。', engeikai: '会員証のQRで、来場を記録し、お土産の申込があれば「受付待ち」に入れます(同じ方は来場を1回だけ数えます)。紙の申込の方も、この会員証で引換できます(「紙申込があります(引換券渡し済み)」と出ます)。', disaster: '会員証のQRで、会員・世帯・登録されているご家族を確認します。' };
-var MODE_HINT = { matsuri: '連続で読み取ります。読むと、そのまま「受付待ち」に入ります。', engeikai: '連続で読み取ります。来場を記録して、お土産の申込があれば「受付待ち」に入ります。', disaster: '連続で読み取ります。会員・世帯・ご家族を確認します。' };
+var MODE_HINT0_ = { matsuri: '会員証・フォームのQRを読むと、お菓子の申込を確認して「検索受付」に入れます(大きな画面の「QR受付画面」で、順番に受け取りを進めます)。', engeikai: '会員証のQRで、来場を記録し、お土産の申込があれば「検索受付」に入れます(同じ方は来場を1回だけ数えます)。紙の申込の方も、この会員証で引換できます(「紙申込があります(引換券渡し済み)」と出ます)。', disaster: '会員証のQRで、会員・世帯・登録されているご家族を確認します。' };
+var MODE_HINT = { matsuri: '連続で読み取ります。読むと、そのまま「検索受付」に入ります。', engeikai: '連続で読み取ります。来場を記録して、お土産の申込があれば「検索受付」に入ります。', disaster: '連続で読み取ります。会員・世帯・ご家族を確認します。' };
 function scanView() {
   var can = false; try { can = !!(window.liff && liff.isApiAvailable && liff.isApiAvailable('scanCodeV2')); } catch (e) { can = false; }
   SC.mode = qrCat_() === 'engeikai' ? 'engeikai' : qrCat_() === 'disaster' ? 'disaster' : 'matsuri';
@@ -4008,7 +4008,7 @@ function qrHubView() { hubRedirect_('o_scan'); }
 /* ---------- QR: 祭礼(青)・演芸会(オレンジ)・町会費(赤)・災害(グレー) ---------- */
 var QRK_ = { cur: 'matsuri', n: null, nAt: 0 }; try { QRK_.cur = localStorage.getItem('hmtQrk') || 'matsuri'; } catch (e) { /* なくても動く */ }
 var QRCAT_ = [['matsuri', '祭礼', '#2b6cb0'], ['engeikai', '演芸会', '#e8830c'], ['fee', '町会費', '#d9363e', 1], ['disaster', '災害', '#6b7280']];
-var QRSUB_ = { matsuri: [['o_scanrun', 'スキャン'], ['o_wait', '受付待ち'], ['o_desk', '受付'], ['o_search', '検索'], ['o_recvlist', '読込済み']], engeikai: [['q_paper', '申込書', 1], ['o_scanrun', 'スキャン'], ['o_wait', '受付待ち'], ['o_desk', '受付'], ['o_search', '検索'], ['o_recvlist', '読込済み']], fee: [], disaster: [['o_scanrun', 'スキャン'], ['o_dislist', '読込結果']] };
+var QRSUB_ = { matsuri: [['o_scanrun', 'スキャン'], ['o_wait', '検索受付'], ['o_desk', 'お客様用受付'], ['o_search', '検索'], ['o_recvlist', '読込済み']], engeikai: [['q_paper', '申込書', 1], ['o_scanrun', 'スキャン'], ['o_wait', '検索受付'], ['o_desk', 'お客様用受付'], ['o_search', '検索'], ['o_recvlist', '読込済み']], fee: [], disaster: [['o_scanrun', 'スキャン'], ['o_dislist', '読込結果']] };
 function qrCat_() {
   var h = (location.hash || '').replace('#', '').split('/')[0];
   var c = h === 'q_fee' ? 'fee' : h === 'q_paper' ? 'engeikai' : QRK_.cur === 'fee' ? 'matsuri' : QRK_.cur;
@@ -5373,9 +5373,9 @@ function deskView() {
   var INTAKE = '<div class="card" style="padding:12px"><div class="inrow"><input id="dcode" autocomplete="off" placeholder="QRスキャナーで読む / お名前・会員番号で探す" aria-label="QRまたはお名前"><button class="sbtn fill" id="dok">受付待ちへ</button><button class="sbtn" id="dcam">📷</button><button type="button" id="djoin" title="町会加入(入会希望の方の入力)" aria-label="町会加入" class="sbtn">＋</button></div>' +
     '<div id="dcamhost" style="margin-top:8px"></div><div id="dmsg" class="small" style="margin-top:8px;min-height:20px"></div><div id="dres"></div></div>';
   if (wait) {
-    sub('受付待ち(' + MODE_LABEL[DK.mode] + ')', INTAKE + '<div id="hwbox"></div><div id="dnext"></div><div class="inrow" style="justify-content:center;margin-top:10px"><button class="sbtn fill" id="dto1">受付画面(大きく)</button><button class="sbtn" id="dto2">2画面で見る</button></div>', 'o_scan');
+    sub('検索受付(' + MODE_LABEL[DK.mode] + ')', INTAKE + '<div id="hwbox"></div><div id="dnext"></div><div class="inrow" style="justify-content:center;margin-top:10px"><button class="sbtn fill" id="dto1">受付画面(大きく)</button><button class="sbtn" id="dto2">2画面で見る</button></div>', 'o_scan');
   } else {
-    sub('受付', '<div id="dfull" style="position:fixed;inset:0;z-index:9000;background:#fff;display:flex;flex-direction:column;padding:10px;box-sizing:border-box"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="sbtn" id="dback">受付待ち</button><b id="dtitle" style="flex:1;text-align:center;font-size:18px"></b><button class="sbtn" id="dtwo"></button></div>' +
+    sub('お客様用受付', '<div id="dfull" style="position:fixed;inset:0;z-index:9000;background:#fff;display:flex;flex-direction:column;padding:10px;box-sizing:border-box"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="sbtn" id="dback">受付待ち</button><b id="dtitle" style="flex:1;text-align:center;font-size:18px"></b><button class="sbtn" id="dtwo"></button></div>' +
       (two ? '<div class="dk2g"><div><div id="dnext"></div></div><div><div id="dnow"></div></div></div>'
         : '<div style="flex:1;min-height:0;overflow:auto"><div id="dnow"></div><div id="dmini"></div></div>') + '</div>', 'o_scan');
   }
