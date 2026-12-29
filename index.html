@@ -1203,7 +1203,7 @@ function api(action, extra) {
     return r;
   }, function (e) { lgEnd_(t); if (rd && n !== NAVN) return new Promise(function () {}); throw e; });
 }
-var VIEW_OK_ = /^(me|badges|notices|cal_get|mail_list|hp_mail_list|board_list|flyer_list|help_list|weather|suginami|eew_get|sw_get|o_report_list|o_summary|o_sched_list|tips_list|game_menu|hm_home|ev_state|sup_list|o_docs|o_yaku_get|todoke_list|info_list)$/;
+var VIEW_OK_ = /^(me|badges|notices|cal_get|mail_list|hp_mail_list|board_list|flyer_list|help_list|weather|suginami|eew_get|sw_get|o_report_list|o_summary|o_sched_list|tips_list|game_menu|hm_home|ev_state|sup_list|o_docs|o_yaku_get|o_yaku_find|todoke_list|info_list)$/;
 function apiCore_(action, extra) {
   if (window.__viewTok) {   // 管理者の「人の画面を見る」: 見るだけ。読む操作だけ、通行証つきで送る
     if (!VIEW_OK_.test(action)) return Promise.reject(mkErr('viewonly', '見るだけの画面です。送信や変更はできません。'));
@@ -2247,7 +2247,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-316</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-317</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3257,7 +3257,7 @@ function yakuCss_() {
     '.ykq{width:100%;box-sizing:border-box;margin:14px 0 2px;padding:12px 16px;border-radius:14px;border:1px solid #d5ddec;font-size:16px;background:#fff}' +
     '.ykg{margin-top:14px;background:#fff;border-radius:18px;box-shadow:0 3px 14px rgba(30,50,90,.09);overflow:hidden}.ykgt{display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:800;letter-spacing:.05em;color:#16233f;background:linear-gradient(90deg,#eaf0fa,#fff)}' +
     '.ykgt i{width:5px;height:19px;border-radius:3px;background:linear-gradient(#5a7fb3,#16233f)}.ykgt em{margin-left:auto;font-style:normal;font-size:12px;color:#7a8aa5;font-weight:700}' +
-    '.ykr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid #eef1f6}.ykav{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#5a7fb3,#16233f)}.ykav.v{background:#e6ebf3;color:#a3afc4}' +
+    '.ykr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid #eef1f6}.ykav{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#5a7fb3,#16233f)}.ykav.v{background:#e6ebf3;color:#a3afc4}.ykav{border:0;cursor:pointer;padding:0;font-family:inherit}.ykav.has{box-shadow:0 0 0 3px #fff,0 0 0 5px #5a7fb3}.ykn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.yksh{position:fixed;inset:0;z-index:9999;background:rgba(10,18,35,.55);display:flex;align-items:flex-end;justify-content:center}.yksc{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px))}.yksc h3{margin:0;font-size:22px;color:#16233f;letter-spacing:.08em}.yksc .rl{color:#5b6b86;font-weight:700;font-size:13px;margin:2px 0 14px}.ykl2{border:1px solid #e3e9f3;border-radius:14px;padding:12px 14px;margin-top:10px}.ykl2 small{display:block;color:#7a8aa5;font-weight:700;font-size:12px;margin-bottom:2px}.ykl2 b{display:block;font-size:17px;color:#16233f;word-break:break-all;margin-bottom:8px}.ykl2 .no{color:#b3bdcf;font-weight:600}.ykbt{display:block;text-align:center;text-decoration:none;border:0;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#2d4a7c,#16233f);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:13px;min-height:46px;cursor:pointer;font-family:inherit}.ykbt.g{background:#eef3fb;color:#16233f}.yksc input{width:100%;box-sizing:border-box;border:1px solid #d5ddec;border-radius:10px;padding:12px;font-size:16px;margin-top:4px;font-family:inherit}.ykfd{margin-top:12px;font-weight:700;color:#16233f;font-size:14px}.ykfd small{color:#7a8aa5;font-weight:600}.ykfr{margin-top:6px}.ykfr button{display:block;width:100%;text-align:left;border:1px solid #d5ddec;background:#f7f9fd;border-radius:10px;padding:10px 12px;margin-top:6px;font-size:15px;font-family:inherit;color:#16233f}' +
     '.ykro{flex:1;min-width:0;color:#5b6b86;font-size:13px;font-weight:700;line-height:1.35}.ykn{font-size:18px;font-weight:800;color:#16233f;letter-spacing:.08em;text-align:right}.ykn.v{color:#b3bdcf;font-weight:600;letter-spacing:0;font-size:13px}' +
     '.yke{border:1px solid #cfd8e8;background:#f4f7fc;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700;color:#16233f;cursor:pointer;min-height:38px;white-space:nowrap}.yki{box-sizing:border-box;border:1px solid #d5ddec;border-radius:8px;padding:8px;font-size:15px;font-family:inherit;background:#fff;color:#16233f}.ykt{margin:12px 4px 0;color:#6b7a96;font-size:12.5px}.ykup{margin-top:16px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 14px rgba(30,50,90,.09)}.ykup h3{margin:0 0 6px;font-size:16px;color:#16233f}';
   document.head.appendChild(st);
@@ -3295,13 +3295,80 @@ function yakuBody_(d, q) {
   var n = {}, c = 0; d.groups.forEach(function (g) { g.rows.forEach(function (r) { if (r.name && !n[r.name]) { n[r.name] = 1; c++; } }); });
   var dt = d.date ? d.date.slice(0, 4) + '年' + (+d.date.slice(5, 7)) + '月' + (+d.date.slice(8)) + '日 現在' : '';
   var k = String(q || '').replace(/[\s　]/g, '');
-  var gs = d.groups.map(function (g) { return { name: g.name, rows: g.rows.filter(function (r) { return !k || (r.role + r.name + g.name).replace(/[\s　]/g, '').indexOf(k) >= 0; }) }; }).filter(function (g) { return g.rows.length; });
+  var gs = d.groups.map(function (g, gi) { return { name: g.name, rows: g.rows.map(function (r, ri) { return { r: r, gi: gi, ri: ri }; }).filter(function (x) { return !k || (x.r.role + x.r.name + g.name).replace(/[\s　]/g, '').indexOf(k) >= 0; }) }; }).filter(function (g) { return g.rows.length; });
   return { head: '<div class="ykh"><small>HAMADAYAMA NEIGHBORHOOD ASSOCIATION</small><h2>' + esc(d.title) + '</h2><div class="ykm">' + (dt ? '<span>' + esc(dt) + '</span>' : '') + '<span>役員数 ' + (d.count || c) + '名</span></div></div>',
     list: gs.length ? gs.map(function (g) {
-      return '<div class="ykg"><div class="ykgt"><i></i>' + esc(g.name) + '<em>' + g.rows.length + '</em></div>' + g.rows.map(function (r) {
-        return '<div class="ykr"><div class="ykav' + (r.name ? '' : ' v') + '">' + (r.name ? esc(r.name.charAt(0)) : '―') + '</div><div class="ykro">' + esc(r.role) + '</div><div class="ykn' + (r.name ? '' : ' v') + '">' + (r.name ? esc(r.name) : '未記入') + '</div></div>';
+      return '<div class="ykg"><div class="ykgt"><i></i>' + esc(g.name) + '<em>' + g.rows.length + '</em></div>' + g.rows.map(function (x) {
+        var r = x.r, has = r.tel || r.mail || r.addr || r.maddr, ix = ' data-yi="' + x.gi + ',' + x.ri + '"';
+        return '<div class="ykr"><button type="button" class="ykav' + (r.name ? '' : ' v') + (has ? ' has' : '') + '"' + ix + ' aria-label="' + esc(r.name || r.role) + 'の連絡先">' + (r.name ? esc(r.name.charAt(0)) : '―') + '</button><div class="ykro">' + esc(r.role) + '</div><div class="ykn' + (r.name ? '' : ' v') + '"' + ix + '>' + (r.name ? esc(r.name) : '未記入') + '</div></div>';
       }).join('') + '</div>';
     }).join('') : '<div class="card"><p class="muted" style="margin:0">「' + esc(q) + '」は見つかりませんでした。</p></div>' };
+}
+
+/* ---- 役員名簿: アイコンをタップ=連絡先 / 名前を長押し=入力・会員名簿と紐付け(管理者) ---- */
+function ykAddrOf_(r) { return r.addr || r.maddr || ''; }
+function ykShut_() { var o = document.getElementById('yksh'); if (o) o.remove(); }
+function ykSheet_(html) {
+  ykShut_(); var w = document.createElement('div'); w.id = 'yksh'; w.className = 'yksh'; w.innerHTML = '<div class="yksc">' + html + '</div>'; document.body.appendChild(w);
+  w.onclick = function (e) { if (e.target === w) ykShut_(); }; return w;
+}
+function ykInfo_(r, g, rr, admin, again) {
+  var row = r.data.groups[g].rows[rr], ad = ykAddrOf_(row), full = ad && !/^(東京|杉並)/.test(ad) ? '東京都杉並区' + ad : ad;
+  var tel = String(row.tel || '').replace(/[^\d+]/g, '');
+  var w = ykSheet_('<h3>' + esc(row.name || '(未記入)') + '</h3><div class="rl">' + esc(row.role) + (row.mname ? ' ・ 会員名簿: ' + esc(row.mname) + 'さんと紐付け済み' : '') + '</div>' +
+    '<div class="ykl2"><small>電話番号</small>' + (tel ? '<b>' + esc(row.tel) + '</b><a class="ykbt" href="tel:' + esc(tel) + '">電話をかける</a>' : '<b class="no">未入力</b>') + '</div>' +
+    '<div class="ykl2"><small>メールアドレス</small>' + (row.mail ? '<b>' + esc(row.mail) + '</b><a class="ykbt" href="mailto:' + esc(row.mail) + '">メールを作る</a>' : '<b class="no">未入力</b>') + '</div>' +
+    '<div class="ykl2"><small>住所' + (!row.addr && row.maddr ? '(会員名簿より)' : '') + '</small>' + (ad ? '<b>' + esc(ad) + '</b><button type="button" class="ykbt" id="ykmap">現在地からの行き方を見る</button>' : '<b class="no">未入力</b>') + '</div>' +
+    (admin ? '<button type="button" class="ykbt g" id="yked2" style="margin-top:14px">連絡先を入力・会員名簿と紐付け</button>' : '') +
+    '<button type="button" class="ykbt g" id="ykx" style="margin-top:10px">とじる</button>');
+  document.getElementById('ykx').onclick = ykShut_;
+  var mp = document.getElementById('ykmap'); if (mp) mp.onclick = function () { openExternal(mapUrl(full)); };
+  var e2 = document.getElementById('yked2'); if (e2) e2.onclick = function () { ykEdit_(r, g, rr, again); };
+}
+function ykEdit_(r, g, rr, done) {
+  var row = r.data.groups[g].rows[rr], link = row.no ? { no: row.no, name: row.mname || '' } : null;
+  function draw() {
+    var w = ykSheet_('<h3>' + esc(row.name || row.role) + '</h3><div class="rl">連絡先の入力(管理者)</div>' +
+      '<div class="ykfd">会員名簿と紐付け <small>(住所が自動で入ります)</small></div>' +
+      (link ? '<div class="ykl2" style="margin-top:6px"><b style="margin:0 0 8px">' + esc(link.name || '会員No. ' + link.no) + '</b><button type="button" class="ykbt g" id="ykun">紐付けをはずす</button></div>' : '<input id="ykfq" placeholder="会員の名前をいれて「さがす」" enterkeyhint="search"><button type="button" class="ykbt g" id="ykfs" style="margin-top:6px">さがす</button><div class="ykfr" id="ykfr"></div>') +
+      '<div class="ykfd">電話番号</div><input id="ykt" type="tel" inputmode="tel" maxlength="30" placeholder="例: 03-1234-5678" value="' + esc(row.tel || '') + '">' +
+      '<div class="ykfd">メールアドレス</div><input id="ykm" type="email" inputmode="email" maxlength="80" placeholder="例: abc@example.com" value="' + esc(row.mail || '') + '">' +
+      '<div class="ykfd">住所 <small>(空のままなら、紐付けた会員の住所)</small></div><input id="yka" maxlength="120" placeholder="例: 浜田山1-2-3" value="' + esc(row.addr || '') + '">' +
+      '<button type="button" class="ykbt" id="yksv" style="margin-top:16px">保存する</button><button type="button" class="ykbt g" id="ykx" style="margin-top:10px">やめる</button>');
+    document.getElementById('ykx').onclick = ykShut_;
+    var un = document.getElementById('ykun'); if (un) un.onclick = function () { keep(); link = null; draw(); };
+    var fs = document.getElementById('ykfs');
+    function keep() { row.tel = document.getElementById('ykt').value.trim(); row.mail = document.getElementById('ykm').value.trim(); row.addr = document.getElementById('yka').value.trim(); }
+    if (fs) fs.onclick = function () {
+      var q = document.getElementById('ykfq').value.trim(); if (!q) return toast('名前を入れてください', true);
+      keep(); fs.disabled = true;
+      api('o_yaku_find', { q: q }).then(function (d) {
+        fs.disabled = false; var box = document.getElementById('ykfr'); if (!d.members.length) { box.innerHTML = '<p class="small">見つかりませんでした</p>'; return; }
+        box.innerHTML = d.members.map(function (m, i) { return '<button type="button" data-i="' + i + '"><b>' + esc(m.name) + '</b><br><span class="small">' + esc((m.district || '') + ' ' + (m.group || '') + '　' + (m.address || '')) + '</span></button>'; }).join('');
+        Array.prototype.forEach.call(box.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { var m = d.members[+b.dataset.i]; link = { no: m.no, name: m.name }; row.maddr = m.address || ''; draw(); }; });
+      }).catch(function (e) { fs.disabled = false; toast(e.message || 'さがせませんでした', true); });
+    };
+    document.getElementById('yksv').onclick = function () {
+      var sv = this; keep(); sv.disabled = true;
+      if (link) row.no = link.no; else delete row.no;
+      api('a_yaku_edit', { data: r.data, keepCount: 1 }).then(function () { ykShut_(); toast('保存しました'); done(); }).catch(function (e) { sv.disabled = false; toast(e.message || '保存できませんでした', true); });
+    };
+  }
+  draw();
+}
+function ykBind_(box, r, again) {
+  if (!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll('.ykav'), function (b) {
+    b.onclick = function () { var ix = b.dataset.yi.split(','); ykInfo_(r, +ix[0], +ix[1], r.admin, again); };
+  });
+  if (!r.admin) return;
+  Array.prototype.forEach.call(box.querySelectorAll('.ykn[data-yi]'), function (nm) {
+    var tm = null, sx = 0, sy = 0, fired = false;
+    function stop() { if (tm) { clearTimeout(tm); tm = null; } }
+    nm.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; fired = false; stop(); tm = setTimeout(function () { tm = null; fired = true; var ix = nm.dataset.yi.split(','); if (navigator.vibrate) { try { navigator.vibrate(20); } catch (x) { /* なし */ } } ykEdit_(r, +ix[0], +ix[1], again); }, 600); });
+    nm.addEventListener('pointermove', function (e) { if (tm && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) stop(); });
+    nm.addEventListener('pointerup', stop); nm.addEventListener('pointercancel', stop); nm.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
 }
 function yakuView() {
   sub('役員名簿', '<div class="skel" style="height:260px"></div>', 'officer');
@@ -3312,9 +3379,9 @@ function yakuView() {
       var b = yakuBody_(r.data, Q);
       var ed = r.admin ? '<button type="button" class="yke" id="yked" style="width:100%;margin-top:12px;min-height:46px">名簿を手で直す(追加・削除・入れかえ)</button>' : '';
       var up = r.admin ? '<div class="ykup"><h3>PDFを入れかえる</h3><p class="small" style="margin:0 0 8px">名簿のPDF(3MBまで)を選ぶと、読み取って、役員全員の名簿にすぐ反映します。</p><input type="file" id="ykf" accept="application/pdf" style="width:100%;margin-bottom:8px"><button type="button" class="sbtn" id="ykgo" style="width:100%;min-height:48px;font-weight:800">読み取って反映する</button></div>' : '';
-      sub('役員名簿', b.head + ed + '<input type="search" class="ykq" id="ykq" placeholder="名前・役職でさがす" value="' + esc(Q) + '"><div id="ykl">' + b.list + '</div><p class="ykt">' + (r.data.term ? esc(r.data.term) + '<br>' : '') + (r.seed ? '2026年6月25日版の名簿です。' : '最終更新: ' + esc(String(r.updated).slice(0, 16))) + '</p>' + up, 'officer');
+      sub('役員名簿', b.head + ed + '<input type="search" class="ykq" id="ykq" placeholder="名前・役職でさがす" value="' + esc(Q) + '"><div id="ykl">' + b.list + '</div><p class="ykt">' + (r.data.term ? esc(r.data.term) + '<br>' : '') + (r.seed ? '2026年6月25日版の名簿です。' : '最終更新: ' + esc(String(r.updated).slice(0, 16))) + '<br>' + (r.admin ? '丸いマークをタップ: 電話・メール・行き方 ／ 名前を長押し: 入力・会員名簿と紐付け' : '丸いマークをタップすると、電話・メール・行き方が使えます') + '</p>' + up, 'officer');
       var qi = document.getElementById('ykq');
-      qi.oninput = function () { Q = qi.value; document.getElementById('ykl').innerHTML = yakuBody_(r.data, Q).list; };
+      qi.oninput = function () { Q = qi.value; document.getElementById('ykl').innerHTML = yakuBody_(r.data, Q).list; ykBind_(document.getElementById('ykl'), r, function () { yakuView(); }); };
       var eb = document.getElementById('yked');
       if (eb) eb.onclick = function () {
         var D = JSON.parse(JSON.stringify(r.data)), box = document.getElementById('ykl'); D.groups.forEach(function (g) { if (!g.rows.length) g.rows.push({ role: '', name: '' }); });
@@ -3324,6 +3391,7 @@ function yakuView() {
         document.getElementById('ykc').onclick = function () { draw(); };
         document.getElementById('yks').onclick = function () { var sv = this; sv.disabled = true; api('a_yaku_edit', { data: D }).then(function (x) { r.data = x.data; r.updated = x.updated; r.seed = false; draw(); toast('名簿を保存しました'); }).catch(function (e) { sv.disabled = false; toast(e.message || '保存できませんでした', true); }); };
       };
+      ykBind_(document.getElementById('ykl'), r, function () { yakuView(); });
       var go = document.getElementById('ykgo');
       if (go) go.onclick = function () {
         var f = document.getElementById('ykf').files[0]; if (!f) return toast('PDFを選んでください', true);
