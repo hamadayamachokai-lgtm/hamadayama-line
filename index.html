@@ -2247,7 +2247,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-318</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-319</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3324,12 +3324,14 @@ function ykInfo_(r, g, rr, admin, again) {
   var row = ykMerged_(r.data, r.data.groups[g].rows[rr]), ad = ykAddrOf_(row), full = ad && !/^(東京|杉並)/.test(ad) ? '東京都杉並区' + ad : ad;
   var tel = String(row.tel || '').replace(/[^\d+]/g, '');
   var w = ykSheet_('<h3>' + esc(row.name || '(未記入)') + '</h3><div class="rl">' + esc(row.role) + (row.mname ? ' ・ 会員名簿: ' + esc(row.mname) + 'さんと紐付け済み' : '') + '</div>' +
-    '<div class="ykl2"><small>電話番号</small>' + (tel ? '<b>' + esc(row.tel) + '</b><a class="ykbt" href="tel:' + esc(tel) + '">電話をかける</a>' : '<b class="no">未入力</b>') + '</div>' +
-    '<div class="ykl2"><small>メールアドレス</small>' + (row.mail ? '<b>' + esc(row.mail) + '</b><a class="ykbt" href="mailto:' + esc(row.mail) + '">メールを作る</a>' : '<b class="no">未入力</b>') + '</div>' +
+    '<div class="ykl2"><small>電話番号</small>' + (tel ? '<b>' + esc(row.tel) + '</b><a class="ykbt" href="tel:' + esc(tel) + '">電話をかける</a><a class="ykbt g" href="sms:' + esc(tel) + '" style="margin-top:8px">SMS(ショートメッセージ)を送る</a>' : '<b class="no">未入力</b>') + '</div>' +
+    '<div class="ykl2"><small>メールアドレス</small>' + (row.mail ? '<b>' + esc(row.mail) + '</b><div class="small" style="margin-bottom:6px">メールを作る</div><a class="ykbt" href="mailto:' + esc(row.mail) + '">いつものメールアプリ</a><button type="button" class="ykbt g" id="ykgm" style="margin-top:8px">Gmail</button><button type="button" class="ykbt g" id="ykyh" style="margin-top:8px">Yahoo!メール</button>' : '<b class="no">未入力</b>') + '</div>' +
     '<div class="ykl2"><small>住所' + (!row.addr && row.maddr ? '(会員名簿より)' : '') + '</small>' + (ad ? '<b>' + esc(ad) + '</b><button type="button" class="ykbt" id="ykmap">現在地からの行き方を見る</button>' : '<b class="no">未入力</b>') + '</div>' +
     (admin ? '<button type="button" class="ykbt g" id="yked2" style="margin-top:14px">連絡先を入力・会員名簿と紐付け</button>' : '') +
     '<button type="button" class="ykbt g" id="ykx" style="margin-top:10px">とじる</button>');
   document.getElementById('ykx').onclick = ykShut_;
+  var gm = document.getElementById('ykgm'); if (gm) gm.onclick = function () { openExternal('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(row.mail)); };
+  var yh = document.getElementById('ykyh'); if (yh) yh.onclick = function () { openExternal('https://mail.yahoo.co.jp/compose/?to=' + encodeURIComponent(row.mail)); };
   var mp = document.getElementById('ykmap'); if (mp) mp.onclick = function () { openExternal(mapUrl(full)); };
   var e2 = document.getElementById('yked2'); if (e2) e2.onclick = function () { ykEdit_(r, g, rr, again); };
 }
