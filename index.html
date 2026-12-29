@@ -2247,7 +2247,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-317</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-318</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3299,13 +3299,21 @@ function yakuBody_(d, q) {
   return { head: '<div class="ykh"><small>HAMADAYAMA NEIGHBORHOOD ASSOCIATION</small><h2>' + esc(d.title) + '</h2><div class="ykm">' + (dt ? '<span>' + esc(dt) + '</span>' : '') + '<span>役員数 ' + (d.count || c) + '名</span></div></div>',
     list: gs.length ? gs.map(function (g) {
       return '<div class="ykg"><div class="ykgt"><i></i>' + esc(g.name) + '<em>' + g.rows.length + '</em></div>' + g.rows.map(function (x) {
-        var r = x.r, has = r.tel || r.mail || r.addr || r.maddr, ix = ' data-yi="' + x.gi + ',' + x.ri + '"';
+        var r = ykMerged_(d, x.r), has = r.tel || r.mail || r.addr || r.maddr, ix = ' data-yi="' + x.gi + ',' + x.ri + '"';
         return '<div class="ykr"><button type="button" class="ykav' + (r.name ? '' : ' v') + (has ? ' has' : '') + '"' + ix + ' aria-label="' + esc(r.name || r.role) + 'の連絡先">' + (r.name ? esc(r.name.charAt(0)) : '―') + '</button><div class="ykro">' + esc(r.role) + '</div><div class="ykn' + (r.name ? '' : ' v') + '"' + ix + '>' + (r.name ? esc(r.name) : '未記入') + '</div></div>';
       }).join('') + '</div>';
     }).join('') : '<div class="card"><p class="muted" style="margin:0">「' + esc(q) + '」は見つかりませんでした。</p></div>' };
 }
 
 /* ---- 役員名簿: アイコンをタップ=連絡先 / 名前を長押し=入力・会員名簿と紐付け(管理者) ---- */
+/** 同じ氏名の行は、連絡先・紐付けをひとつにまとめて扱う */
+function ykKey_(n) { return String(n || '').replace(/[\s　]+/g, ''); }
+function ykSame_(data, name) { var k = ykKey_(name), out = []; if (!k) return out; data.groups.forEach(function (g) { g.rows.forEach(function (x) { if (ykKey_(x.name) === k) out.push(x); }); }); return out; }
+function ykMerged_(data, row) {
+  var m = { role: row.role, name: row.name }, L = ykSame_(data, row.name); if (!L.length) L = [row];
+  ['no', 'mname', 'maddr', 'tel', 'mail', 'addr'].forEach(function (f) { for (var i = 0; i < L.length; i++) { if (L[i][f]) { m[f] = L[i][f]; break; } } });
+  return m;
+}
 function ykAddrOf_(r) { return r.addr || r.maddr || ''; }
 function ykShut_() { var o = document.getElementById('yksh'); if (o) o.remove(); }
 function ykSheet_(html) {
@@ -3313,7 +3321,7 @@ function ykSheet_(html) {
   w.onclick = function (e) { if (e.target === w) ykShut_(); }; return w;
 }
 function ykInfo_(r, g, rr, admin, again) {
-  var row = r.data.groups[g].rows[rr], ad = ykAddrOf_(row), full = ad && !/^(東京|杉並)/.test(ad) ? '東京都杉並区' + ad : ad;
+  var row = ykMerged_(r.data, r.data.groups[g].rows[rr]), ad = ykAddrOf_(row), full = ad && !/^(東京|杉並)/.test(ad) ? '東京都杉並区' + ad : ad;
   var tel = String(row.tel || '').replace(/[^\d+]/g, '');
   var w = ykSheet_('<h3>' + esc(row.name || '(未記入)') + '</h3><div class="rl">' + esc(row.role) + (row.mname ? ' ・ 会員名簿: ' + esc(row.mname) + 'さんと紐付け済み' : '') + '</div>' +
     '<div class="ykl2"><small>電話番号</small>' + (tel ? '<b>' + esc(row.tel) + '</b><a class="ykbt" href="tel:' + esc(tel) + '">電話をかける</a>' : '<b class="no">未入力</b>') + '</div>' +
@@ -3326,9 +3334,9 @@ function ykInfo_(r, g, rr, admin, again) {
   var e2 = document.getElementById('yked2'); if (e2) e2.onclick = function () { ykEdit_(r, g, rr, again); };
 }
 function ykEdit_(r, g, rr, done) {
-  var row = r.data.groups[g].rows[rr], link = row.no ? { no: row.no, name: row.mname || '' } : null;
+  var orig = r.data.groups[g].rows[rr], row = ykMerged_(r.data, orig), link = row.no ? { no: row.no, name: row.mname || '' } : null, same = ykSame_(r.data, orig.name);
   function draw() {
-    var w = ykSheet_('<h3>' + esc(row.name || row.role) + '</h3><div class="rl">連絡先の入力(管理者)</div>' +
+    var w = ykSheet_('<h3>' + esc(row.name || row.role) + '</h3><div class="rl">連絡先の入力(管理者)' + (same.length > 1 ? '<br>同じ氏名の ' + same.length + ' か所に、まとめて反映されます' : '') + '</div>' +
       '<div class="ykfd">会員名簿と紐付け <small>(住所が自動で入ります)</small></div>' +
       (link ? '<div class="ykl2" style="margin-top:6px"><b style="margin:0 0 8px">' + esc(link.name || '会員No. ' + link.no) + '</b><button type="button" class="ykbt g" id="ykun">紐付けをはずす</button></div>' : '<input id="ykfq" placeholder="会員の名前をいれて「さがす」" enterkeyhint="search"><button type="button" class="ykbt g" id="ykfs" style="margin-top:6px">さがす</button><div class="ykfr" id="ykfr"></div>') +
       '<div class="ykfd">電話番号</div><input id="ykt" type="tel" inputmode="tel" maxlength="30" placeholder="例: 03-1234-5678" value="' + esc(row.tel || '') + '">' +
@@ -3351,6 +3359,7 @@ function ykEdit_(r, g, rr, done) {
     document.getElementById('yksv').onclick = function () {
       var sv = this; keep(); sv.disabled = true;
       if (link) row.no = link.no; else delete row.no;
+      (same.length ? same : [orig]).forEach(function (x) { ['tel', 'mail', 'addr'].forEach(function (f) { if (row[f]) x[f] = row[f]; else delete x[f]; }); if (link) x.no = link.no; else delete x.no; });
       api('a_yaku_edit', { data: r.data, keepCount: 1 }).then(function () { ykShut_(); toast('保存しました'); done(); }).catch(function (e) { sv.disabled = false; toast(e.message || '保存できませんでした', true); });
     };
   }
