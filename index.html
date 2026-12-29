@@ -1460,7 +1460,7 @@ function formView(prefill, isEdit) {
     return '<label class="opt"><input type="radio" name="rel" value="' + esc(r) + '"' + (rel === r ? ' checked' : '') + '><span>' + esc(r) + '</span></label>';
   }).join('');
   setView('<div class="hero"><div class="brand">HAMADAYAMA</div><h1>' + (isEdit ? '申請内容の修正' : 'LINE会員の登録') + '</h1><div class="sub">浜田山町会</div></div>' +
-    '<div class="pad sheet"><div class="card">' +
+    '<div class="pad sheet">' + (me.state === 'rereg' && me.reregMsg ? '<div class="card" style="border:3px solid #2f6fb3;background:#eef5ff"><p style="margin:0;font-size:18px;line-height:1.8;font-weight:700;white-space:pre-wrap;word-break:break-word">' + esc(me.reregMsg) + '</p></div>' : '') + '<div class="card">' +
     '<div class="notice-box">町会費の納入状況を役員が確認して、承認します。<br>承認の連絡は届きませんので、数日後にこの画面をもう一度開いてご確認ください。</div>' +
     '<form id="rf" novalidate>' +
     '<div class="field"><label class="l" for="f1">LINE会員氏名<span class="req">必須</span></label><p class="hint">LINEの表示名(あだ名など)ではなく、ご本人のフルネームをご入力ください。</p><input class="inp" id="f1" autocomplete="name" maxlength="30" placeholder="あなたのフルネームを入力" value="' + esc(f.lineName || '') + '"><div class="err" id="e1"></div></div>' +
@@ -1570,6 +1570,7 @@ function statusView() {
   var me = S.me;
   if (me.state === 'pending') welMark_();
   if (me.state === 'none') return noneView();
+  if (me.state === 'rereg') return formView(null, false);
   if (me.state === 'approved') return route();
   if (me.state === 'rejected') return rejView_();
   var cfg = {
@@ -2247,7 +2248,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-322</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-323</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
