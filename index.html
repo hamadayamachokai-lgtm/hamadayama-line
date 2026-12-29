@@ -2246,7 +2246,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-309</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-311</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2843,7 +2843,7 @@ var DOW = ['日', '月', '火', '水', '木', '金', '土'];
 function fmtDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); if (!m) return esc(s); var d = new Date(+m[1], +m[2] - 1, +m[3]); return (+m[2]) + '/' + (+m[3]) + '(' + DOW[d.getDay()] + ')'; }
 function fmtDt(s) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || ''); return m ? (+m[2]) + '月' + (+m[3]) + '日 ' + m[4] + ':' + m[5] : (s || ''); }
 /* ---- ホームの週間カレンダー(天気・イベント・地震)。矢印かスワイプで週を移動、「1か月」で月表示 ---- */
-var WKC = { o: null, open: !!lsGet_('hmtCalOpen', false), d: null, at: 0, off: 0, mon: false, mo: 0, sel: '', busy: false };
+var WKC = { pk: false, o: null, open: !!lsGet_('hmtCalOpen', false), d: null, at: 0, off: 0, mon: false, mo: 0, sel: '', busy: false };
 function wkYmd_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function wkTd_() { return WKC.d && WKC.d.today ? WKC.d.today : wkYmd_(new Date()); }
 function wkDt_(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return new Date(+m[1], +m[2] - 1, +m[3]); }
@@ -2951,15 +2951,36 @@ function wkHtml_() {
     for (i = 0; i < tot; i++) { var dd = new Date(f.getFullYear(), f.getMonth(), 1 - lead + i); grid += wkCell_(wkYmd_(dd), { mo: 1, out: dd.getMonth() !== f.getMonth() }); }
     grid += '</div>';
   }
-  var det = WKC.sel ? wkDetail_(WKC.sel) : '';
-  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b>' + title + '</b><button type="button" data-c="n" aria-label="次へ">›</button>' + ((WKC.mon ? WKC.mo : WKC.off) ? '<button type="button" data-c="t" aria-label="今日にもどる" style="font-size:11px;font-weight:400;color:#7a8594;background:#eef1f5;border:0;border-radius:10px;padding:3px 8px;margin-left:4px">今日</button>' : '') + '<button type="button" class="cwm" data-c="m">' + (WKC.mon ? '閉じる' : '開く') + '</button></div>' + '<div style="overflow:hidden;margin:0 -2px;padding:0 2px"><div id="wkg" style="touch-action:pan-y">' + grid + '</div></div>' + '<div style="text-align:center;font-size:11px;color:#a3abb8;margin:6px 0 2px">日付を押すと詳細が出ます。閉じる時も数字を押してください</div>' + det +
+  var det = WKC.sel ? wkDetail_(WKC.sel) : '', pkH = '';
+  if (WKC.pk) {   // 日付のところをタップ → 年・月(・週)をプルダウンで選ぶ
+    var ref = WKC.mon ? f : WKC.pkY != null ? new Date(WKC.pkY, WKC.pkM, 1) : new Date(st.getFullYear(), st.getMonth(), st.getDate() + 3), ty = td.getFullYear(), ry = ref.getFullYear(), rm = ref.getMonth(), yo = '', mo2 = '', wo = '', k, y0 = Math.min(ty - 1, ry), y1 = Math.max(ty + 5, ry);
+    for (k = y0; k <= y1; k++) yo += '<option value="' + k + '"' + (k === ry ? ' selected' : '') + '>' + k + '年</option>';
+    for (k = 0; k < 12; k++) mo2 += '<option value="' + k + '"' + (k === rm ? ' selected' : '') + '>' + (k + 1) + '月</option>';
+    if (!WKC.mon) {
+      var m1 = new Date(ry, rm, 1), ws = new Date(ry, rm, 1 - m1.getDay()), last = new Date(ry, rm + 1, 0), cw = wkYmd_(st);
+      for (; ws <= last; ws = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7)) { var we = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 6); wo += '<option value="' + wkYmd_(ws) + '"' + (wkYmd_(ws) === cw ? ' selected' : '') + '>' + (ws.getMonth() + 1) + '/' + ws.getDate() + ' 〜 ' + (we.getMonth() + 1) + '/' + we.getDate() + '</option>'; }
+    }
+    var ss = 'font-size:16px;padding:6px 4px;border:1px solid #cfd6e0;border-radius:8px;background:#fff;color:#222';
+    pkH = '<div id="wkpk" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 8px;padding:8px;background:#f1f5fb;border-radius:12px"><select id="wkpy" style="' + ss + '">' + yo + '</select><select id="wkpm" style="' + ss + '">' + mo2 + '</select>' + (WKC.mon ? '' : '<select id="wkpw" style="' + ss + '">' + wo + '</select>') + '</div>';
+  }
+  return '<div class="cwh"><button type="button" data-c="p" aria-label="前へ">‹</button><b data-c="pk" style="cursor:pointer">' + title + ' <span style="font-size:.7em;color:#7a8594">▼</span></b><button type="button" data-c="n" aria-label="次へ">›</button>' + ((WKC.mon ? WKC.mo : WKC.off) ? '<button type="button" data-c="t" aria-label="今日にもどる" style="font-size:11px;font-weight:400;color:#7a8594;background:#eef1f5;border:0;border-radius:10px;padding:3px 8px;margin-left:4px">今日</button>' : '') + '<button type="button" class="cwm" data-c="m">' + (WKC.mon ? '週間' : '月間') + '</button></div>' + pkH + '<div style="overflow:hidden;margin:0 -2px;padding:0 2px"><div id="wkg" style="touch-action:pan-y">' + grid + '</div></div>' + '<div style="text-align:center;font-size:11px;color:#a3abb8;margin:6px 0 2px">日付を押すと詳細が出ます。閉じる時も数字を押してください</div>' + det +
     (WKC.d ? '' : '<p class="small" style="text-align:center;margin:6px 0 0">読み込み中…</p>');
 }
 function wkDraw_() {
   var box = document.getElementById('wkcal'); if (!box) return;
   box.innerHTML = wkHtml_();
-  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; } else if (c === 't') { WKC.off = 0; WKC.mo = 0; WKC.sel = wkTd_(); } else { wkSlide_(c === 'n' ? 1 : -1); return; } wkDraw_(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = b.dataset.c; WKC.pkY = null; if (c === 'pk') { WKC.pk = !WKC.pk; } else if (c === 'm') { WKC.mon = !WKC.mon; WKC.sel = ''; WKC.off = 0; WKC.mo = 0; WKC.pk = false; } else if (c === 't') { WKC.off = 0; WKC.mo = 0; WKC.sel = wkTd_(); } else { wkSlide_(c === 'n' ? 1 : -1); return; } wkDraw_(); }; });
   wkTagBind_(box);
+  var py = document.getElementById('wkpy'), pm = document.getElementById('wkpm'), pw = document.getElementById('wkpw');
+  if (py && pm) {
+    var td0 = wkDt_(wkTd_()), jump = function (wk, keep) {
+      if (WKC.mon) WKC.mo = (+py.value - td0.getFullYear()) * 12 + (+pm.value - td0.getMonth());
+      else { var a = wk ? wkDt_(wk) : new Date(+py.value, +pm.value, 1), sa = new Date(a.getFullYear(), a.getMonth(), a.getDate() - a.getDay()), s0 = new Date(td0.getFullYear(), td0.getMonth(), td0.getDate() - td0.getDay()); WKC.off = Math.round((sa - s0) / 604800000); }
+      WKC.sel = ''; WKC.pk = keep || (!wk && !WKC.mon) ? true : false; WKC.pkY = WKC.pk ? +py.value : null; WKC.pkM = +pm.value; wkDraw_();
+    };
+    py.onchange = function () { jump('', true); }; pm.onchange = function () { jump(''); };
+    if (pw) pw.onchange = function () { jump(pw.value); };
+  }
   var hb = box.querySelector('.cwh b'); if (hb) { var fs = 17; hb.style.fontSize = fs + 'px'; while (hb.scrollWidth > hb.clientWidth && fs > 10) { fs--; hb.style.fontSize = fs + 'px'; } }
   var g = document.getElementById('wkg'), x0 = 0, y0 = 0, dx = 0, hz = 0;
   if (g) {
