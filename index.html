@@ -1931,8 +1931,8 @@ function bbPil_() {   // 答えの中の「ピラティスの申込」: SMS(申�
 }
 function faqBubbles_() {
   return FAQ_BB_.map(function (x) {
-    var k = x[2], ev = /^evreg:(祭礼|演芸会)$/.exec(k || ''), nav = k && !/^(a_|o_)/.test(k) && (ev ? faqHas_('event') : k === 'pil' ? true : faqHas_(k));
-    return '<div class="bbq">' + bbIco_('#d9362b', 'Q') + '<div class="bbm">' + esc(x[0]) + '</div></div><div class="bba"><div class="bbm">' + esc(x[1]) + (nav ? (k === 'pil' ? '<div class="bbpil"></div>' : '<button type="button" class="bbgo" data-fg="' + esc(k) + '">ここから開けます ＞ ' + esc(ev ? ev[1] + ' 対象者登録' : faqNm_(k)) + '</button>') : '') + '</div>' + bbIco_('#6b7280', 'A') + '</div>';
+    var k = x[2], ev = /^evreg:(祭礼|演芸会)$/.exec(k || ''), ts = /^tset:(reg|set|not|ver)$/.exec(k || ''), nav = k && !/^(a_|o_)/.test(k) && (ts ? true : ev ? faqHas_('event') : k === 'pil' ? true : faqHas_(k));
+    return '<div class="bbq">' + bbIco_('#d9362b', 'Q') + '<div class="bbm">' + esc(x[0]) + '</div></div><div class="bba"><div class="bbm">' + esc(x[1]) + (nav ? (k === 'pil' ? '<div class="bbpil"></div>' : '<button type="button" class="bbgo" data-fg="' + esc(k) + '">ここから開けます ＞ ' + esc(ts ? '設定 ＞ ' + ({ reg: '登録情報', set: '設定', not: '通知設定', ver: 'バージョン' })[ts[1]] : ev ? ev[1] + ' 対象者登録' : faqNm_(k)) + '</button>') : '') + '</div>' + bbIco_('#6b7280', 'A') + '</div>';
   }).join('');
 }
 function faqNm_(k) { return k === 'tset' ? '設定' : k === 'ntc' ? 'あなたへ通知' : k === 'cal' ? 'カレンダー' : (LABEL[k] || k); }
@@ -1976,7 +1976,7 @@ function faqView() {
     if (FAQT_ === 'bb') {
       $('#fql').innerHTML = '<div class="bbw">' + faqBubbles_() + '</div>';
       bbPil_();
-      Array.prototype.forEach.call(document.querySelectorAll('.bbgo'), function (b) { b.onclick = function () { var k = b.dataset.fg, em = /^evreg:(.+)$/.exec(k); if (em) { go('evreg/' + em[1]); return; } if (k === 'cal') { WKC.open = true; lsSet_('hmtCalOpen', true); go('home'); } else if (FAQ_NAV_.indexOf(k) >= 0) go(k); else openTile(k); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('.bbgo'), function (b) { b.onclick = function () { var k = b.dataset.fg, em = /^evreg:(.+)$/.exec(k), tm = /^tset:(.+)$/.exec(k); if (em) { go('evreg/' + em[1]); return; } if (tm) { window.__keepTab = tm[1]; go('tset'); return; } if (k === 'cal') { WKC.open = true; lsSet_('hmtCalOpen', true); go('home'); } else if (FAQ_NAV_.indexOf(k) >= 0) go(k); else openTile(k); }; });
       if (!FAQ_BBL_) { FAQ_BBL_ = true; api('faq_bb').then(function (r) { if (r && r.items && r.items.length) { FAQ_BB_ = r.items.map(function (x) { return [x.q, x.a, x.k || '']; }); if (FAQT_ === 'bb' && $('#fql')) draw(); } }).catch(function () { FAQ_BBL_ = false; }); }
       return;
     }
@@ -2291,7 +2291,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-333</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-334</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
