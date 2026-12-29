@@ -2247,7 +2247,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-319</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-321</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -3314,6 +3314,15 @@ function ykMerged_(data, row) {
   ['no', 'mname', 'maddr', 'tel', 'mail', 'addr'].forEach(function (f) { for (var i = 0; i < L.length; i++) { if (L[i][f]) { m[f] = L[i][f]; break; } } });
   return m;
 }
+/** 「1-2-3」のように番地だけなら、前に「東京都杉並区浜田山」をつける */
+function ykFullAddr_(a) {
+  a = String(a || '').trim(); if (!a) return '';
+  var n = a.normalize('NFKC').replace(/[ー−‐‑‒–—―ｰ]/g, '-').replace(/\s*-\s*/g, '-');
+  if (/^\d/.test(n)) return '東京都杉並区浜田山' + n;
+  if (/^浜田山/.test(n)) return '東京都杉並区' + n;
+  if (/^杉並区/.test(n)) return '東京都' + n;
+  return a;
+}
 function ykAddrOf_(r) { return r.addr || r.maddr || ''; }
 function ykShut_() { var o = document.getElementById('yksh'); if (o) o.remove(); }
 function ykSheet_(html) {
@@ -3321,7 +3330,7 @@ function ykSheet_(html) {
   w.onclick = function (e) { if (e.target === w) ykShut_(); }; return w;
 }
 function ykInfo_(r, g, rr, admin, again) {
-  var row = ykMerged_(r.data, r.data.groups[g].rows[rr]), ad = ykAddrOf_(row), full = ad && !/^(東京|杉並)/.test(ad) ? '東京都杉並区' + ad : ad;
+  var row = ykMerged_(r.data, r.data.groups[g].rows[rr]), full = ykFullAddr_(ykAddrOf_(row)), ad = full;
   var tel = String(row.tel || '').replace(/[^\d+]/g, '');
   var w = ykSheet_('<h3>' + esc(row.name || '(未記入)') + '</h3><div class="rl">' + esc(row.role) + (row.mname ? ' ・ 会員名簿: ' + esc(row.mname) + 'さんと紐付け済み' : '') + '</div>' +
     '<div class="ykl2"><small>電話番号</small>' + (tel ? '<b>' + esc(row.tel) + '</b><a class="ykbt" href="tel:' + esc(tel) + '">電話をかける</a><a class="ykbt g" href="sms:' + esc(tel) + '" style="margin-top:8px">SMS(ショートメッセージ)を送る</a>' : '<b class="no">未入力</b>') + '</div>' +
