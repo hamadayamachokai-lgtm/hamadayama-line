@@ -2320,7 +2320,7 @@ function tsetView() {
       }).join('') + '</div>';
     });
     hs += '<p style="text-align:center;margin:16px 0"><button type="button" class="sbtn" id="tpreset">ぜんぶ もとにもどす</button></p>';
-    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-345</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
+    hv = '<h3 style="margin:16px 4px 6px">このバージョン</h3><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:900">画面 20261222-346</div><div class="small" style="margin-top:4px">API ' + esc(me.apiVer || '(古い)') + '</div></div>' +
       '<h3 style="margin:16px 4px 6px">画面の更新</h3><div class="card"><button type="button" id="hrfr" class="sbtn fill" style="width:100%;min-height:46px">画面を最新にする</button><p class="small" style="margin:8px 2px 0">表示がおかしいときは、これを押してください</p></div>' +
       '<h3 style="margin:16px 4px 6px">キャッシュクリア</h3><div class="card"><button type="button" id="hcc" class="sbtn" style="width:100%;min-height:46px">キャッシュをクリア</button><p class="small" style="margin:8px 2px 0">端末の控えを消して、読み直します。並び順とお気に入りは残ります</p></div>';
     var TT = TSTAB_;
@@ -2952,7 +2952,7 @@ function wkHol_(y) {
 }
 var WKT_ = { '01-05': '小寒', '01-07': '七草', '01-11': '鏡開き', '01-15': '小正月', '01-20': '大寒', '02-03': '節分', '02-04': '立春', '02-14': 'バレンタインデー', '02-19': '雨水', '03-03': 'ひな祭り', '03-06': '啓蟄', '03-14': 'ホワイトデー', '04-05': '清明', '04-20': '穀雨', '05-02': '八十八夜', '05-05': '立夏', '05-21': '小満', '06-06': '芒種', '06-21': '夏至', '07-07': '七夕', '07-23': '大暑', '08-07': '立秋', '08-15': '終戦の日', '08-23': '処暑', '09-01': '防災の日', '09-08': '白露', '10-08': '寒露', '10-23': '霜降', '10-31': 'ハロウィン', '11-07': '立冬', '11-15': '七五三', '11-22': '小雪', '12-07': '大雪', '12-24': 'クリスマスイブ', '12-25': 'クリスマス', '12-31': '大晦日' };
 function wkDay_(ds) {   // { hol: 祝日名, names: [二十四節気・行事…] }
-  var y = +ds.slice(0, 4), md = ds.slice(5), k = y - 1980, out = { hol: wkHol_(y)[ds] || '', names: [] }, d = wkDt_(ds);
+  var y = +ds.slice(0, 4), md = ds.slice(5), k = y - 1980, out = { hol: wkHolX_(ds), names: [] }, d = wkDt_(ds);
   var nm = WKT_[md]; if (nm) out.names.push(nm);
   if (md === '12-21' || md === '12-22') { var tj = Math.floor(22.6587 + 0.242194 * k - Math.floor(k / 4)); out.names = out.names.filter(function (x) { return x !== '冬至'; }); if (+md.slice(3) === tj) out.names.unshift('冬至'); }
   if (+md.slice(0, 2) === 5 && d.getDay() === 0 && Math.ceil(d.getDate() / 7) === 2) out.names.push('母の日');
@@ -2962,7 +2962,7 @@ function wkDay_(ds) {   // { hol: 祝日名, names: [二十四節気・行事…
 }
 /* ---- 杉並区 浜田山1〜4丁目の、年末年始のごみ収集(区の令和8年度カレンダーと、年末年始のお知らせより)。
    可燃=月・木 / びん・かん・資源プラ=水 / 古紙・ペットボトル=土 / 不燃=第2・4土 / 12/31〜1/3は全部お休み ---- */
-function wkGm_(ds) {
+function wkGm0_(ds) {
   if (ds < '2026-04-01' || ds > '2027-03-31') return null;   // 令和8年度の収集カレンダーの範囲
   var d = wkDt_(ds), w = d.getDay(), n = d.getDate(), out = { it: [], rest: false, notes: [] };
   if (ds >= '2026-12-31' && ds <= '2027-01-03') { out.rest = true; out.notes.push('ごみ・資源の収集はお休みです(12月31日〜1月3日)'); return out; }
@@ -3036,15 +3036,35 @@ function wkRkHtml_(ds) {
   return '<div class="rkh">六曜(前後3か月) <span class="muted">ここを押すと閉じます</span></div><div class="rkw">' + h + '</div>';
 }
 /* ---- ごみカレンダー(今月と来月): ごみクイズの下に出る。令和8年度(〜2027-03-31)は区のカレンダー。それ以降は、例年どおりの曜日で「予定」 ---- */
-function wkGmX_(ds) {
-  var g = wkGm_(ds); if (g) return g;
-  if (ds <= '2027-03-31') return null;
-  var d = wkDt_(ds), w = d.getDay(), n = d.getDate(), md = ds.slice(5), out = { it: [], rest: false, plan: true, notes: [] };
-  if (md >= '12-31' || md <= '01-03') { out.rest = true; return out; }
-  if (w === 1 || w === 4) out.it.push('可燃ごみ');
-  if (w === 3) out.it.push('びん・かん・資源プラ');
-  if (w === 6) { out.it.push('古紙・ペットボトル'); if ((n >= 8 && n <= 14) || (n >= 22 && n <= 28)) out.it.push('不燃ごみ'); }
-  return out;
+function wkGmX_(ds) { return wkGm_(ds); }
+/* 年度のごみ: 令和8年度は区のカレンダー(上)。それ以外の年度は、例年どおりの曜日で出し、管理システムの「カレンダー更新」で入れた日だけ直す。確認ずみでない年度は「(予定)」 */
+function wkGm_(ds) {
+  if (ds < '2026-04-01') return null;
+  var g = wkGm0_(ds), gz = (WKC.d && WKC.d.gz) || { ex: {}, ok: {} }, y = +ds.slice(0, 4), fy = +ds.slice(5, 7) >= 4 ? y : y - 1;
+  if (!g) {
+    var d = wkDt_(ds), w = d.getDay(), n = d.getDate(), md = ds.slice(5);
+    g = { it: [], rest: false, notes: [] };
+    if (md >= '12-31' || md <= '01-03') { g.rest = true; g.notes.push('ごみ・資源の収集はお休みです(12月31日〜1月3日)'); }
+    else {
+      if (w === 1 || w === 4) g.it.push('可燃ごみ');
+      if (w === 3) g.it.push('びん・かん・資源プラ');
+      if (w === 6) { g.it.push('古紙・ペットボトル'); if ((n >= 8 && n <= 14) || (n >= 22 && n <= 28)) g.it.push('不燃ごみ'); }
+    }
+    if (!gz.ok[fy]) { g.plan = true; g.notes.push('区のカレンダーが出るまでは、例年どおりの曜日で出しています(予定)'); }
+  }
+  (gz.ex[ds] || []).forEach(function (e) {
+    if (e.k === '休') { g.rest = true; g.it = []; g.notes.push(e.m || 'この日は、収集はお休みです'); }
+    else if (e.k === '追加') { g.rest = false; if (g.it.indexOf(e.i) < 0) g.it.push(e.i); if (e.m) g.notes.push(e.m); }
+    else if (e.k === '除外') { g.it = g.it.filter(function (x) { return x !== e.i; }); if (e.m) g.notes.push(e.m); }
+    else if (e.k === 'メモ' && e.m) g.notes.push(e.m);
+  });
+  g.none = !g.it.length && !g.rest && !g.notes.length;
+  return g;
+}
+function wkHolX_(ds) {   // 祝日(計算)。管理システムで、臨時の祝日を足したり、まちがいを消したりできる
+  var h = wkHol_(+ds.slice(0, 4))[ds] || '', ex = (WKC.d && WKC.d.gz && WKC.d.gz.ex[ds]) || [];
+  ex.forEach(function (e) { if (e.k === '祝日' && e.m) h = e.m; else if (e.k === '祝日なし') h = ''; });
+  return h;
 }
 function wkGcalHtml_() {
   var td = wkTd_(), t = wkDt_(td), h = '', plan = false, CL = { mo: ['#ffe1dc', '燃'], bk: ['#dcecff', '缶'], sg: ['#dff3e3', '資'], fn: ['#e9e9ee', '不'] };
@@ -3063,7 +3083,7 @@ function wkGcalHtml_() {
   }
   return '<div class="gcal"><b style="display:block;font-size:15px;margin-bottom:4px">ごみカレンダー(今月と来月)</b>' +
     '<div class="gcl"><u style="background:#ffe1dc">燃</u> 可燃(月・木) <u style="background:#dcecff">缶</u> びん・かん・資源プラ(水) <u style="background:#dff3e3">資</u> 古紙・ペット(土) <u style="background:#e9e9ee">不</u> 不燃(第2・4土) <u class="gz">休</u> お休み</div>' + h +
-    '<div class="muted" style="font-size:12.5px;margin-top:6px">浜田山1〜4丁目。' + (plan ? '4月以降は、区のカレンダーが出るまで、例年どおりの曜日で出しています(予定)。' : '杉並区の令和8年度カレンダーのとおりです。') + '</div></div>';
+    '<div class="muted" style="font-size:12.5px;margin-top:6px">浜田山1〜4丁目。' + (plan ? '区のカレンダーが出るまでは、例年どおりの曜日で出しています(予定)。' : '杉並区のカレンダーのとおりです。') + '</div></div>';
 }
 function wkCell_(ds, o) {
   var dt = wkDt_(ds), x = (WKC.d && WKC.d.days && WKC.d.days[ds]) || {}, w = x.w, mo = !!o.mo, cls = 'cwd' + (ds === wkTd_() ? ' t' : '') + (dt.getDay() === 0 || wkDay_(ds).hol ? ' su' : dt.getDay() === 6 ? ' sa' : '') + (o.out ? ' o' : '') + (WKC.sel === ds ? ' s' : '');
